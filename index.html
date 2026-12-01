@@ -4152,7 +4152,7 @@ const VIDEO_CHANNEL = 'Fit für Franze';
 const videoUrl = m => m.video || 'https://www.youtube.com/results?search_query=' + encodeURIComponent(VIDEO_CHANNEL + ' ' + (m.yt || (typeof m.title === 'string' ? m.title : m.title.fr)));
 
 /* ---------- Einstellungen ---------- */
-const APP_VERSION = '3.6';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
+const APP_VERSION = '3.7';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 const DAILY_GOAL = 10;  // Aufgaben pro Tag für den Ring auf der Fortschritts-Seite
 const GOAL = 40;        // sichere Verben, um das nächste Level zu öffnen
 const ROUND = 10;       // Aufgaben pro Runde
@@ -4906,10 +4906,17 @@ function bulkImport() {
 /* --- Grammatik --- */
 /* Aufgabenarten: neue Art = neuer Eintrag mit html(item). Geprüft wird immer gegen item.a. */
 const GRAM_TYPES = {
-  choice: item => `<div class="opts${(item.options || PRONOUNS).some(o => o.length > 16) ? ' wide' : (item.options || PRONOUNS).some(o => o.length > 9) || (item.options || PRONOUNS).length === 2 || (item.options || PRONOUNS).length === 4 ? ' two' : ''}">${(item.options || PRONOUNS).map(o => `<button type="button" data-a="gopt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`,
+  choice: item => { const os = gOpts(item); return `<div class="opts${os.some(o => o.length > 16) ? ' wide' : os.some(o => o.length > 9) || os.length === 2 || os.length === 4 ? ' two' : ''}">${os.map(o => `<button type="button" data-a="gopt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`; },
   input: () => `<div class="field"><input id="ans" type="text" aria-label="${t('yourAnswer')}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="keys">${KEYS.map(c => `<button type="button" data-a="key" data-c="${c}">${c}</button>`).join('')}</div>`
 };
+/* Antwortmöglichkeiten pro Aufgabe zufällig mischen (bleibt gleich, solange die Aufgabe offen ist).
+   Die feste Pronomen-Reihe le, la, l', les, lui, leur bleibt geordnet – dort steht die Lösung nicht vorne. */
+function gOpts(item) {
+  if (!item.options) return PRONOUNS;
+  if (G.optN !== G.n) { G.optN = G.n; G.opts = shuffle(item.options); }
+  return G.opts;
+}
 function gStart(id) {
   const mod = GRAMMAR.find(m => m.id === id), done = S.gram[id] || {};
   const order = shuffle(mod.items.map((_, i) => i)).sort((a, b) => (done[a] ? 1 : 0) - (done[b] ? 1 : 0));

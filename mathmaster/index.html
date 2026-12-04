@@ -281,61 +281,7 @@ const T=[
   if(v===3){const m0=pick([80,100,160,240,400]),T=pick([2,3,5,8,10]),t=T*ri(1,4),a=m0*0.5**(t/T);return{q:`Ein Stoff hat eine Halbwertszeit von ${T} Jahren. Anfangs sind es ${m0} g. Wie viel ist nach ${t} Jahren noch da?`,k:'num',a,ex:1,ans:`${F(a)} g`,sol:[`${t} Jahre = ${t/T} Halbwertszeiten`,`m = ${m0} · 0.5${S2(t/T)} = ${F(a)} g`],tip:'Wie viele Halbwertszeiten sind vergangen?'}}
   if(v===4){const p=pick([2,3,4,5,7,10]),a=Math.log(2)/Math.log(1+p/100);return{q:`Ein Kapital wächst jährlich um ${p} %. Nach wie vielen Jahren hat es sich verdoppelt? (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} Jahre`,sol:[`${F(1+p/100)}${S2('n')} = 2`,`n = log(2) / log(${F(1+p/100)}) ${ap(a)}`],tip:'Setze B₀ · qⁿ = 2 · B₀ und kürze B₀.'}}
   const B=pick([1000,2000,5000]),p=pick([2,3,4,5,6]),n=ri(4,10),Bn=Math.round(B*(1+p/100)**n),a=((Bn/B)**(1/n)-1)*100;
-  return{q:`Ein Betrag wächst in ${n} Jahren von ${B} Fr. auf ${Bn} Fr. Um wie viel Prozent pro Jahr? (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} %`,sol:[`qⁿ = ${Bn} / ${B} → q = (${F(Bn/B)})^(1/${n}) ${ap(1+a/100)}`,`p = (q − 1) · 100 ${ap(a)} %`],tip:'Bestimme zuerst q mit der n-ten Wurzel.'}}},
-
-{id:'pyth',area:'Geometrie',title:'Satz des Pythagoras',yt:'Satz des Pythagoras',quick:1,
- intro:['Im rechtwinkligen Dreieck: a² + b² = c² (c = Hypotenuse, gegenüber dem rechten Winkel)','Kathete: a = √(c² − b²)','Diagonale im Rechteck: d = √(l² + b²) · Raumdiagonale im Quader: d = √(a² + b² + c²)','Höhe im gleichseitigen Dreieck: h = s/2 · √3'],
- gen(){const v=ri(1,5);
-  if(v===1){const t=Math.random()<.5,[p,q]=t?pick([[3,4],[5,12],[6,8],[8,15],[9,12],[7,24]]):[ri(2,15),ri(2,15)],c=Math.hypot(p,q);return{q:`Rechtwinkliges Dreieck mit den Katheten a = ${p} cm und b = ${q} cm. Berechne die Hypotenuse c.${Number.isInteger(c)?'':' (2 Dezimalen)'}`,k:'num',a:c,ans:`c ${ap(c)} cm`,sol:[`c = √(a² + b²) = √(${p*p} + ${q*q}) = √${p*p+q*q} ${ap(c)} cm`],tip:'Die Hypotenuse ist die längste Seite.'}}
-  if(v===2){const c=ri(8,20),a=ri(2,c-1),b=Math.sqrt(c*c-a*a);return{q:`Rechtwinkliges Dreieck: Hypotenuse c = ${c} cm, Kathete a = ${a} cm. Berechne die Kathete b.${Number.isInteger(b)?'':' (2 Dezimalen)'}`,k:'num',a:b,ans:`b ${ap(b)} cm`,sol:[`b = √(c² − a²) = √(${c*c} − ${a*a}) = √${c*c-a*a} ${ap(b)} cm`],tip:'Für eine Kathete wird subtrahiert.'}}
-  if(v===3){const l=ri(3,20),w=ri(2,15),d=Math.hypot(l,w);return{q:`Ein Rechteck ist ${l} cm lang und ${w} cm breit. Wie lang ist die Diagonale? (2 Dezimalen)`,k:'num',a:d,ans:`${ap(d)} cm`,sol:[`d = √(${l}² + ${w}²) = √${l*l+w*w} ${ap(d)} cm`],tip:'Die Diagonale teilt das Rechteck in zwei rechtwinklige Dreiecke.'}}
-  if(v===4){const a=ri(2,12),b=ri(2,12),c=ri(2,12),d=Math.sqrt(a*a+b*b+c*c);return{q:`Ein Quader hat die Kanten ${a} cm, ${b} cm und ${c} cm. Wie lang ist die Raumdiagonale? (2 Dezimalen)`,k:'num',a:d,ans:`${ap(d)} cm`,sol:[`d = √(a² + b² + c²) = √(${a*a} + ${b*b} + ${c*c}) = √${a*a+b*b+c*c} ${ap(d)} cm`],tip:'Zweimal Pythagoras – oder alle drei Kanten quadriert addieren.'}}
-  const s=ri(2,16),h=s/2*Math.sqrt(3);return{q:`Ein gleichseitiges Dreieck hat die Seite s = ${s} cm. Wie gross ist die Höhe? (2 Dezimalen)`,k:'num',a:h,ans:`${ap(h)} cm`,sol:[`h² = s² − (s/2)² → h = s/2 · √3`,`h = ${F(s/2)} · √3 ${ap(h)} cm`],tip:'Die Höhe halbiert die Grundseite.'}}},
-
-{id:'trigrw',area:'Geometrie',title:'Trigonometrie im rechtwinkligen Dreieck',yt:'Sinus Kosinus Tangens rechtwinkliges Dreieck',quick:1,
- intro:['sin α = Gegenkathete / Hypotenuse','cos α = Ankathete / Hypotenuse','tan α = Gegenkathete / Ankathete','Winkel zurückrechnen: sin⁻¹, cos⁻¹, tan⁻¹ – Taschenrechner auf DEG!'],
- gen(){const v=ri(1,7),al=ri(15,75),INFO='Rechtwinkliges Dreieck mit γ = 90° (c = Hypotenuse, a liegt α gegenüber).';
-  const S=(g,x,f)=>({q:`${INFO} ${g} (2 Dezimalen)`,k:'num',a:x,ans:ap(x),sol:f,tip:'Welche Seiten kennst du, welche suchst du – von α aus gesehen?'});
-  if(v===1){const c=ri(5,20),a=c*sd(al);return S(`c = ${c} cm, α = ${al}°. Berechne a.`,a,['sin α = a / c → a = c · sin α',`a = ${c} · sin(${al}°) ${ap(a)} cm`])}
-  if(v===2){const c=ri(5,20),b=c*cd(al);return S(`c = ${c} cm, α = ${al}°. Berechne b.`,b,['cos α = b / c → b = c · cos α',`b = ${c} · cos(${al}°) ${ap(b)} cm`])}
-  if(v===3){const b=ri(3,15),a=b*td(al);return S(`b = ${b} cm, α = ${al}°. Berechne a.`,a,['tan α = a / b → a = b · tan α',`a = ${b} · tan(${al}°) ${ap(a)} cm`])}
-  if(v===4){const a=ri(3,15),c=a/sd(al);return S(`a = ${a} cm, α = ${al}°. Berechne c.`,c,['sin α = a / c → c = a / sin α',`c = ${a} / sin(${al}°) ${ap(c)} cm`])}
-  if(v===5){const a=ri(3,15),b=ri(3,15),x=dg(Math.atan(a/b));return S(`a = ${a} cm, b = ${b} cm. Berechne α in Grad.`,x,['tan α = a / b',`α = tan⁻¹(${a} / ${b}) ${ap(x)}°`])}
-  if(v===6){const c=ri(8,20),a=ri(2,c-1),x=dg(Math.asin(a/c));return S(`a = ${a} cm, c = ${c} cm. Berechne α in Grad.`,x,['sin α = a / c',`α = sin⁻¹(${a} / ${c}) ${ap(x)}°`])}
-  const c=ri(8,20),b=ri(2,c-1),x=dg(Math.acos(b/c));return S(`b = ${b} cm, c = ${c} cm. Berechne α in Grad.`,x,['cos α = b / c',`α = cos⁻¹(${b} / ${c}) ${ap(x)}°`])}},
-
-{id:'trigall',area:'Geometrie',title:'Sinussatz & Kosinussatz',yt:'Sinussatz Kosinussatz',
- intro:['Sinussatz: a / sin α = b / sin β = c / sin γ','Kosinussatz: a² = b² + c² − 2bc · cos α','Winkel aus drei Seiten: cos α = (b² + c² − a²) / (2bc)','Fläche: A = ½ · b · c · sin α'],
- gen(){const v=ri(1,4);
-  if(v===1){const b=ri(4,15),c=ri(4,15),al=ri(25,140),a=Math.sqrt(b*b+c*c-2*b*c*cd(al));return{q:`Dreieck mit b = ${b} cm, c = ${c} cm, α = ${al}°. Berechne a. (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} cm`,sol:['Kosinussatz: a² = b² + c² − 2bc · cos α',`a² = ${b*b} + ${c*c} − 2 · ${b} · ${c} · cos(${al}°) ${ap(a*a)}`,`a ${ap(a)} cm`],tip:'Zwei Seiten und der eingeschlossene Winkel → Kosinussatz.'}}
-  if(v===2){const b=ri(4,12),c=ri(4,12),a=ri(Math.abs(b-c)+1,b+c-1),x=dg(Math.acos((b*b+c*c-a*a)/(2*b*c)));return{q:`Dreieck mit a = ${a} cm, b = ${b} cm, c = ${c} cm. Berechne α. (2 Dezimalen)`,k:'num',a:x,ans:`${ap(x)}°`,sol:['cos α = (b² + c² − a²) / (2bc)',`cos α = (${b*b} + ${c*c} − ${a*a}) / ${2*b*c} ${ap((b*b+c*c-a*a)/(2*b*c))}`,`α ${ap(x)}°`],tip:'Drei Seiten bekannt → Kosinussatz nach dem Winkel auflösen.'}}
-  if(v===3){const al=ri(30,80),be=ri(20,Math.min(100,170-al)),a=ri(5,15),b=a*sd(be)/sd(al);return{q:`Dreieck mit a = ${a} cm, α = ${al}°, β = ${be}°. Berechne b. (2 Dezimalen)`,k:'num',a:b,ans:`${ap(b)} cm`,sol:['Sinussatz: b / sin β = a / sin α',`b = ${a} · sin(${be}°) / sin(${al}°) ${ap(b)} cm`],tip:'Seite und gegenüberliegender Winkel bekannt → Sinussatz.'}}
-  const b=ri(4,15),c=ri(4,15),al=ri(25,150),A=b*c*sd(al)/2;return{q:`Dreieck mit b = ${b} cm, c = ${c} cm, α = ${al}°. Berechne die Fläche. (2 Dezimalen)`,k:'num',a:A,ans:`${ap(A)} cm²`,sol:['A = ½ · b · c · sin α',`A = ½ · ${b} · ${c} · sin(${al}°) ${ap(A)} cm²`],tip:'Es gibt eine Flächenformel mit dem Sinus.'}}},
-
-{id:'flaechen',area:'Geometrie',title:'Flächen & Umfang',yt:'Flächeninhalt Kreis Trapez Kreissektor',
- intro:['Kreis: A = πr² · U = 2πr = πd','Trapez: A = (a + c)/2 · h · Dreieck: A = g · h / 2','Kreissektor: A = πr² · φ/360° · Bogen: b = 2πr · φ/360°','Kreisring: A = π(R² − r²)'],
- gen(){const v=ri(1,8),P=Math.PI,R=(q,a,s,u)=>({q:q+' (2 Dezimalen)',k:'num',a,ans:`${ap(a)} ${u}`,sol:s,tip:'Welche Formel passt zur Figur? Schau im Merkblatt oder im Fundamentum.'});
-  if(v===1){const r=ri(2,15);return R(`Ein Kreis hat den Radius r = ${r} cm. Berechne die Fläche.`,P*r*r,[`A = π · r² = π · ${r*r} ${ap(P*r*r)} cm²`],'cm²')}
-  if(v===2){const d=ri(2,30);return R(`Ein Kreis hat den Durchmesser d = ${d} cm. Berechne den Umfang.`,P*d,[`U = π · d = π · ${d} ${ap(P*d)} cm`],'cm')}
-  if(v===3){const a=ri(6,15),c=ri(2,a-1),h=ri(2,10),A=(a+c)/2*h;return{q:`Trapez mit a = ${a} cm, c = ${c} cm, h = ${h} cm. Berechne die Fläche.`,k:'num',a:A,ex:1,ans:`${F(A)} cm²`,sol:[`A = (a + c)/2 · h = (${a} + ${c})/2 · ${h} = ${F(A)} cm²`],tip:'Mittelwert der parallelen Seiten mal Höhe.'}}
-  if(v===4){const g=ri(3,20),h=ri(2,15),A=g*h/2;return{q:`Dreieck mit Grundseite g = ${g} cm und Höhe h = ${h} cm. Berechne die Fläche.`,k:'num',a:A,ex:1,ans:`${F(A)} cm²`,sol:[`A = g · h / 2 = ${g} · ${h} / 2 = ${F(A)} cm²`],tip:'Ein Dreieck ist ein halbes Rechteck.'}}
-  if(v===5){const Ra=ri(5,12),r=ri(2,Ra-1),A=P*(Ra*Ra-r*r);return R(`Kreisring mit R = ${Ra} cm und r = ${r} cm. Berechne die Fläche.`,A,[`A = π(R² − r²) = π(${Ra*Ra} − ${r*r}) = ${Ra*Ra-r*r}π ${ap(A)} cm²`],'cm²')}
-  const r=ri(3,12),f=pick([30,45,60,72,90,120,135,150,200,270]);
-  if(v===6){const A=P*r*r*f/360;return R(`Kreissektor mit r = ${r} cm und Winkel φ = ${f}°. Berechne die Fläche.`,A,[`A = π · r² · φ/360° = π · ${r*r} · ${f}/360 ${ap(A)} cm²`],'cm²')}
-  if(v===7){const b=2*P*r*f/360;return R(`Kreissektor mit r = ${r} cm und φ = ${f}°. Berechne die Bogenlänge.`,b,[`b = 2πr · φ/360° = 2π · ${r} · ${f}/360 ${ap(b)} cm`],'cm')}
-  const A=r2(P*r*r);return R(`Ein Kreis hat die Fläche ${F(A)} cm². Berechne den Radius.`,Math.sqrt(A/P),[`A = πr² → r = √(A / π)`,`r = √(${F(A)} / π) ${ap(Math.sqrt(A/P))} cm`],'cm')}},
-
-{id:'koerper',area:'Geometrie',title:'Körper: Volumen & Oberfläche',yt:'Volumen Oberfläche Zylinder Kegel Kugel Pyramide',
- intro:['Prisma, Zylinder: V = G · h · Zylinder: O = 2πr² + 2πrh','Pyramide, Kegel: V = G · h / 3 · Kegel-Mantel: M = πrs mit s = √(r² + h²)','Kugel: V = 4/3 · πr³ · O = 4πr²','Quader: O = 2(ab + ac + bc)'],
- gen(){const v=ri(1,8),P=Math.PI,r=ri(2,10),h=ri(3,15),R=(q,a,s,u)=>({q:q+' (2 Dezimalen)',k:'num',a,ans:`${ap(a)} ${u}`,sol:s,tip:'Grundfläche mal Höhe – bei Spitzkörpern noch durch 3.'});
-  if(v===1)return R(`Zylinder mit r = ${r} cm und h = ${h} cm. Berechne das Volumen.`,P*r*r*h,[`V = π r² h = π · ${r*r} · ${h} ${ap(P*r*r*h)} cm³`],'cm³');
-  if(v===2){const O=2*P*r*r+2*P*r*h;return R(`Zylinder mit r = ${r} cm und h = ${h} cm. Berechne die Oberfläche.`,O,[`O = 2πr² + 2πrh = 2π · ${r*r} + 2π · ${r} · ${h} ${ap(O)} cm²`],'cm²')}
-  if(v===3)return R(`Kegel mit r = ${r} cm und h = ${h} cm. Berechne das Volumen.`,P*r*r*h/3,[`V = π r² h / 3 = π · ${r*r} · ${h} / 3 ${ap(P*r*r*h/3)} cm³`],'cm³');
-  if(v===4)return R(`Kugel mit r = ${r} cm. Berechne das Volumen.`,4/3*P*r**3,[`V = 4/3 · π r³ = 4/3 · π · ${r**3} ${ap(4/3*P*r**3)} cm³`],'cm³');
-  if(v===5)return R(`Kugel mit r = ${r} cm. Berechne die Oberfläche.`,4*P*r*r,[`O = 4πr² = 4π · ${r*r} ${ap(4*P*r*r)} cm²`],'cm²');
-  if(v===6){const a=ri(2,12),V=a*a*h/3;return{q:`Quadratische Pyramide mit Grundkante a = ${a} cm und Höhe h = ${h} cm. Berechne das Volumen.`,k:'num',a:V,ex:0,ans:`${ap(V)} cm³`,sol:[`V = a² · h / 3 = ${a*a} · ${h} / 3 ${ap(V)} cm³`],tip:'Grundfläche ist ein Quadrat; Spitzkörper → durch 3.'}}
-  if(v===7){const a=ri(2,12),b=ri(2,12),c=ri(2,12),O=2*(a*b+a*c+b*c);return{q:`Quader mit a = ${a} cm, b = ${b} cm, c = ${c} cm. Berechne die Oberfläche.`,k:'num',a:O,ex:1,ans:`${O} cm²`,sol:[`O = 2(ab + ac + bc) = 2(${a*b} + ${a*c} + ${b*c}) = ${O} cm²`],tip:'Sechs Flächen, je zwei gleich gross.'}}
-  const s=Math.hypot(r,h),M=P*r*s;return R(`Kegel mit r = ${r} cm und h = ${h} cm. Berechne die Mantelfläche.`,M,[`s = √(r² + h²) = √${r*r+h*h} ${ap(s)} cm`,`M = π r s = π · ${r} · ${F(r2(s))} ${ap(M)} cm²`],'cm²')}}
+  return{q:`Ein Betrag wächst in ${n} Jahren von ${B} Fr. auf ${Bn} Fr. Um wie viel Prozent pro Jahr? (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} %`,sol:[`qⁿ = ${Bn} / ${B} → q = (${F(Bn/B)})^(1/${n}) ${ap(1+a/100)}`,`p = (q − 1) · 100 ${ap(a)} %`],tip:'Bestimme zuerst q mit der n-ten Wurzel.'}}}
 ];
 const AREAS=[...new Set(T.map(t=>t.area))];
 const TB=Object.fromEntries(T.map(t=>[t.id,t]));

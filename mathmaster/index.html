@@ -62,14 +62,26 @@ h1,.brand,.mq,.timer,.stats b,.bignum{font-family:'Space Grotesk',Inter,sans-ser
 .vt{border-collapse:collapse;font:500 14px Inter,sans-serif;margin:0 auto}.vt th,.vt td{border:1px solid var(--line2);padding:6px 9px;text-align:right}.vt th{background:var(--soft);font-weight:600}
 .grp small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .tlinks{display:flex;justify-content:center;gap:28px}
-#tr{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:440px;margin:0 auto;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(42,28,27,.12);padding:6px 14px calc(12px + env(safe-area-inset-bottom))}
-#tr[hidden]{display:none}body.trop #view{padding-bottom:440px}
-.trh{display:flex;align-items:center;gap:10px}.trh b{flex:1}.trh .icon{margin-right:-10px}
-.trd{background:var(--soft);border-radius:12px;padding:8px 12px;text-align:right;margin-bottom:8px;min-height:64px}
-.trd small{display:block;min-height:18px;font-size:13px;color:var(--mute);overflow-wrap:anywhere}.trd div{font:600 26px 'Space Grotesk',sans-serif;overflow-wrap:anywhere}
-.trk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.trk button{height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:16px;font-weight:500;padding:0}
-.trk button.op{background:var(--soft)}.trk button.eq{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}.trk button:active{transform:scale(.94)}
+#tr{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:440px;margin:0 auto;max-height:88vh;overflow-y:auto;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(42,28,27,.12);padding:4px 12px calc(10px + env(safe-area-inset-bottom))}
+#tr[hidden],#tr [hidden]{display:none}body.trop #view{padding-bottom:600px}
+.trh{display:flex;align-items:center;gap:10px}.trh b{flex:1;font-size:15px}.trh .icon{margin-right:-10px;width:40px;height:40px}
+.trd{background:var(--soft);border-radius:12px;padding:6px 12px 8px;margin-bottom:4px}
+#trind{display:block;height:15px;font-size:11px;font-weight:600;color:var(--gd);letter-spacing:.5px}
+#trx{font-size:16px;white-space:nowrap;overflow-x:auto;min-height:24px;scrollbar-width:none}#trx::-webkit-scrollbar{display:none}
+#trv{font:600 26px/1.25 'Space Grotesk',sans-serif;text-align:right;min-height:34px;overflow-wrap:anywhere}#trv small{font-size:15px;color:var(--mute)}#trv .fr{font-size:.75em}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--g);vertical-align:-3px;margin:0 1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.trk6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 5px}.trk5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 6px;margin-top:4px}
+.tk{display:flex;flex-direction:column}.sl{height:14px;font-size:9.5px;line-height:14px;font-weight:700;color:#B7791F;text-align:center;white-space:nowrap;overflow:hidden;border-radius:4px;transition:background .15s}
+#tr.sh .sl:not(:empty){background:#FDF0D5;color:#8A5A00}
+.tk button{height:33px;border:1px solid var(--line2);border-radius:9px;background:var(--soft);font-size:13.5px;font-weight:600;padding:0;line-height:1;color:var(--ink)}
+.tk button sup,.tk button sub{font-size:.65em}.tk button i{font-family:Georgia,serif}
+.trk5 .tk button{height:38px;font-size:17px;background:#fff}.trk5 .tk button.op{background:var(--soft)}
+.tk button.sh{background:#B7791F;border-color:#B7791F;color:#fff;font-size:11px}#tr.sh .tk button.sh{box-shadow:0 0 0 3px #FDF0D5;background:#8A5A00}
+.tk button.warn{background:var(--g);border-color:var(--g);color:#fff;font-size:14px}.tk button.eq{background:var(--gd);border-color:var(--gd);color:#fff;font-size:20px}
+.tk button:active{transform:scale(.93)}
+#trpop{display:flex;flex-direction:column;gap:6px;padding:4px 0}#trpop b{font-size:14px}
+#trpop button:not(.link){min-height:42px;border:1px solid var(--line2);border-radius:10px;background:#fff;text-align:left;padding:0 12px;font-size:15px}
 .hint{font-size:13px;color:var(--mute);text-align:center}
 .fb{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:16px}
 .fb b{display:block}.fb p{margin-top:4px;font-size:15px}
@@ -113,9 +125,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:2
 </style>
 </head>
 <body>
-<div id="tr" hidden role="dialog" aria-label="Taschenrechner"><div class="trh"><b>Taschenrechner</b><span class="muted">Winkel in Grad</span><button class="icon" data-a="trclose" aria-label="Taschenrechner schliessen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="trd" aria-live="polite"><small id="trx"></small><div id="trv">0</div></div>
-<div class="trk" id="trk"></div><button class="link" data-a="truse" style="width:100%">Ergebnis ins Antwortfeld übernehmen</button></div>
+<div id="tr" hidden role="dialog" aria-label="Taschenrechner"><div class="trh"><b>Taschenrechner</b><span class="muted" style="font-size:12px">fx-991DE X · Grad</span><button class="icon" data-a="trclose" aria-label="Taschenrechner schliessen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="trd" aria-live="polite"><span id="trind"></span><div id="trx"></div><div id="trv"></div></div>
+<div id="trk"></div><div id="trpop" hidden></div><button class="link" data-a="truse" style="width:100%;min-height:38px">Ergebnis ins Antwortfeld übernehmen</button></div>
 <div id="app"><main id="view"><p class="muted" style="padding-top:24px">MathMaster lädt …</p></main><nav id="nav" aria-label="Navigation"></nav></div>
 <script>
 {
@@ -411,29 +423,32 @@ const TB=Object.fromEntries(T.map(t=>[t.id,t]));
 /* ---------- Eingabe lesen (eigener Parser: 2x, x², √, π, sin in Grad) ---------- */
 function tok(s){
   s=s.replace(/²/g,'^2').replace(/³/g,'^3').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/∛/g,'cbrt').replace(/[·×]/g,'*').replace(/[:÷]/g,'/').replace(/[−–]/g,'-').replace(/\*\*/g,'^').replace(/(\d),(\d)/g,'$1.$2').toLowerCase();
-  const o=[];let i=0;const FN=['sqrt','wurzel','cbrt','sin','cos','tan','lg','ln','log','pi'];
+  const o=[];let i=0;const FN=['sqrt','wurzel','cbrt','asin','acos','atan','abs','sin','cos','tan','lg','ln','logb','log','root','pi','eu'];
   while(i<s.length){const c=s[i];
     if(/\s/.test(c)){i++;continue}
     if(/[\d.]/.test(c)){let j=i;while(j<s.length&&/[\d.]/.test(s[j]))j++;const v=Number(s.slice(i,j));if(isNaN(v))throw 0;o.push({t:'n',v});i=j;continue}
     if(/[a-z]/.test(c)){let j=i;while(j<s.length&&/[a-z]/.test(s[j]))j++;let w=s.slice(i,j);i=j;
       while(w){const f=FN.find(k=>w.startsWith(k));
-        if(f){o.push(f==='pi'?{t:'n',v:Math.PI}:{t:'f',v:f==='wurzel'?'sqrt':f});w=w.slice(f.length)}
+        if(f){o.push(f==='pi'?{t:'n',v:Math.PI}:f==='eu'?{t:'n',v:Math.E}:{t:'f',v:f==='wurzel'?'sqrt':f});w=w.slice(f.length)}
         else if('xyabnt'.includes(w[0])){o.push({t:'v',v:w[0]});w=w.slice(1)}else throw 0}
       continue}
-    if('+-*/^()'.includes(c)){o.push({t:c});i++;continue}
+    if('+-*/^()#!%§¤'.includes(c)){o.push({t:c});i++;continue}
     throw 0}
   return o}
 function parse(src){const t=tok(src);let p=0;const pk=()=>t[p],nx=()=>t[p++];
   const isP=k=>k&&(k.t==='n'||k.t==='v'||k.t==='f'||k.t==='(');
-  const FS={sqrt:Math.sqrt,cbrt:Math.cbrt,sin:sd,cos:cd,tan:td,lg:Math.log10,log:Math.log10,ln:Math.log};
+  const FS={sqrt:Math.sqrt,cbrt:Math.cbrt,sin:sd,cos:cd,tan:td,lg:Math.log10,log:Math.log10,ln:Math.log,asin:x=>dg(Math.asin(x)),acos:x=>dg(Math.acos(x)),atan:x=>dg(Math.atan(x)),abs:Math.abs};
+  const fac=n=>{if(n<0||n>170||!Number.isInteger(Math.round(n*1e9)/1e9))return NaN;n=Math.round(n);let r=1;for(let i=2;i<=n;i++)r*=i;return r};
   function E(){let l=Tm();while(pk()&&(pk().t==='+'||pk().t==='-')){const o=nx().t,a=l,b=Tm();l=o==='+'?e=>a(e)+b(e):e=>a(e)-b(e)}return l}
-  function Tm(){let l=U();for(;;){const k=pk();if(k&&(k.t==='*'||k.t==='/')){nx();const a=l,b=U();l=k.t==='*'?e=>a(e)*b(e):e=>a(e)/b(e)}else if(isP(k)){const a=l,b=Pw();l=e=>a(e)*b(e)}else break}return l}
+  function Cm(){let l=U();while(pk()&&(pk().t==='§'||pk().t==='¤')){const o=nx().t,a=l,b=U();l=o==='§'?e=>fac(a(e))/(fac(b(e))*fac(a(e)-b(e))):e=>fac(a(e))/fac(a(e)-b(e))}return l}
+  function Tm(){let l=Cm();for(;;){const k=pk();if(k&&(k.t==='*'||k.t==='/')){nx();const a=l,b=Cm();l=k.t==='*'?e=>a(e)*b(e):e=>a(e)/b(e)}else if(isP(k)){const a=l,b=Pw();l=e=>a(e)*b(e)}else break}return l}
   function U(){const k=pk();if(k&&k.t==='-'){nx();const a=U();return e=>-a(e)}if(k&&k.t==='+'){nx();return U()}return Pw()}
-  function Pw(){const b=Pr();if(pk()&&pk().t==='^'){nx();const x=U();return e=>Math.pow(b(e),x(e))}return b}
+  function Pw(){let b=Pr();while(pk()&&(pk().t==='!'||pk().t==='%')){const o=nx().t,a=b;b=o==='!'?e=>fac(a(e)):e=>a(e)/100}if(pk()&&pk().t==='^'){nx();const x=U();return e=>Math.pow(b(e),x(e))}return b}
   function Pr(){const k=nx();if(!k)throw 0;
     if(k.t==='n')return()=>k.v;
     if(k.t==='v')return e=>e[k.v];
     if(k.t==='('){const a=E();if(!pk()||pk().t!==')')throw 0;nx();return a}
+    if(k.t==='f'&&(k.v==='logb'||k.v==='root')){if(!pk()||pk().t!=='(')throw 0;nx();const a=E();if(!pk()||pk().t!=='#')throw 0;nx();const b=E();if(!pk()||pk().t!==')')throw 0;nx();return k.v==='logb'?e=>Math.log(b(e))/Math.log(a(e)):e=>{const n=a(e),x=b(e);return x<0&&Math.round(n)%2?-Math.pow(-x,1/n):Math.pow(x,1/n)}}
     if(k.t==='f'){const a=pk()&&pk().t==='('?Pr():Pw(),f=FS[k.v];return e=>f(a(e))}
     throw 0}
   const f=E();if(p<t.length)throw 0;return f}
@@ -473,7 +488,7 @@ S.days=S.days||{};S.tp=S.tp||{};S.board=S.board||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const GOAL=10;
-const APP_VERSION='1.6';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
+const APP_VERSION='1.7';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 function record(id,ok){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;const p=S.tp[id]=S.tp[id]||{n:0,ok:0};p.n++;if(ok)p.ok++;save()}
 const okOf=id=>(S.tp[id]||{}).ok||0;
 
@@ -589,24 +604,135 @@ function vProgress(){const now=new Date(),td=S.days[dk(now)]||0,c=Math.min(td/GO
   ${resetAsk?`<div class="note">Alles löschen (Fortschritt und Bestenliste)? <button class="link" data-a="resetyes">Ja, löschen</button> · <button class="link" data-a="resetno">Abbrechen</button></div>`:`<button class="link tc" data-a="reset">Fortschritt zurücksetzen</button>`}
   <p class="hint">Version ${APP_VERSION}</p>`}
 
-/* ---------- Taschenrechner ---------- */
-const TRK=['sin','cos','tan','log','ln','(',')','x²','^','√','7','8','9','÷','⌫','4','5','6','×','C','1','2','3','−','π','0','.','Ans','+','='];
-const TRM={'×':'*','÷':'/','−':'-','x²':'^2','√':'sqrt(','sin':'sin(','cos':'cos(','tan':'tan(','log':'lg(','ln':'ln(','π':'pi'};
-let trE='',trAns=0,trDone=false,trLast=null;
-document.getElementById('trk').innerHTML=TRK.map(k=>`<button type="button" data-a="trk" data-v="${k}" class="${k==='='?'eq':/^[\d.]$/.test(k)?'':'op'}">${k}</button>`).join('');
-const trPretty=e=>e.replace(/sqrt\(/g,'√(').replace(/lg\(/g,'log(').replace(/pi/g,'π').replace(/\^2(?!\d)/g,'²').replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−')||'0';
-const trFmt=r=>{const v=Math.round(r*1e10)/1e10;return String(Object.is(v,-0)?0:v).replace('-','−')};
-function trShow(res){document.getElementById('trx').textContent=res!=null?trPretty(trE)+' =':'';document.getElementById('trv').textContent=res!=null?res:trPretty(trE)}
-function trPress(v){
-  if(v==='C'){trE='';trDone=false;return trShow()}
-  if(v==='⌫'){if(trDone){trDone=false;return trShow()}trE=trE.replace(/(sqrt\(|sin\(|cos\(|tan\(|lg\(|ln\(|Ans|pi|\^2|.)$/,'');return trShow()}
-  if(v==='='){if(!trE)return;let e=trE.replace(/Ans/g,'('+trAns+')');const o=(e.match(/\(/g)||[]).length-(e.match(/\)/g)||[]).length;if(o>0)e+=')'.repeat(o);
-    const r=num(e);if(r==null){document.getElementById('trv').textContent='Fehler';return}trAns=r;trLast=r;trDone=true;return trShow(trFmt(r))}
-  const t=TRM[v]??v,isOp=/^[*/+\-^]/.test(t)||t==='^2';
-  if(trDone){trE=isOp?'Ans':'';trDone=false}
-  trE+=t;trShow()}
-function trOpen(){const el=document.getElementById('tr');el.hidden=!el.hidden;document.body.classList.toggle('trop',!el.hidden);if(!el.hidden)trShow(trDone?trFmt(trAns):null)}
-function trClose(){document.getElementById('tr').hidden=true;document.body.classList.remove('trop')}
+/* ---------- Taschenrechner (Aufbau wie Casio fx-991DE X, SHIFT = gelbe Funktionen) ---------- */
+const K6=[['shift','SHIFT',''],['calc','CALC','SOLVE'],['int','∫▫','d/dx'],['x','<i>x</i>','Σ'],['left','◀',''],['right','▶',''],
+ ['frac','▫/▫','÷R'],['sqrt','√▫','∛▫'],['sq','<i>x</i>²','<i>x</i>³'],['pow','<i>x</i><sup>▫</sup>','ⁿ√▫'],['logab','log<sub>▫</sub>▫','10<sup>▫</sup>'],['ln','ln','e<sup>▫</sup>'],
+ ['neg','(−)','log'],['dms','°′″','FACT'],['inv','<i>x</i>⁻¹','<i>x</i>!'],['sin','sin','sin⁻¹'],['cos','cos','cos⁻¹'],['tan','tan','tan⁻¹'],
+ ['sto','STO','RECALL'],['eng','ENG',''],['lp','(','Abs'],['rp',')',';'],['sd','S⇔D','a b/c'],['mp','M+','M−']];
+const K5=[['7','7','CONST'],['8','8','CONV'],['9','9','RESET'],['del','DEL','INS'],['ac','AC','OFF'],['4','4',''],['5','5',''],['6','6',''],['mul','×','nPr'],['div','÷','nCr'],
+ ['1','1',''],['2','2',''],['3','3',''],['add','+','Pol'],['sub','−','Rec'],['0','0','Rnd'],['dot',',','Ran#'],['E','×10<sup><i>x</i></sup>','π'],['ans','Ans','%'],['eq','=','≈']];
+const TK={x:['x','x'],frac:['/','/'],'÷R':['R','÷R'],sqrt:['sqrt(','√('],cbrt:['cbrt(','∛('],sq:['^2','²'],cube:['^3','³'],pow:['^(','^('],root:['root(','ⁿ√('],
+ logab:['logab(','logₐ('],pow10:['pow10(','10^('],ln:['ln(','ln('],exp:['exp(','e^('],neg:['-','−'],lg:['lg(','log('],inv:['^(-1)','⁻¹'],fact:['!','!'],
+ sin:['sin(','sin('],cos:['cos(','cos('],tan:['tan(','tan('],asin:['asin(','sin⁻¹('],acos:['acos(','cos⁻¹('],atan:['atan(','tan⁻¹('],
+ lp:['(','('],rp:[')',')'],sc:[';',';'],abs:['abs(','Abs('],int:['int(','∫('],der:['der(','d/dx('],sum:['sum(','Σ('],
+ mul:['*','×'],div:['/','÷'],add:['+','+'],sub:['-','−'],npr:['P','P'],ncr:['C','C'],pol:['Pol(','Pol('],rec:['Rec(','Rec('],rnd:['rnd(','Rnd('],
+ dot:['.',','],E:['E','×10^'],pi:['pi','π'],ans:['Ans','Ans'],pct:['%','%'],M:['M','M']};
+for(const d of '0123456789')TK[d]=[d,d];
+const PI={x:'x',frac:'frac',sqrt:'sqrt',sq:'sq',pow:'pow',logab:'logab',ln:'ln',neg:'neg',inv:'inv',sin:'sin',cos:'cos',tan:'tan',lp:'lp',rp:'rp',mul:'mul',div:'div',add:'add',sub:'sub',dot:'dot',E:'E',ans:'ans',int:'int'};
+const SI={int:'der',x:'sum',frac:'÷R',sqrt:'cbrt',sq:'cube',pow:'root',logab:'pow10',ln:'exp',neg:'lg',inv:'fact',sin:'asin',cos:'acos',tan:'atan',lp:'abs',rp:'sc',mul:'npr',div:'ncr',add:'pol',sub:'rec','0':'rnd',E:'pi',ans:'pct',sto:'M'};
+const CONSTS=[['e (Eulersche Zahl)','e','2.718281828459045'],['g (Erdbeschleunigung, m/s²)','g','9.80665'],['c (Lichtgeschwindigkeit, m/s)','c','299792458'],['Nₐ (Avogadro, 1/mol)','Nₐ','6.02214076E23']];
+const CONVS=[['in ▸ cm','*2.54'],['cm ▸ in','/2.54'],['ft ▸ m','*0.3048'],['m ▸ ft','/0.3048'],['mi ▸ km','*1.609344'],['km ▸ mi','/1.609344'],['lb ▸ kg','*0.45359237'],['kg ▸ lb','/0.45359237'],['km/h ▸ m/s','/3.6'],['m/s ▸ km/h','*3.6']];
+const C={t:[],cur:0,shift:false,done:false,last:null,html:null,fmt:'auto',ans:0,M:0,x:0,ow:false,mode:null,cbuf:[],pop:null,err:null};
+let trLast=null;
+const keyHtml=(k,cls)=>`<div class="tk"><span class="sl">${k[2]}</span><button type="button" data-a="trk" data-v="${k[0]}" class="${cls}" aria-label="${k[1].replace(/<[^>]+>/g,'')}">${k[1]}</button></div>`;
+document.getElementById('trk').innerHTML=`<div class="trk6">${K6.map(k=>keyHtml(k,k[0]==='shift'?'sh':'fn')).join('')}</div><div class="trk5">${K5.map(k=>keyHtml(k,k[0]==='del'||k[0]==='ac'?'warn':k[0]==='eq'?'eq':/^\d$|dot|E|ans/.test(k[0])?'num':'op')).join('')}</div>`;
+
+/* Rechner-Parser: eigene Grammatik mit ; als Trennzeichen, Postfix ! und %, nPr/nCr, ∫ d/dx Σ über x */
+const CN=['pow10(','logab(','sqrt(','cbrt(','root(','asin(','acos(','atan(','sin(','cos(','tan(','exp(','abs(','int(','der(','sum(','rnd(','Pol(','Rec(','ln(','lg(','Ans','pi','x','M'];
+function ctok(s){const o=[];let i=0;while(i<s.length){const r=s.slice(i),m=r.match(/^(\d+\.?\d*|\.\d+)(E-?\d+)?/);
+  if(m){o.push({t:'n',v:Number(m[0])});i+=m[0].length;continue}
+  const n=CN.find(k=>r.startsWith(k));if(n){o.push(n.endsWith('(')?{t:'f',v:n.slice(0,-1)}:{t:'v',v:n});i+=n.length;continue}
+  if('+-*/^();!%PCR'.includes(r[0])){o.push({t:r[0]});i++;continue}throw 0}return o}
+const fac=n=>{if(n<0||n>170||!Number.isInteger(Math.round(n*1e9)/1e9))return NaN;n=Math.round(n);let r=1;for(let i=2;i<=n;i++)r*=i;return r};
+function cparse(src){const t=ctok(src);let p=0;const pk=()=>t[p],nx=()=>t[p++],isP=k=>k&&(k.t==='n'||k.t==='v'||k.t==='f'||k.t==='(');
+  const F1={sqrt:Math.sqrt,cbrt:Math.cbrt,ln:Math.log,lg:Math.log10,exp:Math.exp,pow10:x=>10**x,abs:Math.abs,sin:sd,cos:cd,tan:td,asin:x=>dg(Math.asin(x)),acos:x=>dg(Math.acos(x)),atan:x=>dg(Math.atan(x)),rnd:x=>Number(x.toPrecision(10))};
+  function E(){let l=Tm();while(pk()&&(pk().t==='+'||pk().t==='-')){const o=nx().t,a=l,b=Tm();l=o==='+'?e=>a(e)+b(e):e=>a(e)-b(e)}return l}
+  function Tm(){let l=U();for(;;){const k=pk();if(k&&(k.t==='*'||k.t==='/')){nx();const a=l,b=U();l=k.t==='*'?e=>a(e)*b(e):e=>a(e)/b(e)}else if(isP(k)){const a=l,b=Pw();l=e=>a(e)*b(e)}else break}return l}
+  function U(){if(pk()&&pk().t==='-'){nx();const a=U();return e=>-a(e)}return Pw()}
+  function Pw(){const b=Po();if(pk()&&pk().t==='^'){nx();const x=U();return e=>{const B=b(e),X=x(e);if(B<0&&!Number.isInteger(X)){const q=1/X;if(Number.isInteger(Math.round(q*1e9)/1e9)&&Math.round(q)%2)return-Math.pow(-B,X)}return Math.pow(B,X)}}return b}
+  function Po(){let v=Pr();for(;;){const k=pk();if(!k)break;if(k.t==='!'){nx();const a=v;v=e=>fac(a(e))}else if(k.t==='%'){nx();const a=v;v=e=>a(e)/100}
+    else if(k.t==='P'||k.t==='C'){nx();const a=v,b=Pr(),c=k.t==='C';v=e=>{const n=a(e),r=b(e),q=fac(n)/fac(n-r);return c?q/fac(r):q}}else break}return v}
+  function Pr(){const k=nx();if(!k)throw 0;
+    if(k.t==='n')return()=>k.v;
+    if(k.t==='v')return k.v==='pi'?()=>Math.PI:e=>e[k.v];
+    if(k.t==='('){const a=E();if(!pk()||pk().t!==')')throw 0;nx();return a}
+    if(k.t==='f'){const A=[E()];while(pk()&&pk().t===';'){nx();A.push(E())}if(!pk()||pk().t!==')')throw 0;nx();const f=k.v;
+      if(F1[f]){if(A.length!==1)throw 0;const a=A[0],g=F1[f];return e=>g(a(e))}
+      if(f==='root'){if(A.length!==2)throw 0;const[n,x]=A;return e=>{const N=n(e),X=x(e);return X<0&&Math.round(N)%2?-Math.pow(-X,1/N):Math.pow(X,1/N)}}
+      if(f==='logab'){if(A.length!==2)throw 0;const[a,b]=A;return e=>Math.log(b(e))/Math.log(a(e))}
+      if(f==='int'){if(A.length!==3)throw 0;const[g,a,b]=A;return e=>{const L=a(e),R=b(e),n=400,h=(R-L)/n;let s=g({...e,x:L})+g({...e,x:R});for(let i=1;i<n;i++)s+=(i%2?4:2)*g({...e,x:L+i*h});return s*h/3}}
+      if(f==='der'){if(A.length!==2)throw 0;const[g,a]=A;return e=>{const X=a(e),h=1e-5*Math.max(1,Math.abs(X));return(g({...e,x:X+h})-g({...e,x:X-h}))/(2*h)}}
+      if(f==='sum'){if(A.length!==3)throw 0;const[g,a,b]=A;return e=>{let s=0;const L=Math.round(a(e)),R=Math.round(b(e));if(R-L>1e5)return NaN;for(let i=L;i<=R;i++)s+=g({...e,x:i});return s}}
+      throw 0}
+    throw 0}
+  const f=E();if(p<t.length)throw 0;return f}
+
+/* Anzeige */
+const cnum=r=>{if(!isFinite(r))return null;const a=Math.abs(r);let s;
+  if(a!==0&&(a>=1e10||a<1e-9)){const[m,ex]=r.toExponential(9).split('e');s=`${String(Number(m))}×10<sup>${Number(ex)}</sup>`}else s=String(Number(r.toPrecision(10)));
+  return s.replace(/\./g,',').replace(/-/g,'−')};
+function toFrac(r){let h1=1,h0=0,k1=0,k0=1,b=r;for(let i=0;i<25;i++){const a=Math.floor(b),h2=a*h1+h0,k2=a*k1+k0;if(k2>10000)break;h0=h1;h1=h2;k0=k1;k1=k2;
+  if(Math.abs(r-h1/k1)<1e-10*Math.max(1,Math.abs(r)))return[h1,k1];if(b===a)break;b=1/(b-a)}return null}
+const fracHtml=(n,d)=>(n<0?'−':'')+fr(Math.abs(n),d);
+function resultHtml(){const r=C.last;if(C.err)return C.err;if(C.html)return C.html;if(r==null)return'';
+  const f=toFrac(r);C.isFrac=false;
+  if((C.fmt==='auto'&&f&&f[1]>1&&f[1]<=1000)||(C.fmt==='frac'&&f&&f[1]>1)){C.isFrac=true;return fracHtml(f[0],f[1])}
+  if(C.fmt==='mixed'&&f&&f[1]>1){const w=Math.trunc(f[0]/f[1]),rem=Math.abs(f[0]-w*f[1]);C.isFrac=true;return w?`${r<0?'−':''}${Math.abs(w)} ${fr(rem,f[1])}`:fracHtml(f[0],f[1])}
+  if(C.fmt==='dms'){const a=Math.abs(r),d=Math.floor(a),mm=Math.floor((a-d)*60+1e-9),ss=((a-d)*60-mm)*60;return `${r<0?'−':''}${d}°${mm}′${cnum(Math.round(ss*100)/100)}″`}
+  if(C.fmt==='eng'&&r!==0){const e=Math.floor(Math.log10(Math.abs(r))/3)*3;return `${cnum(r/10**e)}×10<sup>${e}</sup>`}
+  if(C.fmt==='fact'){const n=Math.round(r);if(Math.abs(r-n)<1e-9&&n>=2&&n<1e10){let m=n,p=2;const o=[];while(p*p<=m){let c=0;while(m%p===0){m/=p;c++}if(c)o.push(c>1?`${p}<sup>${c}</sup>`:p);p+=p===2?1:2}if(m>1)o.push(m);return o.join(' × ')}}
+  return cnum(r)??'Math ERROR'}
+function trRender(){const el=document.getElementById('tr');el.classList.toggle('sh',C.shift);
+  const ex=C.t.map(t=>t.d),caret='<i class="caret"></i>';if(!C.done&&!C.mode)ex.splice(C.cur,0,caret);
+  document.getElementById('trind').textContent=[C.shift?'S':'',C.ow?'INS':'','D',C.M?'M':''].filter(Boolean).join('  ');
+  document.getElementById('trx').innerHTML=ex.join('')||(C.done?'':caret);
+  document.getElementById('trv').innerHTML=C.mode==='calc'?`x = ${C.cbuf.map(t=>t.d).join('')}<i class="caret"></i>`:C.mode==='solve'?'Löse … = 0':C.done?resultHtml():'';
+  const pop=document.getElementById('trpop'),keys=document.getElementById('trk');
+  if(C.pop){const L=C.pop==='const'?CONSTS.map(c=>c[0]):CONVS.map(c=>c[0]);pop.innerHTML=`<b>${C.pop==='const'?'Konstanten':'Umrechnen (Faktor wird eingefügt)'}</b>${L.map((l,i)=>`<button type="button" data-a="trpop" data-v="${i}">${l}</button>`).join('')}<button type="button" class="link" data-a="trpop" data-v="x">Abbrechen</button>`;pop.hidden=false;keys.hidden=true}
+  else{pop.hidden=true;keys.hidden=false}
+  const sx=document.getElementById('trx');sx.scrollLeft=sx.scrollWidth}
+const OPK=['sq','cube','inv','fact','pct','pow','mul','div','add','sub','npr','ncr','÷R','frac'];
+function tins(tok,key){if(C.done){const op=OPK.includes(key);C.t=op?[{v:'Ans',d:'Ans'}]:[];C.cur=C.t.length;C.done=false}
+  C.html=null;C.err=null;C.fmt='auto';const o={v:tok[0],d:tok[1]};if(C.ow&&C.cur<C.t.length)C.t[C.cur++]=o;else C.t.splice(C.cur++,0,o)}
+const env=()=>({x:C.x,M:C.M,Ans:C.ans});
+function closeP(s){const o=(s.match(/\(/g)||[]).length-(s.match(/\)/g)||[]).length;return o>0?s+')'.repeat(o):s}
+function splitTop(s){const a=[];let d=0,c='';for(const ch of s){if(ch==='(')d++;if(ch===')')d--;if(ch===';'&&!d){a.push(c);c=''}else c+=ch}a.push(c);return a}
+function setRes(r,html){C.done=true;C.mode=null;C.err=null;C.html=html||null;if(r!=null&&isFinite(r)){C.last=r;C.ans=r;trLast=r}else if(!html){C.err='Math ERROR';C.last=null}}
+function trEval(approx){if(!C.t.length)return;const src=closeP(C.t.map(t=>t.v).join(''));C.fmt=approx?'dec':'auto';
+  try{const m=src.match(/^(Pol|Rec)\((.*)\)$/);
+    if(m){const a=splitTop(m[2]);if(a.length!==2)throw 0;const u=cparse(a[0])(env()),v=cparse(a[1])(env());
+      if(m[1]==='Pol'){const r=Math.hypot(u,v),th=dg(Math.atan2(v,u));return setRes(r,`<small>r = </small>${cnum(r)}<br><small>θ = </small>${cnum(th)}`)}
+      const X=u*cd(v),Y=u*sd(v);return setRes(X,`<small>x = </small>${cnum(X)}<br><small>y = </small>${cnum(Y)}`)}
+    const ri2=C.t.findIndex(t=>t.v==='R');
+    if(ri2>=0){const a=cparse(closeP(C.t.slice(0,ri2).map(t=>t.v).join('')))(env()),b=cparse(closeP(C.t.slice(ri2+1).map(t=>t.v).join('')))(env());if(!b)throw 1;const q=Math.trunc(a/b),r=a-q*b;return setRes(q,`<small>Q = </small>${cnum(q)}<small>  R = </small>${cnum(r)}`)}
+    setRes(cparse(src)(env()))}catch(e){C.done=true;C.err=e===1?'Math ERROR':'Syntax ERROR';C.last=null}}
+function trSolve(){if(!C.t.length)return;let f;try{f=cparse(closeP(C.t.map(t=>t.v).join('')))}catch(e){C.done=true;C.err='Syntax ERROR';return}
+  const g=X=>f({...env(),x:X});let x=C.x||1;
+  for(let i=0;i<80;i++){const y=g(x);if(!isFinite(y))break;if(Math.abs(y)<1e-13)break;const h=1e-6*Math.max(1,Math.abs(x)),d=(g(x+h)-g(x-h))/(2*h);if(!d||!isFinite(d))break;x-=y/d}
+  if(!(Math.abs(g(x))<1e-7)){let ok=false;for(let X=-100;X<100&&!ok;X+=0.25){const a=g(X),b=g(X+0.25);if(isFinite(a)&&isFinite(b)&&a*b<=0){let L=X,R=X+0.25;for(let i=0;i<80;i++){const M=(L+R)/2;if(g(L)*g(M)<=0)R=M;else L=M}x=(L+R)/2;ok=true}}
+    if(!ok){C.done=true;C.err='Keine Lösung gefunden';return}}
+  C.x=x;setRes(x,`<small>x = </small>${cnum(x)}<br><small style="font-size:12px">L − R = ${cnum(Math.abs(g(x))<1e-12?0:g(x))}</small>`)}
+function trPress(id){const s=C.shift;if(id!=='shift')C.shift=false;
+  if(C.mode==='calc'){
+    if(/^\d$/.test(id)||id==='dot'||id==='neg'||id==='sub'||id==='frac'||id==='div'){const k=id==='sub'?'neg':id==='div'?'frac':id;C.cbuf.push({v:TK[k][0],d:TK[k][1]})}
+    else if(id==='del')C.cbuf.pop();else if(id==='ac'){C.mode=null}
+    else if(id==='eq'||id==='calc'){let X;try{X=cparse(C.cbuf.map(t=>t.v).join('')||String(C.x))({})}catch(e){X=NaN}if(isFinite(X)){C.x=X;C.mode=null;trEval(false)}}
+    return trRender()}
+  if(id==='shift'){C.shift=!s;return trRender()}
+  const tk=s?SI[id]:PI[id]??(/^\d$/.test(id)?id:null);
+  if(tk){tins(TK[tk],tk);return trRender()}
+  const needRes=()=>{if(!C.done)trEval(false);return C.done&&C.last!=null};
+  switch(id){
+    case 'calc':if(s)trSolve();else if(C.t.length){if(C.done){C.done=false}C.mode='calc';C.cbuf=[]}break;
+    case 'left':if(C.done){C.done=false;C.cur=C.t.length}else C.cur=Math.max(0,C.cur-1);break;
+    case 'right':if(C.done){C.done=false;C.cur=0}else C.cur=Math.min(C.t.length,C.cur+1);break;
+    case 'dms':if(needRes())C.fmt=s?'fact':C.fmt==='dms'?'auto':'dms';break;
+    case 'eng':if(needRes())C.fmt=C.fmt==='eng'?'auto':'eng';break;
+    case 'sd':if(needRes()){if(s)C.fmt=C.fmt==='mixed'?'frac':'mixed';else C.fmt=C.isFrac?'dec':'frac'}break;
+    case 'sto':if(needRes()){C.M=C.last}break;
+    case 'mp':if(needRes()){C.M+=s?-C.last:C.last}break;
+    case '7':if(s)C.pop='const';break;
+    case '8':if(s)C.pop='conv';break;
+    case '9':if(s){C.M=0;C.ans=0;C.x=0;C.t=[];C.cur=0;C.done=false;C.last=null;C.html=null;C.err=null}break;
+    case 'del':if(s){C.ow=!C.ow;break}if(C.done){C.done=false;C.cur=C.t.length;break}if(C.cur>0){C.t.splice(C.cur-1,1);C.cur--}break;
+    case 'ac':if(s){trClose();return}C.t=[];C.cur=0;C.done=false;C.mode=null;C.html=null;C.err=null;break;
+    case 'dot':if(s){const r=Math.round(Math.random()*1000)/1000;tins([String(r),String(r).replace('.',',')])}break;
+    case 'eq':trEval(s);break;
+  }
+  trRender()}
+function trPop(v){if(v!=='x'){const i=+v;if(C.pop==='const'){const c=CONSTS[i];tins([`(${c[2]})`,c[1]])}else{const c=CONVS[i];tins([c[1],` ${c[0].replace(' ▸ ','▸')} `],'mul')}}C.pop=null;trRender()}
+function trOpen(){const el=document.getElementById('tr');el.hidden=!el.hidden;document.body.classList.toggle('trop',!el.hidden);if(!el.hidden)trRender()}
+function trClose(){document.getElementById('tr').hidden=true;document.body.classList.remove('trop');C.shift=false}
 
 /* ---------- Ereignisse ---------- */
 function insertKey(v){const inp=document.getElementById('inp');if(!inp||inp.disabled)return;
@@ -624,6 +750,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='tr')trOpen();
   else if(a==='trclose')trClose();
   else if(a==='trk')trPress(v);
+  else if(a==='trpop')trPop(v);
   else if(a==='truse'){const inp=document.getElementById('inp');if(inp&&!inp.disabled&&trLast!=null){const st=String(Math.round(trLast*1e6)/1e6);const x=inp.selectionStart??inp.value.length,y=inp.selectionEnd??x;inp.setRangeText(st,x,y,'end')}trClose();if(inp)inp.focus()}
   else if(a==='tip'){b.outerHTML=`<div class="tipbox">${sess.task.tip||'Für diese Aufgabe gibt es keinen Tipp.'}</div>`}
   else if(a==='override'){const p=S.tp[sess.task.tid];if(p){p.ok++;save()}sess.correct++;sess.ok=true;sess.why='';vTask()}

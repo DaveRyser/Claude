@@ -57,6 +57,10 @@ h1,.brand,.mq,.timer,.stats b,.bignum{font-family:'Space Grotesk',Inter,sans-ser
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px}
 .keys button{height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-weight:500;font-size:17px;padding:0 4px}
 .keys button:active{background:var(--soft)}
+.lq{display:flex;flex-direction:column;gap:8px}.lq button{min-height:52px;padding:10px 14px;text-align:left;border:1.5px solid var(--line2);border-radius:14px;background:#fff;font-size:15px;line-height:1.35}
+.lq button.yes{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}.lq button.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.vt{border-collapse:collapse;font:500 14px Inter,sans-serif;margin:0 auto}.vt th,.vt td{border:1px solid var(--line2);padding:6px 9px;text-align:right}.vt th{background:var(--soft);font-weight:600}
+.grp small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .hint{font-size:13px;color:var(--mute);text-align:center}
 .fb{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:16px}
 .fb b{display:block}.fb p{margin-top:4px;font-size:15px}
@@ -137,17 +141,107 @@ const setAns=r=>r.length?r.map(x=>F(r2(x))).join('; '):'keine Lösung';
    gen() liefert: q (Auftrag), m (Rechnung), k (num|set|tup|expr|ineq), a (Lösung),
    ex (exakt), ans (Anzeige), sol (Lösungsweg), tip (nur auf Wunsch sichtbar) */
 const T=[
-{id:'bruch',area:'Zahlen & Terme',title:'Bruchrechnen',yt:'Bruchrechnen',quick:1,
- intro:['+ und −: zuerst auf einen gemeinsamen Nenner bringen, dann die Zähler verrechnen.','· : Zähler mal Zähler, Nenner mal Nenner.',': : mit dem Kehrwert des zweiten Bruchs multiplizieren.','Am Schluss kürzen (durch den ggT teilen).'],
- gen(){const op=pick(['+','-','*',':']);let a=ri(1,9),b=ri(2,9),c=ri(1,9),d=ri(2,9);if(b===d)d=d%9+2;let n,m,s;
+{id:'terme',area:'Semester 1',title:'Ausmultiplizieren & binomische Formeln',yt:'binomische Formeln ausmultiplizieren',quick:1,
+ intro:['k(a + b) = ka + kb','(a + b)(c + d) = ac + ad + bc + bd – jeder mit jedem','(a + b)² = a² + 2ab + b²   ·   (a − b)² = a² − 2ab + b²','(a + b)(a − b) = a² − b²'],
+ gen(){const v=pick([1,2,2,3,3]);
+  if(v===1){const k=big(-6,6),a=nz(-5,5),b=nz(-9,9),X=Math.random()<.4;const r=X?[[k*a,'x^2'],[k*b,'x']]:[[k*a,'x'],[k*b,'']];const kk=X?D(poly([[k,'x']])):F(k);
+   return{q:'Multipliziere aus.',m:`${kk}(${D(poly([[a,'x'],[b,'']]))})`,k:'expr',a:poly(r),par:'no',ans:D(poly(r)),sol:[`Jeden Summanden in der Klammer mit ${kk} multiplizieren`,`= ${D(poly(r))}`],tip:'Der Faktor vor der Klammer wird mit jedem Summanden multipliziert – Vorzeichen beachten.'}}
+  if(v===2){const a=pick([1,1,2,3]),b=nz(-7,7),c=pick([1,1,2]),d=nz(-7,7);const r=[[a*c,'x^2'],[a*d+b*c,'x'],[b*d,'']];
+   return{q:'Multipliziere aus und fasse zusammen.',m:`(${D(poly([[a,'x'],[b,'']]))})(${D(poly([[c,'x'],[d,'']]))})`,k:'expr',a:poly(r),par:'no',ans:D(poly(r)),sol:[`Jeder mit jedem: ${D(poly([[a*c,'x^2'],[a*d,'x'],[b*c,'x'],[b*d,'']]))}`,`Zusammenfassen: ${D(poly(r))}`],tip:'Jeder Summand der ersten Klammer mal jeder der zweiten.'}}
+  const a=pick([1,2,3]),b=nz(-8,8);
+  if(Math.random()<.6){const r=[[a*a,'x^2'],[2*a*b,'x'],[b*b,'']];return{q:'Multipliziere aus (binomische Formel).',m:`(${D(poly([[a,'x'],[b,'']]))})²`,k:'expr',a:poly(r),par:'no',ans:D(poly(r)),sol:[`${b>0?'1.':'2.'} binomische Formel: (p ${b>0?'+':'−'} q)² = p² ${b>0?'+':'−'} 2pq + q²`,`p = ${D(poly([[a,'x']]))}, q = ${Math.abs(b)}`,`= ${D(poly(r))}`],tip:'(p + q)² ist nicht p² + q² – das Mittelglied 2pq nicht vergessen.'}}
+  const B=Math.abs(b),r=[[a*a,'x^2'],[-B*B,'']];return{q:'Multipliziere aus (binomische Formel).',m:`(${D(poly([[a,'x'],[B,'']]))})(${D(poly([[a,'x'],[-B,'']]))})`,k:'expr',a:poly(r),par:'no',ans:D(poly(r)),sol:['3. binomische Formel: (p + q)(p − q) = p² − q²',`= ${D(poly(r))}`],tip:'Gleiche Glieder, einmal plus, einmal minus.'}}},
+
+{id:'faktor',area:'Semester 1',title:'Faktorisieren',yt:'Faktorisieren ausklammern binomische Formeln rückwärts',
+ intro:['Ausklammern: 6x² + 9x = 3x(2x + 3)','Binomisch rückwärts: x² + 10x + 25 = (x + 5)²   ·   4x² − 9 = (2x + 3)(2x − 3)','x² + px + q = (x + u)(x + v), wenn u + v = p und u · v = q','Das Ergebnis muss ein Produkt sein (mit Klammern).'],
+ gen(){const v=ri(1,4);
+  if(v===1){const g=ri(2,6),m=ri(1,5);let n=nz(-9,9);while(gcd(m,n)>1)n=nz(-9,9);const e=[[g*m,'x^2'],[g*n,'x']];const ans=`${g}x(${poly([[m,'x'],[n,'']])})`;
+   return{q:'Klammere so viel wie möglich aus.',m:D(poly(e)),k:'expr',a:ans,par:'need',ans:D(ans),sol:[`Gemeinsamer Faktor: ${g}x`,`${D(poly(e))} = ${D(ans)}`],tip:'Was steckt in beiden Summanden – Zahl und x?'}}
+  if(v===2){const a=pick([1,1,2,3,4,5]),b=nz(-7,7),e=[[a*a,'x^2'],[2*a*b,'x'],[b*b,'']],ans=`(${poly([[a,'x'],[b,'']])})^2`;
+   return{q:'Faktorisiere mit einer binomischen Formel.',m:D(poly(e)),k:'expr',a:ans,par:'need',ans:D(ans),sol:[`${D(poly([[a*a,'x^2']]))} = (${D(poly([[a,'x']]))})² und ${b*b} = ${Math.abs(b)}²`,`Mittelglied prüfen: 2 · ${D(poly([[a,'x']]))} · ${Math.abs(b)} = ${D(poly([[Math.abs(2*a*b),'x']]))} ✓`,`= ${D(ans)}`],tip:'Sind das erste und das letzte Glied Quadratzahlen?'}}
+  if(v===3){const a=pick([1,2,3,5]),b=ri(1,9),e=[[a*a,'x^2'],[-b*b,'']],ans=`(${poly([[a,'x'],[b,'']])})(${poly([[a,'x'],[-b,'']])})`;
+   return{q:'Faktorisiere mit einer binomischen Formel.',m:D(poly(e)),k:'expr',a:ans,par:'need',ans:D(ans),sol:['3. binomische Formel: p² − q² = (p + q)(p − q)',`= ${D(ans)}`],tip:'Eine Differenz zweier Quadrate.'}}
+  const u=nz(-8,8),w=nz(-8,8),e=[[1,'x^2'],[u+w,'x'],[u*w,'']],ans=`(${poly([[1,'x'],[u,'']])})(${poly([[1,'x'],[w,'']])})`;
+  return{q:'Faktorisiere.',m:D(poly(e)),k:'expr',a:ans,par:'need',ans:D(ans),sol:[`Suche zwei Zahlen mit Produkt ${F(u*w)} und Summe ${F(u+w)}: ${F(u)} und ${F(w)}`,`= ${D(ans)}`],tip:'Welche zwei Zahlen ergeben multipliziert das letzte Glied und addiert die Zahl vor x?'}}},
+
+{id:'bruchterme',area:'Semester 1',title:'Bruchterme',yt:'Bruchterme kürzen addieren multiplizieren',quick:1,
+ intro:['Kürzen: Zähler und Nenner faktorisieren, dann gleiche Faktoren streichen – nie einzelne Summanden!','+ und −: Hauptnenner bilden, erweitern, Zähler zusammenfassen.','· : Zähler mal Zähler, Nenner mal Nenner, dann kürzen. : mit dem Kehrwert multiplizieren.','Nenner in der App in Klammern schreiben, z. B. 5/(6x).'],
+ gen(){const v=ri(1,5);
+  if(v===1){const b=ri(1,9),s=pick([1,-1]),e=poly([[1,'x'],[-s*b,'']]);return{q:'Kürze so weit wie möglich.',m:fr(D(poly([[1,'x^2'],[-b*b,'']])),D(poly([[1,'x'],[s*b,'']]))),k:'expr',a:e,noDiv:1,ans:D(e),sol:[`Zähler mit der 3. binomischen Formel faktorisieren: (x + ${b})(x − ${b})`,`Den gemeinsamen Faktor (${D(poly([[1,'x'],[s*b,'']]))}) kürzen`,`= ${D(e)}`],tip:'Faktorisiere zuerst den Zähler – kürzen darf man nur Faktoren.'}}
+  if(v===2){const g=ri(2,6),m=ri(1,5),n=nz(-9,9),e=poly([[m,'x'],[n,'']]);return{q:'Kürze so weit wie möglich.',m:fr(D(poly([[g*m,'x^2'],[g*n,'x']])),`${g}x`),k:'expr',a:e,noDiv:1,ans:D(e),sol:[`Im Zähler ${g}x ausklammern: ${g}x(${D(e)})`,`${g}x kürzen: ${D(e)}`],tip:'Klammere im Zähler aus, was auch im Nenner steht.'}}
+  if(v===3){const k1=pick([1,2,3,4]);let k2=pick([1,2,3,4,6]);if(k2===k1)k2=k1*2;const a=nz(-7,9),b=nz(-7,9),L=lcm(k1,k2),N=a*L/k1+b*L/k2,g=gcd(N,L),Nn=N/g,Ln=L/g,xs=k=>k===1?'x':k+'x';
+   const ans=Nn===0?'0':Ln===1?`${F(Nn)}/x`:`${F(Nn)}/(${Ln}x)`;
+   return{q:'Fasse zu einem Bruch zusammen und kürze.',m:`${fr(a,xs(k1))} ${b<0?'−':'+'} ${fr(Math.abs(b),xs(k2))}`,k:'expr',a:`(${N})/(${L}*x)`,ans,hint:'Nenner in Klammern schreiben, z. B. 5/(6x).',sol:[`Hauptnenner: ${L}x`,`${F(a*L/k1)}/(${L}x) ${b<0?'−':'+'} ${Math.abs(b*L/k2)}/(${L}x) = ${F(N)}/(${L}x)`,g>1?`Gekürzt: ${ans}`:null].filter(Boolean),tip:'Bilde zuerst den Hauptnenner.'}}
+  if(v===4){const a=ri(1,6),b=ri(2,7),c=ri(1,9),N=a*c,g=gcd(N,b),ans=b/g===1?`${N/g}/x`:`${N/g}/(${b/g}x)`;return{q:'Multipliziere und kürze.',m:`${fr(a===1?'x':a+'x',b)} · ${fr(c,'x²')}`,k:'expr',a:`(${N})/(${b}*x)`,ans,hint:'Nenner in Klammern schreiben, z. B. 2/(3x).',sol:[`Zähler · Zähler, Nenner · Nenner: ${N}x / (${b}x²)`,`x kürzen: ${N}/(${b}x)`,g>1?`Zahlen kürzen: ${ans}`:null].filter(Boolean),tip:'Erst multiplizieren, dann x und Zahlen kürzen.'}}
+  const op=pick(['+','-','*',':']);let a=ri(1,9),b=ri(2,9),c=ri(1,9),d=ri(2,9);if(b===d)d=d%9+2;let n,m,s;
   if(op==='+'||op==='-'){const L=lcm(b,d),A=a*L/b,C=c*L/d;n=op==='+'?A+C:A-C;m=L;s=[`Gemeinsamer Nenner: ${L}`,`${A}/${L} ${op==='+'?'+':'−'} ${C}/${L} = ${F(n)}/${L}`]}
   else if(op==='*'){n=a*c;m=b*d;s=[`Zähler · Zähler, Nenner · Nenner: (${a} · ${c}) / (${b} · ${d}) = ${n}/${m}`]}
   else{n=a*d;m=b*c;s=[`Mit dem Kehrwert multiplizieren: ${a}/${b} · ${d}/${c} = ${n}/${m}`]}
   const res=FR(n,m);s.push(`Gekürzt: ${res}`);
-  return{q:'Berechne und kürze so weit wie möglich.',m:`${fr(a,b)} ${{'+':'+','-':'−','*':'·',':':':'}[op]} ${fr(c,d)}`,k:'num',a:n/m,ex:1,ans:res,sol:s,
-   tip:op==='+'||op==='-'?'Suche das kleinste gemeinsame Vielfache der beiden Nenner.':op==='*'?'Du kannst vor dem Multiplizieren über Kreuz kürzen.':'Teilen heisst: mit dem Kehrwert malnehmen.'}}},
+  return{q:'Berechne und kürze so weit wie möglich.',m:`${fr(a,b)} ${{'+':'+','-':'−','*':'·',':':':'}[op]} ${fr(c,d)}`,k:'num',a:n/m,ex:1,ans:res,sol:s,tip:op==='+'||op==='-'?'Suche das kleinste gemeinsame Vielfache der Nenner.':'Bei : mit dem Kehrwert malnehmen.'}}},
 
-{id:'potenzen',area:'Zahlen & Terme',title:'Potenzen',yt:'Potenzgesetze',quick:1,
+{id:'lingl',area:'Semester 1',title:'Lineare Gleichungen',yt:'lineare Gleichungen lösen',quick:1,
+ intro:['Auf beiden Seiten immer dasselbe tun.','Klammern auflösen, dann x-Terme nach links, Zahlen nach rechts.','Am Schluss durch die Zahl vor x teilen.','Bei Brüchen: mit dem Nenner multiplizieren.'],
+ gen(){const x=nz(-9,9),v=ri(1,3);
+  if(v===1){const a=nz(-9,9);let c=nz(-9,9);if(c===a)c=a+ri(1,3);const b=nz(-15,15),d=(a-c)*x+b;
+   return{q:'Löse nach x auf.',m:`${D(poly([[a,'x'],[b,'']]))} = ${D(poly([[c,'x'],[d,'']]))}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:['Alle x nach links, alle Zahlen nach rechts:',`${D(poly([[a-c,'x']]))} = ${F(d-b)}`,`Durch ${pn(a-c)} teilen: x = ${F(x)}`],tip:'Bring zuerst alle x-Terme auf eine Seite.'}}
+  if(v===2){const k=big(-6,6),b=nz(-9,9),c=k*(x+b);
+   return{q:'Löse nach x auf.',m:`${F(k)}(${D(poly([[1,'x'],[b,'']]))}) = ${F(c)}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:[`Klammer auflösen: ${D(poly([[k,'x'],[k*b,'']]))} = ${F(c)}`,`${D(poly([[k,'x']]))} = ${F(c-k*b)}`,`x = ${F(x)}`],tip:'Löse zuerst die Klammer auf – oder teile direkt durch die Zahl vor der Klammer.'}}
+  const a=ri(2,6),t=nz(-6,6),X=a*t,b=nz(-9,9),c=t+b;
+  return{q:'Löse nach x auf.',m:`${fr('x',a)} ${b<0?'−':'+'} ${Math.abs(b)} = ${F(c)}`,k:'num',a:X,ex:1,ans:`x = ${F(X)}`,sol:[`${b<0?'+':'−'} ${Math.abs(b)} auf beiden Seiten: x/${a} = ${F(t)}`,`· ${a}: x = ${F(X)}`],tip:'Isoliere zuerst den Bruch, dann mal den Nenner.'}}},
+
+{id:'ungl',area:'Semester 1',title:'Lineare Ungleichungen',yt:'lineare Ungleichungen lösen',
+ intro:['Lösen wie eine Gleichung.','Aber: Multiplizieren oder Dividieren mit einer negativen Zahl dreht das Zeichen um.','Eingabe z. B. x < 3 oder x >= −2 (≤ und ≥ gehen auch).'],
+ gen(){const x0=nz(-8,8),a=nz(-6,6);let c=nz(-6,6);if(c===a)c=a+ri(1,3);const b=nz(-12,12),d=(a-c)*x0+b,op=pick(['<','>','<=','>=']),k=a-c,flip={'<':'>','>':'<','<=':'>=','>=':'<='},o2=k<0?flip[op]:op;
+  return{q:'Löse die Ungleichung.',m:`${D(poly([[a,'x'],[b,'']]))} ${oD(op)} ${D(poly([[c,'x'],[d,'']]))}`,k:'ineq',a:{op:o2,v:x0},ex:1,ans:`x ${oD(o2)} ${F(x0)}`,
+   sol:[`x nach links, Zahlen nach rechts: ${D(poly([[k,'x']]))} ${oD(op)} ${F(d-b)}`,k<0?`Durch ${F(k)} teilen – negativ, also Zeichen umdrehen!`:`Durch ${F(k)} teilen`,`x ${oD(o2)} ${F(x0)}`],tip:'Achte am Schluss auf das Vorzeichen der Zahl, durch die du teilst.'}}},
+
+{id:'bruchgl',area:'Semester 1',title:'Bruchgleichungen',yt:'Bruchgleichungen lösen Definitionsmenge',
+ intro:['Zuerst die Definitionsmenge: Kein Nenner darf 0 werden.','Mit dem Hauptnenner multiplizieren – die Brüche verschwinden.','Die entstandene Gleichung lösen.','Prüfen, ob die Lösung in der Definitionsmenge liegt.'],
+ gen(){const v=ri(1,3);
+  if(v===1){const x=nz(-6,6),m=nz(-5,5),a=x*m,b=nz(-9,9),c=m+b;return{q:'Löse die Gleichung.',m:`${fr(a,'x')} ${b<0?'−':'+'} ${Math.abs(b)} = ${F(c)}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:['Definitionsmenge: x ≠ 0',`${b<0?'+':'−'} ${Math.abs(b)} auf beiden Seiten: ${F(a)}/x = ${F(m)}`,`· x: ${F(a)} = ${F(m)}x → x = ${F(x)}`],tip:'Isoliere zuerst den Bruch.'}}
+  if(v===2){let a,b,p,q,x;do{p=ri(-6,6);q=ri(-6,6);a=nz(-6,6);b=nz(-6,6)}while(p===q||a===b||(a*q-b*p)%(a-b)!==0||(x=(a*q-b*p)/(a-b))===p||x===q);
+   const dp=D(poly([[1,'x'],[-p,'']])),dq=D(poly([[1,'x'],[-q,'']]));
+   return{q:'Löse die Gleichung.',m:`${fr(a,dp)} = ${fr(b,dq)}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:[`Definitionsmenge: x ≠ ${F(p)} und x ≠ ${F(q)}`,`Über Kreuz multiplizieren: ${F(a)}(${dq}) = ${F(b)}(${dp})`,`${D(poly([[a,'x'],[-a*q,'']]))} = ${D(poly([[b,'x'],[-b*p,'']]))}`,`${D(poly([[a-b,'x']]))} = ${F(a*q-b*p)} → x = ${F(x)}`],tip:'Multipliziere über Kreuz.'}}
+  let a,b,c,x;do{a=ri(-6,6);b=ri(-6,6);c=nz(-4,5)}while(c===1||(c*b+a)%(c-1)!==0||(x=(c*b+a)/(c-1))===b);
+  const nu=D(poly([[1,'x'],[a,'']])),de=D(poly([[1,'x'],[-b,'']]));
+  return{q:'Löse die Gleichung.',m:`${fr(nu,de)} = ${F(c)}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:[`Definitionsmenge: x ≠ ${F(b)}`,`· (${de}): ${nu} = ${F(c)}(${de})`,`${nu} = ${D(poly([[c,'x'],[-c*b,'']]))}`,`${D(poly([[1-c,'x']]))} = ${F(-c*b-a)} → x = ${F(x)}`],tip:'Multipliziere beide Seiten mit dem Nenner.'}}},
+
+{id:'linfkt',area:'Semester 1',title:'Lineare Funktionen',yt:'lineare Funktionen Steigung Funktionsgleichung',quick:1,
+ intro:['f(x) = mx + q: m = Steigung, q = y-Achsenabschnitt','Steigung aus zwei Punkten: m = (y₂ − y₁) / (x₂ − x₁)','Parallel: gleiche Steigung · Senkrecht: m₁ · m₂ = −1, also m₂ = −1/m₁','Nullstelle: f(x) = 0 · Schnittpunkt: Funktionsterme gleichsetzen'],
+ gen(){const v=ri(1,5),x1=ri(-5,5);let x2=ri(-5,5);if(x2===x1)x2=x1+ri(1,3);
+  if(v===1){const y1=ri(-6,6),y2=ri(-6,6);return{q:`Eine Gerade geht durch P(${F(x1)} | ${F(y1)}) und Q(${F(x2)} | ${F(y2)}). Bestimme die Steigung m.`,k:'num',a:(y2-y1)/(x2-x1),ex:1,ans:`m = ${FR(y2-y1,x2-x1)}`,sol:[`m = (y₂ − y₁) / (x₂ − x₁) = (${F(y2)} − ${pn(y1)}) / (${F(x2)} − ${pn(x1)})`,`= ${F(y2-y1)} / ${F(x2-x1)} = ${FR(y2-y1,x2-x1)}`],tip:'Höhenunterschied durch Seitenunterschied.'}}
+  if(v===2){const m=nz(-4,4),q=ri(-8,8),y1=m*x1+q,y2=m*x2+q,e=poly([[m,'x'],[q,'']]);return{q:`Bestimme die Funktionsgleichung der Geraden durch P(${F(x1)} | ${F(y1)}) und Q(${F(x2)} | ${F(y2)}).`,k:'expr',a:e,ans:`y = ${D(e)}`,sol:[`m = (${F(y2)} − ${pn(y1)}) / (${F(x2)} − ${pn(x1)}) = ${F(m)}`,`P einsetzen: ${F(y1)} = ${F(m)} · ${pn(x1)} + q → q = ${F(q)}`,`y = ${D(e)}`],tip:'Zuerst m, dann einen Punkt einsetzen, um q zu finden.'}}
+  if(v===3){const m=nz(-5,5),x0=nz(-6,6),q=-m*x0,e=poly([[m,'x'],[q,'']]);return{q:'Bestimme die Nullstelle.',m:`f(x) = ${D(e)}`,k:'num',a:x0,ex:1,ans:`x = ${F(x0)}`,sol:[`0 = ${D(e)}`,`${D(poly([[m,'x']]))} = ${F(-q)} → x = ${F(x0)}`],tip:'Setze f(x) = 0.'}}
+  if(v===4){const[n,d]=pick([[1,1],[-1,1],[2,1],[-2,1],[3,1],[1,2],[-1,2],[-3,1],[2,3]]),per=Math.random()<.5,q0=ri(-5,5);let mn=per?-d:n,md=per?n:d;if(md<0){mn=-mn;md=-md}
+   const px=ri(-4,4),py=ri(-6,6),qN=py*md-mn*px,cf=(a,b)=>{const s=FR(a,b);return s==='1'?'':s==='−1'?'−':s};
+   const ans=`y = ${cf(mn,md)}x${qN===0?'':(qN<0?' − ':' + ')+FR(Math.abs(qN),md)}`;
+   return{q:`Bestimme die Gerade durch P(${F(px)} | ${F(py)}), die ${per?'senkrecht':'parallel'} zu g ist.`,m:`g(x) = ${cf(n,d)}x${q0?(q0<0?' − ':' + ')+Math.abs(q0):''}`,k:'expr',a:`(${mn}/${md})*x+(${qN}/${md})`,ans,hint:'Brüche als Zahl/Zahl, z. B. y = −1/2x + 3 oder y = −0.5x + 3.',
+    sol:[per?`Senkrecht: m₂ = −1 / m₁ = ${FR(mn,md)}`:`Parallel: gleiche Steigung m = ${FR(mn,md)}`,`P einsetzen: ${F(py)} = ${FR(mn,md)} · ${pn(px)} + q → q = ${FR(qN,md)}`,ans],tip:per?'Senkrecht heisst: Kehrwert der Steigung mit umgekehrtem Vorzeichen.':'Parallele Geraden haben dieselbe Steigung.'}}
+  const X=ri(-5,5),m1=nz(-4,4);let m2=nz(-4,4);if(m2===m1)m2=-m1||2;const q1=ri(-6,6),Y=m1*X+q1,q2=Y-m2*X,e1=poly([[m1,'x'],[q1,'']]),e2=poly([[m2,'x'],[q2,'']]);
+  return{q:'Bestimme den Schnittpunkt der beiden Geraden.',m:`<div>f(x) = ${D(e1)}</div><div>g(x) = ${D(e2)}</div>`,k:'tup',a:[X,Y],ex:1,ans:`S(${F(X)} | ${F(Y)})`,sol:[`Gleichsetzen: ${D(e1)} = ${D(e2)}`,`${D(poly([[m1-m2,'x']]))} = ${F(q2-q1)} → x = ${F(X)}`,`y = f(${F(X)}) = ${F(Y)}`],tip:'Setze die beiden Funktionsterme gleich.'}}},
+
+{id:'linanw',area:'Semester 2',title:'Lineare Funktionen: Anwendungen',yt:'Kostenfunktion Erlösfunktion Gewinnschwelle Marktgleichgewicht',
+ intro:['Kosten: K(x) = k · x + F (k = variable Kosten pro Stück, F = Fixkosten)','Erlös: E(x) = p · x · Gewinn: G(x) = E(x) − K(x)','Gewinnschwelle: E(x) = K(x), also G(x) = 0','Marktgleichgewicht: Angebots- und Nachfragefunktion gleichsetzen'],
+ gen(){const v=ri(1,4);
+  if(v<=2){const d=pick([5,8,10,12,15,20,25]),x0=ri(20,300),F0=d*x0,k=ri(5,40),p=k+d,txt=`Eine Firma hat Fixkosten von ${F0} Fr. Die variablen Kosten betragen ${k} Fr. pro Stück, verkauft wird zu ${p} Fr. pro Stück.`;
+   if(v===1)return{q:txt+' Ab welcher Stückzahl erreicht sie die Gewinnschwelle?',k:'num',a:x0,ex:1,ans:`${x0} Stück`,sol:[`K(x) = ${k}x + ${F0}, E(x) = ${p}x`,`Gewinnschwelle: ${p}x = ${k}x + ${F0}`,`${d}x = ${F0} → x = ${x0} Stück`],tip:'Setze Erlös und Kosten gleich.'};
+   const n=ri(10,500),G=d*n-F0;return{q:txt+` Wie gross ist der Gewinn bei ${n} Stück? (Verlust negativ)`,k:'num',a:G,ex:1,ans:`${F(G)} Fr.`,sol:[`G(x) = ${p}x − (${k}x + ${F0}) = ${d}x − ${F0}`,`G(${n}) = ${d} · ${n} − ${F0} = ${F(G)} Fr.`],tip:'Gewinn = Erlös − Kosten.'}}
+  if(v===3){const k=ri(3,30),F0=ri(5,60)*100,x1=ri(1,5)*50,x2=x1+ri(1,6)*50,K1=k*x1+F0,K2=k*x2+F0;return{q:`Die Kosten steigen linear: ${x1} Stück kosten ${K1} Fr., ${x2} Stück kosten ${K2} Fr. Wie hoch sind die Fixkosten?`,k:'num',a:F0,ex:1,ans:`${F0} Fr.`,sol:[`k = (${K2} − ${K1}) / (${x2} − ${x1}) = ${k} Fr. pro Stück`,`F = ${K1} − ${k} · ${x1} = ${F0} Fr.`],tip:'Bestimme zuerst die Steigung (Kosten pro Stück).'}}
+  const xs=ri(10,80),a=pick([1,2,0.5]),c=pick([1,2,3,0.5]),b=ri(5,40),P=a*xs+b,d=P+c*xs;
+  return{q:'Bestimme das Marktgleichgewicht (x = Menge, p = Preis in Fr.).',m:`<div>Angebot: p = ${D(poly([[a,'x'],[b,'']]))}</div><div>Nachfrage: p = ${D(poly([[-c,'x'],[d,'']]))}</div>`,k:'tup',a:[xs,P],ex:1,ph:'Menge; Preis',hint:'Zuerst die Menge, dann den Preis – mit ; getrennt.',ans:`x = ${xs}; p = ${F(P)} Fr.`,sol:[`Gleichsetzen: ${D(poly([[a,'x'],[b,'']]))} = ${D(poly([[-c,'x'],[d,'']]))}`,`${F(a+c)}x = ${F(d-b)} → x = ${xs}`,`p = ${F(a)} · ${xs} + ${b} = ${F(P)} Fr.`],tip:'Beide Preise gleichsetzen.'}}},
+
+{id:'lgs',area:'Semester 2',title:'Lineare Gleichungssysteme',yt:'lineare Gleichungssysteme Additionsverfahren 3x3',
+ intro:['2×2: Additions-, Einsetzungs- oder Gleichsetzungsverfahren','Singulär: keine oder unendlich viele Lösungen (parallele bzw. gleiche Geraden)','3×3: eine Variable in zwei Gleichungspaaren eliminieren → 2×2-System','Probe: alle Werte in alle Gleichungen einsetzen'],
+ gen(){if(Math.random()<.35){let A,det;const d3=M=>M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
+   do{A=[0,1,2].map(()=>[0,1,2].map(()=>ri(-3,3)))}while(!d3(A)||A.some(r=>r.every(c=>!c)));const s=[ri(-4,4),ri(-4,4),ri(-4,4)],c=A.map(r=>r[0]*s[0]+r[1]*s[1]+r[2]*s[2]);
+   return{q:'Löse das Gleichungssystem.',m:A.map((r,i)=>`<div>${['I','II','III'][i]}: ${D(poly([[r[0],'x'],[r[1],'y'],[r[2],'z']]))} = ${F(c[i])}</div>`).join(''),k:'tup',a:s,ex:1,ph:'x; y; z',hint:'Reihenfolge x; y; z – mit ; getrennt.',ans:`x = ${F(s[0])}; y = ${F(s[1])}; z = ${F(s[2])}`,
+    sol:['Eine Variable in zwei Gleichungspaaren eliminieren (z. B. I und II, I und III)','Das entstandene 2×2-System lösen','Die zwei Werte in eine Ausgangsgleichung einsetzen',`L = {(${F(s[0])} | ${F(s[1])} | ${F(s[2])})}`],tip:'Such dir die Variable aus, die sich am leichtesten eliminieren lässt.'}}
+  const x=nz(-6,6),y=nz(-6,6);let a1,b1,a2,b2;do{a1=nz(-5,5);b1=nz(-5,5);a2=nz(-5,5);b2=nz(-5,5)}while(a1*b2-a2*b1===0);const c1=a1*x+b1*y,c2=a2*x+b2*y,by=b1*y;
+  return{q:'Löse das Gleichungssystem.',m:`<div>I: ${D(poly([[a1,'x'],[b1,'y']]))} = ${F(c1)}</div><div>II: ${D(poly([[a2,'x'],[b2,'y']]))} = ${F(c2)}</div>`,k:'tup',a:[x,y],ex:1,ans:`x = ${F(x)}; y = ${F(y)}`,
+   sol:[`I · ${pn(a2)} und II · ${pn(a1)}, dann subtrahieren – x fällt weg:`,`${F(b1*a2-b2*a1)}y = ${F(c1*a2-c2*a1)} → y = ${F(y)}`,`y in I einsetzen: ${D(poly([[a1,'x']]))} ${by<0?'−':'+'} ${Math.abs(by)} = ${F(c1)} → x = ${F(x)}`,`L = {(${F(x)} | ${F(y)})}`],tip:'Mach die Zahlen vor x (oder y) in beiden Gleichungen gleich gross.'}}},
+
+{id:'potenzen',area:'Semester 2',title:'Potenzen',yt:'Potenzgesetze',quick:1,
  intro:['aᵐ · aⁿ = aᵐ⁺ⁿ   und   aᵐ : aⁿ = aᵐ⁻ⁿ','(aᵐ)ⁿ = aᵐ·ⁿ   und   (a · b)ⁿ = aⁿ · bⁿ','a⁰ = 1   und   a⁻ⁿ = 1 / aⁿ','Gerade Hochzahl bei negativer Basis → positiv, ungerade → negativ.'],
  gen(){const v=pick(['w','w','g','g','g','z']);
   if(v==='w'){const t=ri(1,4);
@@ -164,7 +258,7 @@ const T=[
   const c1=ri(2,9),c2=ri(2,5),e1=ri(2,6),e2=-ri(1,4),a=c1*c2*10**(e1+e2);
   return{q:'Berechne und gib das Ergebnis als normale Zahl an.',m:`${c1} · 10${S2(e1)} · ${c2} · 10${S2(e2)}`,k:'num',a,ex:1,ans:F(a),sol:[`Zahlen: ${c1} · ${c2} = ${c1*c2}`,`Zehnerpotenzen: 10${S2(e1)} · 10${S2(e2)} = 10${S2(e1+e2)}`,`${c1*c2} · 10${S2(e1+e2)} = ${F(a)}`],tip:'Rechne Zahlen und Zehnerpotenzen getrennt.'}}},
 
-{id:'wurzeln',area:'Zahlen & Terme',title:'Wurzeln',yt:'Wurzeln Wurzelgesetze teilweise radizieren',quick:1,
+{id:'wurzeln',area:'Semester 2',title:'Wurzeln',yt:'Wurzeln Wurzelgesetze teilweise radizieren',quick:1,
  intro:['√a · √b = √(a · b)   und   √a : √b = √(a : b)','Teilweise radizieren: √72 = √(36 · 2) = 6√2','ⁿ√a = a^(1/n), z. B. 27^(1/3) = ³√27 = 3','Für √ kannst du sqrt oder die Taste √ benutzen.'],
  gen(){const v=ri(1,6);
   if(v===1){const n=ri(2,20);return{q:'Berechne.',m:rt(n*n),k:'num',a:n,ex:1,ans:F(n),sol:[`${n} · ${n} = ${n*n}, also √${n*n} = ${n}`],tip:'Welche Zahl mal sich selbst ergibt das?'}}
@@ -175,76 +269,7 @@ const T=[
   const [b,p,q,r]=pick([[16,1,2,4],[27,1,3,3],[8,2,3,4],[81,3,4,27],[25,3,2,125],[32,2,5,4],[64,2,3,16],[9,3,2,27]]);
   return{q:'Berechne ohne Taschenrechner.',m:`${b}${S2(p+'/'+q)}`,k:'num',a:r,ex:1,ans:F(r),sol:[`a^(p/q) = (q-te Wurzel aus a)^p`,`${q===2?'√':q+'√'}${b} = ${Math.round(Math.pow(b,1/q))}`,`${Math.round(Math.pow(b,1/q))}${S2(p)} = ${r}`],tip:'Der Nenner der Hochzahl ist die Wurzel, der Zähler die Potenz.'}}},
 
-{id:'terme',area:'Zahlen & Terme',title:'Ausmultiplizieren & binomische Formeln',yt:'binomische Formeln ausmultiplizieren',quick:1,
- intro:['k(a + b) = ka + kb','(a + b)(c + d) = ac + ad + bc + bd – jeder mit jedem','(a + b)² = a² + 2ab + b²   ·   (a − b)² = a² − 2ab + b²','(a + b)(a − b) = a² − b²'],
- gen(){const v=pick([1,2,2,3,3]);
-  if(v===1){const k=big(-6,6),a=nz(-5,5),b=nz(-9,9),X=Math.random()<.4;const r=X?[[k*a,'x^2'],[k*b,'x']]:[[k*a,'x'],[k*b,'']];const kk=X?D(poly([[k,'x']])):F(k);
-   return{q:'Multipliziere aus.',m:`${kk}(${D(poly([[a,'x'],[b,'']]))})`,k:'expr',a:poly(r),par:'no',ans:D(poly(r)),sol:[`Jeden Summanden in der Klammer mit ${kk} multiplizieren`,`= ${D(poly(r))}`],tip:'Der Faktor vor der Klammer wird mit jedem Summanden multipliziert – Vorzeichen beachten.'}}
-  if(v===2){const a=pick([1,1,2,3]),b=nz(-7,7),c=pick([1,1,2]),d=nz(-7,7);const r=[[a*c,'x^2'],[a*d+b*c,'x'],[b*d,'']];
-   return{q:'Multipliziere aus und fasse zusammen.',m:`(${D(poly([[a,'x'],[b,'']]))})(${D(poly([[c,'x'],[d,'']]))})`,k:'expr',a:poly(r),par:'no',ans:D(poly(r)),sol:[`Jeder mit jedem: ${D(poly([[a*c,'x^2'],[a*d,'x'],[b*c,'x'],[b*d,'']]))}`,`Zusammenfassen: ${D(poly(r))}`],tip:'Jeder Summand der ersten Klammer mal jeder der zweiten.'}}
-  const a=pick([1,2,3]),b=nz(-8,8);
-  if(Math.random()<.6){const r=[[a*a,'x^2'],[2*a*b,'x'],[b*b,'']];return{q:'Multipliziere aus (binomische Formel).',m:`(${D(poly([[a,'x'],[b,'']]))})²`,k:'expr',a:poly(r),par:'no',ans:D(poly(r)),sol:[`${b>0?'1.':'2.'} binomische Formel: (p ${b>0?'+':'−'} q)² = p² ${b>0?'+':'−'} 2pq + q²`,`p = ${D(poly([[a,'x']]))}, q = ${Math.abs(b)}`,`= ${D(poly(r))}`],tip:'(p + q)² ist nicht p² + q² – das Mittelglied 2pq nicht vergessen.'}}
-  const B=Math.abs(b),r=[[a*a,'x^2'],[-B*B,'']];return{q:'Multipliziere aus (binomische Formel).',m:`(${D(poly([[a,'x'],[B,'']]))})(${D(poly([[a,'x'],[-B,'']]))})`,k:'expr',a:poly(r),par:'no',ans:D(poly(r)),sol:['3. binomische Formel: (p + q)(p − q) = p² − q²',`= ${D(poly(r))}`],tip:'Gleiche Glieder, einmal plus, einmal minus.'}}},
-
-{id:'faktor',area:'Zahlen & Terme',title:'Faktorisieren',yt:'Faktorisieren ausklammern binomische Formeln rückwärts',
- intro:['Ausklammern: 6x² + 9x = 3x(2x + 3)','Binomisch rückwärts: x² + 10x + 25 = (x + 5)²   ·   4x² − 9 = (2x + 3)(2x − 3)','x² + px + q = (x + u)(x + v), wenn u + v = p und u · v = q','Das Ergebnis muss ein Produkt sein (mit Klammern).'],
- gen(){const v=ri(1,4);
-  if(v===1){const g=ri(2,6),m=ri(1,5);let n=nz(-9,9);while(gcd(m,n)>1)n=nz(-9,9);const e=[[g*m,'x^2'],[g*n,'x']];const ans=`${g}x(${poly([[m,'x'],[n,'']])})`;
-   return{q:'Klammere so viel wie möglich aus.',m:D(poly(e)),k:'expr',a:ans,par:'need',ans:D(ans),sol:[`Gemeinsamer Faktor: ${g}x`,`${D(poly(e))} = ${D(ans)}`],tip:'Was steckt in beiden Summanden – Zahl und x?'}}
-  if(v===2){const a=pick([1,1,2,3,4,5]),b=nz(-7,7),e=[[a*a,'x^2'],[2*a*b,'x'],[b*b,'']],ans=`(${poly([[a,'x'],[b,'']])})^2`;
-   return{q:'Faktorisiere mit einer binomischen Formel.',m:D(poly(e)),k:'expr',a:ans,par:'need',ans:D(ans),sol:[`${D(poly([[a*a,'x^2']]))} = (${D(poly([[a,'x']]))})² und ${b*b} = ${Math.abs(b)}²`,`Mittelglied prüfen: 2 · ${D(poly([[a,'x']]))} · ${Math.abs(b)} = ${D(poly([[Math.abs(2*a*b),'x']]))} ✓`,`= ${D(ans)}`],tip:'Sind das erste und das letzte Glied Quadratzahlen?'}}
-  if(v===3){const a=pick([1,2,3,5]),b=ri(1,9),e=[[a*a,'x^2'],[-b*b,'']],ans=`(${poly([[a,'x'],[b,'']])})(${poly([[a,'x'],[-b,'']])})`;
-   return{q:'Faktorisiere mit einer binomischen Formel.',m:D(poly(e)),k:'expr',a:ans,par:'need',ans:D(ans),sol:['3. binomische Formel: p² − q² = (p + q)(p − q)',`= ${D(ans)}`],tip:'Eine Differenz zweier Quadrate.'}}
-  const u=nz(-8,8),w=nz(-8,8),e=[[1,'x^2'],[u+w,'x'],[u*w,'']],ans=`(${poly([[1,'x'],[u,'']])})(${poly([[1,'x'],[w,'']])})`;
-  return{q:'Faktorisiere.',m:D(poly(e)),k:'expr',a:ans,par:'need',ans:D(ans),sol:[`Suche zwei Zahlen mit Produkt ${F(u*w)} und Summe ${F(u+w)}: ${F(u)} und ${F(w)}`,`= ${D(ans)}`],tip:'Welche zwei Zahlen ergeben multipliziert das letzte Glied und addiert die Zahl vor x?'}}},
-
-{id:'prozent',area:'Zahlen & Terme',title:'Prozent & Zins',yt:'Prozentrechnung Grundwert Zinseszins',quick:1,
- intro:['Prozentwert W = G · p/100   ·   Grundwert G = W : (p/100)   ·   p = W/G · 100','Erhöhung um p %: · (1 + p/100)   ·   Reduktion: · (1 − p/100)','Zurückrechnen: durch den Faktor teilen','Zinseszins: Kₙ = K₀ · (1 + p/100)ⁿ'],
- gen(){const v=ri(1,6),p=pick([5,10,12,15,20,25,30,40,75]),G=ri(2,40)*10,W=G*p/100;
-  if(v===1)return{q:`Wie viel sind ${p} % von ${G} Fr.?`,k:'num',a:W,ex:1,ans:`${F(W)} Fr.`,sol:[`W = G · p/100 = ${G} · ${F(p/100)} = ${F(W)} Fr.`],tip:'Prozentwert = Grundwert mal Prozentsatz als Dezimalzahl.'};
-  if(v===2)return{q:`${F(W)} Fr. sind ${p} % eines Betrags. Wie gross ist der ganze Betrag?`,k:'num',a:G,ex:1,ans:`${G} Fr.`,sol:[`G = W : (p/100) = ${F(W)} : ${F(p/100)} = ${G} Fr.`],tip:'Gesucht ist der Grundwert.'};
-  if(v===3)return{q:`Wie viel Prozent sind ${F(W)} von ${G}?`,k:'num',a:p,ex:1,ans:`${p} %`,sol:[`p = W / G · 100 = ${F(W)} / ${G} · 100 = ${p} %`],tip:'Teile den Anteil durch das Ganze.'};
-  const P=ri(4,30)*10,q=pick([5,8,10,15,20,25]);
-  if(v===4){const up=Math.random()<.5,f=up?1+q/100:1-q/100;return{q:`Ein Artikel kostet ${P} Fr. Der Preis wird um ${q} % ${up?'erhöht':'reduziert'}. Neuer Preis?`,k:'num',a:P*f,ex:1,ans:`${F(P*f)} Fr.`,sol:[`Faktor: ${up?'1 + ':'1 − '}${F(q/100)} = ${F(f)}`,`${P} · ${F(f)} = ${F(P*f)} Fr.`],tip:'Rechne mit einem Faktor statt in zwei Schritten.'}}
-  if(v===5){const f=1-q/100,X=P*f;return{q:`Nach ${q} % Rabatt kostet eine Jacke ${F(X)} Fr. Was kostete sie vorher?`,k:'num',a:P,ex:1,ans:`${P} Fr.`,sol:[`Vorher · ${F(f)} = ${F(X)}`,`Vorher = ${F(X)} : ${F(f)} = ${P} Fr.`],tip:'Der reduzierte Preis ist nicht 100 %.'}}
-  const K=pick([1000,2000,5000,8000,10000]),z=pick([1,1.5,2,2.5,3,4]),n=ri(2,10),a=K*(1+z/100)**n;
-  return{q:`${K} Fr. werden zu ${F(z)} % Zins angelegt (Zinseszins). Wie viel ist es nach ${n} Jahren? (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} Fr.`,sol:[`Kₙ = K₀ · (1 + p/100)ⁿ`,`= ${K} · ${F(1+z/100)}${S2(n)} ${ap(a)} Fr.`],tip:'Der Zins wird jedes Jahr mitverzinst – also hoch n.'}}},
-
-{id:'lingl',area:'Gleichungen',title:'Lineare Gleichungen',yt:'lineare Gleichungen lösen',quick:1,
- intro:['Auf beiden Seiten immer dasselbe tun.','Klammern auflösen, dann x-Terme nach links, Zahlen nach rechts.','Am Schluss durch die Zahl vor x teilen.','Bei Brüchen: mit dem Nenner multiplizieren.'],
- gen(){const x=nz(-9,9),v=ri(1,3);
-  if(v===1){const a=nz(-9,9);let c=nz(-9,9);if(c===a)c=a+ri(1,3);const b=nz(-15,15),d=(a-c)*x+b;
-   return{q:'Löse nach x auf.',m:`${D(poly([[a,'x'],[b,'']]))} = ${D(poly([[c,'x'],[d,'']]))}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:['Alle x nach links, alle Zahlen nach rechts:',`${D(poly([[a-c,'x']]))} = ${F(d-b)}`,`Durch ${pn(a-c)} teilen: x = ${F(x)}`],tip:'Bring zuerst alle x-Terme auf eine Seite.'}}
-  if(v===2){const k=big(-6,6),b=nz(-9,9),c=k*(x+b);
-   return{q:'Löse nach x auf.',m:`${F(k)}(${D(poly([[1,'x'],[b,'']]))}) = ${F(c)}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:[`Klammer auflösen: ${D(poly([[k,'x'],[k*b,'']]))} = ${F(c)}`,`${D(poly([[k,'x']]))} = ${F(c-k*b)}`,`x = ${F(x)}`],tip:'Löse zuerst die Klammer auf – oder teile direkt durch die Zahl vor der Klammer.'}}
-  const a=ri(2,6),t=nz(-6,6),X=a*t,b=nz(-9,9),c=t+b;
-  return{q:'Löse nach x auf.',m:`${fr('x',a)} ${b<0?'−':'+'} ${Math.abs(b)} = ${F(c)}`,k:'num',a:X,ex:1,ans:`x = ${F(X)}`,sol:[`${b<0?'+':'−'} ${Math.abs(b)} auf beiden Seiten: x/${a} = ${F(t)}`,`· ${a}: x = ${F(X)}`],tip:'Isoliere zuerst den Bruch, dann mal den Nenner.'}}},
-
-{id:'lgs',area:'Gleichungen',title:'Lineare Gleichungssysteme',yt:'lineare Gleichungssysteme Additionsverfahren',
- intro:['Zwei Gleichungen, zwei Unbekannte (x und y).','Additionsverfahren: Gleichungen so multiplizieren, dass eine Variable wegfällt.','Einsetzungsverfahren: eine Gleichung nach x oder y auflösen und in die andere einsetzen.','Probe: beide Werte in beide Gleichungen einsetzen.'],
- gen(){const x=nz(-6,6),y=nz(-6,6);let a1,b1,a2,b2;do{a1=nz(-5,5);b1=nz(-5,5);a2=nz(-5,5);b2=nz(-5,5)}while(a1*b2-a2*b1===0);const c1=a1*x+b1*y,c2=a2*x+b2*y;
-  const by=b1*y;
-  return{q:'Löse das Gleichungssystem.',m:`<div>I: ${D(poly([[a1,'x'],[b1,'y']]))} = ${F(c1)}</div><div>II: ${D(poly([[a2,'x'],[b2,'y']]))} = ${F(c2)}</div>`,k:'tup',a:[x,y],ex:1,ans:`x = ${F(x)}; y = ${F(y)}`,
-   sol:[`I · ${pn(a2)} und II · ${pn(a1)}, dann subtrahieren – x fällt weg:`,`${F(b1*a2-b2*a1)}y = ${F(c1*a2-c2*a1)} → y = ${F(y)}`,`y in I einsetzen: ${D(poly([[a1,'x']]))} ${by<0?'−':'+'} ${Math.abs(by)} = ${F(c1)} → x = ${F(x)}`,`L = {(${F(x)} | ${F(y)})}`],tip:'Mach die Zahlen vor x (oder y) in beiden Gleichungen gleich gross.'}}},
-
-{id:'quadgl',area:'Gleichungen',title:'Quadratische Gleichungen',yt:'quadratische Gleichungen Mitternachtsformel',quick:1,
- intro:['Form ax² + bx + c = 0 herstellen.','Lösungsformel: x = (−b ± √D) / (2a) mit D = b² − 4ac','D > 0: zwei Lösungen · D = 0: eine · D < 0: keine','Ohne c: x ausklammern. Ohne b: nach x² auflösen, ± nicht vergessen.'],
- gen(){const v=pick(['i','i','i','n','r','p','o']);let A,B,C,M,ex=1;
-  if(v==='i'){const r=nz(-9,9),s=ri(-9,9);A=pick([1,1,1,2,-1]);B=-A*(r+s);C=A*r*s;M=mf(A,B,C)}
-  else if(v==='n'){A=1;B=ri(-4,4);C=Math.floor(B*B/4)+ri(1,6);M=mf(A,B,C)}
-  else if(v==='r'){A=1;do{B=ri(-6,6);C=ri(-8,-1)}while(Number.isInteger(Math.sqrt(B*B-4*C)));M=mf(A,B,C);ex=0}
-  else if(v==='p'){const k=ri(1,9);A=pick([1,2,3]);B=0;C=-A*k*k;M={r:[k,-k],s:[`${D(poly([[A,'x^2']]))} = ${A*k*k}`,A>1?`x² = ${k*k}`:null,`x = ±√${k*k} = ±${k}`].filter(Boolean)}}
-  else{const t=nz(-8,8);A=pick([1,2,3,-1]);B=-A*t;C=0;M={r:[0,t],s:[`x ausklammern: x(${D(poly([[A,'x'],[B,'']]))}) = 0`,`Ein Produkt ist 0, wenn ein Faktor 0 ist: x₁ = 0, x₂ = ${F(t)}`]}}
-  const r=[...new Set(M.r.map(x=>r2(x)))].length<M.r.length?[M.r[0]]:M.r;
-  return{q:'Bestimme alle Lösungen.'+(ex?'':' (2 Dezimalen)'),m:eq(A,B,C),k:'set',a:r,ex,ans:setAns(r),sol:M.s,tip:v==='o'?'Es gibt kein c – klammere x aus.':v==='p'?'Es gibt kein bx – löse nach x² auf.':'Bestimme a, b und c und rechne zuerst die Diskriminante.'}}},
-
-{id:'ungl',area:'Gleichungen',title:'Lineare Ungleichungen',yt:'lineare Ungleichungen lösen',
- intro:['Lösen wie eine Gleichung.','Aber: Multiplizieren oder Dividieren mit einer negativen Zahl dreht das Zeichen um.','Eingabe z. B. x < 3 oder x >= −2 (≤ und ≥ gehen auch).'],
- gen(){const x0=nz(-8,8),a=nz(-6,6);let c=nz(-6,6);if(c===a)c=a+ri(1,3);const b=nz(-12,12),d=(a-c)*x0+b,op=pick(['<','>','<=','>=']),k=a-c,flip={'<':'>','>':'<','<=':'>=','>=':'<='},o2=k<0?flip[op]:op;
-  return{q:'Löse die Ungleichung.',m:`${D(poly([[a,'x'],[b,'']]))} ${oD(op)} ${D(poly([[c,'x'],[d,'']]))}`,k:'ineq',a:{op:o2,v:x0},ex:1,ans:`x ${oD(o2)} ${F(x0)}`,
-   sol:[`x nach links, Zahlen nach rechts: ${D(poly([[k,'x']]))} ${oD(op)} ${F(d-b)}`,k<0?`Durch ${F(k)} teilen – negativ, also Zeichen umdrehen!`:`Durch ${F(k)} teilen`,`x ${oD(o2)} ${F(x0)}`],tip:'Achte am Schluss auf das Vorzeichen der Zahl, durch die du teilst.'}}},
-
-{id:'log',area:'Gleichungen',title:'Logarithmen & Exponentialgleichungen',yt:'Logarithmus Exponentialgleichungen lösen',quick:1,
+{id:'log',area:'Semester 2',title:'Logarithmen & Exponentialgleichungen',yt:'Logarithmus Exponentialgleichungen lösen',quick:1,
  intro:['logₐ(b) = x heisst aˣ = b. lg = log₁₀.','aˣ = b → x = log(b) / log(a)','log(u · v) = log u + log v   ·   log(u / v) = log u − log v   ·   log(uⁿ) = n · log u','Zuerst die Potenz allein auf eine Seite bringen.'],
  gen(){const v=ri(1,5);
   if(v<=2){const b=pick([2,3,5,10]),k=ri(-2,b===2?6:b===10?5:3),val=k<0?fr(1,b**-k):F(b**k),vt=k<0?`1/${b**-k}`:F(b**k);
@@ -256,32 +281,117 @@ const T=[
   if(Math.random()<.5){const[a,b,k]=pick([[4,25,2],[2,50,2],[5,20,2],[20,50,3],[8,125,3],[40,250,4],[2,5,1]]);return{q:'Berechne ohne Taschenrechner.',m:`lg(${a}) + lg(${b})`,k:'num',a:k,ex:1,ans:F(k),sol:[`lg(${a}) + lg(${b}) = lg(${a} · ${b}) = lg(${a*b}) = ${k}`],tip:'Fasse mit einem Logarithmusgesetz zu einem Logarithmus zusammen.'}}
   const[a,b,k]=pick([[48,3,4],[40,5,3],[96,3,5],[20,5,2],[24,3,3]]);return{q:'Berechne ohne Taschenrechner.',m:`log<sub>2</sub>(${a}) − log<sub>2</sub>(${b})`,k:'num',a:k,ex:1,ans:F(k),sol:[`log₂(${a}) − log₂(${b}) = log₂(${a} : ${b}) = log₂(${a/b}) = ${k}`],tip:'Minus zwischen Logarithmen heisst: teilen im Innern.'}}},
 
-{id:'linfkt',area:'Funktionen',title:'Lineare Funktionen',yt:'lineare Funktionen Steigung Funktionsgleichung',quick:1,
- intro:['f(x) = mx + q: m = Steigung, q = y-Achsenabschnitt','Steigung aus zwei Punkten: m = (y₂ − y₁) / (x₂ − x₁)','Nullstelle: f(x) = 0 setzen','Schnittpunkt zweier Geraden: Funktionsterme gleichsetzen.'],
- gen(){const v=ri(1,4),x1=ri(-5,5);let x2=ri(-5,5);if(x2===x1)x2=x1+ri(1,3);
-  if(v===1){const y1=ri(-6,6),y2=ri(-6,6);return{q:`Eine Gerade geht durch P(${F(x1)} | ${F(y1)}) und Q(${F(x2)} | ${F(y2)}). Bestimme die Steigung m.`,k:'num',a:(y2-y1)/(x2-x1),ex:1,ans:`m = ${FR(y2-y1,x2-x1)}`,sol:[`m = (y₂ − y₁) / (x₂ − x₁) = (${F(y2)} − ${pn(y1)}) / (${F(x2)} − ${pn(x1)})`,`= ${F(y2-y1)} / ${F(x2-x1)} = ${FR(y2-y1,x2-x1)}`],tip:'Höhenunterschied durch Seitenunterschied.'}}
-  if(v===2){const m=nz(-4,4),q=ri(-8,8),y1=m*x1+q,y2=m*x2+q,e=poly([[m,'x'],[q,'']]);return{q:`Bestimme die Funktionsgleichung der Geraden durch P(${F(x1)} | ${F(y1)}) und Q(${F(x2)} | ${F(y2)}).`,k:'expr',a:e,ans:`y = ${D(e)}`,sol:[`m = (${F(y2)} − ${pn(y1)}) / (${F(x2)} − ${pn(x1)}) = ${F(m)}`,`P einsetzen: ${F(y1)} = ${F(m)} · ${pn(x1)} + q → q = ${F(q)}`,`y = ${D(e)}`],tip:'Zuerst m, dann einen Punkt einsetzen, um q zu finden.'}}
-  if(v===3){const m=nz(-5,5),x0=nz(-6,6),q=-m*x0,e=poly([[m,'x'],[q,'']]);return{q:'Bestimme die Nullstelle.',m:`f(x) = ${D(e)}`,k:'num',a:x0,ex:1,ans:`x = ${F(x0)}`,sol:[`0 = ${D(e)}`,`${D(poly([[m,'x']]))} = ${F(-q)} → x = ${F(x0)}`],tip:'Setze f(x) = 0.'}}
-  const X=ri(-5,5),m1=nz(-4,4);let m2=nz(-4,4);if(m2===m1)m2=-m1||2;const q1=ri(-6,6),Y=m1*X+q1,q2=Y-m2*X,e1=poly([[m1,'x'],[q1,'']]),e2=poly([[m2,'x'],[q2,'']]);
-  return{q:'Bestimme den Schnittpunkt der beiden Geraden. Eingabe: x; y',m:`<div>f(x) = ${D(e1)}</div><div>g(x) = ${D(e2)}</div>`,k:'tup',a:[X,Y],ex:1,ans:`S(${F(X)} | ${F(Y)})`,sol:[`Gleichsetzen: ${D(e1)} = ${D(e2)}`,`${D(poly([[m1-m2,'x']]))} = ${F(q2-q1)} → x = ${F(X)}`,`y = f(${F(X)}) = ${F(Y)}`],tip:'Setze die beiden Funktionsterme gleich.'}}},
+{id:'quadgl',area:'Semester 3',title:'Quadratische Gleichungen',yt:'quadratische Gleichungen Mitternachtsformel',quick:1,
+ intro:['Form ax² + bx + c = 0 herstellen.','Lösungsformel: x = (−b ± √D) / (2a) mit D = b² − 4ac','D > 0: zwei Lösungen · D = 0: eine · D < 0: keine','Ohne c: x ausklammern. Ohne b: nach x² auflösen, ± nicht vergessen.'],
+ gen(){const v=pick(['i','i','i','n','r','p','o']);let A,B,C,M,ex=1;
+  if(v==='i'){const r=nz(-9,9),s=ri(-9,9);A=pick([1,1,1,2,-1]);B=-A*(r+s);C=A*r*s;M=mf(A,B,C)}
+  else if(v==='n'){A=1;B=ri(-4,4);C=Math.floor(B*B/4)+ri(1,6);M=mf(A,B,C)}
+  else if(v==='r'){A=1;do{B=ri(-6,6);C=ri(-8,-1)}while(Number.isInteger(Math.sqrt(B*B-4*C)));M=mf(A,B,C);ex=0}
+  else if(v==='p'){const k=ri(1,9);A=pick([1,2,3]);B=0;C=-A*k*k;M={r:[k,-k],s:[`${D(poly([[A,'x^2']]))} = ${A*k*k}`,A>1?`x² = ${k*k}`:null,`x = ±√${k*k} = ±${k}`].filter(Boolean)}}
+  else{const t=nz(-8,8);A=pick([1,2,3,-1]);B=-A*t;C=0;M={r:[0,t],s:[`x ausklammern: x(${D(poly([[A,'x'],[B,'']]))}) = 0`,`Ein Produkt ist 0, wenn ein Faktor 0 ist: x₁ = 0, x₂ = ${F(t)}`]}}
+  const r=[...new Set(M.r.map(x=>r2(x)))].length<M.r.length?[M.r[0]]:M.r;
+  return{q:'Bestimme alle Lösungen.'+(ex?'':' (2 Dezimalen)'),m:eq(A,B,C),k:'set',a:r,ex,ans:setAns(r),sol:M.s,tip:v==='o'?'Es gibt kein c – klammere x aus.':v==='p'?'Es gibt kein bx – löse nach x² auf.':'Bestimme a, b und c und rechne zuerst die Diskriminante.'}}},
 
-{id:'quadfkt',area:'Funktionen',title:'Quadratische Funktionen',yt:'quadratische Funktionen Scheitelpunkt Nullstellen',
+{id:'quadfkt',area:'Semester 3',title:'Quadratische Funktionen',yt:'quadratische Funktionen Scheitelpunkt Nullstellen',
  intro:['f(x) = ax² + bx + c: a > 0 nach oben offen, a < 0 nach unten','Scheitelpunkt: xₛ = −b / (2a), yₛ = f(xₛ)','Scheitelform: f(x) = a(x − u)² + v → S(u | v)','Nullstellen: f(x) = 0 mit der Lösungsformel'],
  gen(){const v=ri(1,3);
   if(v===1){const A=pick([1,-1,2,-2]),u=ri(-5,5),w=ri(-8,8),B=-2*A*u,C=A*u*u+w;return{q:'Bestimme den Scheitelpunkt. Eingabe: x; y',m:`f(x) = ${D(poly([[A,'x^2'],[B,'x'],[C,'']]))}`,k:'tup',a:[u,w],ex:1,ans:`S(${F(u)} | ${F(w)})`,sol:[`xₛ = −b / (2a) = ${F(-B)} / ${F(2*A)} = ${F(u)}`,`yₛ = f(${F(u)}) = ${F(w)}`,`S(${F(u)} | ${F(w)})`],tip:'xₛ = −b / (2a)'}}
   if(v===2){const r=nz(-7,7),s=ri(-7,7),A=pick([1,1,-1,2]),B=-A*(r+s),C=A*r*s,M=mf(A,B,C),R=r===s?[r]:[r,s];return{q:'Bestimme die Nullstellen.',m:`f(x) = ${D(poly([[A,'x^2'],[B,'x'],[C,'']]))}`,k:'set',a:R,ex:1,ans:setAns(R),sol:M.s,tip:'Setze f(x) = 0 und löse die quadratische Gleichung.'}}
   const A=nz(-3,3),B=ri(-6,6),C=ri(-9,9),t=ri(-4,4),y=A*t*t+B*t+C;return{q:`Berechne f(${F(t)}).`,m:`f(x) = ${D(poly([[A,'x^2'],[B,'x'],[C,'']]))}`,k:'num',a:y,ex:1,ans:F(y),sol:[`f(${F(t)}) = ${F(A)} · ${pn(t)}² ${B<0?'−':'+'} ${Math.abs(B)} · ${pn(t)} ${C<0?'−':'+'} ${Math.abs(C)}`,`= ${F(A*t*t)} ${B*t<0?'−':'+'} ${Math.abs(B*t)} ${C<0?'−':'+'} ${Math.abs(C)} = ${F(y)}`],tip:'Negative Zahlen beim Einsetzen in Klammern setzen.'}}},
 
-{id:'expfkt',area:'Funktionen',title:'Exponentielles Wachstum & Zerfall',yt:'exponentielles Wachstum Zerfall Halbwertszeit',
- intro:['B(n) = B₀ · qⁿ mit Wachstumsfaktor q','Zunahme um p %: q = 1 + p/100 · Abnahme: q = 1 − p/100','Halbwertszeit T: m(t) = m₀ · 0.5^(t/T)','Verdopplungszeit: n = log(2) / log(q)'],
+{id:'biqu',area:'Semester 3',title:'Biquadratische & Wurzelgleichungen',yt:'biquadratische Gleichungen Substitution Wurzelgleichungen',
+ intro:['Biquadratisch (ax⁴ + bx² + c = 0): substituiere u = x², löse nach u, dann x = ±√u','Ein negatives u liefert keine Lösung für x.','Wurzelgleichung: Wurzel allein stellen, beide Seiten quadrieren.','Probe ist Pflicht – Quadrieren kann Scheinlösungen erzeugen!'],
+ gen(){const v=ri(1,3);
+  if(v===1){const r=ri(1,5);let s=ri(1,6);if(s===r)s=r+1;const neg=Math.random()<.3,u1=r*r,u2=neg?-s*s:s*s,R=neg?[r,-r]:[r,-r,s,-s];
+   return{q:'Bestimme alle Lösungen.',m:D(poly([[1,'x^4'],[-(u1+u2),'x^2'],[u1*u2,'']]))+' = 0',k:'set',a:R,ex:1,ans:setAns(R),sol:[`Substitution u = x²: ${D(poly([[1,'u^2'],[-(u1+u2),'u'],[u1*u2,'']]))} = 0`,`u₁ = ${u1}, u₂ = ${F(u2)}`,`x² = ${u1} → x = ±${r}`,neg?`x² = ${F(u2)} hat keine Lösung`:`x² = ${u2} → x = ±${s}`],tip:'Ersetze x² durch u.'}}
+  if(v===2){const x=ri(-5,10),a=ri(1,5),c=ri(1,9),b=c*c-a*x,In=D(poly([[a,'x'],[b,'']]));return{q:'Löse die Gleichung.',m:`${rt(In)} = ${c}`,k:'set',a:[x],ex:1,ans:`x = ${F(x)}`,sol:[`Quadrieren: ${In} = ${c*c}`,`${D(poly([[a,'x']]))} = ${F(c*c-b)} → x = ${F(x)}`,`Probe: √${F(a*x+b)} = ${c} ✓`],tip:'Quadriere beide Seiten.'}}
+  let x0,b,t;do{x0=ri(-3,6);b=ri(-3,3);t=x0+b}while(t<0);const a=t*t-x0,x1=(1-2*b)-x0,R=[x0];if(x1!==x0&&x1+b>=0)R.push(x1);
+  const L=D(poly([[1,'x'],[a,'']])),Rr=D(poly([[1,'x'],[b,'']]));
+  return{q:'Bestimme alle Lösungen (Probe nicht vergessen).',m:`${rt(L)} = ${Rr}`,k:'set',a:R,ex:1,ans:setAns(R),sol:[`Quadrieren: ${L} = (${Rr})²`,eq(1,2*b-1,b*b-a),`Kandidaten: ${[...new Set([x0,x1])].map(F).join(' und ')}`,...[...new Set([x0,x1])].map(r=>`Probe x = ${F(r)}: links √${F(r+a)} = ${F(Math.sqrt(r+a))}, rechts ${F(r+b)} ${r+b>=0?'✓':'✗ (Scheinlösung)'}`)],tip:'Nach dem Quadrieren entsteht eine quadratische Gleichung – prüfe danach jede Lösung.'}}},
+
+{id:'potfkt',area:'Semester 3',title:'Potenz- & Wurzelfunktionen',yt:'Potenzfunktionen Wurzelfunktionen',
+ intro:['Potenzfunktion: f(x) = a · xⁿ','xⁿ = c: n gerade → x = ±ⁿ√c (c ≥ 0), n ungerade → genau eine Lösung','Wurzelfunktion f(x) = √(x − a) + b: definiert für x ≥ a, Startpunkt (a | b)','Gleichung mit Wurzel: Wurzel allein stellen, quadrieren'],
  gen(){const v=ri(1,5);
+  if(v===1){const n=ri(2,3),px=pick([-3,-2,2,3]),a=nz(-4,4),py=a*px**n;return{q:`Der Graph von f(x) = a · x${S2(n)} geht durch P(${F(px)} | ${F(py)}). Bestimme a.`,k:'num',a,ex:1,ans:`a = ${F(a)}`,sol:[`${F(py)} = a · ${pn(px)}${S2(n)} = a · ${F(px**n)}`,`a = ${F(py)} / ${F(px**n)} = ${F(a)}`],tip:'Setze den Punkt ein.'}}
+  if(v===2){const n=pick([2,3,4,5]),b=n===5?2:ri(2,n===4?3:5),neg=Math.random()<.35,c=(neg?-1:1)*b**n,R=n%2?[neg?-b:b]:neg?[]:[b,-b];
+   return{q:'Bestimme alle Lösungen.',m:`x${S2(n)} = ${F(c)}`,k:'set',a:R,ex:1,ans:setAns(R),sol:n%2?[`Ungerade Hochzahl → genau eine Lösung`,`x = ${n}√${F(c)} = ${F(R[0])}`]:neg?['Gerade Hochzahl, rechts negativ → keine Lösung']:['Gerade Hochzahl → zwei Lösungen',`x = ±${n===2?'':n}√${F(c)} = ±${b}`],tip:'Ist die Hochzahl gerade oder ungerade?'}}
+  const a=ri(-5,5),b=ri(-5,5),fx=`f(x) = ${rt(D(poly([[1,'x'],[-a,'']])))}${b?(b<0?' − ':' + ')+Math.abs(b):''}`;
+  if(v===3){const k=ri(0,6),t=a+k*k;return{q:`Berechne f(${F(t)}).`,m:fx,k:'num',a:k+b,ex:1,ans:F(k+b),sol:[`f(${F(t)}) = √(${F(t)} − ${pn(a)}) ${b<0?'−':'+'} ${Math.abs(b)} = √${k*k} ${b<0?'−':'+'} ${Math.abs(b)} = ${F(k+b)}`],tip:'Einsetzen und die Wurzel ziehen.'}}
+  if(v===4)return{q:'Ab welchem x ist f definiert? Gib den kleinsten x-Wert an.',m:fx,k:'num',a,ex:1,ans:`x ≥ ${F(a)}`,sol:[`Unter der Wurzel darf nichts Negatives stehen: x − ${pn(a)} ≥ 0`,`x ≥ ${F(a)}`],tip:'Was darf unter einer Wurzel nicht stehen?'};
+  const k=ri(1,6),c=b+k,x=k*k+a;return{q:`Für welches x gilt f(x) = ${F(c)}?`,m:fx,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:[`√(x − ${pn(a)}) = ${F(c)} − ${pn(b)} = ${k}`,`Quadrieren: x − ${pn(a)} = ${k*k} → x = ${F(x)}`],tip:'Stelle die Wurzel allein und quadriere.'}}},
+
+{id:'expfkt',area:'Semester 3',title:'Exponential- & Logarithmusfunktion, Wachstum',yt:'Exponentialfunktion Wachstum Zerfall Zinseszins',
+ intro:['f(x) = a · bˣ: a = Startwert f(0), b = Wachstumsfaktor','Zunahme um p %: b = 1 + p/100 · Abnahme: b = 1 − p/100','Halbwertszeit T: m(t) = m₀ · 0.5^(t/T) · Verdopplungszeit: n = log(2) / log(b)','Zinseszins: Kₙ = K₀ · (1 + p/100)ⁿ · Logarithmusfunktion: log_b(x) = k ⇔ x = bᵏ'],
+ gen(){const v=ri(1,8);
   if(v===1){const B=pick([200,500,1000,1200,5000,8000]),p=pick([2,3,4,5,6,8,-3,-5,-10,-15]),n=ri(3,12),q=1+p/100,a=B*q**n;
-   return{q:p>0?`Ein Bestand von ${B} wächst jährlich um ${p} %. Wie gross ist er nach ${n} Jahren? (2 Dezimalen)`:`Ein Gerät im Wert von ${B} Fr. verliert jährlich ${-p} % an Wert. Wert nach ${n} Jahren? (2 Dezimalen)`,k:'num',a,ans:ap(a),sol:[`q = ${F(q)}`,`B(${n}) = ${B} · ${F(q)}${S2(n)} ${ap(a)}`],tip:'Bestimme zuerst den Wachstumsfaktor q.'}}
-  if(v===2){const p=pick([3.5,2,12,7,0.5,25]),up=Math.random()<.5,q=up?1+p/100:1-p/100;return{q:`Eine Grösse ${up?'nimmt':'nimmt'} jährlich um ${F(p)} % ${up?'zu':'ab'}. Wie gross ist der Wachstumsfaktor q?`,k:'num',a:q,ex:1,ans:F(q),sol:[`q = 1 ${up?'+':'−'} ${F(p)}/100 = ${F(q)}`],tip:'100 % plus oder minus die Änderung, als Dezimalzahl.'}}
+   return{q:p>0?`Ein Bestand von ${B} wächst jährlich um ${p} %. Wie gross ist er nach ${n} Jahren? (2 Dezimalen)`:`Ein Gerät im Wert von ${B} Fr. verliert jährlich ${-p} % an Wert. Wert nach ${n} Jahren? (2 Dezimalen)`,k:'num',a,ans:ap(a),sol:[`b = ${F(q)}`,`B(${n}) = ${B} · ${F(q)}${S2(n)} ${ap(a)}`],tip:'Bestimme zuerst den Wachstumsfaktor.'}}
+  if(v===2){const p=pick([3.5,2,12,7,0.5,25]),up=Math.random()<.5,q=up?1+p/100:1-p/100;return{q:`Eine Grösse nimmt jährlich um ${F(p)} % ${up?'zu':'ab'}. Wie gross ist der Wachstumsfaktor?`,k:'num',a:q,ex:1,ans:F(q),sol:[`b = 1 ${up?'+':'−'} ${F(p)}/100 = ${F(q)}`],tip:'100 % plus oder minus die Änderung, als Dezimalzahl.'}}
   if(v===3){const m0=pick([80,100,160,240,400]),T=pick([2,3,5,8,10]),t=T*ri(1,4),a=m0*0.5**(t/T);return{q:`Ein Stoff hat eine Halbwertszeit von ${T} Jahren. Anfangs sind es ${m0} g. Wie viel ist nach ${t} Jahren noch da?`,k:'num',a,ex:1,ans:`${F(a)} g`,sol:[`${t} Jahre = ${t/T} Halbwertszeiten`,`m = ${m0} · 0.5${S2(t/T)} = ${F(a)} g`],tip:'Wie viele Halbwertszeiten sind vergangen?'}}
-  if(v===4){const p=pick([2,3,4,5,7,10]),a=Math.log(2)/Math.log(1+p/100);return{q:`Ein Kapital wächst jährlich um ${p} %. Nach wie vielen Jahren hat es sich verdoppelt? (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} Jahre`,sol:[`${F(1+p/100)}${S2('n')} = 2`,`n = log(2) / log(${F(1+p/100)}) ${ap(a)}`],tip:'Setze B₀ · qⁿ = 2 · B₀ und kürze B₀.'}}
-  const B=pick([1000,2000,5000]),p=pick([2,3,4,5,6]),n=ri(4,10),Bn=Math.round(B*(1+p/100)**n),a=((Bn/B)**(1/n)-1)*100;
-  return{q:`Ein Betrag wächst in ${n} Jahren von ${B} Fr. auf ${Bn} Fr. Um wie viel Prozent pro Jahr? (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} %`,sol:[`qⁿ = ${Bn} / ${B} → q = (${F(Bn/B)})^(1/${n}) ${ap(1+a/100)}`,`p = (q − 1) · 100 ${ap(a)} %`],tip:'Bestimme zuerst q mit der n-ten Wurzel.'}}}
+  if(v===4){const p=pick([2,3,4,5,7,10]),a=Math.log(2)/Math.log(1+p/100);return{q:`Ein Kapital wächst jährlich um ${p} %. Nach wie vielen Jahren hat es sich verdoppelt? (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} Jahre`,sol:[`${F(1+p/100)}${S2('n')} = 2`,`n = log(2) / log(${F(1+p/100)}) ${ap(a)}`],tip:'Setze K₀ · bⁿ = 2 · K₀ und kürze K₀.'}}
+  if(v===5){const B=pick([1000,2000,5000]),p=pick([2,3,4,5,6]),n=ri(4,10),Bn=Math.round(B*(1+p/100)**n),a=((Bn/B)**(1/n)-1)*100;
+   return{q:`Ein Betrag wächst in ${n} Jahren von ${B} Fr. auf ${Bn} Fr. Um wie viel Prozent pro Jahr? (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} %`,sol:[`bⁿ = ${Bn} / ${B} → b = (${F(Bn/B)})^(1/${n}) ${ap(1+a/100)}`,`p = (b − 1) · 100 ${ap(a)} %`],tip:'Bestimme zuerst b mit der n-ten Wurzel.'}}
+  if(v===6){const K=pick([1000,2000,5000,8000,10000]),z=pick([1,1.5,2,2.5,3,4]),n=ri(2,10),a=K*(1+z/100)**n;
+   return{q:`${K} Fr. werden zu ${F(z)} % Zins angelegt (Zinseszins). Wie viel ist es nach ${n} Jahren? (2 Dezimalen)`,k:'num',a,ans:`${ap(a)} Fr.`,sol:['Kₙ = K₀ · (1 + p/100)ⁿ',`= ${K} · ${F(1+z/100)}${S2(n)} ${ap(a)} Fr.`],tip:'Der Zins wird jedes Jahr mitverzinst – also hoch n.'}}
+  if(v===7){const a=pick([2,3,5,10,100]),b=pick([2,3,0.5,1.5,1.2,4]),n=ri(1,3),y=a*b**n;return{q:`Der Graph von f(x) = a · bˣ geht durch P(0 | ${a}) und Q(${n} | ${F(y)}). Bestimme b.`,k:'num',a:b,ans:`b = ${F(b)}`,sol:[`a = f(0) = ${a}`,`${a} · b${S2(n)} = ${F(y)} → b${S2(n)} = ${F(y/a)}`,`b = ${F(b)}`],tip:'Der Punkt mit x = 0 verrät dir a.'}}
+  const b=pick([2,3,10]),k=ri(1,b===10?3:4),c=ri(-5,5),x=b**k+c,In=D(poly([[1,'x'],[-c,'']]));
+  return{q:'Löse die Gleichung.',m:`${b===10?'lg':`log<sub>${b}</sub>`}(${In}) = ${k}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:[`Nach Definition: ${In} = ${b}${S2(k)} = ${b**k}`,`x = ${F(x)}`],tip:'log_b(…) = k heisst: … = bᵏ'}}},
+
+{id:'daten',area:'Semester 3',title:'Datenanalyse',yt:'Mittelwert Median Standardabweichung Quartile Boxplot',
+ intro:['Mittelwert x̄ = Summe / Anzahl · Spannweite = Maximum − Minimum','Median: mittlerer Wert der sortierten Liste (bei gerader Anzahl: Mittel der zwei mittleren)','Quartile: Q₁ = Median der unteren Hälfte, Q₃ = Median der oberen Hälfte → Boxplot','Standardabweichung: σ = √(Σ(xᵢ − x̄)² / n) – Taschenrechner erlaubt'],
+ gen(){const n=ri(6,10),xs=Array.from({length:n},()=>ri(1,20)),s=[...xs].sort((a,b)=>a-b),v=ri(1,5),sum=xs.reduce((a,b)=>a+b,0),mean=sum/n;
+  const med=a=>{const m=a.length;return m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2};const m=`<span style="font-size:22px">${xs.join(', ')}</span>`,q0='Gegeben ist die Datenreihe:';
+  if(v===1)return{q:q0+' Berechne den Mittelwert. (2 Dezimalen)',m,k:'num',a:mean,ex:Number.isInteger(mean*100),ans:F(r2(mean)),sol:[`Summe = ${sum}`,`x̄ = ${sum} / ${n} ${ap(mean)}`],tip:'Alle Werte addieren und durch die Anzahl teilen.'};
+  if(v===2)return{q:q0+' Bestimme den Median.',m,k:'num',a:med(s),ex:1,ans:F(med(s)),sol:[`Sortiert: ${s.join(', ')}`,n%2?`Mittlerer Wert (Platz ${(n+1)/2}): ${F(med(s))}`:`Mittel der beiden mittleren Werte: (${s[n/2-1]} + ${s[n/2]}) / 2 = ${F(med(s))}`],tip:'Zuerst sortieren!'};
+  if(v===3)return{q:q0+' Bestimme die Spannweite.',m,k:'num',a:s[n-1]-s[0],ex:1,ans:F(s[n-1]-s[0]),sol:[`Maximum ${s[n-1]} − Minimum ${s[0]} = ${s[n-1]-s[0]}`],tip:'Grösster minus kleinster Wert.'};
+  if(v===4){const ss=xs.reduce((a,x)=>a+(x-mean)**2,0),sg=Math.sqrt(ss/n),sp=Math.sqrt(ss/(n-1));return{q:q0+' Berechne die Standardabweichung. (2 Dezimalen, Taschenrechner erlaubt)',m,k:'num',a:sg,alts:[sp],ans:`σ ${ap(sg)} (Stichprobe s ${ap(sp)})`,sol:[`x̄ ${ap(mean)}`,`Σ(xᵢ − x̄)² ${ap(ss)}`,`σ = √(${F(r2(ss))} / ${n}) ${ap(sg)}`,`Mit n − 1 im Nenner (Stichprobe): s ${ap(sp)} – beide Varianten zählen.`],tip:'Abweichungen vom Mittelwert quadrieren, mitteln, Wurzel ziehen.'}}
+  const up=Math.random()<.5,h=Math.floor(n/2),lo1=s.slice(0,h),hi1=s.slice(n-h),lo2=s.slice(0,Math.ceil(n/2)),hi2=s.slice(Math.floor(n/2));
+  const np=p=>{const k=n*p;return Number.isInteger(k)?(s[k-1]+s[k])/2:s[Math.ceil(k)-1]};const a=up?med(hi1):med(lo1),alts=[up?med(hi2):med(lo2),np(up?.75:.25)];
+  return{q:q0+` Bestimme das ${up?'obere Quartil Q₃':'untere Quartil Q₁'}.`,m,k:'num',a,alts,ex:1,ans:F(a),sol:[`Sortiert: ${s.join(', ')}`,`${up?'Obere':'Untere'} Hälfte: ${(up?hi1:lo1).join(', ')}`,`Median davon: ${up?'Q₃':'Q₁'} = ${F(a)}`,'Die Lehrmittel bestimmen Quartile leicht unterschiedlich – die gängigen Varianten zählen als richtig.'],tip:'Sortieren, halbieren, vom halben Teil den Median nehmen.'}}},
+
+{id:'wahrsch',area:'Semester 3 · GS',title:'Wahrscheinlichkeit',yt:'Wahrscheinlichkeit Laplace Baumdiagramm Vierfeldertafel',quick:1,
+ intro:['Laplace: P(A) = günstige / mögliche Ergebnisse · Gegenereignis: P(nicht A) = 1 − P(A)','Additionssatz: P(A oder B) = P(A) + P(B) − P(A und B)','Mehrstufig (Baumdiagramm): entlang eines Pfades multiplizieren, Pfade addieren','Vierfeldertafel: Anteil = Feld / Total · bedingt: P(B | A) = P(A und B) / P(A)'],
+ gen(){const v=ri(1,6),W={k:'num',prob:1,tol:0.0006,keys:['/','%','−','(',')','^'],hint:'Als Bruch, Dezimalzahl (3 Dezimalen) oder in %.'};
+  if(v===1){const t=ri(1,3);if(t===1){const k=ri(1,5);return{...W,q:`Ein fairer Würfel wird geworfen. Wie gross ist die Wahrscheinlichkeit für eine Augenzahl grösser als ${k}?`,a:(6-k)/6,ans:FR(6-k,6),sol:[`Günstig: ${6-k} von 6 → P = ${FR(6-k,6)}`],tip:'Zähle die günstigen Augenzahlen.'}}
+   const s=ri(2,12),c=6-Math.abs(7-s);return{...W,q:`Zwei faire Würfel werden geworfen. Wie gross ist die Wahrscheinlichkeit für die Augensumme ${s}?`,a:c/36,ans:FR(c,36),sol:['Mögliche Ergebnisse: 6 · 6 = 36',`Günstig: ${c} Paare`,`P = ${c}/36 = ${FR(c,36)}`],tip:'Es gibt 36 gleich wahrscheinliche Paare.'}}
+  const r=ri(2,8),b=ri(2,8),n=r+b;
+  if(v===2){const g=ri(1,5),N=n+g;return{...W,q:`In einer Urne liegen ${r} rote, ${b} blaue und ${g} grüne Kugeln. Wie gross ist die Wahrscheinlichkeit, eine blaue zu ziehen?`,a:b/N,ans:FR(b,N),sol:[`P = ${b} / ${N} = ${FR(b,N)}`],tip:'Günstige durch alle Kugeln.'}}
+  if(v===3){const k=ri(2,6),a=1-(5/6)**k;return{...W,q:`Ein Würfel wird ${k}-mal geworfen. Wie gross ist die Wahrscheinlichkeit, mindestens eine 6 zu werfen?`,a,ans:ap(a).replace('≈ ','≈ '),sol:['Gegenereignis: keine einzige 6',`P(keine 6) = (5/6)${S2(k)} ${ap((5/6)**k)}`,`P(mind. eine 6) = 1 − (5/6)${S2(k)} ${ap(a)}`],tip:'«Mindestens eine» → rechne mit dem Gegenereignis.'}}
+  if(v===4){const zr=Math.random()<.5,both=Math.random()<.5;const num=both?r*(zr?r:r-1):r*b,den=n*(zr?n:n-1);
+   return{...W,q:`Eine Urne enthält ${r} rote und ${b} blaue Kugeln. Es wird zweimal ${zr?'mit':'ohne'} Zurücklegen gezogen. Wie gross ist die Wahrscheinlichkeit, ${both?'zwei rote':'zuerst eine rote und dann eine blaue'} zu ziehen?`,a:num/den,ans:FR(num,den),sol:[both?`P = ${r}/${n} · ${zr?r:r-1}/${zr?n:n-1}`:`P = ${r}/${n} · ${b}/${zr?n:n-1}`,`= ${num}/${den} = ${FR(num,den)}`],tip:zr?'Mit Zurücklegen bleibt die Urne gleich.':'Ohne Zurücklegen fehlt beim zweiten Zug eine Kugel.'}}
+  if(v===5){const A=ri(2,6),B=ri(1,5),AB=ri(0,Math.min(A,B)-(A+B>10?0:0));const u=(A+B-AB)/10;if(u>1)return this.gen();
+   return{...W,q:`P(A) = ${F(A/10)}, P(B) = ${F(B/10)}, P(A und B) = ${F(AB/10)}. Berechne P(A oder B).`,a:u,ans:F(u),sol:['P(A oder B) = P(A) + P(B) − P(A und B)',`= ${F(A/10)} + ${F(B/10)} − ${F(AB/10)} = ${F(u)}`],tip:'Was in beiden steckt, darf nur einmal gezählt werden.'}}
+  const N=pick([100,200,400,500]);let a,b2,c,d;do{a=ri(5,N/3);b2=ri(5,N/3);c=ri(5,N/3);d=N-a-b2-c}while(d<5);
+  const tb=`<table class="vt"><tr><th></th><th>Sport</th><th>kein Sport</th><th>Total</th></tr><tr><th>Frauen</th><td>${a}</td><td>${b2}</td><td>${a+b2}</td></tr><tr><th>Männer</th><td>${c}</td><td>${d}</td><td>${c+d}</td></tr><tr><th>Total</th><td>${a+c}</td><td>${b2+d}</td><td>${N}</td></tr></table>`;
+  const t=ri(1,3);
+  if(t===1)return{...W,q:'Eine Person wird zufällig ausgewählt. Wie gross ist die Wahrscheinlichkeit, dass sie ein Mann ist und Sport treibt?',m:tb,a:c/N,ans:FR(c,N),sol:[`P = ${c} / ${N} = ${FR(c,N)}`],tip:'Ein einzelnes Feld durch das Gesamttotal.'};
+  if(t===2)return{...W,q:'Eine Person wird zufällig ausgewählt. Wie gross ist die Wahrscheinlichkeit, dass sie keinen Sport treibt?',m:tb,a:(b2+d)/N,ans:FR(b2+d,N),sol:[`P = ${b2+d} / ${N} = ${FR(b2+d,N)}`],tip:'Benutze das Spaltentotal.'};
+  return{...W,q:'Eine zufällig ausgewählte Frau – wie gross ist die Wahrscheinlichkeit, dass sie Sport treibt?',m:tb,a:a/(a+b2),ans:FR(a,a+b2),sol:['Bedingt: nur die Frauen zählen',`P = ${a} / ${a+b2} = ${FR(a,a+b2)}`],tip:'Die Grundmenge sind jetzt nur noch die Frauen.'}}},
+
+{id:'kombi',area:'Semester 3 · GS',title:'Kombinatorik',yt:'Kombinatorik Permutation Binomialkoeffizient',quick:1,
+ intro:['Anordnung aller n Elemente (Permutation): n! = n · (n − 1) · … · 1','Mit Zurücklegen, Reihenfolge wichtig: nᵏ','Ohne Zurücklegen, Reihenfolge wichtig: n · (n − 1) · … (k Faktoren) = n! / (n − k)!','Ohne Zurücklegen, Reihenfolge egal: (n über k) = n! / (k! · (n − k)!) – TR-Taste nCr'],
+ gen(){const fa=n=>n<2?1:n*fa(n-1),C=(n,k)=>Math.round(fa(n)/(fa(k)*fa(n-k))),v=ri(1,6);
+  if(v===1){const n=ri(4,8);return{q:`Auf wie viele Arten können sich ${n} Personen in eine Reihe stellen?`,k:'num',a:fa(n),ex:1,ans:F(fa(n)),sol:[`${n}! = ${Array.from({length:n},(_,i)=>n-i).join(' · ')} = ${fa(n)}`],tip:'Für den ersten Platz gibt es n Möglichkeiten, für den zweiten eine weniger …'}}
+  if(v===2){const k=ri(3,6),d=pick([[10,'Ziffern 0–9'],[26,'Buchstaben A–Z'],[2,'Zeichen (0 oder 1)']]);return{q:`Ein Code hat ${k} Stellen, jede Stelle ist eines von ${d[0]} ${d[1]} (Wiederholung erlaubt). Wie viele Codes gibt es?`,k:'num',a:d[0]**k,ex:1,ans:F(d[0]**k),sol:[`${d[0]}${S2(k)} = ${d[0]**k}`],tip:'Jede Stelle hat gleich viele Möglichkeiten.'}}
+  if(v===3){const n=ri(6,15),k=ri(2,4),r=fa(n)/fa(n-k);return{q:`${n} Personen laufen um die Wette. Wie viele Möglichkeiten gibt es für die ersten ${k} Plätze?`,k:'num',a:r,ex:1,ans:F(r),sol:[`Ohne Zurücklegen, Reihenfolge wichtig: ${Array.from({length:k},(_,i)=>n-i).join(' · ')} = ${r}`],tip:'Wer Erster ist, kann nicht auch Zweiter sein.'}}
+  if(v===4){const n=ri(6,20),k=ri(2,5);return{q:`Aus ${n} Personen wird eine Gruppe von ${k} Personen gebildet. Wie viele Möglichkeiten gibt es?`,k:'num',a:C(n,k),ex:1,ans:F(C(n,k)),sol:[`Reihenfolge egal → (${n} über ${k})`,`= ${n}! / (${k}! · ${n-k}!) = ${C(n,k)}`],tip:'Spielt die Reihenfolge in einer Gruppe eine Rolle?'}}
+  if(v===5){const n=pick([20,30,45]),k=pick([3,4,5,6]);return{q:`Bei einer Lotterie werden ${k} aus ${n} Zahlen gezogen. Wie gross ist die Wahrscheinlichkeit, mit einem Tipp alle ${k} richtig zu haben? (als Bruch)`,k:'num',a:1/C(n,k),ex:1,prob:1,ans:`1/${C(n,k)}`,sol:[`Mögliche Tipps: (${n} über ${k}) = ${C(n,k)}`,`P = 1/${C(n,k)}`],tip:'Wie viele verschiedene Tipps gibt es?'}}
+  const r=ri(3,8),b=ri(3,8),k=ri(2,4),j=ri(1,Math.min(k,r)),n=r+b;if(k-j>b)return this.gen();const P=C(r,j)*C(b,k-j)/C(n,k);
+  return{q:`Eine Urne enthält ${r} rote und ${b} blaue Kugeln. Es werden ${k} Kugeln gleichzeitig gezogen. Wie gross ist die Wahrscheinlichkeit für genau ${j} rote?`,k:'num',a:P,prob:1,tol:0.0006,hint:'Als Bruch, Dezimalzahl (3 Dezimalen) oder in %.',keys:['/','%','−','(',')'],ans:`${FR(C(r,j)*C(b,k-j),C(n,k))} ${ap(P)}`,sol:[`Günstig: (${r} über ${j}) · (${b} über ${k-j}) = ${C(r,j)} · ${C(b,k-j)} = ${C(r,j)*C(b,k-j)}`,`Möglich: (${n} über ${k}) = ${C(n,k)}`,`P = ${C(r,j)*C(b,k-j)} / ${C(n,k)} ${ap(P)}`],tip:'Günstige Kombinationen durch alle möglichen Kombinationen.'}}},
+
+{id:'hypo',area:'Semester 3 · GS',title:'Statistisches Schliessen',yt:'Hypothesentest Nullhypothese Fehler 1. Art Signifikanzniveau',
+ intro:['Nullhypothese H₀: der bisherige Zustand, den man widerlegen möchte · Alternativhypothese H₁: die Vermutung','Testgrösse liegt im Verwerfungsbereich → H₀ verwerfen, sonst H₀ beibehalten (aber nicht bewiesen)','Fehler 1. Art: H₀ verworfen, obwohl sie stimmt · Fehler 2. Art: H₀ beibehalten, obwohl sie falsch ist','Signifikanzniveau α: höchste erlaubte Wahrscheinlichkeit für einen Fehler 1. Art'],
+ gen(){const MC=(q,ok,wr,ex)=>{const o=[ok,...wr].map(t=>({t,r:Math.random()})).sort((a,b)=>a.r-b.r).map(x=>x.t);return{q,k:'mc',opts:o,a:o.indexOf(ok),ans:ok,sol:[ex]}};const v=ri(1,11);
+  if(v===1)return MC('Was ist die Nullhypothese H₀?','Die Annahme, die man mit dem Test widerlegen möchte (der bisherige Zustand)',['Die Vermutung, die man bestätigen möchte','Die Wahrscheinlichkeit für einen Fehler','Der Bereich, in dem man verwirft'],'H₀ beschreibt den bisherigen Zustand; man prüft, ob die Daten stark genug dagegen sprechen.');
+  if(v===2)return MC('Was ist ein Fehler 1. Art?','H₀ wird verworfen, obwohl H₀ stimmt',['H₀ wird beibehalten, obwohl H₀ falsch ist','Die Testgrösse wurde falsch berechnet','Die Stichprobe ist zu klein'],'Fehler 1. Art: zu Unrecht verworfen. Seine Wahrscheinlichkeit ist höchstens α.');
+  if(v===3)return MC('Was ist ein Fehler 2. Art?','H₀ wird beibehalten, obwohl H₀ falsch ist',['H₀ wird verworfen, obwohl H₀ stimmt','H₁ wird verworfen, weil α zu gross ist','Man wählt die falsche Testgrösse'],'Fehler 2. Art: H₀ bleibt stehen, obwohl in Wirklichkeit H₁ gilt.');
+  if(v===4)return MC('Was gibt das Signifikanzniveau α an?','Die höchste erlaubte Wahrscheinlichkeit für einen Fehler 1. Art',['Die Wahrscheinlichkeit, dass H₀ stimmt','Die Wahrscheinlichkeit für einen Fehler 2. Art','Den Anteil der Befragten in der Stichprobe'],'α wird vor dem Test festgelegt (z. B. 5 %) und begrenzt den Fehler 1. Art.');
+  if(v===5)return MC('Die Testgrösse liegt im Verwerfungsbereich. Was folgt daraus?','H₀ wird verworfen (zugunsten von H₁)',['H₀ wird beibehalten','H₀ ist damit bewiesen','Man darf keine Aussage machen'],'Im Verwerfungsbereich sprechen die Daten signifikant gegen H₀.');
+  if(v===6)return MC('Die Testgrösse liegt im Annahmebereich. Was folgt daraus?','H₀ wird nicht verworfen – bewiesen ist sie damit aber nicht',['H₀ ist damit bewiesen','H₁ ist damit bewiesen','Der Test war fehlerhaft'],'Ein Test kann H₀ nie beweisen, nur (nicht) widerlegen.');
+  if(v===7){const p=pick([5,10,20]);return MC(`Ein Hersteller behauptet: Höchstens ${p} % der Geräte sind defekt. Du vermutest, dass es mehr sind. Welche Hypothesen stellst du auf?`,`H₀: p ≤ ${F(p/100)}, H₁: p > ${F(p/100)}`,[`H₀: p > ${F(p/100)}, H₁: p ≤ ${F(p/100)}`,`H₀: p ≥ ${F(p/100)}, H₁: p < ${F(p/100)}`,'H₀: p = 0.5, H₁: p ≠ 0.5'],'Die Behauptung des Herstellers ist H₀, deine Vermutung H₁.')}
+  if(v===8)return MC('Was passiert mit dem Verwerfungsbereich, wenn man α kleiner wählt?','Er wird kleiner',['Er wird grösser','Er bleibt gleich','Er verschwindet ganz'],'Kleineres α = strengerer Test: Man verwirft H₀ seltener, der Verwerfungsbereich schrumpft.');
+  if(v===9)return MC('Was ist die Testgrösse?','Die Zahl aus der Stichprobe, mit der man entscheidet (z. B. Anzahl Treffer)',['Die Anzahl Personen in der Stichprobe','Das Signifikanzniveau','Die Wahrscheinlichkeit unter H₁'],'Man vergleicht die Testgrösse mit Annahme- und Verwerfungsbereich.');
+  if(v===10){const lo=ri(15,19),hi=50-lo,x=ri(10,40),rej=x<=lo||x>=hi;return MC(`Test mit n = 50, H₀: p = 0.5. Verwerfungsbereich: X ≤ ${lo} oder X ≥ ${hi}. In der Stichprobe ist X = ${x}. Entscheid?`,rej?'H₀ verwerfen':'H₀ nicht verwerfen',[rej?'H₀ nicht verwerfen':'H₀ verwerfen','H₁ verwerfen','H₀ ist bewiesen'],rej?`${x} liegt im Verwerfungsbereich → H₀ verwerfen.`:`${x} liegt im Annahmebereich → H₀ beibehalten.`)}
+  const n=pick([50,80,100,200,400]),p=pick([0.1,0.2,0.25,0.3,0.4,0.5]);return{q:`Unter H₀ gilt p = ${F(p)}. Es werden n = ${n} Personen befragt. Welche Anzahl Treffer erwartet man unter H₀?`,k:'num',a:n*p,ex:1,ans:F(n*p),sol:[`Erwartungswert: n · p = ${n} · ${F(p)} = ${F(n*p)}`],tip:'Erwartungswert = n · p'}}}
 ];
 const AREAS=[...new Set(T.map(t=>t.area))];
 const TB=Object.fromEntries(T.map(t=>[t.id,t]));
@@ -324,17 +434,19 @@ const parts=s=>{s=norm(s).replace(/^l\s*=\s*/i,'').replace(/^\{|\}$/g,'');if(/^\
 
 function check(t,input){
   const raw=norm(input);
-  if(t.k==='num'){const v=num(stripVar(raw).replace(UNIT,''));if(v==null)return{err:1};const ok=close(v,t.a,t.ex);
+  if(t.k==='mc')return{ok:Number(input)===t.a};
+  if(t.k==='num'){const s0=stripVar(raw).replace(/^x\s*(>=|>)\s*/i,''),pct=/%\s*$/.test(s0);let v=num(s0.replace(UNIT,''));if(v==null)return{err:1};if(pct&&t.prob)v/=100;const ok=[t.a,...(t.alts||[])].some(a=>t.tol!=null?Math.abs(v-a)<=t.tol:close(v,a,t.ex));
     if(ok&&t.root&&!/sqrt|√|wurzel/i.test(raw))return{ok:false,why:'Der Wert stimmt, aber lass die Wurzel stehen.'};return{ok}}
   if(t.k==='set'){const none=/keine|leer|\{\s*\}|∅|nicht lösbar/i.test(raw);if(!t.a.length)return{ok:none};if(none)return{ok:false};
     const vs=[];for(let p of parts(raw)){p=stripVar(p);const pm=p.match(/^(±|\+-|\+\/-)(.*)$/);const v=num((pm?pm[2]:p).replace(UNIT,''));if(v==null)return{err:1};vs.push(v);if(pm)vs.push(-v)}
     const u=vs.filter((v,i)=>vs.findIndex(w=>close(w,v,0))===i);if(u.length!==t.a.length)return{ok:false,why:u.length<t.a.length?'Es fehlt mindestens eine Lösung.':'Das sind zu viele Lösungen.'};
     return{ok:t.a.every(a=>u.some(v=>close(v,a,t.ex)))}}
-  if(t.k==='tup'){const ps=parts(raw).map(stripVar);if(ps.length!==t.a.length)return{err:1};const vs=ps.map(num);if(vs.some(v=>v==null))return{err:1};return{ok:vs.every((v,i)=>close(v,t.a[i],t.ex))}}
+  if(t.k==='tup'){const ps=parts(raw).map(stripVar);if(ps.length!==t.a.length)return{err:1,msg:`Gib ${t.a.length} Werte ein, mit ; getrennt (${t.ph||'x; y'}).`};const vs=ps.map(num);if(vs.some(v=>v==null))return{err:1};return{ok:vs.every((v,i)=>close(v,t.a[i],t.ex))}}
   if(t.k==='expr'){const s=raw.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i,'');let f,g;try{f=parse(s);g=parse(t.a)}catch(e){return{err:1}}
     let same=true,n=0;for(let i=0;i<8;i++){const e={x:Math.random()*4-2,y:Math.random()*4-2,a:Math.random()*2+.3,b:Math.random()*2+.3,n:1.7,t:1.3};const G=g(e),Fv=f(e);if(!isFinite(G))continue;n++;if(!(Math.abs(Fv-G)<=1e-6*Math.max(1,Math.abs(G)))){same=false;break}}
     if(!n)return{err:1};if(!same)return{ok:false};
     if(t.par==='need'&&!s.includes('('))return{ok:false,why:'Gleichwertig, aber noch nicht faktorisiert – schreib es als Produkt mit Klammern.'};
+    if(t.noDiv&&s.includes('/'))return{ok:false,why:'Gleichwertig, aber noch nicht gekürzt.'};
     if(t.par==='no'&&s.includes('('))return{ok:false,why:'Gleichwertig, aber noch nicht ausmultipliziert.'};
     if(t.simple){const c=s.replace(/^1\s*\//,'').replace(/\^\((-?\d+)\)/g,'^$1');if((c.match(/\^/g)||[]).length>1||/[(*/·:]/.test(c))return{ok:false,why:'Gleichwertig, aber noch nicht ganz vereinfacht.'}}
     return{ok:true}}
@@ -370,7 +482,7 @@ function show(t){clearInterval(timer);tab=t||tab;sess=null;nav(true);({learn:vLe
 function vLearn(){
   V.innerHTML=`<div class="head"><h1 class="brand">Math<span>Master</span></h1></div>
   <button class="card lvl act" data-a="start" data-v="mix"><span class="dot ok">${IC.challenge.replace(/22/g,'18')}</span><span class="grow"><b>Prüfungsmix</b><small>10 gemischte Aufgaben aus allen Themen</small></span></button>
-  ${AREAS.map(ar=>`<div class="grp">${ar}</div><div class="list">${T.filter(t=>t.area===ar).map(t=>{const o=okOf(t.id),done=o>=15;
+  ${AREAS.map(ar=>`<div class="grp">${ar}${ar==='Semester 1'?'<small>Kommt in jeder Prüfungsaufgabe vor</small>':ar==='Semester 2'?'<small>Kann in jeder Form vorkommen</small>':''}</div><div class="list">${T.filter(t=>t.area===ar).map(t=>{const o=okOf(t.id),done=o>=15;
     return`<button class="card lvl" data-a="topic" data-v="${t.id}"><span class="dot ${done?'ok':''}">${done?CHECK:T.indexOf(t)+1}</span><span class="grow"><b>${t.title}</b><small>${o?`${o} richtig gelöst`:'Noch nicht geübt'}</small><span class="bar" style="display:block"><i style="width:${Math.min(o/15,1)*100}%"></i></span></span></button>`}).join('')}</div>`).join('')}`}
 
 const ytUrl=(q,c)=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q+' '+c);
@@ -388,24 +500,24 @@ function start(id){sess={id,i:0,n:10,correct:0,task:newTask(id),done:false,ok:fa
 const KEYS={num:['−','/','√','π','^','(',')'],set:['−',';','±','√','/','keine'],tup:['−',';','/'],expr:['x','²','^','(',')','−','/'],ineq:['x','<','>','≤','≥','−','/']};
 const PH={num:'Ergebnis',set:'z. B. 2; −3',tup:'x; y',expr:'z. B. 3x² − 2x',ineq:'z. B. x < 4'};
 const HINT={num:'Ganze Zahlen, Brüche (3/4), √ und π sind erlaubt. Gerundet: 2 Dezimalen.',set:'Mehrere Lösungen mit ; trennen. Keine Lösung: «keine».',tup:'Zuerst x, dann y – mit ; getrennt.',expr:'Hochzahlen mit ^ oder ². Das Malzeichen darfst du weglassen.',ineq:'Schreibe x zuerst, z. B. x >= −2.'};
-const keysHtml=k=>`<div class="keys">${KEYS[k].map(c=>`<button type="button" data-a="key" data-v="${c}">${c}</button>`).join('')}</div>`;
+const keysHtml=t=>`<div class="keys">${(t.keys||KEYS[t.k]).map(c=>`<button type="button" data-a="key" data-v="${c}">${c}</button>`).join('')}</div>`;
 const solHtml=s=>`<ol class="sol">${s.map(x=>`<li>${x}</li>`).join('')}</ol>`;
-const inputHtml=(t,dis,val)=>`<div class="field ${dis?'off':''}" id="fld"><input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="${['num','set','tup'].includes(t.k)?'decimal':'text'}" placeholder="${PH[t.k]}" aria-label="Deine Antwort" ${dis?'disabled':''} value="${val.replace(/"/g,'&quot;')}"></div>`;
+const inputHtml=(t,dis,val)=>`<div class="field ${dis?'off':''}" id="fld"><input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="${['num','set','tup'].includes(t.k)?'decimal':'text'}" placeholder="${t.ph||PH[t.k]}" aria-label="Deine Antwort" ${dis?'disabled':''} value="${val.replace(/"/g,'&quot;')}"></div>`;
 
 function vTask(){const s=sess,t=s.task,tp=TB[t.tid];
   let fb='';
   if(s.done){fb=s.ok?`<div class="fb good"><span class="dot ok">${CHECK}</span><div class="grow"><b>Richtig!</b><details><summary>Lösungsweg anzeigen</summary>${solHtml(t.sol)}</details></div></div>`
-    :`<div class="fb bad"><div class="grow"><b>Nicht ganz</b><p>${s.why?s.why+'<br>':''}Lösung: <strong>${t.ans}</strong></p>${solHtml(t.sol)}<button class="link" data-a="override">Ich hatte recht – als richtig zählen</button></div></div>`;
+    :`<div class="fb bad"><div class="grow"><b>Nicht ganz</b><p>${s.why?s.why+'<br>':''}Lösung: <strong>${t.ans}</strong></p>${solHtml(t.sol)}${t.k==='mc'?'':'<button class="link" data-a="override">Ich hatte recht – als richtig zählen</button>'}</div></div>`;
     fb+=`<button class="btn big" data-a="next" id="nextb">${s.i+1>=s.n?'Auswerten':'Weiter'}</button>`}
   V.innerHTML=`<div class="top"><button class="icon" data-a="tab" data-v="learn" aria-label="Übung beenden">${CLOSE}</button><div class="bar grow"><i style="width:${(s.i+(s.done?1:0))/s.n*100}%"></i></div><span class="muted">${s.i+1}/${s.n}</span></div>
   <div class="q"><span class="chip">${tp.title}</span><p class="qt">${t.q}</p>${t.m?`<div class="mq">${t.m}</div>`:''}</div>
-  ${inputHtml(t,s.done,s.input)}
-  ${s.done?fb:`${keysHtml(t.k)}<button class="btn big" data-a="check">Prüfen</button><div id="msg"></div><button class="link tc" data-a="tip">Tipp anzeigen</button><p class="hint">${HINT[t.k]}</p>`}`;
-  const inp=document.getElementById('inp');if(!s.done)inp.focus({preventScroll:true});else document.getElementById('nextb').focus({preventScroll:true})}
+  ${t.k==='mc'?`<div class="lq">${t.opts.map((o,i)=>`<button data-a="mc" data-v="${i}" class="${s.done?(i===t.a?'yes':String(i)===s.input?'no':''):''}" ${s.done?'disabled':''}>${o}</button>`).join('')}</div>${s.done?fb:'<button class="link tc" data-a="tip">Tipp anzeigen</button>'}`:`${inputHtml(t,s.done,s.input)}
+  ${s.done?fb:`${keysHtml(t)}<button class="btn big" data-a="check">Prüfen</button><div id="msg"></div><button class="link tc" data-a="tip">Tipp anzeigen</button><p class="hint">${t.hint||HINT[t.k]}</p>`}`}`;
+  const inp=document.getElementById('inp');if(!s.done){if(inp)inp.focus({preventScroll:true})}else document.getElementById('nextb').focus({preventScroll:true})}
 
 function shake(){const f=document.getElementById('fld');if(!f)return;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
-function doCheck(){const s=sess,inp=document.getElementById('inp'),val=inp.value;if(!val.trim()){shake();return}
-  const r=check(s.task,val);if(r.err){shake();document.getElementById('msg').innerHTML='<div class="note">Das kann ich nicht lesen – prüfe Klammern und Zeichen.</div>';return}
+function doCheck(mv){const s=sess,inp=document.getElementById('inp'),val=mv!=null?mv:inp.value;if(!val.trim()){shake();return}
+  const r=check(s.task,val);if(r.err){shake();document.getElementById('msg').innerHTML=`<div class="note">${r.msg||'Das kann ich nicht lesen – prüfe Klammern und Zeichen.'}</div>`;return}
   s.done=true;s.ok=r.ok;s.why=r.why||'';s.input=val;record(s.task.tid,r.ok);if(r.ok)s.correct++;vTask()}
 function next(){const s=sess;s.i++;if(s.i>=s.n)return vResult();Object.assign(s,{task:newTask(s.id),done:false,ok:false,why:'',input:''});vTask();window.scrollTo(0,0)}
 
@@ -420,7 +532,7 @@ function vResult(){const s=sess,good=s.correct>=8;nav(true);
   if(good)confetti()}
 
 /* ---------- Challenge ---------- */
-const QUICK=T.filter(t=>t.quick);
+const QUICK=T.filter(t=>t.quick&&t.id!=='hypo');
 function boardHtml(hi){return S.board.length?`<ol class="board">${S.board.map((b,i)=>`<li class="${i===hi?'me':''}"><span>${i+1}.</span><b>${b.s}</b><span>${b.d.split('-').reverse().join('.')}</span></li>`).join('')}</ol>`:'<p class="hint">Noch keine Rekorde – leg los!</p>'}
 function vChallenge(){V.innerHTML=`<div class="head"><h1>Challenge</h1></div>
   <div class="center" style="flex:none;padding:10px 0"><div class="timer">2:00</div><p class="lead">So viele Aufgaben wie möglich in 2 Minuten. Falsche Antworten kosten nichts – es geht einfach weiter.</p></div>
@@ -433,7 +545,7 @@ function chStart(){ch={score:0,n:0,end:Date.now()+120000,task:null};nav(false);
   chNext();timer=setInterval(chTick,250)}
 function chNext(){const t=pick(QUICK);ch.task={...t.gen(),tid:t.id};const k=ch.task;
   document.getElementById('cchip').textContent=t.title;document.getElementById('cq').innerHTML=k.q;document.getElementById('cm').innerHTML=k.m||'';
-  document.getElementById('cin').innerHTML=inputHtml(k,false,'');document.getElementById('ckeys').innerHTML=keysHtml(k.k);document.getElementById('inp').focus({preventScroll:true})}
+  document.getElementById('cin').innerHTML=inputHtml(k,false,'');document.getElementById('ckeys').innerHTML=keysHtml(k);document.getElementById('inp').focus({preventScroll:true})}
 function chCheck(){const inp=document.getElementById('inp'),m=document.getElementById('cmsg');if(!inp.value.trim()){shake();return}
   const r=check(ch.task,inp.value);if(r.err){shake();m.className='mini bad';m.textContent='Nicht lesbar – prüfe die Eingabe.';return}
   record(ch.task.tid,r.ok);if(r.ok){ch.score++;m.className='mini good';m.textContent='Richtig!'}else{m.className='mini bad';m.innerHTML='Falsch – Lösung: '+ch.task.ans}
@@ -471,6 +583,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='topic')vTopic(v);
   else if(a==='start')start(v);
   else if(a==='check')doCheck();
+  else if(a==='mc'){if(!sess.done)doCheck(v)}
   else if(a==='next')next();
   else if(a==='key')insertKey(v);
   else if(a==='tip'){b.outerHTML=`<div class="tipbox">${sess.task.tip||'Für diese Aufgabe gibt es keinen Tipp.'}</div>`}

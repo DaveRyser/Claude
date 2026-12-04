@@ -473,6 +473,7 @@ S.days=S.days||{};S.tp=S.tp||{};S.board=S.board||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const GOAL=10;
+const APP_VERSION='1.5';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 function record(id,ok){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;const p=S.tp[id]=S.tp[id]||{n:0,ok:0};p.n++;if(ok)p.ok++;save()}
 const okOf=id=>(S.tp[id]||{}).ok||0;
 
@@ -584,7 +585,8 @@ function vProgress(){const now=new Date(),td=S.days[dk(now)]||0,c=Math.min(td/GO
   <div class="stats"><div><small>Gelöst</small><b>${tot}</b></div><div><small>Treffer</small><b>${tot?Math.round(okT/tot*100):0}%</b></div><div><small>Serie</small><b>${streak}</b></div></div>
   ${AREAS.map(ar=>{const ts=T.filter(t=>t.area===ar),sure=ts.filter(t=>okOf(t.id)>=15).length;return`<details class="card fold"><summary>${ar}<small>${sure} von ${ts.length} sicher</small></summary>
     ${ts.map(t=>{const p=S.tp[t.id]||{n:0,ok:0};return`<div class="trow"><div><span>${t.title}</span><span>${p.n?`${p.ok}/${p.n} · ${Math.round(p.ok/p.n*100)}%`:'–'}</span></div><div class="bar"><i style="width:${Math.min(p.ok/15,1)*100}%"></i></div></div>`}).join('')}</details>`}).join('')}
-  ${resetAsk?`<div class="note">Alles löschen (Fortschritt und Bestenliste)? <button class="link" data-a="resetyes">Ja, löschen</button> · <button class="link" data-a="resetno">Abbrechen</button></div>`:`<button class="link tc" data-a="reset">Fortschritt zurücksetzen</button>`}`}
+  ${resetAsk?`<div class="note">Alles löschen (Fortschritt und Bestenliste)? <button class="link" data-a="resetyes">Ja, löschen</button> · <button class="link" data-a="resetno">Abbrechen</button></div>`:`<button class="link tc" data-a="reset">Fortschritt zurücksetzen</button>`}
+  <p class="hint">Version ${APP_VERSION}</p>`}
 
 /* ---------- Taschenrechner ---------- */
 const TRK=['sin','cos','tan','log','ln','(',')','x²','^','√','7','8','9','÷','⌫','4','5','6','×','C','1','2','3','−','π','0','.','Ans','+','='];

@@ -61,6 +61,15 @@ h1,.brand,.mq,.timer,.stats b,.bignum{font-family:'Space Grotesk',Inter,sans-ser
 .lq button.yes{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}.lq button.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
 .vt{border-collapse:collapse;font:500 14px Inter,sans-serif;margin:0 auto}.vt th,.vt td{border:1px solid var(--line2);padding:6px 9px;text-align:right}.vt th{background:var(--soft);font-weight:600}
 .grp small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.tlinks{display:flex;justify-content:center;gap:28px}
+#tr{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:440px;margin:0 auto;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(42,28,27,.12);padding:6px 14px calc(12px + env(safe-area-inset-bottom))}
+#tr[hidden]{display:none}body.trop #view{padding-bottom:440px}
+.trh{display:flex;align-items:center;gap:10px}.trh b{flex:1}.trh .icon{margin-right:-10px}
+.trd{background:var(--soft);border-radius:12px;padding:8px 12px;text-align:right;margin-bottom:8px;min-height:64px}
+.trd small{display:block;min-height:18px;font-size:13px;color:var(--mute);overflow-wrap:anywhere}.trd div{font:600 26px 'Space Grotesk',sans-serif;overflow-wrap:anywhere}
+.trk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.trk button{height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:16px;font-weight:500;padding:0}
+.trk button.op{background:var(--soft)}.trk button.eq{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}.trk button:active{transform:scale(.94)}
 .hint{font-size:13px;color:var(--mute);text-align:center}
 .fb{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:16px}
 .fb b{display:block}.fb p{margin-top:4px;font-size:15px}
@@ -104,6 +113,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:2
 </style>
 </head>
 <body>
+<div id="tr" hidden role="dialog" aria-label="Taschenrechner"><div class="trh"><b>Taschenrechner</b><span class="muted">Winkel in Grad</span><button class="icon" data-a="trclose" aria-label="Taschenrechner schliessen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="trd" aria-live="polite"><small id="trx"></small><div id="trv">0</div></div>
+<div class="trk" id="trk"></div><button class="link" data-a="truse" style="width:100%">Ergebnis ins Antwortfeld übernehmen</button></div>
 <div id="app"><main id="view"><p class="muted" style="padding-top:24px">MathMaster lädt …</p></main><nav id="nav" aria-label="Navigation"></nav></div>
 <script>
 {
@@ -477,7 +489,7 @@ const TABS=[['learn','Lernen'],['challenge','Challenge'],['videos','Videos'],['p
 let tab='learn',sess=null,ch=null,timer=null,resetAsk=false;
 
 function nav(show){NAV.hidden=!show;NAV.innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${k===tab?'on':''}" ${k===tab?'aria-current="page"':''}>${IC[k]}<span>${l}</span></button>`).join('')}
-function show(t){clearInterval(timer);tab=t||tab;sess=null;nav(true);({learn:vLearn,challenge:vChallenge,videos:vVideos,progress:vProgress})[tab]();window.scrollTo(0,0)}
+function show(t){clearInterval(timer);trClose();tab=t||tab;sess=null;nav(true);({learn:vLearn,challenge:vChallenge,videos:vVideos,progress:vProgress})[tab]();window.scrollTo(0,0)}
 
 function vLearn(){
   V.innerHTML=`<div class="head"><h1 class="brand">Math<span>Master</span></h1></div>
@@ -512,7 +524,7 @@ function vTask(){const s=sess,t=s.task,tp=TB[t.tid];
   V.innerHTML=`<div class="top"><button class="icon" data-a="tab" data-v="learn" aria-label="Übung beenden">${CLOSE}</button><div class="bar grow"><i style="width:${(s.i+(s.done?1:0))/s.n*100}%"></i></div><span class="muted">${s.i+1}/${s.n}</span></div>
   <div class="q"><span class="chip">${tp.title}</span><p class="qt">${t.q}</p>${t.m?`<div class="mq">${t.m}</div>`:''}</div>
   ${t.k==='mc'?`<div class="lq">${t.opts.map((o,i)=>`<button data-a="mc" data-v="${i}" class="${s.done?(i===t.a?'yes':String(i)===s.input?'no':''):''}" ${s.done?'disabled':''}>${o}</button>`).join('')}</div>${s.done?fb:'<button class="link tc" data-a="tip">Tipp anzeigen</button>'}`:`${inputHtml(t,s.done,s.input)}
-  ${s.done?fb:`${keysHtml(t)}<button class="btn big" data-a="check">Prüfen</button><div id="msg"></div><button class="link tc" data-a="tip">Tipp anzeigen</button><p class="hint">${t.hint||HINT[t.k]}</p>`}`}`;
+  ${s.done?fb:`${keysHtml(t)}<button class="btn big" data-a="check">Prüfen</button><div id="msg"></div><div class="tlinks"><button class="link" data-a="tip">Tipp anzeigen</button><button class="link" data-a="tr">TR</button></div><p class="hint">${t.hint||HINT[t.k]}</p>`}`}`;
   const inp=document.getElementById('inp');if(!s.done){if(inp)inp.focus({preventScroll:true})}else document.getElementById('nextb').focus({preventScroll:true})}
 
 function shake(){const f=document.getElementById('fld');if(!f)return;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
@@ -541,7 +553,7 @@ function vChallenge(){V.innerHTML=`<div class="head"><h1>Challenge</h1></div>
 function chStart(){ch={score:0,n:0,end:Date.now()+120000,task:null};nav(false);
   V.innerHTML=`<div class="chrow"><div class="timer" id="tm">2:00</div><div><span class="muted">Punkte </span><b id="sc">0</b></div></div>
   <div class="q"><span class="chip" id="cchip"></span><p class="qt" id="cq"></p><div class="mq" id="cm"></div></div>
-  <div id="cin"></div><div id="ckeys"></div><button class="btn big" data-a="chcheck">Prüfen</button><p class="mini" id="cmsg"></p><button class="link tc" data-a="chskip">Überspringen</button>`;
+  <div id="cin"></div><div id="ckeys"></div><button class="btn big" data-a="chcheck">Prüfen</button><p class="mini" id="cmsg"></p><div class="tlinks"><button class="link" data-a="chskip">Überspringen</button><button class="link" data-a="tr">TR</button></div>`;
   chNext();timer=setInterval(chTick,250)}
 function chNext(){const t=pick(QUICK);ch.task={...t.gen(),tid:t.id};const k=ch.task;
   document.getElementById('cchip').textContent=t.title;document.getElementById('cq').innerHTML=k.q;document.getElementById('cm').innerHTML=k.m||'';
@@ -574,10 +586,30 @@ function vProgress(){const now=new Date(),td=S.days[dk(now)]||0,c=Math.min(td/GO
     ${ts.map(t=>{const p=S.tp[t.id]||{n:0,ok:0};return`<div class="trow"><div><span>${t.title}</span><span>${p.n?`${p.ok}/${p.n} · ${Math.round(p.ok/p.n*100)}%`:'–'}</span></div><div class="bar"><i style="width:${Math.min(p.ok/15,1)*100}%"></i></div></div>`}).join('')}</details>`}).join('')}
   ${resetAsk?`<div class="note">Alles löschen (Fortschritt und Bestenliste)? <button class="link" data-a="resetyes">Ja, löschen</button> · <button class="link" data-a="resetno">Abbrechen</button></div>`:`<button class="link tc" data-a="reset">Fortschritt zurücksetzen</button>`}`}
 
+/* ---------- Taschenrechner ---------- */
+const TRK=['sin','cos','tan','log','ln','(',')','x²','^','√','7','8','9','÷','⌫','4','5','6','×','C','1','2','3','−','π','0','.','Ans','+','='];
+const TRM={'×':'*','÷':'/','−':'-','x²':'^2','√':'sqrt(','sin':'sin(','cos':'cos(','tan':'tan(','log':'lg(','ln':'ln(','π':'pi'};
+let trE='',trAns=0,trDone=false,trLast=null;
+document.getElementById('trk').innerHTML=TRK.map(k=>`<button type="button" data-a="trk" data-v="${k}" class="${k==='='?'eq':/^[\d.]$/.test(k)?'':'op'}">${k}</button>`).join('');
+const trPretty=e=>e.replace(/sqrt\(/g,'√(').replace(/lg\(/g,'log(').replace(/pi/g,'π').replace(/\^2(?!\d)/g,'²').replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−')||'0';
+const trFmt=r=>{const v=Math.round(r*1e10)/1e10;return String(Object.is(v,-0)?0:v).replace('-','−')};
+function trShow(res){document.getElementById('trx').textContent=res!=null?trPretty(trE)+' =':'';document.getElementById('trv').textContent=res!=null?res:trPretty(trE)}
+function trPress(v){
+  if(v==='C'){trE='';trDone=false;return trShow()}
+  if(v==='⌫'){if(trDone){trDone=false;return trShow()}trE=trE.replace(/(sqrt\(|sin\(|cos\(|tan\(|lg\(|ln\(|Ans|pi|\^2|.)$/,'');return trShow()}
+  if(v==='='){if(!trE)return;let e=trE.replace(/Ans/g,'('+trAns+')');const o=(e.match(/\(/g)||[]).length-(e.match(/\)/g)||[]).length;if(o>0)e+=')'.repeat(o);
+    const r=num(e);if(r==null){document.getElementById('trv').textContent='Fehler';return}trAns=r;trLast=r;trDone=true;return trShow(trFmt(r))}
+  const t=TRM[v]??v,isOp=/^[*/+\-^]/.test(t)||t==='^2';
+  if(trDone){trE=isOp?'Ans':'';trDone=false}
+  trE+=t;trShow()}
+function trOpen(){const el=document.getElementById('tr');el.hidden=!el.hidden;document.body.classList.toggle('trop',!el.hidden);if(!el.hidden)trShow(trDone?trFmt(trAns):null)}
+function trClose(){document.getElementById('tr').hidden=true;document.body.classList.remove('trop')}
+
 /* ---------- Ereignisse ---------- */
 function insertKey(v){const inp=document.getElementById('inp');if(!inp||inp.disabled)return;
   if(v==='keine'){inp.value='keine'}else{const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;inp.setRangeText(v,a,b,'end')}inp.focus()}
 V.addEventListener('pointerdown',e=>{if(e.target.closest('.keys button'))e.preventDefault()});
+document.getElementById('tr').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='tab'){resetAsk=false;show(v)}
   else if(a==='topic')vTopic(v);
@@ -586,6 +618,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='mc'){if(!sess.done)doCheck(v)}
   else if(a==='next')next();
   else if(a==='key')insertKey(v);
+  else if(a==='tr')trOpen();
+  else if(a==='trclose')trClose();
+  else if(a==='trk')trPress(v);
+  else if(a==='truse'){const inp=document.getElementById('inp');if(inp&&!inp.disabled&&trLast!=null){const st=String(Math.round(trLast*1e6)/1e6);const x=inp.selectionStart??inp.value.length,y=inp.selectionEnd??x;inp.setRangeText(st,x,y,'end')}trClose();if(inp)inp.focus()}
   else if(a==='tip'){b.outerHTML=`<div class="tipbox">${sess.task.tip||'Für diese Aufgabe gibt es keinen Tipp.'}</div>`}
   else if(a==='override'){const p=S.tp[sess.task.tid];if(p){p.ok++;save()}sess.correct++;sess.ok=true;sess.why='';vTask()}
   else if(a==='chstart')chStart();

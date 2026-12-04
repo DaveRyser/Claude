@@ -95,10 +95,10 @@ details summary{cursor:pointer;color:var(--g);font-weight:600;font-size:14px;min
 .wd small{font-size:11px;color:var(--mute)}.wd.now small{color:var(--ink);font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .stats div{padding:12px;border:1px solid var(--line);border-radius:16px}.stats small{display:block;font-size:12px;color:var(--mute)}.stats b{font-size:24px}
-.fold{padding:4px 16px}.fold summary{color:var(--ink);font-size:15px;min-height:48px}
+.fold{padding:4px 16px}.fold summary{color:var(--ink);font-size:15px;min-height:48px;justify-content:space-between;gap:12px}.fold summary small{font-weight:400;color:var(--mute);font-size:13px}
 .trow{font-size:14px;margin:10px 0}.trow>div{display:flex;justify-content:space-between;gap:10px}.trow span:last-child{color:var(--mute);white-space:nowrap}
-.vrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
-.vrow b{flex:1 1 160px;font-weight:500}.vrow a{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+.vrow{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.vrow b{font-weight:500}.btns a{min-height:44px;padding:0 10px;font-size:14px;border-radius:12px}
 #nav{position:sticky;bottom:0;display:flex;border-top:1px solid var(--line);padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#fff}
 #nav[hidden]{display:none}
 #nav button{flex:1;padding:0;min-height:52px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500;color:var(--mute)}
@@ -473,7 +473,7 @@ S.days=S.days||{};S.tp=S.tp||{};S.board=S.board||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const GOAL=10;
-const APP_VERSION='1.5';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
+const APP_VERSION='1.6';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 function record(id,ok){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;const p=S.tp[id]=S.tp[id]||{n:0,ok:0};p.n++;if(ok)p.ok++;save()}
 const okOf=id=>(S.tp[id]||{}).ok||0;
 
@@ -504,7 +504,7 @@ function vTopic(id){const t=TB[id];nav(true);
   <h1 style="font-size:24px;line-height:1.2">${t.title}</h1>
   <div class="intro"><b>Merkblatt</b><ul>${t.intro.map(x=>`<li>${x}</li>`).join('')}</ul></div>
   <button class="btn big" data-a="start" data-v="${id}">Üben – 10 Aufgaben</button>
-  <div class="btns"><a class="btn line" href="${ytUrl(t.yt,'Daniel Jung')}" target="_blank" rel="noopener">${IC.videos.replace(/22/g,'18')} Daniel Jung</a><a class="btn line" href="${ytUrl(t.yt,'Lehrerschmidt')}" target="_blank" rel="noopener">${IC.videos.replace(/22/g,'18')} Lehrerschmidt</a></div>
+  <div class="btns"><a class="btn line" href="${ytUrl(t.yt,'MathemaTrick')}" target="_blank" rel="noopener">${IC.videos.replace(/22/g,'18')} MathemaTrick</a><a class="btn line" href="${ytUrl(t.yt,'Lehrerschmidt')}" target="_blank" rel="noopener">${IC.videos.replace(/22/g,'18')} Lehrerschmidt</a></div>
   <p class="hint">${okOf(id)} richtig gelöst · ab 15 gilt das Thema als sicher</p>`;window.scrollTo(0,0)}
 
 function newTask(id){const t=id==='mix'?pick(T):TB[id];return{...t.gen(),tid:t.id}}
@@ -571,7 +571,7 @@ function chTick(){const left=Math.max(0,ch.end-Date.now()),s=Math.ceil(left/1000
 
 /* ---------- Videos ---------- */
 function vVideos(){V.innerHTML=`<div class="head"><h1>Videos</h1></div><p class="muted">Erklärvideos auf YouTube zu jedem Thema. Die Links öffnen eine passende Suche.</p>
-  ${AREAS.map(ar=>`<div class="grp">${ar}</div><div>${T.filter(t=>t.area===ar).map(t=>`<div class="vrow"><b>${t.title}</b><a class="btn line" href="${ytUrl(t.yt,'Daniel Jung')}" target="_blank" rel="noopener">Daniel Jung</a><a class="btn line" href="${ytUrl(t.yt,'Lehrerschmidt')}" target="_blank" rel="noopener">Lehrerschmidt</a></div>`).join('')}</div>`).join('')}`}
+  ${AREAS.map(ar=>`<div class="grp">${ar}</div><div>${T.filter(t=>t.area===ar).map(t=>`<div class="vrow"><b>${t.title}</b><div class="btns"><a class="btn line" href="${ytUrl(t.yt,'MathemaTrick')}" target="_blank" rel="noopener">MathemaTrick</a><a class="btn line" href="${ytUrl(t.yt,'Lehrerschmidt')}" target="_blank" rel="noopener">Lehrerschmidt</a></div></div>`).join('')}</div>`).join('')}`}
 
 /* ---------- Fortschritt ---------- */
 function vProgress(){const now=new Date(),td=S.days[dk(now)]||0,c=Math.min(td/GOAL,1);
@@ -580,7 +580,8 @@ function vProgress(){const now=new Date(),td=S.days[dk(now)]||0,c=Math.min(td/GO
   let tot=0,okT=0;for(const k in S.tp){tot+=S.tp[k].n;okT+=S.tp[k].ok}
   let streak=0;const d=new Date(now);if(!S.days[dk(d)])d.setDate(d.getDate()-1);while(S.days[dk(d)]){streak++;d.setDate(d.getDate()-1)}
   V.innerHTML=`<div class="head"><h1>Fortschritt</h1></div>
-  <div class="goal"><div class="gring"><svg viewBox="0 0 180 180" width="180" height="180"><circle cx="90" cy="90" r="70" fill="none" stroke="var(--soft)" stroke-width="14"/><circle cx="90" cy="90" r="70" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="${440*(1-c)}" transform="rotate(-90 90 90)"/></svg><div><b>${td}</b><small>von ${GOAL} Aufgaben heute</small></div></div>
+  <div class="goal"><div class="gring"><svg viewBox="0 0 180 180" width="180" height="180"><circle cx="90" cy="90" r="70" fill="none" stroke="var(--soft)" stroke-width="14"/><circle cx="90" cy="90" r="70" fill="none" stroke="var(--g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="${440*(1-c)}" transform="rotate(-90 90 90)"/></svg><div><b>${td}</b></div></div>
+  <p style="font-weight:600">von ${GOAL} Aufgaben heute</p>
   <p class="muted">${td>=GOAL?'Tagesziel erreicht – mehr ist Bonus.':`Noch ${GOAL-td} bis zum Tagesziel.`}</p><div class="week">${week}</div></div>
   <div class="stats"><div><small>Gelöst</small><b>${tot}</b></div><div><small>Treffer</small><b>${tot?Math.round(okT/tot*100):0}%</b></div><div><small>Serie</small><b>${streak}</b></div></div>
   ${AREAS.map(ar=>{const ts=T.filter(t=>t.area===ar),sure=ts.filter(t=>okOf(t.id)>=15).length;return`<details class="card fold"><summary>${ar}<small>${sure} von ${ts.length} sicher</small></summary>

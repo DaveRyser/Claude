@@ -1448,6 +1448,140 @@ const GRAMMAR_NEW2 = [
 ];
 
 /* ============================================================
+   Grammatik – Block «Prüfungsvorbereitung» (BM-Abschlussprüfung, B1)
+   Aufbau wie die übrigen Module. Neben Q(…) für 'choice' gibt es hier IQ(…) für 'input':
+   IQ(Satz mit [Markierung], [richtige Antworten], Lösungssatz, Regel)
+   Der Lösungssatz zählt bei 'input' automatisch auch als richtige Antwort.
+   ============================================================ */
+const IQ = (s, a, r, tag) => ({ type: 'input', s, a: [...new Set([].concat(a, r))], r, tag });
+
+const GRAMMAR_EXAM = [
+  {
+    id: 'wortschatz', o: 1001, g: 3, nodict: true, yt: 'famille de mots contraires synonymes vocabulaire B1',
+    title: { de: 'Wortschatz: Wortfamilie, Gegenteil, Synonym', en: 'Vocabulary: word families, opposites, synonyms', it: 'Lessico: famiglie di parole, contrari, sinonimi', fr: 'Vocabulaire : famille de mots, contraires, synonymes' },
+    intro: IN4(
+      'Wortfamilie: Aus Verben werden Nomen mit -tion (polluer → la pollution), -ment (changer → le changement) oder -age (recycler → le recyclage); aus Adjektiven mit -ité (responsable → la responsabilité). Nomen auf -tion und -ité sind weiblich, auf -ment und -age männlich. Mit -iser wird aus einem Adjektiv ein Verb (moderne → moderniser). Gegenteil: in- (connu → inconnu), vor b, m, p im- (possible → impossible), vor l il- (légal → illégal), vor r ir- (responsable → irresponsable), dé- / dés- (favorable → défavorable) und mal- (heureux → malheureux) – oder ein ganz anderes Wort (négatif → positif).',
+      'Word families: verbs become nouns with -tion (polluer → la pollution), -ment (changer → le changement) or -age (recycler → le recyclage); adjectives with -ité (responsable → la responsabilité). Nouns in -tion and -ité are feminine, in -ment and -age masculine. -iser turns an adjective into a verb (moderne → moderniser). Opposites: in- (connu → inconnu), im- before b, m, p (possible → impossible), il- before l (légal → illégal), ir- before r (responsable → irresponsable), dé- / dés- (favorable → défavorable) and mal- (heureux → malheureux) – or a different word (négatif → positif).',
+      'Famiglie di parole: dai verbi si formano nomi con -tion (polluer → la pollution), -ment (changer → le changement) o -age (recycler → le recyclage); dagli aggettivi con -ité (responsable → la responsabilité). I nomi in -tion e -ité sono femminili, quelli in -ment e -age maschili. Con -iser un aggettivo diventa verbo (moderne → moderniser). Contrari: in- (connu → inconnu), im- davanti a b, m, p (possible → impossible), il- davanti a l (légal → illégal), ir- davanti a r (responsable → irresponsable), dé- / dés- (favorable → défavorable) e mal- (heureux → malheureux) – oppure una parola diversa (négatif → positif).',
+      'Famille de mots : les verbes donnent des noms en -tion (polluer → la pollution), -ment (changer → le changement) ou -age (recycler → le recyclage) ; les adjectifs des noms en -ité (responsable → la responsabilité). Les noms en -tion et -ité sont féminins, ceux en -ment et -age masculins. Avec -iser, un adjectif devient un verbe (moderne → moderniser). Contraires : in- (connu → inconnu), im- devant b, m, p (possible → impossible), il- devant l (légal → illégal), ir- devant r (responsable → irresponsable), dé- / dés- (favorable → défavorable) et mal- (heureux → malheureux) – ou un autre mot (négatif → positif).'),
+    task: IN4('Tippe das verlangte Wort ein – oder wähle das Synonym.', 'Type the requested word – or choose the synonym.', 'Scrivi la parola richiesta – oppure scegli il sinonimo.', 'Écris le mot demandé – ou choisis le synonyme.'),
+    items: [
+      /* Teil A: Wortfamilie */
+      IQ('Famille de mots : diriger → [nom + article défini]', ['la direction', 'le directeur', 'la directrice'], 'la direction (aussi : le directeur, la directrice)', 'verbe → nom en -tion (féminin)'),
+      IQ('Famille de mots : inacceptable → [verbe]', ['accepter'], 'accepter', 'in- + accept- + -able : le verbe est accepter'),
+      IQ('Famille de mots : polluer → [nom + article défini]', ['la pollution', 'le pollueur'], 'la pollution', 'verbe → nom en -tion (féminin)'),
+      IQ('Famille de mots : construire → [nom + article défini]', ['la construction', 'le constructeur'], 'la construction', 'verbe → nom en -tion (féminin)'),
+      IQ('Famille de mots : réchauffer → [nom + article défini]', ['le réchauffement'], 'le réchauffement', 'verbe → nom en -ment (masculin)'),
+      IQ('Famille de mots : recycler → [nom + article défini]', ['le recyclage'], 'le recyclage', 'verbe → nom en -age (masculin)'),
+      IQ('Famille de mots : responsable → [nom + article défini]', ['la responsabilité'], 'la responsabilité', 'adjectif → nom en -ité (féminin)'),
+      IQ('Famille de mots : moderne → [verbe]', ['moderniser'], 'moderniser', 'adjectif → verbe en -iser'),
+      IQ('Famille de mots : informer → [nom + article défini]', ["l'information", "l'informateur", "l'informatrice"], "l'information", 'verbe → nom en -tion ; l’ devant voyelle'),
+      IQ('Famille de mots : habiter → [nom + article défini]', ["l'habitant", "l'habitante", "l'habitation", "l'habitat"], "l'habitant (aussi : l'habitation, l'habitat)", 'l’ devant h muet'),
+      IQ('Famille de mots : protéger → [nom + article défini]', ['la protection', 'le protecteur', 'la protectrice'], 'la protection', 'verbe → nom en -tion (féminin)'),
+      IQ('Famille de mots : la peinture → [verbe]', ['peindre'], 'peindre', 'la peinture, le peintre → peindre'),
+      IQ('Famille de mots : le danger → [adjectif]', ['dangereux', 'dangereuse'], 'dangereux', 'nom → adjectif en -eux'),
+      IQ("Famille de mots : l'environnement → [adjectif]", ['environnemental', 'environnementale'], 'environnemental', 'nom en -ment → adjectif en -al'),
+
+      /* Teil B: Gegenteil */
+      IQ('Contraire : sensible → [___]', ['insensible'], 'insensible', 'préfixe in-'),
+      IQ('Contraire : connu → [___]', ['inconnu'], 'inconnu', 'préfixe in-'),
+      IQ('Contraire : possible → [___]', ['impossible'], 'impossible', 'im- devant p'),
+      IQ('Contraire : poli → [___]', ['impoli'], 'impoli', 'im- devant p'),
+      IQ('Contraire : légal → [___]', ['illégal'], 'illégal', 'il- devant l'),
+      IQ('Contraire : responsable → [___]', ['irresponsable'], 'irresponsable', 'ir- devant r'),
+      IQ('Contraire : favorable → [___]', ['défavorable'], 'défavorable', 'préfixe dé-'),
+      IQ('Contraire : agréable → [___]', ['désagréable'], 'désagréable', 'dés- devant voyelle'),
+      IQ('Contraire : heureux → [___]', ['malheureux'], 'malheureux', 'préfixe mal-'),
+      IQ('Contraire : honnête → [___]', ['malhonnête'], 'malhonnête', 'préfixe mal-'),
+      IQ('Contraire : séparer → [___]', ['réunir', 'unir', 'rassembler'], 'réunir (aussi : unir, rassembler)', 'autre mot'),
+      IQ('Contraire : négatif → [___]', ['positif'], 'positif', 'autre mot'),
+      IQ('Contraire : difficile → [___]', ['facile'], 'facile', 'autre mot'),
+      IQ('Contraire : construire → [___]', ['détruire', 'démolir', 'déconstruire'], 'détruire (aussi : démolir)', 'autre mot'),
+      IQ('Contraire : augmenter → [___]', ['diminuer', 'baisser', 'réduire'], 'diminuer (aussi : baisser, réduire)', 'autre mot'),
+
+      /* Teil C: Synonym */
+      Q('Synonyme : le quotidien = [___]', ['la vie de tous les jours', "l'objectif de travail", 'les actions'], 'la vie de tous les jours', 'le quotidien = la vie de tous les jours', 'synonyme'),
+      Q('Synonyme : un logement = [___]', ['une habitation', 'un quartier', 'un loyer'], 'une habitation', 'un logement = une habitation', 'synonyme'),
+      Q('Synonyme : urbain = [___]', ['de la ville', 'de la campagne', 'de la montagne'], 'de la ville', 'urbain = de la ville', 'synonyme'),
+      Q("Synonyme : une œuvre d'art = [___]", ['une création artistique', 'un atelier', 'une exposition'], 'une création artistique', "une œuvre d'art = une création artistique", 'synonyme'),
+      Q('Synonyme : une nouvelle (à la radio) = [___]', ['une information', 'une histoire inventée', 'une publicité'], 'une information', 'une nouvelle = une information', 'synonyme'),
+      Q('Synonyme : le réchauffement climatique = [___]', ['la hausse des températures', 'la météo du jour', 'le froid en hiver'], 'la hausse des températures', 'le réchauffement climatique = la hausse des températures', 'synonyme'),
+      Q("Synonyme : protéger l'environnement = [___] l'environnement", ['préserver', 'polluer', 'observer'], 'préserver', "protéger l'environnement = préserver l'environnement", 'synonyme'),
+      Q('Synonyme : la maltraitance des animaux = [___]', ['les mauvais traitements', 'les soins vétérinaires', "l'élevage bio"], 'les mauvais traitements', 'la maltraitance = les mauvais traitements', 'synonyme'),
+      Q('Synonyme : s’engager pour une cause = [___] une cause', ['militer pour', 'renoncer à', 'se moquer de'], 'militer pour', 's’engager pour = militer pour', 'synonyme'),
+      Q('Synonyme : actuellement = [___]', ['en ce moment', 'en réalité', 'finalement'], 'en ce moment', 'actuellement = en ce moment (faux ami : ≠ «aktuell / tatsächlich»)', 'synonyme'),
+      Q('Synonyme : en revanche = [___]', ['par contre', 'en plus', 'donc'], 'par contre', 'en revanche = par contre', 'synonyme')
+    ]
+  },
+  {
+    id: 'pruefmix', o: 1002, g: 3, yt: 'pronom relatif dont voix passive discours indirect B1',
+    title: { de: 'Prüfungsmix Grammatik', en: 'Grammar exam mix', it: 'Mix d’esame: grammatica', fr: 'Mélange d’examen : grammaire' },
+    intro: IN4(
+      'Gemischte Prüfungsaufgaben. Relativpronomen: qui = Subjekt, que = direktes Objekt, dont ersetzt eine Ergänzung mit de (parler de, avoir peur de, Besitz: dessen / deren), où = Ort und Zeit (le jour où). Passiv: être in der Zeit des Aktivsatzes + Participe passé, angeglichen ans neue Subjekt, Handelnder mit par. Indirekte Rede im Präsens: Il dit que … – Pronomen und Possessivbegleiter ändern sich (je → il, mon → son, nous → ils, notre → leur). Dazu Vergangenheitszeiten, Subjonctif, si-Sätze, COD / COI, y / en.',
+      'Mixed exam tasks. Relative pronouns: qui = subject, que = direct object, dont replaces a complement with de (parler de, avoir peur de, possession: whose), où = place and time (le jour où). Passive: être in the tense of the active sentence + past participle agreeing with the new subject, agent with par. Reported speech in the present: Il dit que … – pronouns and possessives change (je → il, mon → son, nous → ils, notre → leur). Plus past tenses, subjunctive, si clauses, COD / COI, y / en.',
+      'Esercizi d’esame misti. Pronomi relativi: qui = soggetto, que = oggetto diretto, dont sostituisce un complemento con de (parler de, avoir peur de, possesso: il cui / la cui), où = luogo e tempo (le jour où). Passivo: être al tempo della frase attiva + participio passato concordato con il nuovo soggetto, agente con par. Discorso indiretto al presente: Il dit que … – cambiano pronomi e possessivi (je → il, mon → son, nous → ils, notre → leur). Inoltre tempi del passato, congiuntivo, frasi con si, COD / COI, y / en.',
+      'Exercices d’examen mélangés. Pronoms relatifs : qui = sujet, que = COD, dont remplace un complément avec de (parler de, avoir peur de, possession), où = lieu et temps (le jour où). Passif : être au temps de la phrase active + participe passé accordé avec le nouveau sujet, agent introduit par par. Discours indirect au présent : Il dit que … – les pronoms et les possessifs changent (je → il, mon → son, nous → ils, notre → leur). En plus : temps du passé, subjonctif, phrases avec si, COD / COI, y / en.'),
+    task: IN4('Ergänze die Lücke oder forme den Satz um, wie verlangt.', 'Fill the gap or rewrite the sentence as asked.', 'Completa lo spazio o trasforma la frase come richiesto.', 'Complète ou transforme la phrase comme demandé.'),
+    items: [
+      /* Relativpronomen – viele dont-Fälle */
+      Q("J'ai une amie [___] le frère joue au foot.", REL, 'dont', "J'ai une amie dont le frère joue au foot.", 'possession : le frère de mon amie → dont (deren)'),
+      Q("C'est l'artiste [___] les tableaux sont exposés au musée.", REL, 'dont', "C'est l'artiste dont les tableaux sont exposés au musée.", "possession : les tableaux de l'artiste → dont (dessen)"),
+      Q('Les familles [___] la maison a été inondée ont reçu de l’aide.', REL, 'dont', 'Les familles dont la maison a été inondée ont reçu de l’aide.', 'possession : la maison des familles → dont (deren)'),
+      Q('Voilà le problème [___] je t’ai parlé.', REL, 'dont', 'Voilà le problème dont je t’ai parlé.', 'de steckt drin : parler du problème → dont'),
+      Q("C'est un chien [___] j'ai peur.", REL, 'dont', "C'est un chien dont j'ai peur.", 'de steckt drin : avoir peur du chien → dont'),
+      Q("Le livre [___] j'ai besoin est à la bibliothèque.", REL, 'dont', "Le livre dont j'ai besoin est à la bibliothèque.", 'de steckt drin : avoir besoin du livre → dont'),
+      Q("C'est un voyage [___] je me souviens très bien.", REL, 'dont', "C'est un voyage dont je me souviens très bien.", 'de steckt drin : se souvenir du voyage → dont'),
+      Q("C'est un projet [___] elle est très fière.", REL, 'dont', "C'est un projet dont elle est très fière.", 'de steckt drin : être fier du projet → dont'),
+      Q("Les animaux [___] il s'occupe vivent au refuge.", REL, 'dont', "Les animaux dont il s'occupe vivent au refuge.", "de steckt drin : s'occuper des animaux → dont"),
+      Q('Le film [___] tout le monde parle sort demain.', REL, 'dont', 'Le film dont tout le monde parle sort demain.', 'de steckt drin : parler du film → dont'),
+      Q("Je n'oublierai jamais le jour [___] je t'ai rencontré.", REL, 'où', "Je n'oublierai jamais le jour où je t'ai rencontré.", 'temps : le jour → où (nicht «quand»)'),
+      Q("L'été [___] nous sommes allés en Bretagne, il a plu tout le temps.", REL, 'où', "L'été où nous sommes allés en Bretagne, il a plu tout le temps.", "temps : l'été → où"),
+      Q('Au moment [___] il est sorti, il a commencé à pleuvoir.', REL, 'où', 'Au moment où il est sorti, il a commencé à pleuvoir.', 'temps : le moment → où'),
+      Q("L'année [___] il est né, il y a eu une grande tempête.", REL, 'où', "L'année où il est né, il y a eu une grande tempête.", "temps : l'année → où"),
+      Q("La ville [___] j'habite est très verte.", REL, 'où', "La ville où j'habite est très verte.", 'lieu → où'),
+      Q('La journaliste [___] tu vois là-bas travaille pour la radio.', REL, 'que', 'La journaliste que tu vois là-bas travaille pour la radio.', 'COD : tu vois la journaliste → que'),
+      Q("C'est une décision [___] change tout.", REL, 'qui', "C'est une décision qui change tout.", 'sujet : la décision change tout → qui'),
+
+      /* Passiv */
+      IQ('Mets au passif : [Mme Schick dirige la section.]', ['La section est dirigée par Madame Schick.'], 'La section est dirigée par Mme Schick.', 'présent : est + participe ; la section → dirigée (féminin)'),
+      IQ('Mets au passif : [Le maire a inauguré le nouveau parc.]', [], 'Le nouveau parc a été inauguré par le maire.', 'passé composé : a été + participe'),
+      IQ('Mets au passif : [Des bénévoles ont nettoyé les plages.]', [], 'Les plages ont été nettoyées par des bénévoles.', 'passé composé : ont été + participe ; les plages → nettoyées (féminin pluriel)'),
+      IQ('Mets au passif : [Les journalistes publieront les résultats.]', [], 'Les résultats seront publiés par les journalistes.', 'futur : seront + participe ; les résultats → publiés (masculin pluriel)'),
+      IQ('Mets au passif : [Une association protège ces animaux.]', [], 'Ces animaux sont protégés par une association.', 'présent : sont + participe ; ces animaux → protégés'),
+      IQ('Mets au passif : [La pollution menaçait la forêt.]', [], 'La forêt était menacée par la pollution.', 'imparfait : était + participe ; la forêt → menacée'),
+      IQ("Mets au passif : [L'architecte avait dessiné les plans.]", [], "Les plans avaient été dessinés par l'architecte.", 'plus-que-parfait : avaient été + participe'),
+      IQ('Mets au passif : [Beaucoup de jeunes lisent ce journal.]', [], 'Ce journal est lu par beaucoup de jeunes.', 'présent : est + participe ; lire → lu'),
+      IQ('Mets au passif : [La ville va construire une nouvelle école.]', [], 'Une nouvelle école va être construite par la ville.', 'futur proche : va être + participe ; une école → construite'),
+
+      /* Indirekte Rede im Präsens */
+      IQ('Léa : « J’aime ma ville. » → Léa dit [___].', ["qu'elle aime sa ville"], "Léa dit qu'elle aime sa ville.", 'je → elle, ma → sa'),
+      IQ('Tom : « Mes parents sont en vacances. » → Tom dit [___].', ['que ses parents sont en vacances'], 'Tom dit que ses parents sont en vacances.', 'mes → ses'),
+      IQ('Les élèves : « Nous préparons notre exposé. » → Les élèves disent [___].', ["qu'ils préparent leur exposé"], "Les élèves disent qu'ils préparent leur exposé.", 'nous → ils, notre → leur'),
+      IQ('Sara (à moi) : « Je te prête mon vélo. » → Sara me dit [___].', ["qu'elle me prête son vélo"], "Sara me dit qu'elle me prête son vélo.", 'je → elle, te → me, mon → son'),
+      IQ('Anna (à moi) : « Est-ce que tu viens ? » → Anna me demande [___].', ['si je viens'], 'Anna me demande si je viens.', 'question oui / non → si ; tu → je'),
+      IQ('Le prof (à nous) : « Fermez vos livres ! » → Le prof nous dit [___].', ['de fermer nos livres'], 'Le prof nous dit de fermer nos livres.', 'impératif → de + infinitif ; vos → nos'),
+      Q('Marc (à moi) : « Tu as oublié ton sac. » → Marc me dit [___].', ["que j'ai oublié mon sac", 'que tu as oublié ton sac', "qu'il a oublié son sac"], "que j'ai oublié mon sac", "Marc me dit que j'ai oublié mon sac.", 'tu → je, ton → mon'),
+      Q('Mes voisins : « Notre chat a disparu. » → Mes voisins disent [___].', ['que leur chat a disparu', 'que notre chat a disparu', 'que son chat a disparu'], 'que leur chat a disparu', 'Mes voisins disent que leur chat a disparu.', 'notre → leur'),
+
+      /* Zeiten, Subjonctif, si-Sätze, Pronomen */
+      Q('Quand je suis arrivé, le film [___] déjà commencé.', ['avait', 'a', 'était'], 'avait', 'Quand je suis arrivé, le film avait déjà commencé.', 'action antérieure dans le passé → plus-que-parfait'),
+      Q('Hier soir, je [___] quand le téléphone a sonné.', ['dormais', 'ai dormi', 'avais dormi'], 'dormais', 'Hier soir, je dormais quand le téléphone a sonné.', 'action en cours (cadre) → imparfait'),
+      Q("L'année dernière, nous [___] trois fois à Paris.", ['sommes allés', 'allions', 'étions allés'], 'sommes allés', "L'année dernière, nous sommes allés trois fois à Paris.", 'action terminée et comptée → passé composé'),
+      Q('Il faut que tu [___] tes devoirs.', ['fasses', 'fais', 'feras'], 'fasses', 'Il faut que tu fasses tes devoirs.', 'il faut que + subjonctif'),
+      Q('Bien que le loyer [___] cher, ils restent dans cet appartement.', ['soit', 'est', 'sera'], 'soit', 'Bien que le loyer soit cher, ils restent dans cet appartement.', 'bien que + subjonctif'),
+      Q('Si j’avais plus de temps, j’[___] plus souvent au musée.', ['irais', 'irai', 'allais'], 'irais', 'Si j’avais plus de temps, j’irais plus souvent au musée.', 'si + imparfait → conditionnel présent'),
+      Q("S'il pleut demain, nous [___] à la maison.", ['resterons', 'resterions', 'restions'], 'resterons', "S'il pleut demain, nous resterons à la maison.", 'si + présent → futur'),
+      Q("Si tu avais travaillé, tu [___] l'examen.", ['aurais réussi', 'réussirais', 'avais réussi'], 'aurais réussi', "Si tu avais travaillé, tu aurais réussi l'examen.", 'si + plus-que-parfait → conditionnel passé'),
+      Q('Tu as vu Marie ? – Oui, je [___] ai vue hier.', ["l'", 'lui', 'la'], "l'", "Oui, je l'ai vue hier.", 'voir qqn → COD ; la → l’ devant voyelle, accord : vue'),
+      Q('Tu as écrit à tes grands-parents ? – Oui, je [___] ai écrit.', ['leur', 'les', 'lui'], 'leur', 'Oui, je leur ai écrit.', 'écrire à qqn (pluriel) → COI leur'),
+      Q('Tu vas à Genève demain ? – Oui, j’[___] vais en train.', ['y', 'en', 'le'], 'y', 'Oui, j’y vais en train.', 'aller à + lieu → y'),
+      Q('Tu as des frères ? – Oui, j’[___] ai deux.', ['en', 'y', 'les'], 'en', 'Oui, j’en ai deux.', 'quantité (des frères) → en'),
+      Q('Tu penses à ton examen ? – Oui, j’[___] pense tout le temps.', ['y', 'en', 'lui'], 'y', 'Oui, j’y pense tout le temps.', 'penser à + chose → y')
+    ]
+  }
+];
+
+/* ============================================================
    Hörverstehen – Texte mit Fragen (Stil DELF B1, compréhension de l'oral).
    Neuer Text = neues Objekt. Bei jeder Frage steht die RICHTIGE Antwort an erster Stelle;
    die App mischt die Reihenfolge beim Anzeigen.
@@ -2932,7 +3066,7 @@ const G_IDS = ['proche', 'comparatif', 'cause', 'opposition', 'accord', 'imppc',
 /* Zweite Liste (ab Version 3.6), eigene Bitmaske «h» im Code. Ebenfalls NUR hinten anhängen. */
 const G2_IDS = ['etre', 'avoir', 'cestilest', 'ilya', 'negq1', 'nombres', 'articles', 'possessifs', 'demonstratifs', 'indefinis', 'quantite', 'famille', 'adjforme',
   'lieu1', 'lieu2', 'lieutemps3', 'date', 'duree', 'temps4', 'toniques', 'relatifs2', 'er', 'irreoir', 'aller', 'reflexifs', 'imperatif', 'prepverbes', 'mouvement',
-  'pcaux', 'futur', 'futant', 'politesse'];
+  'pcaux', 'futur', 'futant', 'politesse', 'wortschatz', 'pruefmix'];
 const LV_IDS = ['A2', 'B1', 'B2'];
 
 function loadMeta() {
@@ -4133,6 +4267,7 @@ const GRAMMAR = [
 if (typeof GRAMMAR_MORE !== 'undefined') GRAMMAR.push(...GRAMMAR_MORE);
 if (typeof GRAMMAR_NEW1 !== 'undefined') GRAMMAR.push(...GRAMMAR_NEW1);
 if (typeof GRAMMAR_NEW2 !== 'undefined') GRAMMAR.push(...GRAMMAR_NEW2);
+if (typeof GRAMMAR_EXAM !== 'undefined') GRAMMAR.push(...GRAMMAR_EXAM);
 /* Die Grammatik ist in 9 Blöcke gegliedert. Ein neues Modul hier in den passenden Block eintragen (Reihenfolge = Anzeige). */
 const GBLOCKS = [
   { title: { de: 'Grundlagen', en: 'Basics', it: 'Le basi', fr: 'Les bases' }, ids: ['etre', 'avoir', 'cestilest', 'ilya', 'negq1', 'nombres'] },
@@ -4143,7 +4278,8 @@ const GBLOCKS = [
   { title: { de: 'Verben im Präsens', en: 'Verbs in the present', it: 'Verbi al presente', fr: 'Verbes au présent' }, ids: ['er', 'irreoir', 'aller', 'reflexifs', 'imperatif', 'prepverbes', 'mouvement'] },
   { title: { de: 'Vergangenheit und Zukunft', en: 'Past and future', it: 'Passato e futuro', fr: 'Passé et futur' }, ids: ['pcaux', 'accord', 'imppc', 'recit', 'proche', 'futur', 'futant'] },
   { title: { de: 'Bedingung und Subjonctif', en: 'Conditions and subjunctive', it: 'Condizione e congiuntivo', fr: 'Condition et subjonctif' }, ids: ['politesse', 'sireel', 'siirreel', 'subjonctif', 'cause', 'opposition', 'but'] },
-  { title: { de: 'Satzbau', en: 'Sentence structure', it: 'Costruzione della frase', fr: 'Construction de la phrase' }, ids: ['interrogation', 'negation', 'indirect', 'passif', 'gerondif'] }
+  { title: { de: 'Satzbau', en: 'Sentence structure', it: 'Costruzione della frase', fr: 'Construction de la phrase' }, ids: ['interrogation', 'negation', 'indirect', 'passif', 'gerondif'] },
+  { title: { de: 'Prüfungsvorbereitung', en: 'Exam preparation', it: 'Preparazione all’esame', fr: 'Préparation à l’examen' }, ids: ['wortschatz', 'pruefmix'] }
 ];
 for (const m of GRAMMAR) { m.b = GBLOCKS.findIndex(B => B.ids.includes(m.id)); if (m.b < 0) { m.b = GBLOCKS.length - 1; GBLOCKS[m.b].ids.push(m.id); } m.o = m.b * 100 + GBLOCKS[m.b].ids.indexOf(m.id); }
 GRAMMAR.sort((a, b) => a.o - b.o);
@@ -4152,7 +4288,7 @@ const VIDEO_CHANNEL = 'Fit für Franze';
 const videoUrl = m => m.video || 'https://www.youtube.com/results?search_query=' + encodeURIComponent(VIDEO_CHANNEL + ' ' + (m.yt || (typeof m.title === 'string' ? m.title : m.title.fr)));
 
 /* ---------- Einstellungen ---------- */
-const APP_VERSION = '3.7';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
+const APP_VERSION = '3.8';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 const DAILY_GOAL = 10;  // Aufgaben pro Tag für den Ring auf der Fortschritts-Seite
 const GOAL = 40;        // sichere Verben, um das nächste Level zu öffnen
 const ROUND = 10;       // Aufgaben pro Runde
@@ -4938,7 +5074,9 @@ function vGram() {
 function gAnswer(value, btn) {
   if (G.done) return;
   const idx = G.order[G.n], item = G.mod.items[idx];
-  const ok = [].concat(item.a).map(norm).includes(norm(value));
+  // Eintippen: Gross-/Kleinschreibung, Anführungszeichen und Satzzeichen am Ende zählen nicht, Akzente schon
+  const cmp = item.type === 'input' ? x => norm(String(x)).replace(/[«»"]/g, '').replace(/\s+([.,;:!?])/g, '$1').replace(/[\s.!?…]+$/, '').trim() : norm;
+  const ok = [].concat(item.a).map(cmp).includes(cmp(value));
   G.done = true; if (ok) { G.right++; (S.gram[G.mod.id] = S.gram[G.mod.id] || {})[idx] = 1; }
   markDay(); save();
   document.querySelectorAll('.opts button').forEach(b => {

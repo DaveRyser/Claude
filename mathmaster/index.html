@@ -361,8 +361,8 @@ const T=[
   return{q:'Löse die Gleichung.',m:`${b===10?'lg':`log<sub>${b}</sub>`}(${In}) = ${k}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:[`Nach Definition: ${In} = ${b}${S2(k)} = ${b**k}`,`x = ${F(x)}`],tip:'log_b(…) = k heisst: … = bᵏ'}}},
 
 {id:'daten',area:'Semester 3',title:'Datenanalyse',yt:'Mittelwert Median Standardabweichung Quartile Boxplot',
- intro:['Mittelwert x̄ = Summe / Anzahl · Spannweite = Maximum − Minimum','Median: mittlerer Wert der sortierten Liste (bei gerader Anzahl: Mittel der zwei mittleren)','Quartile: Q₁ = Median der unteren Hälfte, Q₃ = Median der oberen Hälfte → Boxplot','Standardabweichung: σ = √(Σ(xᵢ − x̄)² / n) – Taschenrechner erlaubt'],
- gen(){const n=ri(6,10),xs=Array.from({length:n},()=>ri(1,20)),s=[...xs].sort((a,b)=>a-b),v=ri(1,5),sum=xs.reduce((a,b)=>a+b,0),mean=sum/n;
+ intro:['Mittelwert x̄ = Summe / Anzahl · Spannweite = Maximum − Minimum','Median: mittlerer Wert der sortierten Liste (bei gerader Anzahl: Mittel der zwei mittleren)','Quartile: Q₁ = Median der unteren Hälfte, Q₃ = Median der oberen Hälfte → Boxplot','Boxplot: Minimum, Q₁, Median, Q₃, Maximum'],
+ gen(){const n=ri(6,10),xs=Array.from({length:n},()=>ri(1,20)),s=[...xs].sort((a,b)=>a-b),v=pick([1,2,3,5]),sum=xs.reduce((a,b)=>a+b,0),mean=sum/n;
   const med=a=>{const m=a.length;return m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2};const m=`<span style="font-size:22px">${xs.join(', ')}</span>`,q0='Gegeben ist die Datenreihe:';
   if(v===1)return{q:q0+' Berechne den Mittelwert. (2 Dezimalen)',m,k:'num',a:mean,ex:Number.isInteger(mean*100),ans:F(r2(mean)),sol:[`Summe = ${sum}`,`x̄ = ${sum} / ${n} ${ap(mean)}`],tip:'Alle Werte addieren und durch die Anzahl teilen.'};
   if(v===2)return{q:q0+' Bestimme den Median.',m,k:'num',a:med(s),ex:1,ans:F(med(s)),sol:[`Sortiert: ${s.join(', ')}`,n%2?`Mittlerer Wert (Platz ${(n+1)/2}): ${F(med(s))}`:`Mittel der beiden mittleren Werte: (${s[n/2-1]} + ${s[n/2]}) / 2 = ${F(med(s))}`],tip:'Zuerst sortieren!'};
@@ -488,7 +488,7 @@ S.days=S.days||{};S.tp=S.tp||{};S.board=S.board||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const GOAL=10;
-const APP_VERSION='1.8';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
+const APP_VERSION='1.9';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 function record(id,ok){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;const p=S.tp[id]=S.tp[id]||{n:0,ok:0};p.n++;if(ok)p.ok++;save()}
 const okOf=id=>(S.tp[id]||{}).ok||0;
 

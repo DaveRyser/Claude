@@ -189,14 +189,14 @@ const T=[
   return{q:'Faktorisiere.',m:D(poly(e)),k:'expr',a:ans,par:'need',ans:D(ans),sol:[`Suche zwei Zahlen mit Produkt ${F(u*w)} und Summe ${F(u+w)}: ${F(u)} und ${F(w)}`,`= ${D(ans)}`],tip:'Welche zwei Zahlen ergeben multipliziert das letzte Glied und addiert die Zahl vor x?'}}},
 
 {id:'bruchterme',area:'Semester 1',title:'Bruchterme',yt:'Bruchterme kürzen addieren multiplizieren',quick:1,
- intro:['Kürzen: Zähler und Nenner faktorisieren, dann gleiche Faktoren streichen – nie einzelne Summanden!','+ und −: Hauptnenner bilden, erweitern, Zähler zusammenfassen.','· : Zähler mal Zähler, Nenner mal Nenner, dann kürzen. : mit dem Kehrwert multiplizieren.','Nenner in der App in Klammern schreiben, z. B. 5/(6x).'],
+ intro:['Kürzen: Zähler und Nenner faktorisieren, dann gleiche Faktoren streichen – nie einzelne Summanden!','+ und −: Hauptnenner bilden, erweitern, Zähler zusammenfassen.','· : Zähler mal Zähler, Nenner mal Nenner, dann kürzen. : mit dem Kehrwert multiplizieren.','Eingabe ohne Klammern möglich: 5/6x heisst 5 durch 6x.'],
  gen(){const v=ri(1,5);
   if(v===1){const b=ri(1,9),s=pick([1,-1]),e=poly([[1,'x'],[-s*b,'']]);return{q:'Kürze so weit wie möglich.',m:fr(D(poly([[1,'x^2'],[-b*b,'']])),D(poly([[1,'x'],[s*b,'']]))),k:'expr',a:e,noDiv:1,ans:D(e),sol:[`Zähler mit der 3. binomischen Formel faktorisieren: (x + ${b})(x − ${b})`,`Den gemeinsamen Faktor (${D(poly([[1,'x'],[s*b,'']]))}) kürzen`,`= ${D(e)}`],tip:'Faktorisiere zuerst den Zähler – kürzen darf man nur Faktoren.'}}
   if(v===2){const g=ri(2,6),m=ri(1,5),n=nz(-9,9),e=poly([[m,'x'],[n,'']]);return{q:'Kürze so weit wie möglich.',m:fr(D(poly([[g*m,'x^2'],[g*n,'x']])),`${g}x`),k:'expr',a:e,noDiv:1,ans:D(e),sol:[`Im Zähler ${g}x ausklammern: ${g}x(${D(e)})`,`${g}x kürzen: ${D(e)}`],tip:'Klammere im Zähler aus, was auch im Nenner steht.'}}
   if(v===3){const k1=pick([1,2,3,4]);let k2=pick([1,2,3,4,6]);if(k2===k1)k2=k1*2;const a=nz(-7,9),b=nz(-7,9),L=lcm(k1,k2),N=a*L/k1+b*L/k2,g=gcd(N,L),Nn=N/g,Ln=L/g,xs=k=>k===1?'x':k+'x';
-   const ans=Nn===0?'0':Ln===1?`${F(Nn)}/x`:`${F(Nn)}/(${Ln}x)`;
-   return{q:'Fasse zu einem Bruch zusammen und kürze.',m:`${fr(a,xs(k1))} ${b<0?'−':'+'} ${fr(Math.abs(b),xs(k2))}`,k:'expr',a:`(${N})/(${L}*x)`,ans,hint:'Nenner in Klammern schreiben, z. B. 5/(6x).',sol:[`Hauptnenner: ${L}x`,`${F(a*L/k1)}/(${L}x) ${b<0?'−':'+'} ${Math.abs(b*L/k2)}/(${L}x) = ${F(N)}/(${L}x)`,g>1?`Gekürzt: ${ans}`:null].filter(Boolean),tip:'Bilde zuerst den Hauptnenner.'}}
-  if(v===4){const a=ri(1,6),b=ri(2,7),c=ri(1,9),N=a*c,g=gcd(N,b),ans=b/g===1?`${N/g}/x`:`${N/g}/(${b/g}x)`;return{q:'Multipliziere und kürze.',m:`${fr(a===1?'x':a+'x',b)} · ${fr(c,'x²')}`,k:'expr',a:`(${N})/(${b}*x)`,ans,hint:'Nenner in Klammern schreiben, z. B. 2/(3x).',sol:[`Zähler · Zähler, Nenner · Nenner: ${N}x / (${b}x²)`,`x kürzen: ${N}/(${b}x)`,g>1?`Zahlen kürzen: ${ans}`:null].filter(Boolean),tip:'Erst multiplizieren, dann x und Zahlen kürzen.'}}
+   const ans=Nn===0?'0':Ln===1?`${F(Nn)}/x`:`${F(Nn)}/${Ln}x`;
+   return{q:'Fasse zu einem Bruch zusammen und kürze.',m:`${fr(a,xs(k1))} ${b<0?'−':'+'} ${fr(Math.abs(b),xs(k2))}`,k:'expr',a:`(${N})/(${L}*x)`,den:1,ans,hint:'Zum Beispiel 5/6x – Klammern um den Nenner sind nicht nötig.',sol:[`Hauptnenner: ${L}x`,`${F(a*L/k1)}/${L}x ${b<0?'−':'+'} ${Math.abs(b*L/k2)}/${L}x = ${F(N)}/${L}x`,g>1?`Gekürzt: ${ans}`:null].filter(Boolean),tip:'Bilde zuerst den Hauptnenner.'}}
+  if(v===4){const a=ri(1,6),b=ri(2,7),c=ri(1,9),N=a*c,g=gcd(N,b),ans=b/g===1?`${N/g}/x`:`${N/g}/${b/g}x`;return{q:'Multipliziere und kürze.',m:`${fr(a===1?'x':a+'x',b)} · ${fr(c,'x²')}`,k:'expr',a:`(${N})/(${b}*x)`,den:1,ans,hint:'Zum Beispiel 2/3x – Klammern um den Nenner sind nicht nötig.',sol:[`Zähler · Zähler, Nenner · Nenner: ${N}x / ${b}x²`,`x kürzen: ${N}/${b}x`,g>1?`Zahlen kürzen: ${ans}`:null].filter(Boolean),tip:'Erst multiplizieren, dann x und Zahlen kürzen.'}}
   const op=pick(['+','-','*',':']);let a=ri(1,9),b=ri(2,9),c=ri(1,9),d=ri(2,9);if(b===d)d=d%9+2;let n,m,s;
   if(op==='+'||op==='-'){const L=lcm(b,d),A=a*L/b,C=c*L/d;n=op==='+'?A+C:A-C;m=L;s=[`Gemeinsamer Nenner: ${L}`,`${A}/${L} ${op==='+'?'+':'−'} ${C}/${L} = ${F(n)}/${L}`]}
   else if(op==='*'){n=a*c;m=b*d;s=[`Zähler · Zähler, Nenner · Nenner: (${a} · ${c}) / (${b} · ${d}) = ${n}/${m}`]}
@@ -469,7 +469,7 @@ function check(t,input){
     const u=vs.filter((v,i)=>vs.findIndex(w=>close(w,v,0))===i);if(u.length!==t.a.length)return{ok:false,why:u.length<t.a.length?'Es fehlt mindestens eine Lösung.':'Das sind zu viele Lösungen.'};
     return{ok:t.a.every(a=>u.some(v=>close(v,a,t.ex)))}}
   if(t.k==='tup'){const ps=parts(raw).map(stripVar);if(ps.length!==t.a.length)return{err:1,msg:`Gib ${t.a.length} Werte ein, mit ; getrennt (${t.ph||'x; y'}).`};const vs=ps.map(num);if(vs.some(v=>v==null))return{err:1};return{ok:vs.every((v,i)=>close(v,t.a[i],t.ex))}}
-  if(t.k==='expr'){const s=raw.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i,'');let f,g;try{f=parse(s);g=parse(t.a)}catch(e){return{err:1}}
+  if(t.k==='expr'){let s=raw.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i,'');if(t.den)s=s.replace(/\/\s*(\d+(?:[.,]\d+)?\s*(?:[a-z](?:\^\d+|[²³])?)+)/gi,'/($1)');let f,g;try{f=parse(s);g=parse(t.a)}catch(e){return{err:1}}
     let same=true,n=0;for(let i=0;i<8;i++){const e={x:Math.random()*4-2,y:Math.random()*4-2,a:Math.random()*2+.3,b:Math.random()*2+.3,n:1.7,t:1.3};const G=g(e),Fv=f(e);if(!isFinite(G))continue;n++;if(!(Math.abs(Fv-G)<=1e-6*Math.max(1,Math.abs(G)))){same=false;break}}
     if(!n)return{err:1};if(!same)return{ok:false};
     if(t.par==='need'&&!s.includes('('))return{ok:false,why:'Gleichwertig, aber noch nicht faktorisiert – schreib es als Produkt mit Klammern.'};
@@ -488,7 +488,7 @@ S.days=S.days||{};S.tp=S.tp||{};S.board=S.board||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const GOAL=10;
-const APP_VERSION='1.7';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
+const APP_VERSION='1.8';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 function record(id,ok){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;const p=S.tp[id]=S.tp[id]||{n:0,ok:0};p.n++;if(ok)p.ok++;save()}
 const okOf=id=>(S.tp[id]||{}).ok||0;
 

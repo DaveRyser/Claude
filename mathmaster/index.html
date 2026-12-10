@@ -58,6 +58,7 @@ h1,.brand,.mq,.timer,.stats b,.bignum{font-family:'Space Grotesk',Inter,sans-ser
 .keys button{height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-weight:500;font-size:17px;padding:0 4px}
 .keys button:active{background:var(--soft)}
 .lq{display:flex;flex-direction:column;gap:8px}.lq button{min-height:52px;padding:10px 14px;text-align:left;border:1.5px solid var(--line2);border-radius:14px;background:#fff;font-size:15px;line-height:1.35}
+.lq.gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lq.gg button{padding:4px;text-align:center}.lq.gg .plot{max-width:none;margin:0}
 .lq button.yes{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}.lq button.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
 .plot{display:block;width:100%;max-width:270px;height:auto;margin:4px auto 0}.plot.box{max-width:330px}.plot text{font:500 11px Inter,sans-serif;fill:var(--mute);text-anchor:middle;stroke:none}.vt td.q{color:var(--g);font-weight:700}
 .vt{border-collapse:collapse;font:500 14px Inter,sans-serif;margin:0 auto}.vt th,.vt td{border:1px solid var(--line2);padding:6px 9px;text-align:right}.vt th{background:var(--soft);font-weight:600}
@@ -192,10 +193,10 @@ function signSolve(s,z,p,op){const P=[...new Set([z,p])].sort((a,b)=>a-b),eq=op.
   return out.sort((x,y)=>x.a-y.a)}
 
 /* Funktionsgraph als SVG */
-function plotSvg(f){const W=240,H=200,X=x=>W/2+x*W/6.4,Y=y=>H/2-y*H/5.6;let d='',on=false,py=null;
+function plotSvg(f,small){const W=240,H=200,X=x=>W/2+x*W/6.4,Y=y=>H/2-y*H/5.6;let d='',on=false,py=null;
   for(let i=0;i<=480;i++){const x=-3.2+i*6.4/480,y=f(x);if(!isFinite(y)||Math.abs(y)>3.4||(py!=null&&Math.abs(y-py)>2)){on=false;py=isFinite(y)?y:null;continue}d+=(on?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);on=true;py=y}
-  let g='';for(let k=-3;k<=3;k++){if(!k)continue;g+=`<line x1="${X(k)}" y1="${H/2-3}" x2="${X(k)}" y2="${H/2+3}"/><text x="${X(k)}" y="${H/2+14}">${String(k).replace('-','−')}</text>`;if(Math.abs(k)<=2)g+=`<line x1="${W/2-3}" y1="${Y(k)}" x2="${W/2+3}" y2="${Y(k)}"/><text x="${W/2-8}" y="${Y(k)+4}" text-anchor="end">${String(k).replace('-','−')}</text>`}
-  return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Funktionsgraph"><g stroke="#B9AFAD" stroke-width="1"><line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}"/><line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}"/>${g}</g><path d="${d}" fill="none" stroke="var(--g)" stroke-width="2.6" stroke-linecap="round"/></svg>`}
+  let g='';if(small){for(const k of[-2,-1,1,2])g+=`<line x1="${X(k)}" y1="${H/2-4}" x2="${X(k)}" y2="${H/2+4}"/><line x1="${W/2-4}" y1="${Y(k)}" x2="${W/2+4}" y2="${Y(k)}"/>`;g+=`<text x="${X(2)}" y="${H/2+22}" style="font-size:18px">2</text><text x="${W/2-10}" y="${Y(2)+6}" text-anchor="end" style="font-size:18px">2</text>`}else for(let k=-3;k<=3;k++){if(!k)continue;g+=`<line x1="${X(k)}" y1="${H/2-3}" x2="${X(k)}" y2="${H/2+3}"/><text x="${X(k)}" y="${H/2+14}">${String(k).replace('-','−')}</text>`;if(Math.abs(k)<=2)g+=`<line x1="${W/2-3}" y1="${Y(k)}" x2="${W/2+3}" y2="${Y(k)}"/><text x="${W/2-8}" y="${Y(k)+4}" text-anchor="end">${String(k).replace('-','−')}</text>`}
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Funktionsgraph"><g stroke="#B9AFAD" stroke-width="1"><line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}"/><line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}"/>${g}</g><path d="${d}" fill="none" stroke="var(--g)" stroke-width="${small?4:2.6}" stroke-linecap="round"/></svg>`}
 const PG=[['x²',x=>x*x,'Parabel, nach oben offen, symmetrisch zur y-Achse, Scheitel im Ursprung.'],['x³',x=>x**3,'Steigt überall, punktsymmetrisch zum Ursprung (von links unten nach rechts oben).'],
  ['x⁻¹ = 1/x',x=>1/x,'Hyperbel im 1. und 3. Quadranten, Asymptoten an beiden Achsen, punktsymmetrisch.'],['x⁻² = 1/x²',x=>1/(x*x),'Beide Äste oberhalb der x-Achse, symmetrisch zur y-Achse, Asymptoten an beiden Achsen.'],
  ['√x',x=>x<0?NaN:Math.sqrt(x),'Startet im Ursprung, nur für x ≥ 0 definiert, steigt immer langsamer.'],['−x²',x=>-x*x,'Parabel, nach unten offen (Minus vor dem x²).'],['−x³',x=>-(x**3),'Fällt überall, punktsymmetrisch (an der x-Achse gespiegeltes x³).']];
@@ -309,14 +310,25 @@ const WB=[
 ['Semester 3 · GS','n','Erwartungswert bei n = 50 Versuchen und p = 0.2?',10,'n · p = 50 · 0.2 = 10']
 ];
 const WAREAS=[...new Set(WB.map(w=>w[0]))];
-function wTask(area,used){const pool=WB.map((w,i)=>i).filter(i=>(area==='all'||WB[i][0]===area)&&!used.has(i));const i=pick(pool.length?pool:WB.map((w,i)=>i).filter(i=>area==='all'||WB[i][0]===area));used.add(i);const w=WB[i];
+
+/* Grafen-Fragen im Wissen: Funktion gegeben, richtigen Grafen antippen */
+const GF={
+ lin:[['f(x) = 2x + 1',x=>2*x+1,'Steigung 2, y-Achsenabschnitt 1.'],['f(x) = −x + 2',x=>-x+2,'Fällt (Steigung −1), schneidet die y-Achse bei 2.'],['f(x) = ½x − 1',x=>x/2-1,'Flach steigend, y-Achsenabschnitt −1.'],['f(x) = −2x − 1',x=>-2*x-1,'Steil fallend, y-Achsenabschnitt −1.'],['f(x) = x',x=>x,'Winkelhalbierende durch den Ursprung.'],['f(x) = 2',x=>2,'Konstant: waagrechte Gerade auf Höhe 2.']],
+ quad:[['f(x) = x²',x=>x*x,'Normalparabel, Scheitel im Ursprung.'],['f(x) = −x² + 2',x=>-x*x+2,'Nach unten offen, Scheitel S(0 | 2).'],['f(x) = (x − 1)² − 2',x=>(x-1)**2-2,'Nach oben offen, Scheitel S(1 | −2).'],['f(x) = (x + 2)²',x=>(x+2)**2,'Nach oben offen, Scheitel S(−2 | 0).'],['f(x) = x² − 2',x=>x*x-2,'Nach oben offen, Scheitel S(0 | −2).'],['f(x) = −(x − 1)² + 1',x=>-((x-1)**2)+1,'Nach unten offen, Scheitel S(1 | 1).']],
+ pot:[['f(x) = x³',x=>x**3,'Steigt überall, punktsymmetrisch.'],['f(x) = 1/x',x=>1/x,'Hyperbel im 1. und 3. Quadranten, Asymptoten an beiden Achsen.'],['f(x) = 1/x²',x=>1/(x*x),'Beide Äste oberhalb der x-Achse.'],['f(x) = √x',x=>x<0?NaN:Math.sqrt(x),'Startet im Ursprung, nur für x ≥ 0.'],['f(x) = −x³',x=>-(x**3),'Fällt überall, punktsymmetrisch.'],['f(x) = √(x + 2)',x=>x<-2?NaN:Math.sqrt(x+2),'Startet bei (−2 | 0).']],
+ exp:[['f(x) = 2ˣ',x=>2**x,'Wächst, geht durch (0 | 1), Asymptote y = 0.'],['f(x) = (½)ˣ',x=>.5**x,'Fällt, geht durch (0 | 1), Asymptote y = 0.'],['f(x) = 2ˣ − 2',x=>2**x-2,'Wächst, Asymptote y = −2, geht durch (0 | −1).'],['f(x) = −2ˣ',x=>-(2**x),'Unter der x-Achse, geht durch (0 | −1).'],['f(x) = 2ˣ⁺¹',x=>2**(x+1),'Wächst, geht durch (0 | 2).']],
+ log:[['f(x) = log₂(x)',x=>x>0?Math.log2(x):NaN,'Nur für x > 0, geht durch (1 | 0), Asymptote x = 0.'],['f(x) = log₂(x + 2)',x=>x>-2?Math.log2(x+2):NaN,'Asymptote x = −2, geht durch (−1 | 0).'],['f(x) = −log₂(x)',x=>x>0?-Math.log2(x):NaN,'Fällt, geht durch (1 | 0).'],['f(x) = log₂(x) + 1',x=>x>0?Math.log2(x)+1:NaN,'Geht durch (1 | 1) und (½ | 0).']]};
+function graphQ(fams){const fam=pick(fams),L=GF[fam],i=ri(0,L.length-1),o=[i];while(o.length<4&&o.length<L.length){const j=ri(0,L.length-1);if(!o.includes(j))o.push(j)}o.sort(()=>Math.random()-.5);
+  return{q:`Welcher Graph gehört zu ${L[i][0]}?`,k:'mc',grid:1,opts:o.map(j=>plotSvg(L[j][1],1)),a:o.indexOf(i),ans:L[i][0],sol:[L[i][2]]}}
+const GA={'Semester 1':['lin'],'Semester 2':['log'],'Semester 3':['quad','pot','exp'],all:['lin','log','quad','pot','exp']};
+function wTask(area,used){if(GA[area]&&Math.random()<(area==='all'?.25:.3))return graphQ(GA[area]);const pool=WB.map((w,i)=>i).filter(i=>(area==='all'||WB[i][0]===area)&&!used.has(i));const i=pick(pool.length?pool:WB.map((w,i)=>i).filter(i=>area==='all'||WB[i][0]===area));used.add(i);const w=WB[i];
   if(w[1]==='m'){const o=[w[3],...w[4]].map(t=>({t,r:Math.random()})).sort((x,y)=>x.r-y.r).map(x=>x.t);return{q:w[2],k:'mc',opts:o,a:o.indexOf(w[3]),ans:w[3],sol:[w[5]]}}
   if(w[1]==='t')return{q:w[2],k:'txt',acc:w[3],ans:w[3][0],sol:[w[4]]};
   return{q:w[2],k:'num',a:w[3],ex:1,ans:F(w[3]),sol:[w[4]],keys:['−','/','%']}}
 const WTOPIC={id:'wissen',title:'Formeln & Verständnis',area:'Wissen'};
 function vWissen(){const cnt=a=>WB.filter(w=>w[0]===a).length;
   V.innerHTML=`<div class="head"><h1>Wissen</h1></div><p class="muted">Kurze Fragen zu Formeln und Begriffen – mal ankreuzen, mal hineinschreiben.</p>
-  <button class="card lvl act" data-a="start" data-v="wissen|all"><span class="dot ok">${IC.wissen.replace(/22/g,'18')}</span><span class="grow"><b>Gemischte Wissensfragen</b><small>10 Fragen aus allen Themen</small></span></button>
+  <button class="card lvl act" data-a="start" data-v="wissen|all"><span class="dot ok">${IC.wissen.replace(/22/g,'18')}</span><span class="grow"><b>Gemischte Wissensfragen</b><small>10 Fragen aus allen Themen, auch mit Grafen</small></span></button>
   <div class="list">${WAREAS.map(a=>`<button class="card lvl" data-a="start" data-v="wissen|${a}"><span class="dot">${cnt(a)}</span><span class="grow"><b>${a}</b><small>${cnt(a)} Fragen</small></span></button>`).join('')}</div>
   <div class="grp">Merkblätter<small>Alle Formeln auf einen Blick</small></div>
   ${AREAS.map(ar=>`<details class="card fold"><summary>${ar}<small>${T.filter(t=>t.area===ar).length} Themen</small></summary>${T.filter(t=>t.area===ar).map(t=>`<div class="trow"><b>${t.title}</b><ul class="sol">${t.intro.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</details>`).join('')}`}
@@ -705,7 +717,7 @@ S.days=S.days||{};S.tp=S.tp||{};S.board=S.board||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const GOAL=10;
-const APP_VERSION='2.0';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
+const APP_VERSION='2.1';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 function record(id,ok){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;const p=S.tp[id]=S.tp[id]||{n:0,ok:0};p.n++;if(ok)p.ok++;save()}
 const okOf=id=>(S.tp[id]||{}).ok||0;
 
@@ -758,7 +770,7 @@ function vTask(){const s=sess,t=s.task,tp=TB[t.tid];
     fb+=`<button class="btn big" data-a="next" id="nextb">${s.i+1>=s.n?'Auswerten':'Weiter'}</button>`}
   V.innerHTML=`<div class="top"><button class="icon" data-a="tab" data-v="learn" aria-label="Übung beenden">${CLOSE}</button><div class="bar grow"><i style="width:${(s.i+(s.done?1:0))/s.n*100}%"></i></div><span class="muted">${s.i+1}/${s.n}</span></div>
   <div class="q"><span class="chip">${tp.title}</span><p class="qt">${t.q}</p>${t.m?`<div class="mq">${t.m}</div>`:''}</div>
-  ${t.k==='mc'?`<div class="lq">${t.opts.map((o,i)=>`<button data-a="mc" data-v="${i}" class="${s.done?(i===t.a?'yes':String(i)===s.input?'no':''):''}" ${s.done?'disabled':''}>${o}</button>`).join('')}</div>${s.done?fb:'<button class="link tc" data-a="tip">Tipp anzeigen</button>'}`:`${inputHtml(t,s.done,s.input)}
+  ${t.k==='mc'?`<div class="lq${t.grid?' gg':''}">${t.opts.map((o,i)=>`<button data-a="mc" data-v="${i}" class="${s.done?(i===t.a?'yes':String(i)===s.input?'no':''):''}" ${s.done?'disabled':''}>${o}</button>`).join('')}</div>${s.done?fb:'<button class="link tc" data-a="tip">Tipp anzeigen</button>'}`:`${inputHtml(t,s.done,s.input)}
   ${s.done?fb:`${keysHtml(t)}<button class="btn big" data-a="check">Prüfen</button><div id="msg"></div><div class="tlinks"><button class="link" data-a="tip">Tipp anzeigen</button><button class="link" data-a="tr">TR</button></div><p class="hint">${t.hint||HINT[t.k]}</p>`}`}`;
   const inp=document.getElementById('inp');if(!s.done){if(inp)inp.focus({preventScroll:true})}else document.getElementById('nextb').focus({preventScroll:true})}
 

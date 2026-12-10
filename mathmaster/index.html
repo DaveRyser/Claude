@@ -59,6 +59,7 @@ h1,.brand,.mq,.timer,.stats b,.bignum{font-family:'Space Grotesk',Inter,sans-ser
 .keys button:active{background:var(--soft)}
 .lq{display:flex;flex-direction:column;gap:8px}.lq button{min-height:52px;padding:10px 14px;text-align:left;border:1.5px solid var(--line2);border-radius:14px;background:#fff;font-size:15px;line-height:1.35}
 .lq button.yes{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}.lq button.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.plot{display:block;width:100%;max-width:270px;height:auto;margin:4px auto 0}.plot.box{max-width:330px}.plot text{font:500 11px Inter,sans-serif;fill:var(--mute);text-anchor:middle;stroke:none}.vt td.q{color:var(--g);font-weight:700}
 .vt{border-collapse:collapse;font:500 14px Inter,sans-serif;margin:0 auto}.vt th,.vt td{border:1px solid var(--line2);padding:6px 9px;text-align:right}.vt th{background:var(--soft);font-weight:600}
 .grp small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .tlinks{display:flex;justify-content:center;gap:28px}
@@ -164,6 +165,162 @@ const setAns=r=>r.length?r.map(x=>F(r2(x))).join('; '):'keine Lösung';
 /* ---------- Themen: Neues Thema = neues Objekt in T ----------
    gen() liefert: q (Auftrag), m (Rechnung), k (num|set|tup|expr|ineq), a (Lösung),
    ex (exakt), ans (Anzeige), sol (Lösungsweg), tip (nur auf Wunsch sichtbar) */
+/* ---------- Zusatz-Generatoren (Intervalle, Grafiken, Boxplot, Log-Terme) ---------- */
+const INF=Infinity;
+function ivStr(L){if(!L.length)return'keine Lösung';return L.map(I=>I.a===-INF&&I.b===INF?'alle reellen Zahlen':I.a===-INF?`x ${I.bi?'≤':'<'} ${F(I.b)}`:I.b===INF?`x ${I.ai?'≥':'>'} ${F(I.a)}`:`${F(I.a)} ${I.ai?'≤':'<'} x ${I.bi?'≤':'<'} ${F(I.b)}`).join(' oder ')}
+function ivVal(s){s=s.replace(/^\+/,'');if(/^-?(∞|inf)/.test(s))return s[0]==='-'?-INF:INF;return num(s)}
+function ivPiece(p){p=p.replace(/^x∈/,'');let m,I=null;
+  if(m=p.match(/^(.+?)(<=|<)x(<=|<)(.+)$/))I={a:ivVal(m[1]),ai:m[2]==='<=',b:ivVal(m[4]),bi:m[3]==='<='};
+  else if(m=p.match(/^(.+?)(>=|>)x(>=|>)(.+)$/))I={b:ivVal(m[1]),bi:m[2]==='>=',a:ivVal(m[4]),ai:m[3]==='>='};
+  else if(m=p.match(/^x(<=|>=|<|>)(.+)$/)){const v=ivVal(m[2]);I=m[1][0]==='<'?{a:-INF,ai:false,b:v,bi:m[1]==='<='}:{a:v,ai:m[1]==='>=',b:INF,bi:false}}
+  else if(m=p.match(/^(.+?)(<=|>=|<|>)x$/)){const v=ivVal(m[1]);I=m[2][0]==='>'?{a:-INF,ai:false,b:v,bi:m[2]==='>='}:{a:v,ai:m[2]==='<=',b:INF,bi:false}}
+  else if(m=p.match(/^([\[\]\(])(.+?)[;,](.+?)([\[\]\)])$/))I={a:ivVal(m[2]),ai:m[1]==='[',b:ivVal(m[3]),bi:m[4]===']'};
+  if(!I||I.a==null||I.b==null||isNaN(I.a)||isNaN(I.b))return null;if(I.a===-INF)I.ai=false;if(I.b===INF)I.bi=false;return I}
+function ivParse(input){const s=norm(input).toLowerCase().trim();
+  if(/keine|leer|\{\s*\}|∅/.test(s))return[];if(/alle|ℝ|jede/.test(s)||s==='r')return[{a:-INF,b:INF,ai:false,bi:false}];
+  const out=[];for(let part of s.split(/\s*(?:\boder\b|∨|∪)\s*/)){const subs=/x.*;.*x/.test(part)?part.split(';'):[part];
+    for(const sp of subs){let I={a:-INF,b:INF,ai:false,bi:false};for(const q of sp.split(/\s*(?:\bund\b|∧)\s*/)){const J=ivPiece(q.replace(/\s/g,''));if(!J)return null;
+      if(J.a>I.a||(J.a===I.a&&!J.ai)){I.a=J.a;I.ai=J.ai}if(J.b<I.b||(J.b===I.b&&!J.bi)){I.b=J.b;I.bi=J.bi}}out.push(I)}}
+  return out.sort((x,y)=>x.a-y.a)}
+const eqE=(u,v)=>(u===v)||(isFinite(u)&&isFinite(v)&&Math.abs(u-v)<=1e-9*Math.max(1,Math.abs(v)));
+const ivEq=(A,B)=>A.length===B.length&&A.every((I,i)=>eqE(I.a,B[i].a)&&eqE(I.b,B[i].b)&&(I.a===-INF||I.ai===B[i].ai)&&(I.b===INF||I.bi===B[i].bi));
+/* Vorzeichentabelle für f(x) = s·(x − z)/(x − p) op 0 */
+function signSolve(s,z,p,op){const P=[...new Set([z,p])].sort((a,b)=>a-b),eq=op.includes('='),gt=op[0]==='>';const f=t=>s*(t-z)/(t-p);
+  const edges=[-INF,...P,INF],reg=[];for(let i=0;i<edges.length-1;i++){const L=edges[i],R=edges[i+1],t=L===-INF?R-1:R===INF?L+1:(L+R)/2;const v=f(t);if(gt?v>0:v<0)reg.push({a:L,b:R,ai:eq&&L===z,bi:eq&&R===z})}
+  const out=[];for(const r of reg){const last=out[out.length-1];if(last&&last.b===r.a&&last.bi)last.b=r.b,last.bi=r.bi;else out.push({...r})}
+  if(eq&&z!==p&&!out.some(I=>(I.a<z&&z<I.b)||(I.a===z&&I.ai)||(I.b===z&&I.bi)))out.push({a:z,b:z,ai:true,bi:true});
+  return out.sort((x,y)=>x.a-y.a)}
+
+/* Funktionsgraph als SVG */
+function plotSvg(f){const W=240,H=200,X=x=>W/2+x*W/6.4,Y=y=>H/2-y*H/5.6;let d='',on=false,py=null;
+  for(let i=0;i<=480;i++){const x=-3.2+i*6.4/480,y=f(x);if(!isFinite(y)||Math.abs(y)>3.4||(py!=null&&Math.abs(y-py)>2)){on=false;py=isFinite(y)?y:null;continue}d+=(on?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);on=true;py=y}
+  let g='';for(let k=-3;k<=3;k++){if(!k)continue;g+=`<line x1="${X(k)}" y1="${H/2-3}" x2="${X(k)}" y2="${H/2+3}"/><text x="${X(k)}" y="${H/2+14}">${String(k).replace('-','−')}</text>`;if(Math.abs(k)<=2)g+=`<line x1="${W/2-3}" y1="${Y(k)}" x2="${W/2+3}" y2="${Y(k)}"/><text x="${W/2-8}" y="${Y(k)+4}" text-anchor="end">${String(k).replace('-','−')}</text>`}
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Funktionsgraph"><g stroke="#B9AFAD" stroke-width="1"><line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}"/><line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}"/>${g}</g><path d="${d}" fill="none" stroke="var(--g)" stroke-width="2.6" stroke-linecap="round"/></svg>`}
+const PG=[['x²',x=>x*x,'Parabel, nach oben offen, symmetrisch zur y-Achse, Scheitel im Ursprung.'],['x³',x=>x**3,'Steigt überall, punktsymmetrisch zum Ursprung (von links unten nach rechts oben).'],
+ ['x⁻¹ = 1/x',x=>1/x,'Hyperbel im 1. und 3. Quadranten, Asymptoten an beiden Achsen, punktsymmetrisch.'],['x⁻² = 1/x²',x=>1/(x*x),'Beide Äste oberhalb der x-Achse, symmetrisch zur y-Achse, Asymptoten an beiden Achsen.'],
+ ['√x',x=>x<0?NaN:Math.sqrt(x),'Startet im Ursprung, nur für x ≥ 0 definiert, steigt immer langsamer.'],['−x²',x=>-x*x,'Parabel, nach unten offen (Minus vor dem x²).'],['−x³',x=>-(x**3),'Fällt überall, punktsymmetrisch (an der x-Achse gespiegeltes x³).']];
+function potGraph(){const i=ri(0,PG.length-1),o=[i];while(o.length<4){const j=ri(0,PG.length-1);if(!o.includes(j))o.push(j)}o.sort(()=>Math.random()-.5);
+  return{q:'Welche Funktion gehört zu diesem Graphen?',m:plotSvg(PG[i][1]),k:'mc',opts:o.map(j=>'f(x) = '+PG[j][0]),a:o.indexOf(i),ans:'f(x) = '+PG[i][0],sol:[PG[i][2]],tip:'Achte auf Symmetrie, Definitionsbereich und Asymptoten.'}}
+
+/* Boxplot */
+function boxSvg(v,lo,hi,step){const W=300,X=x=>16+(x-lo)*(W-32)/(hi-lo);let t='';for(let x=lo;x<=hi;x+=step/2){const big=Math.round((x-lo)/step*2)%2===0;t+=`<line x1="${X(x)}" y1="70" x2="${X(x)}" y2="${big?77:74}"/>`+(big?`<text x="${X(x)}" y="90">${x}</text>`:'')}
+  const[a,b,c,d,e]=v.map(X);return `<svg class="plot box" viewBox="0 0 ${W} 96" role="img" aria-label="Boxplot"><g stroke="#B9AFAD" stroke-width="1"><line x1="16" y1="70" x2="${W-16}" y2="70"/>${t}</g>
+  <g stroke="var(--ink)" stroke-width="2" fill="none"><line x1="${a}" y1="36" x2="${b}" y2="36"/><line x1="${d}" y1="36" x2="${e}" y2="36"/><line x1="${a}" y1="26" x2="${a}" y2="46"/><line x1="${e}" y1="26" x2="${e}" y2="46"/><rect x="${b}" y="16" width="${d-b}" height="40" fill="var(--soft)"/><line x1="${c}" y1="16" x2="${c}" y2="56" stroke="var(--g)" stroke-width="3"/></g></svg>`}
+function boxRead(){let v;do{v=[...new Set(Array.from({length:5},()=>ri(0,12)*5))].sort((a,b)=>a-b)}while(v.length<5);const[mn,q1,md,q3,mx]=v;
+  const Q=pick([['den Median',md,'Der Strich in der Box ist der Median.'],['das untere Quartil Q₁',q1,'Linker Rand der Box = Q₁.'],['das obere Quartil Q₃',q3,'Rechter Rand der Box = Q₃.'],['die Spannweite',mx-mn,`Maximum − Minimum = ${mx} − ${mn} = ${mx-mn}`],['den Quartilsabstand',q3-q1,`Q₃ − Q₁ = ${q3} − ${q1} = ${q3-q1}`],
+   ['wie viel Prozent der Werte unter Q₁ liegen',25,'Unter Q₁ liegen 25 % der Werte.'],['wie viel Prozent der Werte zwischen dem Median und dem Maximum liegen',50,'Vom Median bis zum Maximum liegt die obere Hälfte: 50 %.'],['wie viel Prozent der Werte über Q₁ liegen',75,'Über Q₁ liegen 75 % der Werte.'],['wie viel Prozent der Werte in der Box liegen',50,'In der Box (Q₁ bis Q₃) liegen 50 % der Werte.']]);
+  return{q:`Der Boxplot zeigt die Punktzahlen einer Prüfung. Bestimme ${Q[0]}.`,m:boxSvg(v,0,60,10),k:'num',a:Q[1],ex:1,ans:F(Q[1])+(Q[0].includes('Prozent')?' %':''),sol:[`Minimum ${mn}, Q₁ = ${q1}, Median ${md}, Q₃ = ${q3}, Maximum ${mx}`,Q[2]],tip:'Box = mittlere 50 %, Strich = Median, Antennen = Minimum und Maximum.'}}
+function fiveNum(){const n=ri(7,11),xs=Array.from({length:n},()=>ri(1,30)),s=[...xs].sort((a,b)=>a-b),med=a=>{const m=a.length;return m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2};
+  const h=Math.floor(n/2),np=p=>{const k=n*p;return Number.isInteger(k)?(s[k-1]+s[k])/2:s[Math.ceil(k)-1]};const A=[s[0],med(s.slice(0,h)),med(s),med(s.slice(n-h)),s[n-1]];
+  return{q:'Bestimme die fünf Kennwerte für den Boxplot.',m:`<span style="font-size:22px">${xs.join(', ')}</span>`,k:'tup',a:A,altT:[[s[0],med(s.slice(0,Math.ceil(n/2))),med(s),med(s.slice(Math.floor(n/2))),s[n-1]],[s[0],np(.25),med(s),np(.75),s[n-1]]],ex:1,ph:'Min; Q₁; Median; Q₃; Max',hint:'Fünf Werte mit ; getrennt: Minimum; Q₁; Median; Q₃; Maximum.',
+   ans:A.map(F).join('; '),sol:[`Sortiert: ${s.join(', ')}`,`Minimum ${s[0]}, Maximum ${s[n-1]}, Median ${F(A[2])}`,`Q₁ = Median der unteren Hälfte = ${F(A[1])}, Q₃ = Median der oberen Hälfte = ${F(A[3])}`],tip:'Zuerst sortieren, dann halbieren.'}}
+
+/* Logarithmus-Terme */
+function logTerm(){const k=ri(2,4),m=ri(2,3),t=ri(1,6),L='lg';
+  const Z=[[`${L}(a) + ${L}(b)`,'lg(a*b)','lg(ab)',['lg u + lg v = lg(u · v)']],[`${k} · ${L}(a) + ${L}(b)`,`lg(a^${k}*b)`,`lg(a${SUP[k]}b)`,[`${k} · lg a = lg(a${SUP[k]})`,'Summe → Produkt im Logarithmus']],
+   [`${L}(a) − ${L}(b)`,'lg(a/b)','lg(a/b)',['lg u − lg v = lg(u / v)']],[`${k} · ${L}(a) − ${m} · ${L}(b)`,`lg(a^${k}/b^${m})`,`lg(a${SUP[k]}/b${SUP[m]})`,['Faktoren als Hochzahlen hineinziehen','Differenz → Quotient']],
+   [`½ · ${L}(a) + ${L}(b)`,'lg(b*sqrt(a))','lg(b√a)',['½ · lg a = lg(a^½) = lg √a','Summe → Produkt']]];
+  const Zr=[[`${L}(a${SUP[k]} · b${SUP[m]})`,`${k}*lg(a)+${m}*lg(b)`,`${k} · lg(a) + ${m} · lg(b)`,['Produkt → Summe','Hochzahlen als Faktoren nach vorne']],[`${L}(a${SUP[k]} / b)`,`${k}*lg(a)-lg(b)`,`${k} · lg(a) − lg(b)`,['Quotient → Differenz','Hochzahl nach vorne']],
+   [`${L}(√a / b)`,'0.5*lg(a)-lg(b)','½ · lg(a) − lg(b)',['√a = a^½','Quotient → Differenz, ½ nach vorne']]];
+  if(Math.random()<.55){const z=pick(Z);return{q:'Schreibe als einen einzigen Logarithmus.',m:z[0],k:'expr',a:z[1],logOne:1,ans:z[2],sol:[...z[3],`= ${z[2]}`],tip:'Faktoren werden zu Hochzahlen, + wird ·, − wird :.',hint:'z. B. lg(a^2*b) – log geht auch.'}}
+  const z=pick(Zr);return{q:'Zerlege mit den Logarithmusgesetzen (so weit wie möglich).',m:z[0],k:'expr',a:z[1],logMulti:1,ans:z[2],sol:[...z[3],`= ${z[2]}`],tip:'· wird +, : wird −, Hochzahlen kommen als Faktor nach vorne.',hint:'z. B. 2lg(a) + 3lg(b)'}}
+
+/* Quadratische Gleichung in der Funktion */
+function quadEq(){const r=nz(-6,6);let s=ri(-6,6);if(s===r)s=r+2;const k=ri(-8,8),B=-(r+s),C=r*s+k,M=mf(1,B,C-k);
+  return{q:`Für welche x gilt f(x) = ${F(k)}?`,m:`f(x) = ${D(poly([[1,'x^2'],[B,'x'],[C,'']]))}`,k:'set',a:[r,s],ex:1,ans:setAns([r,s]),sol:[`${D(poly([[1,'x^2'],[B,'x'],[C,'']]))} = ${F(k)}`,`${eq(1,B,C-k)}`,...M.s],tip:'Setze den Funktionsterm gleich dem Wert und bring alles auf eine Seite.'}}
+
+/* Vierfeldertafel als Tabelle */
+function vft(lb,c,hide){const[a,b,cc,d]=c,cell=(i,v)=>hide===i?'<td class="q">?</td>':`<td>${v}</td>`;
+  return `<table class="vt"><tr><th></th><th>${lb[0]}</th><th>${lb[1]}</th><th>Total</th></tr><tr><th>${lb[2]}</th>${cell(0,a)}${cell(1,b)}<td>${a+b}</td></tr><tr><th>${lb[3]}</th>${cell(2,cc)}${cell(3,d)}<td>${cc+d}</td></tr><tr><th>Total</th><td>${a+cc}</td><td>${b+d}</td><td>${a+b+cc+d}</td></tr></table>`}
+
+/* ---------- Wissen: Formeln & Verständnis (m = Multiple Choice, t = hineinschreiben, n = Zahl) ---------- */
+const WB=[
+['Semester 1','m','Was besagt die 1. binomische Formel?','(a + b)² = a² + 2ab + b²',['(a + b)² = a² + b²','(a + b)² = a² + ab + b²','(a + b)² = 2a + 2b'],'Das Mittelglied 2ab nicht vergessen.'],
+['Semester 1','t','Ergänze: (a − b)² = a² − ___ + b²',['2ab','2ba'],'(a − b)² = a² − 2ab + b²'],
+['Semester 1','m','Welche Formel brauchst du, um x² − 49 zu faktorisieren?','3. binomische Formel',['Ausklammern','1. binomische Formel','Lösungsformel'],'x² − 49 = (x + 7)(x − 7)'],
+['Semester 1','m','Was darfst du in einem Bruchterm kürzen?','Nur gemeinsame Faktoren von Zähler und Nenner',['Gleiche Summanden in Zähler und Nenner','Jede Zahl, die oben und unten vorkommt','Nur Zahlen, nie Variablen'],'Aus Summen kürzen nur die Dummen.'],
+['Semester 1','m','Warum bestimmt man bei Bruchgleichungen zuerst die Definitionsmenge?','Weil kein Nenner 0 werden darf',['Weil man sonst nicht kürzen kann','Weil x immer positiv sein muss','Weil der Zähler nicht 0 sein darf'],'Eine Zahl, die einen Nenner 0 macht, kann keine Lösung sein.'],
+['Semester 1','n','Für welches x ist 5/(x − 3) nicht definiert?',3,'Der Nenner x − 3 wird für x = 3 null.'],
+['Semester 1','m','Was passiert mit dem Ungleichheitszeichen, wenn du mit einer negativen Zahl multiplizierst?','Es dreht sich um',['Es bleibt gleich','Es wird zu =','Es wird zu ≠'],'Beispiel: 2 < 3, aber −2 > −3.'],
+['Semester 1','m','In f(x) = mx + q: Was gibt q an?','Den y-Achsenabschnitt',['Die Steigung','Die Nullstelle','Den x-Achsenabschnitt'],'Für x = 0 ist f(0) = q.'],
+['Semester 1','m','Welche Formel brauchst du für die Steigung durch zwei Punkte P und Q?','m = (y₂ − y₁) / (x₂ − x₁)',['m = (x₂ − x₁) / (y₂ − y₁)','m = y₂ · y₁ / (x₂ · x₁)','m = (y₂ + y₁) / (x₂ + x₁)'],'Höhenunterschied durch Seitenunterschied.'],
+['Semester 1','m','Zwei Geraden stehen senkrecht aufeinander. Was gilt für die Steigungen?','m₁ · m₂ = −1',['m₁ = m₂','m₁ + m₂ = 0','m₁ · m₂ = 1'],'Beispiel: m₁ = 2, dann m₂ = −1/2.'],
+['Semester 1','m','Zwei Geraden sind parallel. Was gilt?','Gleiche Steigung, verschiedener y-Achsenabschnitt',['Gleicher y-Achsenabschnitt','m₁ · m₂ = −1','Gleiche Nullstelle'],'Parallele Geraden steigen gleich stark.'],
+['Semester 1','n','Nullstelle von f(x) = 2x − 8?',4,'0 = 2x − 8 → x = 4'],
+['Semester 2','m','Was ist eine Gewinnschwelle?','Die Stückzahl, bei der Erlös = Kosten (Gewinn 0)',['Der grösste mögliche Gewinn','Die Fixkosten','Der Preis pro Stück'],'Ab dort macht die Firma Gewinn.'],
+['Semester 2','m','In K(x) = 12x + 3000: Was sind die 3000?','Fixkosten',['Variable Kosten pro Stück','Gewinn','Erlös'],'Sie fallen auch bei 0 Stück an.'],
+['Semester 2','m','Welches Verfahren gibt es für Gleichungssysteme nicht?','Kürzungsverfahren',['Additionsverfahren','Einsetzungsverfahren','Gleichsetzungsverfahren'],'Die drei anderen sind die üblichen Verfahren.'],
+['Semester 2','m','Ein 2×2-Gleichungssystem hat keine Lösung. Was bedeutet das grafisch?','Die beiden Geraden sind parallel',['Die Geraden schneiden sich zweimal','Die Geraden sind identisch','Die Geraden stehen senkrecht'],'Parallele Geraden haben keinen Schnittpunkt.'],
+['Semester 2','n','Was ist a⁰ (für a ≠ 0)?',1,'Jede Zahl (ausser 0) hoch 0 ergibt 1.'],
+['Semester 2','m','a⁻ⁿ ist gleich …','1 / aⁿ',['−aⁿ','−1 / aⁿ','a / n'],'Negative Hochzahl = Kehrwert.'],
+['Semester 2','m','aᵐ · aⁿ = ?','aᵐ⁺ⁿ',['aᵐ·ⁿ','aᵐ⁻ⁿ','(2a)ᵐ⁺ⁿ'],'Gleiche Basis: Hochzahlen addieren.'],
+['Semester 2','m','(aᵐ)ⁿ = ?','aᵐ·ⁿ',['aᵐ⁺ⁿ','aⁿ⁻ᵐ','m · aⁿ'],'Potenz einer Potenz: Hochzahlen multiplizieren.'],
+['Semester 2','m','Wie schreibt man ³√(x²) als Potenz?','x^(2/3)',['x^(3/2)','x^(2 · 3)','x^(−2/3)'],'Wurzel = Nenner der Hochzahl, Potenz = Zähler.'],
+['Semester 2','n','log₂(8) = ?',3,'2³ = 8'],
+['Semester 2','n','lg(1000) = ?',3,'10³ = 1000'],
+['Semester 2','m','log(u · v) = ?','log u + log v',['log u · log v','log u − log v','log(u + v)'],'Produkt wird zur Summe.'],
+['Semester 2','m','log(uⁿ) = ?','n · log u',['(log u)ⁿ','log n · log u','log(n · u)'],'Die Hochzahl kommt als Faktor nach vorne.'],
+['Semester 2','m','Wofür steht lg?','Logarithmus zur Basis 10',['Logarithmus zur Basis e','Logarithmus zur Basis 2','Länge einer Grösse'],'ln ist die Basis e.'],
+['Semester 2','m','Du willst 3ˣ = 50 lösen. Welche Formel brauchst du?','x = log(50) / log(3)',['x = 50 / 3','x = log(3) / log(50)','x = ³√50'],'Logarithmieren und durch log(3) teilen.'],
+['Semester 3','m','Welche Formel löst ax² + bx + c = 0?','x = (−b ± √(b² − 4ac)) / (2a)',['x = (−b ± √(b² + 4ac)) / (2a)','x = (b ± √(b² − 4ac)) / (2a)','x = −b / (2a)'],'Die Lösungsformel (Mitternachtsformel).'],
+['Semester 3','t','Wie heisst D = b² − 4ac?',['Diskriminante','die Diskriminante'],'Sie entscheidet über die Anzahl Lösungen.'],
+['Semester 3','m','Die Diskriminante ist negativ. Wie viele Lösungen hat die quadratische Gleichung?','Keine',['Eine','Zwei','Unendlich viele'],'Aus einer negativen Zahl gibt es keine Wurzel.'],
+['Semester 3','m','f(x) = −2(x − 3)² + 5. Wo liegt der Scheitelpunkt?','S(3 | 5)',['S(−3 | 5)','S(3 | −5)','S(−2 | 5)'],'Scheitelform a(x − u)² + v → S(u | v).'],
+['Semester 3','m','Eine Parabel f(x) = ax² + bx + c ist nach unten geöffnet, wenn …','a < 0',['a > 0','c < 0','b < 0'],'Das Vorzeichen von a bestimmt die Öffnung.'],
+['Semester 3','m','Mit welcher Formel findest du die x-Koordinate des Scheitelpunkts?','xₛ = −b / (2a)',['xₛ = b / (2a)','xₛ = −c / b','xₛ = −b / a'],'Danach yₛ = f(xₛ).'],
+['Semester 3','m','Wie findest du die Schnittpunkte von Gerade und Parabel?','Funktionsterme gleichsetzen und die quadratische Gleichung lösen',['Die Steigungen gleichsetzen','Die y-Achsenabschnitte vergleichen','Die Scheitelpunkte berechnen'],'Danach die x-Werte einsetzen.'],
+['Semester 3','m','Eine Gerade berührt eine Parabel in genau einem Punkt. Was gilt?','D = 0',['D > 0','D < 0','a = 0'],'Genau eine Lösung ↔ Diskriminante 0.'],
+['Semester 3','m','Welche Methode passt zu x⁴ − 13x² + 36 = 0?','Substitution u = x²',['Ausklammern von x','Quadrieren','Lösungsformel direkt mit x⁴'],'Biquadratische Gleichung → u = x².'],
+['Semester 3','m','Warum braucht es bei Wurzelgleichungen eine Probe?','Quadrieren kann Scheinlösungen erzeugen',['Weil Wurzeln immer negativ sind','Weil es nie eine Lösung gibt','Weil man sonst nicht kürzen darf'],'Nach dem Quadrieren können falsche Lösungen dazukommen.'],
+['Semester 3','m','Wie viele Lösungen hat |x − 2| = 5?','Zwei',['Eine','Keine','Unendlich viele'],'x − 2 = 5 oder x − 2 = −5 → x = 7 oder x = −3.'],
+['Semester 3','m','|x + 1| = −3 hat …','keine Lösung',['zwei Lösungen','eine Lösung','unendlich viele Lösungen'],'Ein Betrag ist nie negativ.'],
+['Semester 3','m','Warum darf man bei einer Bruchungleichung nicht einfach mit dem Nenner multiplizieren?','Weil das Vorzeichen des Nenners unbekannt ist',['Weil der Zähler 0 sein könnte','Weil Brüche nie negativ sind','Weil man dann quadrieren müsste'],'Bei negativem Nenner würde sich das Zeichen umdrehen.'],
+['Semester 3','m','Was musst du bei √(x − 2) < 3 zusätzlich beachten?','x − 2 ≥ 0 (Definitionsbereich)',['x − 2 < 0','x muss ganzzahlig sein','Nichts, nur quadrieren'],'Unter der Wurzel darf nichts Negatives stehen.'],
+['Semester 3','m','Wie sieht der Graph von f(x) = x³ aus?','Punktsymmetrisch, steigt von links unten nach rechts oben',['Symmetrisch zur y-Achse, nach oben offen','Hat eine Asymptote bei x = 0','Nur für x ≥ 0 definiert'],'Ungerade Hochzahl → punktsymmetrisch.'],
+['Semester 3','m','Welche Potenzfunktion hat Asymptoten an beiden Achsen?','f(x) = x⁻¹',['f(x) = x²','f(x) = x³','f(x) = √x'],'1/x kommt den Achsen beliebig nahe.'],
+['Semester 3','m','Welche Funktion ist nur für x ≥ 0 definiert?','f(x) = √x',['f(x) = x²','f(x) = x³','f(x) = x⁻¹'],'Keine Wurzel aus negativen Zahlen.'],
+['Semester 3','m','f(x) = a · bˣ mit 0 < b < 1 beschreibt …','eine exponentielle Abnahme',['ein exponentielles Wachstum','eine Gerade','eine Parabel'],'b < 1 → jedes Jahr wird es weniger.'],
+['Semester 3','n','Ein Bestand wächst jährlich um 4 %. Wachstumsfaktor b = ?',1.04,'b = 1 + 4/100'],
+['Semester 3','m','Wo schneidet f(x) = 3 · 2ˣ die y-Achse?','Bei y = 3',['Bei y = 2','Bei y = 6','Bei y = 0'],'f(0) = 3 · 2⁰ = 3'],
+['Semester 3','m','Ein Kapital wird 5 Jahre zu 2 % verzinst (Zinseszins). Welche Formel?','K₅ = K₀ · 1.02⁵',['K₅ = K₀ · 0.02⁵','K₅ = K₀ + 5 · 0.02','K₅ = K₀ · 1.2⁵'],'Wachstumsfaktor 1.02, fünfmal.'],
+['Semester 3','m','Nach wie vielen Jahren verdoppelt sich ein Bestand bei 3 % Wachstum?','n = log(2) / log(1.03)',['n = 2 / 1.03','n = log(1.03) / log(2)','n = 2 · 1.03'],'1.03ⁿ = 2 logarithmieren.'],
+['Semester 3','m','Was ist der Median?','Der mittlere Wert der sortierten Datenreihe',['Der Durchschnitt aller Werte','Der häufigste Wert','Grösster minus kleinster Wert'],'Zuerst sortieren!'],
+['Semester 3','m','Was ist der Modus (Modalwert)?','Der häufigste Wert',['Der mittlere Wert','Der Durchschnitt','Der grösste Wert'],'Er kommt am häufigsten vor.'],
+['Semester 3','n','Mittelwert von 2, 4 und 9?',5,'(2 + 4 + 9) / 3 = 5'],
+['Semester 3','n','Median von 3, 8, 1, 7, 5?',5,'Sortiert: 1, 3, 5, 7, 8 → Mitte = 5'],
+['Semester 3','n','Wie viel Prozent der Werte liegen im Boxplot innerhalb der Box?',50,'Von Q₁ bis Q₃ liegen die mittleren 50 %.'],
+['Semester 3','m','Was zeigt die Breite der Box im Boxplot?','Den Quartilsabstand Q₃ − Q₁',['Die Spannweite','Den Mittelwert','Die Anzahl Werte'],'Die Antennen zeigen Minimum und Maximum.'],
+['Semester 3','m','Welche fünf Werte braucht man für einen Boxplot?','Minimum, Q₁, Median, Q₃, Maximum',['Mittelwert, Median, Modus, Minimum, Maximum','Q₁, Q₂, Q₃, Q₄, Q₅','Minimum, Mittelwert, Maximum, Spannweite, Median'],'Fünf-Zahlen-Zusammenfassung.'],
+['Semester 3','m','Ein Ausreisser nach oben verändert am stärksten …','den Mittelwert',['den Median','das untere Quartil','den Modus'],'Der Median ist robust gegen Ausreisser.'],
+['Semester 3 · GS','m','Wie berechnet man eine Laplace-Wahrscheinlichkeit?','günstige Ergebnisse / mögliche Ergebnisse',['mögliche / günstige Ergebnisse','günstige − mögliche Ergebnisse','günstige · mögliche Ergebnisse'],'Alle Ergebnisse müssen gleich wahrscheinlich sein.'],
+['Semester 3 · GS','n','P(A) = 0.3. P(nicht A) = ?',0.7,'Gegenereignis: 1 − 0.3'],
+['Semester 3 · GS','m','Additionssatz: P(A oder B) = ?','P(A) + P(B) − P(A und B)',['P(A) + P(B)','P(A) · P(B)','P(A) + P(B) + P(A und B)'],'Die Schnittmenge sonst doppelt gezählt.'],
+['Semester 3 · GS','m','Im Baumdiagramm werden die Wahrscheinlichkeiten entlang eines Pfades …','multipliziert',['addiert','subtrahiert','dividiert'],'Pfadregel: multiplizieren, verschiedene Pfade addieren.'],
+['Semester 3 · GS','m','Wahrscheinlichkeiten verschiedener Pfade (zum gleichen Ereignis) werden …','addiert',['multipliziert','subtrahiert','dividiert'],'Summenregel.'],
+['Semester 3 · GS','m','Gesucht: P(mindestens eine 6 bei 4 Würfen). Welche Formel?','1 − (5/6)⁴',['(1/6)⁴','4 · 1/6','1 − (1/6)⁴'],'«Mindestens eine» → Gegenereignis «keine 6».'],
+['Semester 3 · GS','m','Was steht in der Vierfeldertafel ganz unten rechts?','Das Gesamttotal (bzw. 1 oder 100 %)',['Die kleinste Zahl','P(A und B)','Das Zeilentotal von A'],'Alle Felder zusammen.'],
+['Semester 3 · GS','m','Bedingte Wahrscheinlichkeit P(B | A) = ?','P(A und B) / P(A)',['P(A und B) / P(B)','P(A) · P(B)','P(A) / P(B)'],'Die Grundmenge ist nur noch A.'],
+['Semester 3 · GS','n','5! = ?',120,'5 · 4 · 3 · 2 · 1 = 120'],
+['Semester 3 · GS','m','Wann rechnet man mit (n über k)?','Ohne Zurücklegen, Reihenfolge egal',['Mit Zurücklegen, Reihenfolge wichtig','Ohne Zurücklegen, Reihenfolge wichtig','Wenn alle Elemente angeordnet werden'],'Z. B. Teams oder Lotto.'],
+['Semester 3 · GS','m','Gesucht: Anzahl Möglichkeiten, 3 von 10 Personen für ein Team auszuwählen.','(10 über 3)',['10³','10 · 9 · 8','3!'],'Im Team spielt die Reihenfolge keine Rolle.'],
+['Semester 3 · GS','m','Gesucht: Anzahl Möglichkeiten für Gold, Silber und Bronze bei 10 Läufern.','10 · 9 · 8',['(10 über 3)','10³','10!'],'Reihenfolge wichtig, ohne Wiederholung.'],
+['Semester 3 · GS','t','Wie heisst die TR-Taste für (n über k)?',['nCr','ncr'],'SHIFT + ÷ auf dem fx-991DE X.'],
+['Semester 3 · GS','m','Was ist ein Fehler 1. Art?','H₀ wird verworfen, obwohl H₀ stimmt',['H₀ wird beibehalten, obwohl H₀ falsch ist','Man rechnet falsch','Die Stichprobe ist zu klein'],'Seine Wahrscheinlichkeit ist höchstens α.'],
+['Semester 3 · GS','n','Erwartungswert bei n = 50 Versuchen und p = 0.2?',10,'n · p = 50 · 0.2 = 10']
+];
+const WAREAS=[...new Set(WB.map(w=>w[0]))];
+function wTask(area,used){const pool=WB.map((w,i)=>i).filter(i=>(area==='all'||WB[i][0]===area)&&!used.has(i));const i=pick(pool.length?pool:WB.map((w,i)=>i).filter(i=>area==='all'||WB[i][0]===area));used.add(i);const w=WB[i];
+  if(w[1]==='m'){const o=[w[3],...w[4]].map(t=>({t,r:Math.random()})).sort((x,y)=>x.r-y.r).map(x=>x.t);return{q:w[2],k:'mc',opts:o,a:o.indexOf(w[3]),ans:w[3],sol:[w[5]]}}
+  if(w[1]==='t')return{q:w[2],k:'txt',acc:w[3],ans:w[3][0],sol:[w[4]]};
+  return{q:w[2],k:'num',a:w[3],ex:1,ans:F(w[3]),sol:[w[4]],keys:['−','/','%']}}
+const WTOPIC={id:'wissen',title:'Formeln & Verständnis',area:'Wissen'};
+function vWissen(){const cnt=a=>WB.filter(w=>w[0]===a).length;
+  V.innerHTML=`<div class="head"><h1>Wissen</h1></div><p class="muted">Kurze Fragen zu Formeln und Begriffen – mal ankreuzen, mal hineinschreiben.</p>
+  <button class="card lvl act" data-a="start" data-v="wissen|all"><span class="dot ok">${IC.wissen.replace(/22/g,'18')}</span><span class="grow"><b>Gemischte Wissensfragen</b><small>10 Fragen aus allen Themen</small></span></button>
+  <div class="list">${WAREAS.map(a=>`<button class="card lvl" data-a="start" data-v="wissen|${a}"><span class="dot">${cnt(a)}</span><span class="grow"><b>${a}</b><small>${cnt(a)} Fragen</small></span></button>`).join('')}</div>
+  <div class="grp">Merkblätter<small>Alle Formeln auf einen Blick</small></div>
+  ${AREAS.map(ar=>`<details class="card fold"><summary>${ar}<small>${T.filter(t=>t.area===ar).length} Themen</small></summary>${T.filter(t=>t.area===ar).map(t=>`<div class="trow"><b>${t.title}</b><ul class="sol">${t.intro.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</details>`).join('')}`}
+
 const T=[
 {id:'terme',area:'Semester 1',title:'Ausmultiplizieren & binomische Formeln',yt:'binomische Formeln ausmultiplizieren',quick:1,
  intro:['k(a + b) = ka + kb','(a + b)(c + d) = ac + ad + bc + bd – jeder mit jedem','(a + b)² = a² + 2ab + b²   ·   (a − b)² = a² − 2ab + b²','(a + b)(a − b) = a² − b²'],
@@ -295,7 +452,7 @@ const T=[
 
 {id:'log',area:'Semester 2',title:'Logarithmen & Exponentialgleichungen',yt:'Logarithmus Exponentialgleichungen lösen',quick:1,
  intro:['logₐ(b) = x heisst aˣ = b. lg = log₁₀.','aˣ = b → x = log(b) / log(a)','log(u · v) = log u + log v   ·   log(u / v) = log u − log v   ·   log(uⁿ) = n · log u','Zuerst die Potenz allein auf eine Seite bringen.'],
- gen(){const v=ri(1,5);
+ gen(){if(Math.random()<.3)return logTerm();const v=ri(1,5);
   if(v<=2){const b=pick([2,3,5,10]),k=ri(-2,b===2?6:b===10?5:3),val=k<0?fr(1,b**-k):F(b**k),vt=k<0?`1/${b**-k}`:F(b**k);
    if(v===1)return{q:'Berechne.',m:b===10?`lg(${val})`:`log<sub>${b}</sub>(${val})`,k:'num',a:k,ex:1,ans:F(k),sol:[`${vt} = ${b}${S2(k)}`,`also ist der Logarithmus ${F(k)}`],tip:`Mit welcher Hochzahl wird ${b} zu dieser Zahl?`};
    return{q:'Löse nach x auf.',m:`${b}${S2('x')} = ${val}`,k:'num',a:k,ex:1,ans:`x = ${F(k)}`,sol:[`${vt} = ${b}${S2(k)}`,`x = ${F(k)}`],tip:'Schreibe die rechte Seite als Potenz mit derselben Basis.'}}
@@ -318,10 +475,21 @@ const T=[
 
 {id:'quadfkt',area:'Semester 3',title:'Quadratische Funktionen',yt:'quadratische Funktionen Scheitelpunkt Nullstellen',
  intro:['f(x) = ax² + bx + c: a > 0 nach oben offen, a < 0 nach unten','Scheitelpunkt: xₛ = −b / (2a), yₛ = f(xₛ)','Scheitelform: f(x) = a(x − u)² + v → S(u | v)','Nullstellen: f(x) = 0 mit der Lösungsformel'],
- gen(){const v=ri(1,3);
+ gen(){if(Math.random()<.25)return quadEq();const v=ri(1,3);
   if(v===1){const A=pick([1,-1,2,-2]),u=ri(-5,5),w=ri(-8,8),B=-2*A*u,C=A*u*u+w;return{q:'Bestimme den Scheitelpunkt. Eingabe: x; y',m:`f(x) = ${D(poly([[A,'x^2'],[B,'x'],[C,'']]))}`,k:'tup',a:[u,w],ex:1,ans:`S(${F(u)} | ${F(w)})`,sol:[`xₛ = −b / (2a) = ${F(-B)} / ${F(2*A)} = ${F(u)}`,`yₛ = f(${F(u)}) = ${F(w)}`,`S(${F(u)} | ${F(w)})`],tip:'xₛ = −b / (2a)'}}
   if(v===2){const r=nz(-7,7),s=ri(-7,7),A=pick([1,1,-1,2]),B=-A*(r+s),C=A*r*s,M=mf(A,B,C),R=r===s?[r]:[r,s];return{q:'Bestimme die Nullstellen.',m:`f(x) = ${D(poly([[A,'x^2'],[B,'x'],[C,'']]))}`,k:'set',a:R,ex:1,ans:setAns(R),sol:M.s,tip:'Setze f(x) = 0 und löse die quadratische Gleichung.'}}
   const A=nz(-3,3),B=ri(-6,6),C=ri(-9,9),t=ri(-4,4),y=A*t*t+B*t+C;return{q:`Berechne f(${F(t)}).`,m:`f(x) = ${D(poly([[A,'x^2'],[B,'x'],[C,'']]))}`,k:'num',a:y,ex:1,ans:F(y),sol:[`f(${F(t)}) = ${F(A)} · ${pn(t)}² ${B<0?'−':'+'} ${Math.abs(B)} · ${pn(t)} ${C<0?'−':'+'} ${Math.abs(C)}`,`= ${F(A*t*t)} ${B*t<0?'−':'+'} ${Math.abs(B*t)} ${C<0?'−':'+'} ${Math.abs(C)} = ${F(y)}`],tip:'Negative Zahlen beim Einsetzen in Klammern setzen.'}}},
+
+{id:'gerpar',area:'Semester 3',title:'Gerade & Parabel',yt:'Schnittpunkte Gerade Parabel berechnen',
+ intro:['Schnittpunkte: Funktionsterme gleichsetzen → quadratische Gleichung','x-Werte in die Geradengleichung einsetzen → y-Werte','D > 0: zwei Schnittpunkte · D = 0: Gerade berührt (Tangente) · D < 0: keine','Punkte in der App als (x|y) eingeben, mehrere mit ; trennen.'],
+ gen(){const v=pick([1,1,1,2,3]);
+  if(v<=2){let r,s,P,Q,m,n;if(v===1){r=ri(-5,5);s=Math.random()<.2?r:ri(-5,5);m=nz(-3,3);n=ri(-5,5)}else{r=s=null;m=nz(-3,3);n=ri(-5,5)}
+   let A,B2,C2;if(v===1){const pm=-(r+s),qn=r*s;P=pm+m;Q=qn+n;}else{P=ri(-4,4);const pm=P-m;Q=n+Math.floor(pm*pm/4)+ri(1,4)}
+   const fx=D(poly([[1,'x^2'],[P,'x'],[Q,'']])),gx=D(poly([[m,'x'],[n,'']])),M=mf(1,P-m,Q-n),xs=[...new Set(M.r.map(x=>r2(x)))],pts=xs.map(x=>[x,m*x+n]);
+   return{q:'Bestimme die Schnittpunkte von Parabel und Gerade.',m:`<div>f(x) = ${fx}</div><div>g(x) = ${gx}</div>`,k:'pts',a:pts,ex:1,ans:pts.length?pts.map(p=>`(${F(p[0])} | ${F(p[1])})`).join('; '):'keine Schnittpunkte',
+    sol:[`Gleichsetzen: ${fx} = ${gx}`,eq(1,P-m,Q-n),...M.s.slice(1),...(pts.length?[`y-Werte mit g(x): ${pts.map(p=>`g(${F(p[0])}) = ${F(p[1])}`).join(', ')}`]:[]),pts.length===1?'Genau ein Punkt: Die Gerade berührt die Parabel.':''].filter(Boolean),tip:'Setze die beiden Funktionsterme gleich.'}}
+  const P=ri(-6,6),Q=ri(-6,6),m=nz(-4,4),d=P-m,n=Q-d*d/4,fx=D(poly([[1,'x^2'],[P,'x'],[Q,'']]));
+  return{q:`Für welchen Wert von n berührt die Gerade g(x) = ${D(poly([[m,'x']]))} + n die Parabel in genau einem Punkt?`,m:`f(x) = ${fx}`,k:'num',a:n,ex:1,ans:`n = ${F(n)}`,sol:[`Gleichsetzen: ${D(poly([[1,'x^2'],[d,'x'],[Q,'']]))} − n = 0`,'Genau ein Punkt → Diskriminante D = 0',`D = ${pn(d)}² − 4 · (${F(Q)} − n) = 0 → n = ${F(n)}`],tip:'Ein Berührpunkt bedeutet: Diskriminante = 0.'}}},
 
 {id:'biqu',area:'Semester 3',title:'Biquadratische & Wurzelgleichungen',yt:'biquadratische Gleichungen Substitution Wurzelgleichungen',
  intro:['Biquadratisch (ax⁴ + bx² + c = 0): substituiere u = x², löse nach u, dann x = ±√u','Ein negatives u liefert keine Lösung für x.','Wurzelgleichung: Wurzel allein stellen, beide Seiten quadrieren.','Probe ist Pflicht – Quadrieren kann Scheinlösungen erzeugen!'],
@@ -333,9 +501,38 @@ const T=[
   const L=D(poly([[1,'x'],[a,'']])),Rr=D(poly([[1,'x'],[b,'']]));
   return{q:'Bestimme alle Lösungen (Probe nicht vergessen).',m:`${rt(L)} = ${Rr}`,k:'set',a:R,ex:1,ans:setAns(R),sol:[`Quadrieren: ${L} = (${Rr})²`,eq(1,2*b-1,b*b-a),`Kandidaten: ${[...new Set([x0,x1])].map(F).join(' und ')}`,...[...new Set([x0,x1])].map(r=>`Probe x = ${F(r)}: links √${F(r+a)} = ${F(Math.sqrt(r+a))}, rechts ${F(r+b)} ${r+b>=0?'✓':'✗ (Scheinlösung)'}`)],tip:'Nach dem Quadrieren entsteht eine quadratische Gleichung – prüfe danach jede Lösung.'}}},
 
+{id:'bruchungl',area:'Semester 3',title:'Bruchungleichungen',yt:'Bruchungleichungen lösen Vorzeichentabelle',
+ intro:['Nicht einfach mit dem Nenner multiplizieren – sein Vorzeichen ist unbekannt!','Alles auf eine Seite bringen, sodass rechts 0 steht, und zu einem Bruch zusammenfassen.','Nullstelle des Zählers und Polstelle (Nenner = 0) bestimmen, Vorzeichentabelle machen.','Die Polstelle gehört nie zur Lösung, die Nullstelle nur bei ≤ oder ≥.'],
+ gen(){const z=ri(-6,6);let p=ri(-6,6);if(p===z)p=z+ri(1,3);const op=pick(['<','>','<=','>=']),v=ri(1,3),dp=D(poly([[1,'x'],[-p,'']]));let s,m,pre;
+  if(v===1){s=1;m=`${fr(D(poly([[1,'x'],[-z,'']])),dp)} ${oD(op)} 0`;pre=[]}
+  else if(v===2){const k=pick([2,3,-1,-2]),c=-(1-k)*z-k*p;s=1-k;m=`${fr(D(poly([[1,'x'],[c,'']])),dp)} ${oD(op)} ${F(k)}`;pre=[`− ${pn(k)} und auf einen Bruch: ${fr(D(poly([[1-k,'x'],[c+k*p,'']])),dp)} ${oD(op)} 0`]}
+  else{const k=pick([1,2,-1,-2,3]);let zz=z;if(zz===p)zz=p+1;const c=k*(zz-p);s=-k;m=`${fr(F(c),dp)} ${oD(op)} ${F(k)}`;pre=[`− ${pn(k)} und auf einen Bruch: ${fr(D(poly([[-k,'x'],[c+k*p,'']])),dp)} ${oD(op)} 0`];
+   const L=signSolve(s,zz,p,op);return{q:'Löse die Ungleichung.',m,k:'iv',a:L,ans:ivStr(L),sol:[`Definitionsmenge: x ≠ ${F(p)}`,...pre,`Nullstelle Zähler: x = ${F(zz)} · Polstelle: x = ${F(p)} (ausgeschlossen)`,'Vorzeichentabelle auswerten',`L: ${ivStr(L)}`],tip:'Bring alles auf eine Seite und mach eine Vorzeichentabelle.'}}
+  const L=signSolve(s,z,p,op);
+  return{q:'Löse die Ungleichung.',m,k:'iv',a:L,ans:ivStr(L),sol:[`Definitionsmenge: x ≠ ${F(p)}`,...pre,`Nullstelle Zähler: x = ${F(z)} · Polstelle: x = ${F(p)} (ausgeschlossen)`,'Vorzeichentabelle auswerten',`L: ${ivStr(L)}`],tip:'Bring alles auf eine Seite und mach eine Vorzeichentabelle.'}}},
+
+{id:'betrag',area:'Semester 3',title:'Betragsgleichungen',yt:'Betragsgleichungen lösen Fallunterscheidung',quick:1,
+ intro:['|a| ist der Abstand von 0 – immer ≥ 0.','|T| = c mit c > 0: T = c oder T = −c (zwei Fälle)','|T| = 0: nur T = 0 · |T| = negative Zahl: keine Lösung','Steht rechts ein Term mit x: Fallunterscheidung und jede Lösung prüfen.'],
+ gen(){const v=ri(1,5);
+  if(v===1){const a=nz(-8,8),c=ri(1,9),R=[c-a,-c-a],In=D(poly([[1,'x'],[a,'']]));return{q:'Löse die Gleichung.',m:`|${In}| = ${c}`,k:'set',a:R,ex:1,ans:setAns(R),sol:[`Fall 1: ${In} = ${c} → x = ${F(c-a)}`,`Fall 2: ${In} = −${c} → x = ${F(-c-a)}`],tip:'Der Inhalt kann +c oder −c sein.'}}
+  if(v===2){const a=pick([2,3,4]),mid=ri(-5,5),d=ri(1,5),b=-a*mid,c=a*d,R=[mid+d,mid-d],In=D(poly([[a,'x'],[b,'']]));return{q:'Löse die Gleichung.',m:`|${In}| = ${c}`,k:'set',a:R,ex:1,ans:setAns(R),sol:[`Fall 1: ${In} = ${c} → ${a}x = ${F(c-b)} → x = ${F(mid+d)}`,`Fall 2: ${In} = −${c} → ${a}x = ${F(-c-b)} → x = ${F(mid-d)}`],tip:'Zwei Fälle: Inhalt = +c und Inhalt = −c.'}}
+  if(v===3){const k=ri(2,4),a=nz(-6,6),mm=ri(-6,6),neg=Math.random()<.25,d=neg?-ri(1,4):ri(0,5),n=k*d+mm,R=d<0?[]:d===0?[a]:[a+d,a-d],In=D(poly([[1,'x'],[-a,'']]));
+   return{q:'Löse die Gleichung.',m:`${k}|${In}| ${mm<0?'−':'+'} ${Math.abs(mm)} = ${F(n)}`,k:'set',a:R,ex:1,ans:setAns(R),sol:[`Betrag allein stellen: |${In}| = ${F(d)}`,d<0?'Ein Betrag kann nie negativ sein → keine Lösung':d===0?`Nur ${In} = 0 → x = ${F(a)}`:`x = ${F(a)} ± ${d} → ${F(a+d)} und ${F(a-d)}`],tip:'Stelle zuerst den Betrag allein.'}}
+  if(v===4){const a=ri(-8,8);let b=a+2*ri(1,5)*pick([1,-1]);const x=(a+b)/2;return{q:'Löse die Gleichung.',m:`|${D(poly([[1,'x'],[-a,'']]))}| = |${D(poly([[1,'x'],[-b,'']]))}|`,k:'set',a:[x],ex:1,ans:`x = ${F(x)}`,sol:[`Gleicher Abstand zu ${F(a)} und ${F(b)} → genau in der Mitte`,`Oder: x − ${pn(a)} = −(x − ${pn(b)}) → 2x = ${F(a+b)} → x = ${F(x)}`],tip:'Welcher Punkt hat zu beiden Zahlen den gleichen Abstand?'}}
+  const a=ri(-5,5),c=a-2*ri(-3,4),x=(a-c)/2,R=(x<a&&x+c>=0)?[x]:[],In=D(poly([[1,'x'],[-a,'']])),Rs=D(poly([[1,'x'],[c,'']]));
+  return{q:'Löse die Gleichung (Fallunterscheidung).',m:`|${In}| = ${Rs}`,k:'set',a:R,ex:1,ans:setAns(R),sol:[`Fall x ≥ ${F(a)}: ${In} = ${Rs} → ${F(-a)} = ${F(c)} – ${-a===c?'immer wahr':'Widerspruch, keine Lösung'}`,`Fall x < ${F(a)}: −(${In}) = ${Rs} → 2x = ${F(a-c)} → x = ${F(x)}`,`Prüfen: x = ${F(x)} ${R.length?'erfüllt die Bedingung ✓':'erfüllt die Bedingung nicht ✗'}`],tip:'Unterscheide: Inhalt ≥ 0 und Inhalt < 0.'}}},
+
+{id:'wurzelungl',area:'Semester 3',title:'Wurzelungleichungen',yt:'Wurzelungleichungen lösen Definitionsbereich',
+ intro:['Zuerst der Definitionsbereich: unter der Wurzel ≥ 0.','√T < c (c > 0): quadrieren → T < c², zusammen mit T ≥ 0','√T > c (c > 0): T > c² (D ist dann automatisch erfüllt)','√T > negative Zahl: ganzer Definitionsbereich · √T < negative Zahl: keine Lösung'],
+ gen(){const v=ri(1,4),a=ri(-6,6),c=ri(1,5),In=D(poly([[1,'x'],[a,'']])),Dm=`Definitionsbereich: ${In} ≥ 0 → x ≥ ${F(-a)}`;
+  if(v===1){const op=pick(['<','<=']),L=[{a:-a,ai:true,b:c*c-a,bi:op==='<='}];return{q:'Löse die Ungleichung.',m:`${rt(In)} ${oD(op)} ${c}`,k:'iv',a:L,ans:ivStr(L),sol:[Dm,`Quadrieren: ${In} ${oD(op)} ${c*c} → x ${oD(op)} ${F(c*c-a)}`,`Zusammen: ${ivStr(L)}`],tip:'Definitionsbereich nicht vergessen!'}}
+  if(v===2){const op=pick(['>','>=']),L=[{a:c*c-a,ai:op==='>=',b:INF,bi:false}];return{q:'Löse die Ungleichung.',m:`${rt(In)} ${oD(op)} ${c}`,k:'iv',a:L,ans:ivStr(L),sol:[Dm,`Quadrieren: ${In} ${oD(op)} ${c*c} → x ${oD(op)} ${F(c*c-a)}`,`Damit ist der Definitionsbereich automatisch erfüllt: ${ivStr(L)}`],tip:'Quadrieren ist hier erlaubt, weil beide Seiten positiv sind.'}}
+  if(v===3){const k=pick([2,3]),b=k*ri(-3,3),op=pick(['<','<=']);let c=ri(1,6);while((c*c-b)%k)c++;const In2=D(poly([[k,'x'],[b,'']])),L=[{a:-b/k,ai:true,b:(c*c-b)/k,bi:op==='<='}];return{q:'Löse die Ungleichung.',m:`${rt(In2)} ${oD(op)} ${c}`,k:'iv',a:L,ans:ivStr(L),sol:[`Definitionsbereich: ${In2} ≥ 0 → x ≥ ${F(-b/k)}`,`Quadrieren: ${In2} ${oD(op)} ${c*c} → x ${oD(op)} ${F((c*c-b)/k)}`,`Zusammen: ${ivStr(L)}`],tip:'Zuerst den Definitionsbereich, dann quadrieren.'}}
+  const neg=-ri(1,4),big=Math.random()<.5,L=big?[{a:-a,ai:true,b:INF,bi:false}]:[];return{q:'Löse die Ungleichung.',m:`${rt(In)} ${big?'>':'<'} ${F(neg)}`,k:'iv',a:L,ans:ivStr(L),sol:[Dm,big?'Eine Wurzel ist nie negativ → immer grösser als eine negative Zahl':'Eine Wurzel ist nie negativ → kann nicht kleiner als eine negative Zahl sein',`L: ${ivStr(L)}`],tip:'Was weisst du über das Vorzeichen einer Wurzel?'}}},
+
 {id:'potfkt',area:'Semester 3',title:'Potenz- & Wurzelfunktionen',yt:'Potenzfunktionen Wurzelfunktionen',
  intro:['Potenzfunktion: f(x) = a · xⁿ','xⁿ = c: n gerade → x = ±ⁿ√c (c ≥ 0), n ungerade → genau eine Lösung','Wurzelfunktion f(x) = √(x − a) + b: definiert für x ≥ a, Startpunkt (a | b)','Gleichung mit Wurzel: Wurzel allein stellen, quadrieren'],
- gen(){const v=ri(1,5);
+ gen(){if(Math.random()<.3)return potGraph();const v=ri(1,5);
   if(v===1){const n=ri(2,3),px=pick([-3,-2,2,3]),a=nz(-4,4),py=a*px**n;return{q:`Der Graph von f(x) = a · x${S2(n)} geht durch P(${F(px)} | ${F(py)}). Bestimme a.`,k:'num',a,ex:1,ans:`a = ${F(a)}`,sol:[`${F(py)} = a · ${pn(px)}${S2(n)} = a · ${F(px**n)}`,`a = ${F(py)} / ${F(px**n)} = ${F(a)}`],tip:'Setze den Punkt ein.'}}
   if(v===2){const n=pick([2,3,4,5]),b=n===5?2:ri(2,n===4?3:5),neg=Math.random()<.35,c=(neg?-1:1)*b**n,R=n%2?[neg?-b:b]:neg?[]:[b,-b];
    return{q:'Bestimme alle Lösungen.',m:`x${S2(n)} = ${F(c)}`,k:'set',a:R,ex:1,ans:setAns(R),sol:n%2?[`Ungerade Hochzahl → genau eine Lösung`,`x = ${n}√${F(c)} = ${F(R[0])}`]:neg?['Gerade Hochzahl, rechts negativ → keine Lösung']:['Gerade Hochzahl → zwei Lösungen',`x = ±${n===2?'':n}√${F(c)} = ±${b}`],tip:'Ist die Hochzahl gerade oder ungerade?'}}
@@ -360,9 +557,9 @@ const T=[
   const b=pick([2,3,10]),k=ri(1,b===10?3:4),c=ri(-5,5),x=b**k+c,In=D(poly([[1,'x'],[-c,'']]));
   return{q:'Löse die Gleichung.',m:`${b===10?'lg':`log<sub>${b}</sub>`}(${In}) = ${k}`,k:'num',a:x,ex:1,ans:`x = ${F(x)}`,sol:[`Nach Definition: ${In} = ${b}${S2(k)} = ${b**k}`,`x = ${F(x)}`],tip:'log_b(…) = k heisst: … = bᵏ'}}},
 
-{id:'daten',area:'Semester 3',title:'Datenanalyse',yt:'Mittelwert Median Standardabweichung Quartile Boxplot',
+{id:'daten',area:'Semester 3',title:'Datenanalyse & Boxplot',yt:'Mittelwert Median Quartile Boxplot',
  intro:['Mittelwert x̄ = Summe / Anzahl · Spannweite = Maximum − Minimum','Median: mittlerer Wert der sortierten Liste (bei gerader Anzahl: Mittel der zwei mittleren)','Quartile: Q₁ = Median der unteren Hälfte, Q₃ = Median der oberen Hälfte → Boxplot','Boxplot: Minimum, Q₁, Median, Q₃, Maximum'],
- gen(){const n=ri(6,10),xs=Array.from({length:n},()=>ri(1,20)),s=[...xs].sort((a,b)=>a-b),v=pick([1,2,3,5]),sum=xs.reduce((a,b)=>a+b,0),mean=sum/n;
+ gen(){const rr=Math.random();if(rr<.35)return boxRead();if(rr<.5)return fiveNum();const n=ri(6,10),xs=Array.from({length:n},()=>ri(1,20)),s=[...xs].sort((a,b)=>a-b),v=pick([1,2,3,5]),sum=xs.reduce((a,b)=>a+b,0),mean=sum/n;
   const med=a=>{const m=a.length;return m%2?a[(m-1)/2]:(a[m/2-1]+a[m/2])/2};const m=`<span style="font-size:22px">${xs.join(', ')}</span>`,q0='Gegeben ist die Datenreihe:';
   if(v===1)return{q:q0+' Berechne den Mittelwert. (2 Dezimalen)',m,k:'num',a:mean,ex:Number.isInteger(mean*100),ans:F(r2(mean)),sol:[`Summe = ${sum}`,`x̄ = ${sum} / ${n} ${ap(mean)}`],tip:'Alle Werte addieren und durch die Anzahl teilen.'};
   if(v===2)return{q:q0+' Bestimme den Median.',m,k:'num',a:med(s),ex:1,ans:F(med(s)),sol:[`Sortiert: ${s.join(', ')}`,n%2?`Mittlerer Wert (Platz ${(n+1)/2}): ${F(med(s))}`:`Mittel der beiden mittleren Werte: (${s[n/2-1]} + ${s[n/2]}) / 2 = ${F(med(s))}`],tip:'Zuerst sortieren!'};
@@ -391,6 +588,19 @@ const T=[
   if(t===2)return{...W,q:'Eine Person wird zufällig ausgewählt. Wie gross ist die Wahrscheinlichkeit, dass sie keinen Sport treibt?',m:tb,a:(b2+d)/N,ans:FR(b2+d,N),sol:[`P = ${b2+d} / ${N} = ${FR(b2+d,N)}`],tip:'Benutze das Spaltentotal.'};
   return{...W,q:'Eine zufällig ausgewählte Frau – wie gross ist die Wahrscheinlichkeit, dass sie Sport treibt?',m:tb,a:a/(a+b2),ans:FR(a,a+b2),sol:['Bedingt: nur die Frauen zählen',`P = ${a} / ${a+b2} = ${FR(a,a+b2)}`],tip:'Die Grundmenge sind jetzt nur noch die Frauen.'}}},
 
+{id:'vierfeld',area:'Semester 3 · GS',title:'Vierfeldertafel',yt:'Vierfeldertafel bedingte Wahrscheinlichkeit',
+ intro:['Vierfeldertafel: zwei Merkmale (A / nicht A, B / nicht B) mit Zeilen- und Spaltentotal','Jede Zeile und jede Spalte geht auf: Feld + Feld = Total','P(A und B) = Feld / Gesamttotal','Bedingt: P(B | A) = P(A und B) / P(A) – die Grundmenge ist nur noch A'],
+ gen(){const W={k:'num',prob:1,tol:0.0006,keys:['/','%','−','(',')'],hint:'Als Bruch, Dezimalzahl (3 Dezimalen) oder in %.'},lb=pick([['Sport','kein Sport','Frauen','Männer'],['geimpft','nicht geimpft','erkrankt','gesund'],['Brille','keine Brille','Lernende','Lehrpersonen'],['Velo','kein Velo','Stadt','Land']]),v=ri(1,6);
+  const N=pick([100,200,400,500]);let a,b,c,d;do{a=ri(5,N/3);b=ri(5,N/3);c=ri(5,N/3);d=N-a-b-c}while(d<5);const C=[a,b,c,d];
+  if(v===1){const h=ri(0,3),R=[[1,a+b],[0,a+b],[3,c+d],[2,c+d]][h],ans=C[h];return{q:'Ergänze das fehlende Feld der Vierfeldertafel.',m:vft(lb,C,h),k:'num',a:ans,ex:1,ans:F(ans),sol:[`Zeile geht auf: ${R[1]} − ${C[R[0]]} = ${ans}`],tip:'Jede Zeile und Spalte muss ihr Total ergeben.'}}
+  if(v===2)return{...W,q:`Eine Person wird zufällig gewählt. Wie gross ist P(${lb[2]} und ${lb[0]})?`,m:vft(lb,C,-1),a:a/N,ans:FR(a,N),sol:[`P = ${a} / ${N} = ${FR(a,N)}`],tip:'Ein Feld durch das Gesamttotal.'};
+  if(v===3)return{...W,q:`Wie gross ist die Wahrscheinlichkeit für «${lb[0]}», wenn man weiss, dass die Person zur Gruppe «${lb[2]}» gehört?`,m:vft(lb,C,-1),a:a/(a+b),ans:FR(a,a+b),sol:[`Bedingt: nur Zeile «${lb[2]}» zählt (Total ${a+b})`,`P(${lb[0]} | ${lb[2]}) = ${a} / ${a+b} = ${FR(a,a+b)}`],tip:'Die Grundmenge ist jetzt nur noch eine Zeile.'};
+  if(v===4)return{...W,q:`Wie gross ist die Wahrscheinlichkeit für «${lb[3]}», wenn man weiss, dass die Person «${lb[1]}» ist?`,m:vft(lb,C,-1),a:d/(b+d),ans:FR(d,b+d),sol:[`Bedingt: nur Spalte «${lb[1]}» zählt (Total ${b+d})`,`P = ${d} / ${b+d} = ${FR(d,b+d)}`],tip:'Die Grundmenge ist jetzt nur noch eine Spalte.'};
+  const pB=pick([.2,.3,.4,.6,.7]),pA=pick([.1,.2,.3,.5]),pAn=pick([.4,.6,.8,.15]),PA=pB*pA+(1-pB)*pAn;
+  const story=`In einer Schule gehören ${F(pB*100)} % der Lernenden zur Gruppe «Sport». Von ihnen essen ${F(pA*100)} % vegetarisch, von den übrigen ${F(pAn*100)} %.`;
+  if(v===5)return{...W,q:story+' Wie gross ist der Anteil der Vegetarier insgesamt?',a:PA,ans:`${F(r2(PA*1000)/1000)} = ${F(r2(PA*100))} %`,sol:[`Sport und vegetarisch: ${F(pB)} · ${F(pA)} = ${F(pB*pA)}`,`kein Sport und vegetarisch: ${F(1-pB)} · ${F(pAn)} = ${F((1-pB)*pAn)}`,`Total vegetarisch: ${F(PA)}`],tip:'Rechne beide Felder «vegetarisch» aus und addiere.'};
+  const r=pB*pA/PA;return{...W,q:story+' Eine Person isst vegetarisch. Wie gross ist die Wahrscheinlichkeit, dass sie zur Gruppe «Sport» gehört?',a:r,ans:ap(r).replace('≈ ',''),sol:[`P(Sport und vegetarisch) = ${F(pB*pA)}`,`P(vegetarisch) = ${F(pB*pA)} + ${F((1-pB)*pAn)} = ${F(PA)}`,`P(Sport | vegetarisch) = ${F(pB*pA)} / ${F(PA)} ${ap(r)}`],tip:'Zuerst die Vierfeldertafel in Prozent füllen.'}}},
+
 {id:'kombi',area:'Semester 3 · GS',title:'Kombinatorik',yt:'Kombinatorik Permutation Binomialkoeffizient',quick:1,
  intro:['Anordnung aller n Elemente (Permutation): n! = n · (n − 1) · … · 1','Mit Zurücklegen, Reihenfolge wichtig: nᵏ','Ohne Zurücklegen, Reihenfolge wichtig: n · (n − 1) · … (k Faktoren) = n! / (n − k)!','Ohne Zurücklegen, Reihenfolge egal: (n über k) = n! / (k! · (n − k)!) – TR-Taste nCr'],
  gen(){const fa=n=>n<2?1:n*fa(n-1),C=(n,k)=>Math.round(fa(n)/(fa(k)*fa(n-k))),v=ri(1,6);
@@ -418,7 +628,7 @@ const T=[
   const n=pick([50,80,100,200,400]),p=pick([0.1,0.2,0.25,0.3,0.4,0.5]);return{q:`Unter H₀ gilt p = ${F(p)}. Es werden n = ${n} Personen befragt. Welche Anzahl Treffer erwartet man unter H₀?`,k:'num',a:n*p,ex:1,ans:F(n*p),sol:[`Erwartungswert: n · p = ${n} · ${F(p)} = ${F(n*p)}`],tip:'Erwartungswert = n · p'}}}
 ];
 const AREAS=[...new Set(T.map(t=>t.area))];
-const TB=Object.fromEntries(T.map(t=>[t.id,t]));
+const TB=Object.fromEntries(T.map(t=>[t.id,t]));TB.wissen=WTOPIC;
 
 /* ---------- Eingabe lesen (eigener Parser: 2x, x², √, π, sin in Grad) ---------- */
 function tok(s){
@@ -468,11 +678,18 @@ function check(t,input){
     const vs=[];for(let p of parts(raw)){p=stripVar(p);const pm=p.match(/^(±|\+-|\+\/-)(.*)$/);const v=num((pm?pm[2]:p).replace(UNIT,''));if(v==null)return{err:1};vs.push(v);if(pm)vs.push(-v)}
     const u=vs.filter((v,i)=>vs.findIndex(w=>close(w,v,0))===i);if(u.length!==t.a.length)return{ok:false,why:u.length<t.a.length?'Es fehlt mindestens eine Lösung.':'Das sind zu viele Lösungen.'};
     return{ok:t.a.every(a=>u.some(v=>close(v,a,t.ex)))}}
-  if(t.k==='tup'){const ps=parts(raw).map(stripVar);if(ps.length!==t.a.length)return{err:1,msg:`Gib ${t.a.length} Werte ein, mit ; getrennt (${t.ph||'x; y'}).`};const vs=ps.map(num);if(vs.some(v=>v==null))return{err:1};return{ok:vs.every((v,i)=>close(v,t.a[i],t.ex))}}
+  if(t.k==='tup'){const ps=parts(raw).map(stripVar);if(ps.length!==t.a.length)return{err:1,msg:`Gib ${t.a.length} Werte ein, mit ; getrennt (${t.ph||'x; y'}).`};const vs=ps.map(num);if(vs.some(v=>v==null))return{err:1};return{ok:[t.a,...(t.altT||[])].some(A=>vs.every((v,i)=>close(v,A[i],t.ex)))}}
+  if(t.k==='iv'){const Lv=ivParse(input);if(Lv==null)return{err:1,msg:'Schreibe z. B. x < −2 oder x ≥ 3 (oder «keine»).'};return{ok:ivEq(Lv,t.a)}}
+  if(t.k==='txt'){const nt=x=>x.toLowerCase().replace(/[\s.]/g,'').replace(/[−–]/g,'-').replace(/₁/g,'1').replace(/₂/g,'2').replace(/[·×]/g,'*');return{ok:t.acc.some(a=>nt(a)===nt(input))}}
+  if(t.k==='pts'){if(/keine/i.test(raw))return{ok:!t.a.length};const ps=[...raw.matchAll(/\(\s*([^()|;]+?)\s*[|;]\s*([^()|;]+?)\s*\)/g)].map(m=>[num(m[1]),num(m[2])]);
+    if(!ps.length||ps.some(q=>q[0]==null||q[1]==null))return{err:1,msg:'Schreibe Punkte als (x|y), z. B. (1|2); (3|5) – oder «keine».'};
+    const u=ps.filter((q,i)=>ps.findIndex(w=>close(w[0],q[0],1)&&close(w[1],q[1],1))===i);if(u.length!==t.a.length)return{ok:false,why:u.length<t.a.length?'Es fehlt mindestens ein Punkt.':'Das sind zu viele Punkte.'};
+    return{ok:t.a.every(A=>u.some(q=>close(q[0],A[0],t.ex)&&close(q[1],A[1],t.ex)))}}
   if(t.k==='expr'){let s=raw.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i,'');if(t.den)s=s.replace(/\/\s*(\d+(?:[.,]\d+)?\s*(?:[a-z](?:\^\d+|[²³])?)+)/gi,'/($1)');let f,g;try{f=parse(s);g=parse(t.a)}catch(e){return{err:1}}
     let same=true,n=0;for(let i=0;i<8;i++){const e={x:Math.random()*4-2,y:Math.random()*4-2,a:Math.random()*2+.3,b:Math.random()*2+.3,n:1.7,t:1.3};const G=g(e),Fv=f(e);if(!isFinite(G))continue;n++;if(!(Math.abs(Fv-G)<=1e-6*Math.max(1,Math.abs(G)))){same=false;break}}
     if(!n)return{err:1};if(!same)return{ok:false};
     if(t.par==='need'&&!s.includes('('))return{ok:false,why:'Gleichwertig, aber noch nicht faktorisiert – schreib es als Produkt mit Klammern.'};
+    {const nl=(s.match(/lg|log/gi)||[]).length;if(t.logOne&&nl!==1)return{ok:false,why:'Gleichwertig, aber noch nicht zu einem einzigen Logarithmus zusammengefasst.'};if(t.logMulti&&nl<2)return{ok:false,why:'Gleichwertig, aber noch nicht zerlegt.'}}
     if(t.noDiv&&s.includes('/'))return{ok:false,why:'Gleichwertig, aber noch nicht gekürzt.'};
     if(t.par==='no'&&s.includes('('))return{ok:false,why:'Gleichwertig, aber noch nicht ausmultipliziert.'};
     if(t.simple){const c=s.replace(/^1\s*\//,'').replace(/\^\((-?\d+)\)/g,'^$1');if((c.match(/\^/g)||[]).length>1||/[(*/·:]/.test(c))return{ok:false,why:'Gleichwertig, aber noch nicht ganz vereinfacht.'}}
@@ -488,24 +705,25 @@ S.days=S.days||{};S.tp=S.tp||{};S.board=S.board||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const GOAL=10;
-const APP_VERSION='1.9';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
+const APP_VERSION='2.0';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 function record(id,ok){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;const p=S.tp[id]=S.tp[id]||{n:0,ok:0};p.n++;if(ok)p.ok++;save()}
 const okOf=id=>(S.tp[id]||{}).ok||0;
 
 /* ---------- Oberfläche ---------- */
 const V=document.getElementById('view'),NAV=document.getElementById('nav');
 const IC={
+ wissen:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
  learn:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>',
  challenge:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
  videos:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
  progress:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-6"/></svg>'};
 const CHECK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 const CLOSE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const TABS=[['learn','Lernen'],['challenge','Challenge'],['videos','Videos'],['progress','Fortschritt']];
+const TABS=[['learn','Lernen'],['wissen','Wissen'],['challenge','Challenge'],['videos','Videos'],['progress','Fortschritt']];
 let tab='learn',sess=null,ch=null,timer=null,resetAsk=false;
 
 function nav(show){NAV.hidden=!show;NAV.innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" class="${k===tab?'on':''}" ${k===tab?'aria-current="page"':''}>${IC[k]}<span>${l}</span></button>`).join('')}
-function show(t){clearInterval(timer);trClose();tab=t||tab;sess=null;nav(true);({learn:vLearn,challenge:vChallenge,videos:vVideos,progress:vProgress})[tab]();window.scrollTo(0,0)}
+function show(t){clearInterval(timer);trClose();tab=t||tab;sess=null;nav(true);({learn:vLearn,wissen:vWissen,challenge:vChallenge,videos:vVideos,progress:vProgress})[tab]();window.scrollTo(0,0)}
 
 function vLearn(){
   V.innerHTML=`<div class="head"><h1 class="brand">Math<span>Master</span></h1></div>
@@ -522,15 +740,16 @@ function vTopic(id){const t=TB[id];nav(true);
   <div class="btns"><a class="btn line" href="${ytUrl(t.yt,'MathemaTrick')}" target="_blank" rel="noopener">${IC.videos.replace(/22/g,'18')} MathemaTrick</a><a class="btn line" href="${ytUrl(t.yt,'Lehrerschmidt')}" target="_blank" rel="noopener">${IC.videos.replace(/22/g,'18')} Lehrerschmidt</a></div>
   <p class="hint">${okOf(id)} richtig gelöst · ab 15 gilt das Thema als sicher</p>`;window.scrollTo(0,0)}
 
-function newTask(id){const t=id==='mix'?pick(T):TB[id];return{...t.gen(),tid:t.id}}
-function start(id){sess={id,i:0,n:10,correct:0,task:newTask(id),done:false,ok:false,why:'',input:''};nav(false);vTask()}
+let wUsed=new Set();
+function newTask(id){if(id.startsWith('wissen'))return{...wTask(id.split('|')[1]||'all',wUsed),tid:'wissen'};const t=id==='mix'?pick(T):TB[id];return{...t.gen(),tid:t.id}}
+function start(id){wUsed=new Set();sess={id,i:0,n:10,correct:0,task:newTask(id),done:false,ok:false,why:'',input:''};nav(false);vTask()}
 
-const KEYS={num:['−','/','√','π','^','(',')'],set:['−',';','±','√','/','keine'],tup:['−',';','/'],expr:['x','²','^','(',')','−','/'],ineq:['x','<','>','≤','≥','−','/']};
-const PH={num:'Ergebnis',set:'z. B. 2; −3',tup:'x; y',expr:'z. B. 3x² − 2x',ineq:'z. B. x < 4'};
-const HINT={num:'Ganze Zahlen, Brüche (3/4), √ und π sind erlaubt. Gerundet: 2 Dezimalen.',set:'Mehrere Lösungen mit ; trennen. Keine Lösung: «keine».',tup:'Zuerst x, dann y – mit ; getrennt.',expr:'Hochzahlen mit ^ oder ². Das Malzeichen darfst du weglassen.',ineq:'Schreibe x zuerst, z. B. x >= −2.'};
+const KEYS={iv:['x','<','>','≤','≥','−','oder','keine'],pts:['(','|',')',';','−','/','keine'],txt:[],num:['−','/','√','π','^','(',')'],set:['−',';','±','√','/','keine'],tup:['−',';','/'],expr:['x','²','^','(',')','−','/'],ineq:['x','<','>','≤','≥','−','/']};
+const PH={iv:'z. B. x < −2 oder x ≥ 3',pts:'z. B. (1|2); (3|5)',txt:'Antwort eintippen',num:'Ergebnis',set:'z. B. 2; −3',tup:'x; y',expr:'z. B. 3x² − 2x',ineq:'z. B. x < 4'};
+const HINT={iv:'Mit < > ≤ ≥ und «oder». Intervalle wie ]−2; 3] gehen auch. Keine Lösung: «keine».',pts:'Punkte als (x|y), mehrere mit ; trennen. Keine Schnittpunkte: «keine».',txt:'Gross-/Kleinschreibung ist egal.',num:'Ganze Zahlen, Brüche (3/4), √ und π sind erlaubt. Gerundet: 2 Dezimalen.',set:'Mehrere Lösungen mit ; trennen. Keine Lösung: «keine».',tup:'Zuerst x, dann y – mit ; getrennt.',expr:'Hochzahlen mit ^ oder ². Das Malzeichen darfst du weglassen.',ineq:'Schreibe x zuerst, z. B. x >= −2.'};
 const keysHtml=t=>`<div class="keys">${(t.keys||KEYS[t.k]).map(c=>`<button type="button" data-a="key" data-v="${c}">${c}</button>`).join('')}</div>`;
 const solHtml=s=>`<ol class="sol">${s.map(x=>`<li>${x}</li>`).join('')}</ol>`;
-const inputHtml=(t,dis,val)=>`<div class="field ${dis?'off':''}" id="fld"><input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="${['num','set','tup'].includes(t.k)?'decimal':'text'}" placeholder="${t.ph||PH[t.k]}" aria-label="Deine Antwort" ${dis?'disabled':''} value="${val.replace(/"/g,'&quot;')}"></div>`;
+const inputHtml=(t,dis,val)=>`<div class="field ${dis?'off':''}" id="fld"><input id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="${['num','set','tup','pts'].includes(t.k)?'decimal':'text'}" placeholder="${t.ph||PH[t.k]}" aria-label="Deine Antwort" ${dis?'disabled':''} value="${val.replace(/"/g,'&quot;')}"></div>`;
 
 function vTask(){const s=sess,t=s.task,tp=TB[t.tid];
   let fb='';
@@ -556,7 +775,7 @@ function vResult(){const s=sess,good=s.correct>=8;nav(true);
   V.innerHTML=`<div class="center"><span class="dot xl ${good?'ok':''}">${good?CHECK:s.correct}</span><h1>${s.correct} von ${s.n} richtig</h1>
   <p class="lead">${good?'Stark! Das sitzt.':s.correct>=5?'Gut unterwegs. Noch eine Runde, dann sitzt es.':'Schau dir das Merkblatt nochmals an und probier es gleich wieder.'}</p></div>
   <button class="btn big" data-a="start" data-v="${s.id}">Nochmals üben</button>
-  <button class="btn big line" data-a="${s.id==='mix'?'tab':'topic'}" data-v="${s.id==='mix'?'learn':s.id}">${s.id==='mix'?'Zur Übersicht':'Zum Thema'}</button>`;
+  <button class="btn big line" data-a="${s.id==='mix'||s.id.startsWith('wissen')?'tab':'topic'}" data-v="${s.id==='mix'?'learn':s.id.startsWith('wissen')?'wissen':s.id}">${s.id==='mix'||s.id.startsWith('wissen')?'Zur Übersicht':'Zum Thema'}</button>`;
   if(good)confetti()}
 
 /* ---------- Challenge ---------- */
@@ -736,7 +955,7 @@ function trClose(){document.getElementById('tr').hidden=true;document.body.class
 
 /* ---------- Ereignisse ---------- */
 function insertKey(v){const inp=document.getElementById('inp');if(!inp||inp.disabled)return;
-  if(v==='keine'){inp.value='keine'}else{const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;inp.setRangeText(v,a,b,'end')}inp.focus()}
+  if(v==='keine'){inp.value='keine'}else if(v==='oder'){const a=inp.selectionStart??inp.value.length;inp.setRangeText(' oder ',a,inp.selectionEnd??a,'end')}else{const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;inp.setRangeText(v,a,b,'end')}inp.focus()}
 V.addEventListener('pointerdown',e=>{if(e.target.closest('.keys button'))e.preventDefault()});
 document.getElementById('tr').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;

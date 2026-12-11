@@ -65,7 +65,9 @@ h1,.brand,.mq,.timer,.stats b,.bignum{font-family:'Space Grotesk',Inter,sans-ser
 .grp small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .tlinks{display:flex;justify-content:center;gap:28px}
 #tr{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:440px;margin:0 auto;max-height:88vh;overflow-y:auto;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(42,28,27,.12);padding:4px 12px calc(10px + env(safe-area-inset-bottom))}
-#tr[hidden],#tr [hidden]{display:none}body.trop #view{padding-bottom:600px}
+#tr[hidden],#tr [hidden]{display:none}body.trop #view{padding-bottom:78vh}
+#trx sub.lb{font-size:.7em;vertical-align:-.35em;min-width:.6em;display:inline-block}#trx .ph{display:inline-block;width:.55em;height:.7em;border:1.5px solid var(--mute);border-radius:2px;vertical-align:-1px}
+#trhint{font-size:12.5px;color:var(--mute);min-height:0;margin-top:2px}#trhint:empty{display:none}#trhint b{color:var(--gd)}
 .trh{display:flex;align-items:center;gap:10px}.trh b{flex:1;font-size:15px}.trh .icon{margin-right:-10px;width:40px;height:40px}
 .trd{background:var(--soft);border-radius:12px;padding:6px 12px 8px;margin-bottom:4px}
 #trind{display:block;height:15px;font-size:11px;font-weight:600;color:var(--gd);letter-spacing:.5px}
@@ -128,7 +130,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:2
 </head>
 <body>
 <div id="tr" hidden role="dialog" aria-label="Taschenrechner"><div class="trh"><b>Taschenrechner</b><span class="muted" style="font-size:12px">fx-991DE X · Grad</span><button class="icon" data-a="trclose" aria-label="Taschenrechner schliessen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="trd" aria-live="polite"><span id="trind"></span><div id="trx"></div><div id="trv"></div></div>
+<div class="trd" aria-live="polite"><span id="trind"></span><div id="trx"></div><div id="trhint"></div><div id="trv"></div></div>
 <div id="trk"></div><div id="trpop" hidden></div><button class="link" data-a="truse" style="width:100%;min-height:38px">Ergebnis ins Antwortfeld übernehmen</button></div>
 <div id="app"><main id="view"><p class="muted" style="padding-top:24px">MathMaster lädt …</p></main><nav id="nav" aria-label="Navigation"></nav></div>
 <script>
@@ -717,7 +719,7 @@ S.days=S.days||{};S.tp=S.tp||{};S.board=S.board||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const GOAL=10;
-const APP_VERSION='2.1';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
+const APP_VERSION='2.2';   // bei jeder Veröffentlichung erhöhen (zusammen mit VERSION in sw.js)
 function record(id,ok){const k=dk(new Date());S.days[k]=(S.days[k]||0)+1;const p=S.tp[id]=S.tp[id]||{n:0,ok:0};p.n++;if(ok)p.ok++;save()}
 const okOf=id=>(S.tp[id]||{}).ok||0;
 
@@ -903,8 +905,18 @@ function resultHtml(){const r=C.last;if(C.err)return C.err;if(C.html)return C.ht
   if(C.fmt==='eng'&&r!==0){const e=Math.floor(Math.log10(Math.abs(r))/3)*3;return `${cnum(r/10**e)}×10<sup>${e}</sup>`}
   if(C.fmt==='fact'){const n=Math.round(r);if(Math.abs(r-n)<1e-9&&n>=2&&n<1e10){let m=n,p=2;const o=[];while(p*p<=m){let c=0;while(m%p===0){m/=p;c++}if(c)o.push(c>1?`${p}<sup>${c}</sup>`:p);p+=p===2?1:2}if(m>1)o.push(m);return o.join(' × ')}}
   return cnum(r)??'Math ERROR'}
-function trRender(){const el=document.getElementById('tr');el.classList.toggle('sh',C.shift);
-  const ex=C.t.map(t=>t.d),caret='<i class="caret"></i>';if(!C.done&&!C.mode)ex.splice(C.cur,0,caret);
+const ARGH={'logab':['Basis','Zahl'],'root':['n (Wurzelexponent)','Zahl'],'int':['f(x)','von','bis'],'der':['f(x)','bei x ='],'sum':['f(x)','von x =','bis'],'Pol':['x','y'],'Rec':['r','θ']};
+function trHint(){if(C.done||C.mode)return'';let depth=0;const st=[];for(let i=0;i<C.cur;i++){const v=C.t[i].v;if(v.endsWith('(')){st.push({f:v.slice(0,-1),semi:0})}else if(v===')'){st.pop()}else if(v===';'&&st.length)st[st.length-1].semi++}
+  for(let j=st.length-1;j>=0;j--){const h=ARGH[st[j].f];if(h){const name=C.t.find(t=>t.v===st[j].f+'(').d;return `${name} ${h.map((a,k)=>k===st[j].semi?`<b>${a}</b>`:a).join(' ; ')} )`+(st[j].semi<h.length-1?' · weiter mit ; (SHIFT + ")")':'')}}return''}
+function trRender(){const el=document.getElementById('tr');el.classList.toggle('sh',C.shift);document.getElementById('trhint').innerHTML=trHint();
+  const caret='<i class="caret"></i>',st=[],ex=[];
+  C.t.forEach((t,i)=>{if(i===C.cur&&!C.done&&!C.mode)ex.push(caret);
+    if(t.v==='logab('){st.push(1);ex.push('log<sub class="lb">');if(!(C.t[i+1]&&C.t[i+1].v!==';')&&!(i+1===C.cur&&!C.done))ex.push('<span class="ph"></span>')}
+    else if(t.v.endsWith('(')){st.push(0);ex.push(t.d)}
+    else if(t.v===';'&&st[st.length-1]===1){st[st.length-1]=2;ex.push('</sub>(')}
+    else if(t.v===')'){const k=st.pop();ex.push(k===1?'</sub>)':')')}
+    else ex.push(t.d)});
+  if(C.cur>=C.t.length&&!C.done&&!C.mode)ex.push(caret);while(st.length){if(st.pop()===1)ex.push('</sub>')}
   document.getElementById('trind').textContent=[C.shift?'S':'',C.ow?'INS':'','D',C.M?'M':''].filter(Boolean).join('  ');
   document.getElementById('trx').innerHTML=ex.join('')||(C.done?'':caret);
   document.getElementById('trv').innerHTML=C.mode==='calc'?`x = ${C.cbuf.map(t=>t.d).join('')}<i class="caret"></i>`:C.mode==='solve'?'Löse … = 0':C.done?resultHtml():'';
@@ -962,7 +974,7 @@ function trPress(id){const s=C.shift;if(id!=='shift')C.shift=false;
   }
   trRender()}
 function trPop(v){if(v!=='x'){const i=+v;if(C.pop==='const'){const c=CONSTS[i];tins([`(${c[2]})`,c[1]])}else{const c=CONVS[i];tins([c[1],` ${c[0].replace(' ▸ ','▸')} `],'mul')}}C.pop=null;trRender()}
-function trOpen(){const el=document.getElementById('tr');el.hidden=!el.hidden;document.body.classList.toggle('trop',!el.hidden);if(!el.hidden)trRender()}
+function trOpen(){const el=document.getElementById('tr');el.hidden=!el.hidden;document.body.classList.toggle('trop',!el.hidden);if(!el.hidden){trRender();requestAnimationFrame(()=>{const f=document.getElementById('fld')||document.querySelector('.lq');if(!f)return;const top=el.getBoundingClientRect().top,r=f.getBoundingClientRect();if(r.bottom>top-8)window.scrollBy({top:r.bottom-top+12,behavior:'smooth'})})}}
 function trClose(){document.getElementById('tr').hidden=true;document.body.classList.remove('trop');C.shift=false}
 
 /* ---------- Ereignisse ---------- */

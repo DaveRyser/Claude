@@ -1,0 +1,1 @@
+Daran erkennt die App, ob sie auf dem neuesten Stand ist.

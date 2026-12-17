@@ -100,7 +100,16 @@ else{
   // die Liste bleibt aktuell, auch wenn andere etwas antippen
   timer=setInterval(()=>{if(session&&view==='home'&&!document.hidden)load(true);},8000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(session&&view==='home')load(true);fresh();});
-  // auf dem Home-Bildschirm gibt es kein Neuladen: beim Öffnen prüfen, ob eine neue Version da ist
-  const fresh=async()=>{try{const r=await fetch('./',{method:'HEAD',cache:'no-store'}),e=r.ok&&r.headers.get('etag');if(e&&tag&&e!==tag&&ask==null&&view==='home')return location.reload();tag=tag||e;}catch(x){}};fresh();
+  // Der Browser behält die Seite bis zu 10 Minuten, und auf dem Home-Bildschirm gibt es kein Neuladen. Darum prüft die App
+  // beim Öffnen selbst: Zur neuesten Version liegt eine Datei stand-….txt auf dem Server. Fehlt die zu dieser Seite, ist sie alt.
+  const fresh=async first=>{
+    try{
+      const r=await fetch(`stand-${document.documentElement.dataset.stand}.txt`,{method:'HEAD',cache:'no-store'});
+      if(r.status!==404||ask!=null||!(view==='home'||first&&![...root.querySelectorAll('input')].some(i=>i.type!=='radio'&&i.value)))return;
+      if(Date.now()-(+sessionStorage.getItem('bb-neu')||0)<6e4)return;
+      sessionStorage.setItem('bb-neu',Date.now());await fetch(location.href,{cache:'reload'});location.reload();
+    }catch(x){}
+  };
+  fresh(true);
   sb.auth.onAuthStateChange((ev,s)=>{const was=session?.user?.id;session=s;setTimeout(()=>{if(!s){data=null;open=ask=null;shown='';many=5;login();}else if(was!==s.user.id)load();},0);});
 }

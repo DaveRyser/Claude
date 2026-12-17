@@ -24,7 +24,8 @@ neu; for f in 2-coach 2-coach 3-trainings 3-trainings; do sql "-f $W/$f.sql" >/d
 for f in 1 2-coach; do sql "-f $W/$f.sql" >/dev/null; sql "-At -c \"select 'nach $f nochmals: ' || json_typeof(public.overview())\""; done; sql "-f $W/3-trainings.sql" >/dev/null; sql "-At -c \"select 'danach 3: ' || (public.overview()->>'total' is not null)\""
 mkdir "$WWW/blackbucks-app"; ln -s "$PWD/../../blackbucks" "$WWW/blackbucks"; echo '{"url":"http://127.0.0.1:8124","key":"test"}' > "$W/test.json"; CFG=$W/test.json node build.mjs "$WWW/blackbucks-app"
 node test/server.mjs & SRV=$!; sleep 1.5; kill -0 $SRV; T=$PWD/test; cd "$W"
-neu; sql "-f $W/2-coach.sql -f $W/3-trainings.sql -f $W/fenster.sql" >/dev/null; python3 "$T/e2e.py"
-neu; sql "-f $W/fenster.sql"; python3 "$T/coach.py"
-neu; sql "-f $W/2-coach.sql"; STEP=$W/3-trainings.sql python3 "$T/trainings.py"
+# alle drei, oder nur einer: bash test/start.sh trainings
+[[ ${1:-e2e} != e2e ]] || { neu; sql "-f $W/2-coach.sql -f $W/3-trainings.sql -f $W/fenster.sql" >/dev/null; python3 "$T/e2e.py"; }
+[[ ${1:-coach} != coach ]] || { neu; sql "-f $W/fenster.sql"; python3 "$T/coach.py"; }
+[[ ${1:-trainings} != trainings ]] || { neu; sql "-f $W/2-coach.sql"; STEP=$W/3-trainings.sql python3 "$T/trainings.py"; }
 [ -z "${BILDER:-}" ] || cp "$W"/*.png "$BILDER"/

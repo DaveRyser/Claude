@@ -1,6 +1,6 @@
 /* Blackbucks – Offline-Modus. Bei jeder neuen Version VERSION erhöhen. */
-const VERSION = 'blackbucks-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'archivo.woff2', 'bilder/wordmark.png', 'bilder/head.png', 'bilder/head_gold.png', 'bilder/head_dark.png', 'bilder/horns.png', 'bilder/horns_grey.png'];
+const VERSION = 'blackbucks-v2';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-gelb-192.png', 'icon-gelb-512.png', 'archivo.woff2', 'bilder/wordmark.png', 'bilder/head.png', 'bilder/head_gold.png', 'bilder/head_dark.png', 'bilder/horns.png', 'bilder/horns_grey.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('blackbucks-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

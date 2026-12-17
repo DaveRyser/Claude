@@ -1,0 +1,69 @@
+// Reiter Admin: Mitglieder und Teams. Änderungen an einer Person gelten erst nach «Speichern».
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,JOBS,teams,teamOf,names,look,main,head} from './hilfe.js';
+import {draw,load} from '../app.js';
+
+const FIRST=10,sorted=d=>JSON.stringify([[...d.teams].sort(),[...d.roles].sort(),!!d.contacts]);
+const now=p=>S.drafts[p.id]||{teams:p.teams,roles:p.roles,contacts:!!p.contacts};
+const locked=(p,k)=>p.role==='globaladmin'?!p.me?TXT.globaladmin:k==='admin'?'Der Globaladmin darf immer alles.':'':p.me&&k==='admin'?TXT.selbst:'';
+const bar=(key,title,n)=>fill(T('bar-'+(S.bar===key?1:0)),{KEY:key,TITLE:title,N:n});
+
+export const admin={
+  html(){
+    if(!S.data.teams)return head('Admin')+main(T('a-old'));
+    const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
+    const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
+    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows}):''),10);
+  },
+  bind(){
+    $$('[data-b]').forEach(b=>b.onclick=()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=null;draw();byId('b-'+b.dataset.b)?.focus();});
+    if($('#list')){$('#q').value=S.q;$('#q').oninput=()=>{S.q=$('#q').value;people();};people();}
+    $$('[data-rm]').forEach(b=>b.onclick=()=>{if(teams().length<2)return toast(TXT.letztes_team);S.rm=b.dataset.rm;draw();byId('team-no')?.focus();});
+    if($('#team-no'))$('#team-no').onclick=()=>{const k=S.rm;S.rm=null;draw();byId('rm-'+k)?.focus();};
+    if($('#team-yes'))$('#team-yes').onclick=async e=>{e.currentTarget.disabled=true;const n=teamOf(S.rm).name;try{const r=await rpc('remove_team',{p_key:S.rm});toast(r==='ok'?`${n} gelöscht.`:TXT[r]||r);}catch(x){toast(why(x));}S.rm=null;await fresh();};
+    if($('#new-team'))$('#new-team').onsubmit=async e=>{e.preventDefault();const b=$('#new-team [type=submit]'),n=$('#tname').value.trim();say('');if(n.length<2)return say(TXT.teamname);b.disabled=true;
+      try{const r=await rpc('add_team',{p_name:n});if(r==='ok'){toast(`${n} erstellt.`);return fresh();}say(TXT[r]||r);}catch(x){say(why(x));}b.disabled=false;};
+  }};
+// alles neu laden, nachdem sich Teams oder Personen geändert haben
+async function fresh(){await load(true);await loadFolk();if(S.view==='app'&&S.page==='admin')draw();}
+export async function loadFolk(){
+  if(!S.data?.teams)return;
+  try{const d=await rpc('people');if(!d)return;S.folk=d;for(const id in S.drafts){const p=d.find(p=>p.id===id);if(!p||sorted(p)===sorted(S.drafts[id]))delete S.drafts[id];}}
+  catch(e){if(S.page==='admin')toast(why(e));return;}
+  if(S.view==='app'&&S.page==='admin'){if($('#list')){byId('n-people-count').textContent=S.folk.length;people();}else if(S.bar==='teams'&&!$('#tname')?.value)draw();}
+}
+function people(){
+  const box=$('#list');if(!S.folk){box.innerHTML='<p style="margin:6px 2px;color:#5A5A54">Wird geladen …</p>';return;}
+  const q=S.q.trim().toLowerCase(),hit=S.folk.filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.number??'')===q),f=document.activeElement?.id;
+  const cut=q||S.all?hit:hit.filter((p,i)=>i<FIRST||p.id===S.person||S.drafts[p.id]);
+  box.innerHTML=cut.map(row).join('')+(cut.length<hit.length?fill(T('a-all'),{N:hit.length}):'')||'<p style="margin:8px 2px">Niemand gefunden.</p>';
+  if(f)byId(f)?.focus({preventScroll:true});
+  if($('#all'))$('#all').onclick=()=>{S.all=true;people();};
+  $$('#list [data-p]').forEach(b=>b.onclick=()=>{S.person=S.person===b.dataset.p?null:b.dataset.p;people();});
+  const p=S.folk.find(p=>p.id===S.person);if(!p)return;
+  $$('#list [data-x]').forEach(b=>b.onclick=()=>tick(p,b.dataset.x));
+  if($('#save'))$('#save').onclick=()=>save(p);
+  if($('#undo'))$('#undo').onclick=()=>{delete S.drafts[p.id];people();byId('p-'+p.id)?.focus();};
+}
+function row(p){
+  const d=now(p),g=p.role==='globaladmin',jobs=[g&&'Globaladmin',...Object.keys(JOBS).filter(k=>p.roles.includes(k)&&!(g&&k==='admin')).map(k=>JOBS[k])].filter(Boolean),k=look(p.teams);
+  const o={ID:p.id,NAME:esc(p.name)+(p.me?' (du)':''),MAIL:esc(p.email)};
+  if(S.person!==p.id)return fill(T('p-row'),{...o,SQ:fill(T('sq-'+k),{NUM:p.number??'–'}),INFO:S.drafts[p.id]?T('p-dirty'):p.teams.length?esc([names(p.teams),...jobs].join(', ')):T('p-none')+(jobs.length?esc(', '+jobs.join(', ')):'')});
+  const box=(key,label,on)=>fill(T('x-'+(on?1:0)),{KEY:esc(key),LABEL:esc(label),LOCK:!!locked(p,key)});
+  return fill(T('p-open'),{...o,SQ:fill(T('sq68-'+k),{NUM:p.number??'–'}),
+    TEAMS:teams().map(t=>box('team:'+t.key,t.name,d.teams.includes(t.key))).join(''),
+    ROLES:Object.entries(JOBS).map(([k,l])=>box(k,k==='admin'&&g?'Globaladmin':l,k==='admin'&&g||d.roles.includes(k))).join(''),
+    CONTACTS:fill(T('sw-'+(d.contacts?1:0)),{LOCK:!!locked(p,'contacts')}),SAVE:S.drafts[p.id]?T('p-save'):''});
+}
+// ankreuzen merkt sich nur die Änderung, gespeichert wird mit dem Knopf
+function tick(p,x){
+  const no=locked(p,x);if(no)return toast(no);
+  const old=now(p),d={teams:[...old.teams],roles:[...old.roles],contacts:old.contacts},flip=(a,k)=>a.includes(k)?a.filter(y=>y!==k):[...a,k];
+  if(x==='contacts')d.contacts=!d.contacts;else if(x.startsWith('team:'))d.teams=flip(d.teams,x.slice(5));else d.roles=flip(d.roles,x);
+  if(sorted(d)===sorted({teams:p.teams,roles:p.roles,contacts:p.contacts}))delete S.drafts[p.id];else S.drafts[p.id]=d;
+  people();
+}
+async function save(p){
+  const d=now(p);$('#save').disabled=$('#undo').disabled=true;
+  try{const r=await rpc('save_person',{person:p.id,p_teams:d.teams,p_roles:d.roles,p_contacts:d.contacts});toast(r==='ok'?'Gespeichert.':TXT[r]||r);if(r==='ok'||r==='person_weg')delete S.drafts[p.id];await load(true);await loadFolk();byId('p-'+p.id)?.focus({preventScroll:true});}
+  catch(e){toast(why(e));if($('#save'))$('#save').disabled=$('#undo').disabled=false;}
+}

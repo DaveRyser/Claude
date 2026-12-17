@@ -1,0 +1,85 @@
+// Trainings: Karten, Reiter Training, Formular für Coaches
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,mine,boss,coachy,pickTeam,main,head,root} from './hilfe.js';
+import {draw,load} from '../app.js';
+
+const ST={offen:'open',statt:'on',wartet:'wait',abgesagt:'off'},DONE={zugesagt:'Zugesagt. Das Team sieht «findet statt».',abgesagt:'Abgesagt. Das Team sieht es in der App.'};
+const chips=(a,l)=>a.length?`<h3 class="gh">${l}: ${a.length}</h3><div class="chips">${a.map(p=>`<div class="chip"><b>${p.number??'–'}</b><span>${esc(p.name)}</span></div>`).join('')}</div>`:'';
+export const manages=()=>S.data.manages||(coachy(S.data.me)?mine(S.data.me):[]);
+
+export function card(t){
+  const m=S.data.me,yes=t.people.filter(p=>p.coming===true),no=t.people.filter(p=>p.coming===false),wait=t.people.filter(p=>p.coming==null),n=yes.length,coach=coachy(m),key=t.team||m.team;
+  const st=ST[t.status]||(t.open?'open':n>=10?'on':'wait'),v=t.member===false?'x':st==='off'?2:t.mine===true?1:t.mine===false?0:2,can=coach&&t.before_start&&manages().includes(key),form='total'in S.data;
+  const d={ID:t.id,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(teamOf(key).name),N:n,EXP:S.open===t.id,WHO:S.open===t.id?`<div class="who">${chips(yes,'Dabei')}${chips(no,'Nicht dabei')}${chips(wait,'Noch keine Antwort')}</div>`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
+  d.TILE=fill(T('tile-'+teamOf(key).look),d);d.DATE=`${d.DOW} ${d.DAY}. ${d.MON}`;
+  const early=t.closes_at&&iso(t.closes_at)!==iso(t.starts_at)&&DAY(t.closes_at,{weekday:'short'});
+  d.HINT=v==='x'?`Anmeldung offen bis ${early?early+', 12:00':'12:00 am Trainingstag'}`:v===2?early?`Bist du dabei? Antworte bis ${early}, 12:00`:'Bist du dabei?':early?`Ändern bis ${early}, 12:00`:'Ändern bis 12:00 am Trainingstag';
+  // unten an der Karte: wer kommt, und für Coaches die Knöpfe
+  const sure=can&&S.ask===t.id&&st!=='off',acts=can&&!sure?[st==='off'&&'a-undo',form&&'a-edit',(st==='open'||st==='on')&&'a-cancel'].filter(Boolean):[];
+  d.ACTS=acts.map(k=>fill(T(k),d)).join('');
+  d.FOOT=[sure?'f-sure':can&&st==='wait'?'f-ask':st!=='off'||coach?'f-who':'',acts.length?'f-row':''].filter(Boolean).map(k=>fill(T(k),d)).join('');
+  return fill(T(`c-${st}-${v}`),d);
+}
+const find=id=>[...S.data.trainings,S.data.next].find(t=>t?.id===id);
+export function bindCards(){
+  $$('#app [data-v]').forEach(b=>b.onclick=()=>vote(+b.dataset.id,b.dataset.v==='1'));
+  $$('#app [data-who]').forEach(b=>b.onclick=()=>{S.open=S.open===+b.dataset.who?null:+b.dataset.who;draw();});
+  $$('#app [data-act]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,k=b.dataset.act;
+    if(k==='fragen'){S.ask=id;draw();byId('z'+id)?.focus();}
+    else if(k==='zurueck'){S.ask=null;draw();byId('n'+id)?.focus();}
+    else if(k==='aendern')edit(find(id));
+    else{b.disabled=true;decide(id,k||null);}});
+}
+async function vote(id,c){try{const r=await rpc('vote',{training:id,is_coming:c});if(r!=='ok')toast(TXT[r]||r);}catch(e){toast(why(e));}await load(true);}
+async function decide(id,what){
+  try{const r=await rpc('decide',{training:id,what});toast(r==='ok'?DONE[what]||'Absage zurückgenommen.':TXT[r]||r);}catch(e){toast(why(e));}
+  S.ask=null;S.shown='';await load(true);if(!S.shown&&S.view==='app')draw();
+}
+
+export const training={
+  html(){
+    const d=S.data,plusB=manages().length&&'total'in d?T('f-plus'):'',none=!mine(d.me).length&&!boss(d);
+    const seg=boss(d)&&S.team?`<div class="seg" role="group" aria-label="Team">${teams().map(t=>`<button type="button" id="tab-${esc(t.key)}" data-tab="${esc(t.key)}" aria-pressed="${t.key===S.team}">${esc(t.name)}</button>`).join('')}</div>`:'';
+    const cards=d.trainings.map(card).join('')||`<p style="margin:4px 2px;line-height:1.5">${none?'Du bist noch in keinem Team. Ein Admin teilt dich ein.':`Im Moment ist kein Training geplant.${plusB?' Tippe oben auf das Plus, um eines zu erstellen.':''}`}</p>`;
+    return head('Training',plusB,'An- und abmelden bis 12:00 am Trainingstag')+main(seg+cards+(d.total>d.trainings.length?T('f-more'):''),10);
+  },
+  bind(){
+    if($('#plus'))$('#plus').onclick=()=>edit();
+    $$('[data-tab]').forEach(b=>b.onclick=()=>b.dataset.tab!==S.team&&pick(b.dataset.tab));
+    if($('#more'))$('#more').onclick=e=>{e.currentTarget.disabled=true;S.many+=10;load(true);};
+  }};
+// Admins wechseln zwischen den Teams
+async function pick(k){const old=S.team,was=S.data;S.team=k;S.open=S.ask=null;S.many=5;S.shown='';await load(true);if(S.data===was){S.team=old;draw();toast(TXT.net);}}
+
+// Formular: ohne t ein neues Training, mit t ein bestehendes ändern
+export function edit(t){
+  const l=S.data.trainings,o=t||l[l.length-1],today=iso(Date.now()),was=t&&iso(t.starts_at),answers=t?t.people.filter(p=>p.coming!=null).length:0,later=t?.later||0,can=manages();
+  S.view='form';hush();
+  root.innerHTML=fill(T('t-edit'),{TITLE:t?'Training ändern':'Training erstellen',TEAM:t||can.length<2?fill(T('e-lock'),{NAME:esc(teamOf(t?t.team||S.data.me.team:can[0]).name)}):pickTeam('Für welches Team?',can,S.team&&can.includes(S.team)?S.team:can[0]),CTA:t?'Speichern':'Veröffentlichen',SUB:later?T('e-sub'):'',REPEAT:t?'':T('e-rep'),DELETE:t?fill(T('e-del'),{ONE:later?'Nur dieses Training':'Endgültig löschen',ALL:later?fill(T('e-all'),{ALLTXT:later===1?'Dieses und das spätere der Serie':`Dieses und die ${later} späteren der Serie`}):''}):''});scrollTo(0,0);
+  const f=$('form').elements,cta=$('form [type=submit] span'),weeks=()=>f.rep?.checked&&f.last.value>=f.day.value&&f.day.value?Math.floor((new Date(f.last.value)-new Date(f.day.value))/6048e5)+1:1;
+  f.day.min=today;f.day.value=was||plus(today,1);f.from.value=o?HM(o.starts_at):'19:30';f.to.value=o?HM(o.ends_at):'21:00';f.place.value=o?o.place:'';
+  const set=(i,x)=>{const n=$(i);if(n.textContent!==x)n.textContent=x;n.hidden=!x;};
+  const upd=()=>{
+    const d=f.day.value,from=f.from.value,rep=!!f.rep?.checked,before=from<'18:00',close=d&&plus(d,before?-1:0),over=d&&from&&`${close} 12:00`<=`${today} ${HM(Date.now())}`,n=weeks();
+    set('#h-day',d?`${weekday(d)}${d===today?', heute':d===plus(today,1)?', morgen':''}`:'');
+    set('#h-moved',t&&d&&d!==was&&answers?`Neues Datum: ${answers===1?'Die bisherige Antwort wird':`Die ${answers} bisherigen Antworten werden`} gelöscht, das Team muss sich neu an- oder abmelden.`:'');
+    if(f.rep){$('#rep-box').hidden=!rep;$('#rep-box').style.display=rep?'flex':'none';f.last.min=d;if(rep&&!f.last.value&&d)return f.last.value=plus(d,63),upd();set('#h-last',rep&&d&&f.last.value>=d?`Jeden ${weekday(d)}, ${n===1?'1 Training':`${n} Trainings`}. Das letzte ist am ${short(plus(d,7*(n-1)))}`:'');cta.textContent=n>1?`${n} Trainings veröffentlichen`:'Veröffentlichen';}
+    set('#h-close',!d||!from?'':over?`Achtung: Der Anmeldeschluss am ${short(close)} um 12:00 ist schon vorbei. Das Team kann für diesen Tag nicht mehr antworten.`:n>1?`Das Team kann sich jeweils bis 12:00 am ${before?'Vortag':'Trainingstag'} an- oder abmelden.`:`Das Team kann sich bis ${short(close)}, 12:00 an- oder abmelden.`);
+    $('#h-close').style.color=over?'#C2231B':'';
+  };
+  $('form').oninput=$('form').onchange=upd;upd();
+  $('#close').onclick=()=>draw(true);
+  submit(async()=>{
+    const d=f.day.value,a={p_day:d,p_from:f.from.value,p_to:f.to.value,p_place:f.place.value.trim()},rep=f.rep?.checked,bad=!d||!a.p_from||!a.p_to?'fehlt':a.p_to<=a.p_from?'zeit':a.p_place.length<2?'ort':`${d} ${a.p_from}`<=`${today} ${HM(Date.now())}`?'vergangen':rep&&!(f.last.value>=d)?'letztes':'';
+    if(bad)return say(TXT[bad]);
+    const r=t?{r:await rpc('change_training',{training:t.id,...a})}:await rpc(S.data.manages?'add_trainings_for':'add_trainings',{...S.data.manages&&{p_team:f.team?f.team.value:can[0]},...a,p_last:rep?f.last.value:null}),n=weeks();
+    if(r.r!=='ok')return say(TXT[r.r]||r.r);
+    if(S.team&&f.team)S.team=f.team.value;
+    await load();toast(t?'Gespeichert.':r.n===1&&n===1?'Training veröffentlicht.':r.n<n?`${r.n} von ${n} Trainings veröffentlicht. Die anderen gab es schon.`:`${r.n} Trainings veröffentlicht.`);
+  });
+  if(t){
+    const box=v=>{$('#del-t').hidden=v;$('#del-box').hidden=!v;$(v?'#del-no':'#del-t').focus();if(v)$('#del-box').scrollIntoView({block:'center'});};
+    $('#del-t').onclick=()=>box(true);$('#del-no').onclick=()=>box(false);
+    const kill=all=>async e=>{const b=e.currentTarget;b.disabled=true;say('');try{const r=await rpc('remove_training',{training:t.id,later:all});if(r.r!=='ok')say(TXT[r.r]||r.r);else{await load();toast(r.n===1?'Training gelöscht.':`${r.n} Trainings gelöscht.`);}}catch(x){say(why(x));}b.disabled=false;};
+    $('#del-1').onclick=kill(false);if(later)$('#del-n').onclick=kill(true);
+  }
+}

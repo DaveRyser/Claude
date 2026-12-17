@@ -69,4 +69,39 @@ begin
     pg_temp.gleich('Admin schaut Black an', pg_temp.als(5, 'select (select string_agg(distinct x->>''team'' || (x->>''member''), '','') from json_array_elements(public.overview_team(''black'', 60)->''trainings'') x)'), 'blackfalse'), pg_temp.gleich('Admin antwortet nicht für Black', pg_temp.als(5, 'select public.vote(' || a || ', true)'), 'nicht_gefunden');
   perform pg_temp.gleich('Globaladmin bleibt es', pg_temp.setze(4, 4, '{black,white}', '{coach}'), 'ok'); perform pg_temp.gleich('Stufe', (select role || teams::text || roles::text from public.profiles where number = 4), 'globaladmin{black,white}{coach}');
 end $x$;
+-- Schritt 5: Teams, alle Rollen, Kontakte, Tacho
+create or replace function pg_temp.sp(wer int, wen int, teams text, rollen text, kontakt boolean default false) returns text language sql as $$ select pg_temp.als(wer, 'select public.save_person(' || pg_temp.p(wen) || ', ' || quote_literal(teams) || ', ' || quote_literal(rollen) || ', ' || kontakt || ')') $$;
+do $x$
+declare g text; tag text := pg_temp.tag(12); n int;
+begin
+  update public.profiles set roles = '{coach}' where number = 1;
+  for n in 0..2 loop
+    perform pg_temp.gleich('Team erstellen als ' || n, pg_temp.als(n, 'select public.add_team(''Team X'')'), case n when 0 then 'verboten' else 'kein_admin' end), pg_temp.gleich('Team löschen als ' || n, pg_temp.als(n, 'select public.remove_team(''white'')'), case n when 0 then 'verboten' else 'kein_admin' end),
+      pg_temp.gleich('Person speichern als ' || n, pg_temp.sp(n, 2, '{black}', '{admin}'), case n when 0 then 'verboten' else 'kein_admin' end);
+  end loop;
+  perform pg_temp.gleich('Admin schreibt direkt', pg_temp.als(5, 'insert into public.teams (key, name) values (''x'', ''Team X'') returning key'), 'verboten'), pg_temp.gleich('Name zu kurz', pg_temp.als(5, 'select public.add_team('' x '')'), 'teamname'), pg_temp.gleich('Name gibt es', pg_temp.als(5, 'select public.add_team(''team  black'')'), 'team_gibt_es');
+  perform pg_temp.gleich('neues Team', pg_temp.als(5, 'select public.add_team(''  Team   Gold '')'), 'ok'); select key into g from public.teams where name = 'Team Gold'; perform pg_temp.gleich('Name aufgeräumt', (g is not null)::text, 'true');
+  perform pg_temp.gleich('Ämtli geben keine Rechte', pg_temp.sp(5, 2, '{black,' || g || '}', '{vorstand,finanzen,spielervertretung}', true), 'ok'); perform pg_temp.gleich('Stufe', (select role || roles::text || in_contacts from public.profiles where number = 2), 'mitglied{finanzen,spielervertretung,vorstand}true'), pg_temp.gleich('darf nichts', pg_temp.als(2, 'select public.add_trainings_for(''black'', ' || tag || ', ''20:00'', ''21:00'', ''X'')->>''r'''), 'kein_coach');
+  perform pg_temp.gleich('Training für neues Team', pg_temp.als(5, 'select public.add_trainings_for(' || quote_literal(g) || ', ' || tag || ', ''20:00'', ''21:00'', ''Gold'')->>''r'''), 'ok'); perform pg_temp.gleich('sieht es', pg_temp.als(2, 'select count(*) from public.trainings where place = ''Gold'''), '1'), pg_temp.gleich('sieht es nicht', pg_temp.als(3, 'select count(*) from public.trainings where place = ''Gold'''), '0');
+  perform pg_temp.gleich('antwortet', pg_temp.als(2, 'select public.vote((select id from public.trainings where place = ''Gold''), true)'), 'ok');
+  perform pg_temp.gleich('Kontakte im ganzen Verein', pg_temp.als(3, 'select (select string_agg(x->>''name'' || (select string_agg(k, '','' order by k) from json_object_keys(x) k), '';'') from json_array_elements(public.overview()->''contacts'') x)'), 'Mitgliedlook,name,number,roles'), pg_temp.gleich('mehr aber nicht', pg_temp.als(3, 'select count(*) from public.profiles where number = 2'), '0');
+  perform pg_temp.gleich('Spielervertretung bei den Coaches', pg_temp.als(1, 'select (select string_agg(x->>''name'', '','') from json_array_elements(public.overview()->''coaches'') x)'), 'Coach,Global,Mitglied');
+  perform pg_temp.gleich('Rolle Globaladmin', pg_temp.sp(5, 2, '{black}', '{globaladmin}'), 'rolle_unbekannt'), pg_temp.gleich('erfundenes Team', pg_temp.sp(5, 2, '{xyz}', '{}'), 'team_weg'), pg_temp.gleich('Admin ändert Globaladmin', pg_temp.sp(5, 4, '{black}', '{}'), 'globaladmin'), pg_temp.gleich('nimmt sich selbst Admin', pg_temp.sp(5, 5, '{white}', '{}'), 'selbst');
+  -- nur noch im neuen Team, dann wird es gelöscht
+  perform pg_temp.gleich('nur Gold', pg_temp.sp(5, 2, '{' || g || '}', '{}'), 'ok'); perform pg_temp.gleich('Team löschen', pg_temp.als(5, 'select public.remove_team(' || quote_literal(g) || ')'), 'ok');
+  perform pg_temp.gleich('Trainings und Antworten weg', (select count(*)::text from public.trainings where place = 'Gold'), '0'), pg_temp.gleich('hat kein Team mehr', (select coalesce(team, '-') || teams::text from public.profiles where number = 2), '-{}');
+  perform pg_temp.gleich('sieht sich selbst noch', pg_temp.als(2, 'select (public.overview()->''me''->>''name'') || (public.overview()->>''total'') || coalesce(public.overview()->>''next'', ''-'')'), 'Mitglied0-'), pg_temp.gleich('und sonst niemanden', pg_temp.als(2, 'select count(*) from public.profiles'), '1'), pg_temp.gleich('steht zuoberst', pg_temp.als(5, 'select public.people()->0->>''name'''), 'Mitglied');
+  perform pg_temp.gleich('wieder Black', pg_temp.sp(4, 2, '{black}', '{}'), 'ok');
+  -- eigenes Profil
+  perform pg_temp.gleich('Name', pg_temp.als(2, 'select public.update_me(''x'', 2)'), 'name'), pg_temp.gleich('Nummer', pg_temp.als(2, 'select public.update_me(''Neu'', 100)'), 'number'), pg_temp.gleich('ohne Login', pg_temp.als(0, 'select public.update_me(''Neu'', 1)'), 'verboten'), pg_temp.gleich('Profil', pg_temp.als(2, 'select public.update_me(''  Neuer   Name '', null)'), 'ok');
+  perform pg_temp.gleich('gespeichert', (select name || coalesce(number::text, '-') from public.profiles where id = '00000000-0000-4000-8000-000000000002'), 'Neuer Name-');
+  -- Tacho: 5 vergangene, eines davon abgesagt, eines vor dem Beitritt; zweimal dabei
+  update public.profiles set created_at = now() - interval '30 days' where id = '00000000-0000-4000-8000-000000000002';
+  insert into public.trainings (team, starts_at, ends_at, place, decision) select 'black', now() - d * interval '1 day', now() - d * interval '1 day' + interval '1 hour', 'Tacho' || d, case d when 4 then 'abgesagt' end from unnest(array[2, 3, 4, 5, 40]) d;
+  insert into public.votes (training_id, user_id, coming) select id, '00000000-0000-4000-8000-000000000002', place <> 'Tacho5' from public.trainings where place in ('Tacho2', 'Tacho3', 'Tacho5');
+  perform pg_temp.gleich('Tacho', pg_temp.als(2, 'select (public.overview()->''stats''->>''mine'') || ''/'' || (public.overview()->''stats''->>''total'')'), '2/3');
+  insert into auth.users (id, email) values ('00000000-0000-4000-8000-000000000006', '6@test'); perform pg_temp.gleich('beitreten ohne gültiges Team', pg_temp.als(6, 'select public.join_club(''nur-fuer-den-test'', ''Sechs'', 6, ''gold'')'), 'team_weg'), pg_temp.gleich('vor dem Beitritt nur Teamnamen', pg_temp.als(6, 'select json_array_length(public.overview()->''teams'') || coalesce(public.overview()->>''me'', '''') || coalesce(public.overview()->>''contacts'', '''') || json_array_length(public.overview()->''coaches'') || (public.overview()->>''total'')'), '200');
+  perform pg_temp.gleich('beitreten', pg_temp.als(6, 'select public.join_club(''nur-fuer-den-test'', ''Sechs'', 6, ''white'')'), 'ok');
+  perform pg_temp.gleich('White löschen', pg_temp.als(4, 'select public.remove_team(''white'')'), 'ok'); perform pg_temp.gleich('das letzte Team bleibt', pg_temp.als(4, 'select public.remove_team(''black'')'), 'letztes_team');
+end $x$;
 \echo Regeln: alles ok

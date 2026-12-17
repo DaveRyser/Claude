@@ -1,0 +1,85 @@
+// Formulare des Kalenders: Event, Refkurs und die Texte der Seiten Refkurse und J+S
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,boss,root} from './hilfe.js';
+import {draw,load} from '../app.js';
+import {manages} from './training.js';
+import {pic,show,fetchKurse} from './kalender.js';
+import {chooser,paint} from './fotos.js';
+
+// So stehen die Seiten da, bis ein Admin sie ändert
+export const REF={text:'Als Ref leitest du Spiele der Schweizer Meisterschaft. Im Kurs lernst du Regeln, Zeichen und Laufwege. Vorwissen brauchst du keines.',rule:'Jedes Team braucht 5 lizenzierte Refs. Welche Stufen es sein müssen, hängt von der Liga ab.',need:5,have:{}};
+export const JS={text:'Jugend+Sport (J+S) ist das Sportförderprogramm des Bundes für Kinder und Jugendliche von 5 bis 20 Jahren. Es unterstützt Vereine mit Beiträgen und vergünstigten Kursen.',points:[['Trainings leiten','Wer bei uns Jugendliche trainiert, besucht den J+S-Leiterkurs.'],['Kosten sparen','J+S bezahlt Beiträge an Trainings und Kurse.'],['Dranbleiben','Die Anerkennung gilt nicht ewig. Mit einer Weiterbildung bleibt sie gültig.']]};
+
+const set=(i,x)=>{const n=$(i);if(n.textContent!==x)n.textContent=x;n.hidden=!x;};
+const open=(t,o={})=>{S.view='form';hush();root.innerHTML=fill(T(t),o);scrollTo(0,0);$('#close').onclick=()=>draw(true);return $('form').elements;};
+// «Löschen» unten im Formular, mit Rückfrage
+function removable(id,done,after){
+  const box=v=>{$('#del-t').hidden=v;$('#del-box').hidden=!v;$(v?'#del-no':'#del-t').focus();if(v)$('#del-box').scrollIntoView({block:'center'});};
+  $('#del-t').onclick=()=>box(true);$('#del-no').onclick=()=>box(false);
+  $('#del-1').onclick=async e=>{const b=e.currentTarget;b.disabled=true;say('');try{const r=await rpc('remove_event',{p_id:id});if(r==='ok'){await after();toast(done);}else say(TXT[r]||r);}catch(x){say(why(x));}b.disabled=false;};
+}
+// aus dem Titel das passende Bild. Als Gameday zählt das Event auch auf der Startseite.
+const guess=t=>/game ?day|\bspiel(e|tag)?\b|heimspiel|auswärtsspiel|turnier/i.test(t)?'gameday':/weekend|wochenende|lager|camp/i.test(t)?'weekend':/versammlung|\bhv\b|\bgv\b|sitzung/i.test(t)?'hv':'event';
+
+export function eventForm(e){
+  const can=manages(),all=boss(S.data),now=()=>iso(Date.now()),was=e&&iso(e.starts_at),answers=e?e.yes+e.no:0,keys=all?['',...teams().map(t=>t.key)]:can;
+  const who=e||keys.length<2?fill(T('e-lock'),{NAME:esc(e&&!e.team?'Ganzer Verein':teamOf(e?e.team:can[0]).name)}):fill(T('w-box'),{ITEMS:keys.map(k=>fill(T('w-item'),{KEY:esc(k),LOOK:k?teamOf(k).look:'verein',NAME:k?esc(teamOf(k).name.replace(/^Team /,'')):'Verein'})).join(''),HINT:all?T('w-hint'):''});
+  const f=open('t-event',{TITLE:e?'Event ändern':'Event erstellen',WHO:who,CTA:e?'Speichern':'Veröffentlichen',DELETE:e?T('del-event'):''});
+  if(f.team)$('[name=team]').checked=true;
+  // Bild: ein Standardbild, das zum Titel passt, bis jemand eines wählt, oder ein eigenes Foto
+  let photo=e?.photo||'',own=false,kind=e?.kind||'event',picked=!!e,touched={sign:!!e,until:!!e};
+  const face=()=>{
+    if(!own){$('#tile').innerHTML=pic({kind,photo},88);paint();}
+    $('#pic-name').textContent=own||photo?'Eigenes Foto':'Standardbild';$$('[name=kind]').forEach(r=>r.checked=!own&&!photo&&r.value===kind);
+  };
+  const cut=chooser(c=>{own=true;const n=$('#tile canvas')||$('#tile').appendChild(Object.assign(document.createElement('canvas'),{width:220,height:275}));if(n.parentNode.children.length>1)$('#tile').replaceChildren(n);n.style.cssText='display:block;width:88px;height:110px;border-radius:12px';n.getContext('2d').drawImage(c,0,0,220,275);face();});
+  $('#pics-open').onclick=()=>{const n=$('#pics');n.hidden=!n.hidden;$('#pics-open').setAttribute('aria-expanded',!n.hidden);};
+  $$('[name=kind]').forEach(r=>r.onclick=()=>{kind=r.value;picked=true;own=false;photo='';cut.clear();face();upd();});
+  if(e){f.title.value=e.title;f.day.value=was;f.time.value=HM(e.starts_at);f.place.value=e.place;f.about.value=e.about;f.multi.checked=!!e.last_day;f.last.value=e.last_day||'';f.sign.checked=!!e.signup_until;f.until.value=e.signup_until||'';}
+  else f.day.min=now();
+  const upd=ev=>{
+    const d=f.day.value,today=now(),n=ev?.target?.name;
+    if(n==='sign'||n==='until')touched[n]=true;
+    if(!picked){const k=guess(f.title.value);if(k!==kind){kind=k;face();}}
+    if(!touched.sign)f.sign.checked=kind==='gameday';
+    if(!touched.until&&d){const u=plus(d,-2);f.until.value=u<today?(d<today?d:today):u;}
+    set('#h-day',d?`${weekday(d)}${d===today?', heute':d===plus(today,1)?', morgen':''}`:'');
+    set('#h-moved',e&&d&&d!==was&&answers?`Neues Datum: ${answers===1?'Die bisherige Antwort wird':`Die ${answers} bisherigen Antworten werden`} gelöscht, alle müssen sich neu an- oder abmelden.`:'');
+    $('#multi-box').hidden=!f.multi.checked;$('#sign-box').hidden=!f.sign.checked;f.last.min=d&&plus(d,1);if(f.multi.checked&&!f.last.value&&d)f.last.value=plus(d,1);
+    const u=f.until.value;f.until.max=d;f.until.min=e?'':today;set('#h-until',f.sign.checked&&u?`${weekday(u)}. ${u===d?'Anmelden geht bis zum Beginn.':'Anmelden geht bis am Ende dieses Tages.'}`:'');
+  };
+  $('form').oninput=$('form').onchange=upd;upd();face();
+  submit(async()=>{
+    const d=f.day.value,t=f.time.value;if(f.title.value.trim().length<2)return say(TXT.titel);if(!d||!t)return say(TXT.fehlt_event);if(f.place.value.trim().length<2)return say(TXT.ort);
+    if(f.multi.checked&&!(f.last.value>d))return say(TXT.letzter_tag);if(f.sign.checked&&!f.until.value)return say('Füll «Anmelden bis» aus.');
+    const r=await rpc('save_event',{p_id:e?.id??null,p_kind:kind,p_team:e?e.team:(f.team?f.team.value:can[0])||null,p_title:f.title.value,p_place:f.place.value,p_day:d,p_time:t,p_last:f.multi.checked?f.last.value:null,p_until:f.sign.checked?f.until.value:null,p_about:f.about.value,p_photo:own?cut.data():photo?null:e?'':null});
+    if(r.r!=='ok')return say(TXT[r.r]||r.r);
+    S.page='kalender';S.cal='events';S.who=S.eask=null;S.ev=e?e.id:null;await load();show(r.id);toast(e?'Gespeichert.':'Event veröffentlicht.');
+  });
+  if(e)removable(e.id,'Event gelöscht.',()=>{S.ev=null;return load();});
+}
+
+export function courseForm(c){
+  const f=open('t-kurs',{TITLE:c?'Refkurs ändern':'Refkurs erstellen',CTA:c?'Speichern':'Veröffentlichen',DELETE:c?T('del-kurs'):''}),after=async()=>{S.page='kalender';S.cal='ref';await load();await fetchKurse();};
+  if(c){f.title.value=c.title;f.day.value=iso(c.starts_at);f.time.value=HM(c.starts_at);f.place.value=c.place;f.link.value=c.link;}else f.day.min=iso(Date.now());
+  submit(async()=>{
+    if(f.title.value.trim().length<2)return say(TXT.titel);if(!f.day.value||!f.time.value)return say(TXT.fehlt_event);if(f.place.value.trim().length<2)return say(TXT.ort);
+    const l=f.link.value.trim(),r=await rpc('save_course',{p_id:c?.id??null,p_title:f.title.value,p_place:f.place.value,p_day:f.day.value,p_time:f.time.value,p_link:/^https?:\/\//i.test(l)||!l?l.replace(/^https?/i,x=>x.toLowerCase()):'https://'+l});
+    if(r!=='ok')return say(TXT[r]||r);await after();toast(c?'Gespeichert.':'Kurs veröffentlicht.');
+  });
+  if(c)removable(c.id,'Kurs gelöscht.',after);
+}
+
+export function pageForm(k,p){
+  const ref=k==='ref',f=open('t-'+k,{TEAMS:ref?teams().map(t=>fill(T('t-have'),{KEY:esc(t.key),NAME:esc(t.name)})).join(''):''}),n=(s,max)=>/^\d{1,2}$/.test(s.trim())&&+s<=max?+s:null;
+  f.text.value=p.text||'';
+  if(ref){f.rule.value=p.rule||'';f.need.value=p.need||'';teams().forEach(t=>f['have-'+t.key].value=p.have?.[t.key]??'');}
+  else [1,2,3].forEach(i=>{f['a'+i].value=p.points?.[i-1]?.[0]||'';f['b'+i].value=p.points?.[i-1]?.[1]||'';});
+  submit(async()=>{
+    const d={text:f.text.value.trim()};
+    if(ref){
+      d.rule=f.rule.value.trim();d.need=n(f.need.value,99);d.have={};if(!d.need)return say('Gib ein, wie viele Refs jedes Team braucht.');
+      for(const t of teams()){const v=f['have-'+t.key].value,x=n(v,99);if(v.trim()&&x===null)return say(`Bei ${t.name} steht keine Zahl.`);if(x!==null)d.have[t.key]=x;}
+    }else d.points=[1,2,3].map(i=>[f['a'+i].value.trim(),f['b'+i].value.trim()]);
+    const r=await rpc('save_page',{p_key:k,p_data:d});if(r!=='ok')return say(TXT[r]||r);await load();await fetchKurse();toast('Gespeichert.');
+  });
+}

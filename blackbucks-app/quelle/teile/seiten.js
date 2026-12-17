@@ -1,45 +1,69 @@
-// Reiter Start und Kontakt, Profil, und die Seiten, die noch leer sind
-import {$,T,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,iso,ROLE,JOBS,teamOf,names,look,mine,coachy,list,group,main,head,root} from './hilfe.js';
+// Reiter Start und Kontakt, das eigene Profil, und die Seiten, die noch leer sind
+import {$,$$,T,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,iso,num,ROLE,JOBS,names,mine,coachy,boss,list,group,main,head,root} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {card} from './training.js';
+import {card as event,bigCard} from './kalender.js';
+import {person,tel} from './personen.js';
+import {chooser,paint} from './fotos.js';
 
-const first=s=>s.split(' ')[0],num=n=>n??'–';
+const first=m=>m.first_name||m.name.split(' ')[0];
 // Bogen des Tachos, wie in design/lib.mjs
 const arc=(r,a0,a1)=>{const p=a=>[195+r*Math.cos((a-90)*Math.PI/180),296+r*Math.sin((a-90)*Math.PI/180)].map(n=>+n.toFixed(2)),[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`;};
-const person=(p,role)=>fill(T('person-'+(p.look||look(p.teams||[]).replace('none','verein'))),{NAME:esc(p.name),ROLE:esc(role),NUM:num(p.number)});
 const hero=()=>{
   const m=S.data.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,d=r=>pct?arc(r,-135,-135+270*pct/100):'M0 0',count=s.total?`${s.mine} von ${s.total} ${s.total===1?'Training':'Trainings'}`:'Noch kein Training vorbei';
-  return fill(T(coachy(m)?'hero-k':'hero-m'),{NAME:esc(first(m.name)),NUM:num(m.number),ROLE:ROLE[m.role],A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:esc(names(mine(m)))});
+  return fill(T(coachy(m)?'hero-k':'hero-m'),{NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:ROLE[m.role],A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:esc(names(mine(m)))});
 };
+// Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht
+const job=(p,keys,team)=>list(keys.filter(k=>p.roles.includes(k)).map(k=>JOBS[k]))+(team.length?`, ${names(team)}`:'');
+const today=d=>iso(d)===iso(Date.now());
 export const start={
   html(){
-    const d=S.data,t=d.next!==undefined?d.next:d.trainings.find(t=>t.member!==false),body=t?group(iso(t.starts_at)===iso(Date.now())?'Heute':'Nächstes Training',card(t)):`<p style="margin:0;line-height:1.5">${mine(d.me).length?'Im Moment ist kein Training geplant.':'Du bist noch in keinem Team. Ein Admin teilt dich ein.'}</p>`;
-    const coaches=(d.coaches||[]).map(p=>person(p,list(['coach','spielervertretung'].filter(k=>p.roles.includes(k)).map(k=>JOBS[k]))+(mine(d.me).length>1?`, ${names(p.teams.filter(k=>mine(d.me).includes(k)))}`:''))).join('');
-    return hero()+main(body+(coaches?group('Deine Coaches',coaches):''));
+    const d=S.data,t=d.next!==undefined?d.next:d.trainings.find(t=>t.member!==false),my=mine(d.me),ev=(d.events||[]).filter(e=>e.member),g=ev.find(e=>e.kind==='gameday'&&!e.cancelled);
+    // Kommt ein Gameday vor dem nächsten Training, steht er gross zuoberst
+    const big=g&&(!t||new Date(g.starts_at)<new Date(t.starts_at))?g:null,more=ev.filter(e=>e!==big).slice(0,3);
+    const body=big?group(today(big.starts_at)?'Heute':'Als Nächstes',bigCard(big)):t?group(today(t.starts_at)?'Heute':'Nächstes Training',card(t)):`<p style="margin:0;line-height:1.5">${my.length?'Im Moment ist kein Training geplant.':'Du bist noch in keinem Team. Ein Admin teilt dich ein.'}</p>`;
+    const coaches=(d.coaches||[]).map(p=>person(p,job(p,['coach','spielervertretung'],my.length>1?p.teams.filter(k=>my.includes(k)):[]))).join('');
+    return hero()+main(body+(more.length?group('Nächste Events',more.map(event).join('')):'')+(coaches?group('Deine Coaches',coaches):''));
   },
   bind(){$('#me').onclick=profil;}};
 
-const BOARD=['praesidium','co_praesidium','finanzen','sport','vorstand'],DUTY=['material','hudl','js'];
+// Kontakte kommen von selbst aus den Rollen. Wer mehrere hat, steht in jeder Gruppe mit der passenden.
+const GROUPS=[['Vorstand',['praesidium','co_praesidium','finanzen','sport','vorstand']],['Verantwortliche',['material','hudl','js']],['Coaches',['coach','spielervertretung']],['Admins',['admin']]];
+const part=([title,keys])=>{
+  const own=p=>keys.filter(k=>p.roles.includes(k)),of=p=>own(p).length>1?own(p).filter(k=>k!=='vorstand'):own(p),l=(S.data.contacts||[]).filter(p=>own(p).length).sort((a,b)=>keys.indexOf(own(a)[0])-keys.indexOf(own(b)[0]));
+  return l.length?group(title,l.map(p=>person(p,job(p,of(p),title==='Coaches'?p.teams||[]:[]))).join('')):'';
+};
 export const kontakt={
   html(){
-    const d=S.data,m=d.me,info=[names(mine(m))||'Noch kein Team',ROLE[m.role]].filter(Boolean).join(', '),of=(p,a)=>a.filter(k=>p.roles.includes(k)&&(k!=='vorstand'||!BOARD.slice(0,4).some(x=>p.roles.includes(x)))).map(k=>JOBS[k]);
-    const all=d.contacts||[],board=all.filter(p=>of(p,BOARD).length),rest=all.filter(p=>!board.includes(p)),sort=a=>[...a].sort((x,y)=>BOARD.findIndex(k=>x.roles.includes(k))-BOARD.findIndex(k=>y.roles.includes(k)));
-    const part=(title,a)=>a.length?group(title,a.map(p=>person(p,list([...of(p,BOARD),...of(p,DUTY)])||'Kontaktperson')).join('')):'';
-    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!all.length?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand und Verantwortliche erscheinen hier, sobald ein Admin sie einträgt.</p>`:'')+part('Vorstand',sort(board))+part('Verantwortliche',rest)+T('k-konto'));
+    const d=S.data,m=d.me,info=[names(mine(m))||'Noch kein Team',ROLE[m.role]].filter(Boolean).join(', '),parts=d.contacts?GROUPS.map(part).join(''):'';
+    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),PIC:m.photo||'',EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!parts?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand, Coaches und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt.</p>`:'')+parts+T('k-konto'));
   },
   bind(){
     if($('#profil'))$('#profil').onclick=profil;
     $('#out').onclick=()=>sb.auth.signOut();
-    $('#del').onclick=()=>{$('#del').hidden=true;$('#sure').hidden=false;$('#sure').scrollIntoView({block:'center'});$('#no-del').focus();};
-    $('#no-del').onclick=()=>{$('#del').hidden=false;$('#sure').hidden=true;};
-    $('#yes-del').onclick=async()=>{try{await rpc('delete_me');await sb.auth.signOut({scope:'local'});toast('Konto gelöscht');}catch(e){toast(why(e));}};
   }};
-function profil(){
-  if(!S.data.teams)return;
-  S.view='form';hush();root.innerHTML=T('t-profil');scrollTo(0,0);const m=S.data.me,f=$('form').elements;f.pname.value=m.name;f.pnumber.value=m.number??'';
+
+export function profil(){
+  const m=S.data.me,neu=!!S.data.events,f1=first(m),job=m.roles?.some(r=>r!=='admin'||m.role!=='globaladmin');if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
+  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Aus: Die Nummer steht nicht in der App. WhatsApp geht weiterhin, dort sieht man sie.':'Deine Nummer sieht im Moment niemand. Erst mit einer Rolle, zum Beispiel als Coach, stehst du bei den Kontakten.'});scrollTo(0,0);
+  const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
+  if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#show-teil').hidden=true;$('#alt').hidden=false;}
+  // Foto: own = neu gewählt, gone = entfernt
+  let own=false,gone=false;const has=()=>own||m.photo&&!gone;
+  const face=()=>{$('#foto-text').textContent=has()?'Dein Foto sehen alle Mitglieder statt der Nummer.':'Ohne Foto erscheint deine Trikotnummer.';$('#own span').textContent=has()?'Anderes Foto':'Foto wählen';$('#foto-weg').hidden=!has();};
+  const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
+  $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
+  face();paint();
   $('#close').onclick=()=>draw(true);
-  submit(async()=>{const n=f.pname.value.trim().replace(/\s+/g,' '),z=f.pnumber.value.trim();if(n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);
-    const r=await rpc('update_me',{my_name:n,my_number:z?+z:null});if(r!=='ok')return say(TXT[r]||r);S.page='kontakt';await load();toast('Gespeichert.');});
+  submit(async()=>{
+    const a=f.pfirst.value.trim().replace(/\s+/g,' '),b=f.plast.value.trim().replace(/\s+/g,' '),n=(a+' '+b).trim(),z=f.pnumber.value.trim();if(!a||n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);
+    const r=neu?await rpc('save_me',{p_first:a,p_last:b,p_number:z?+z:null,p_phone:f.pphone.value,p_show:f.pshow.checked,p_photo:own?cut.data():gone?'':null}):await rpc('update_me',{my_name:n,my_number:z?+z:null});
+    if(r!=='ok')return say(TXT[r]||r);await load();toast('Gespeichert.');
+  });
+  const ask=v=>{$('#sure').hidden=!v;$('#del-teil').hidden=$('form [type=submit]').hidden=v;$(v?'#no-del':'#del').focus();};
+  $('#del').onclick=()=>ask(true);$('#no-del').onclick=()=>ask(false);
+  $('#yes-del').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await rpc('delete_me');await sb.auth.signOut({scope:'local'});toast('Konto gelöscht');}catch(x){say(why(x));b.disabled=false;}};
 }
+export const bindProfil=()=>$$('#app [data-profil]').forEach(b=>b.onclick=profil);
 const soon=(k,title)=>({html:()=>head(title)+main(T('soon-'+k)),bind(){}});
-export const kalender=soon('kalender','Kalender'),info=soon('info','Info'),ordner=soon('ordner','Trainingsordner');
+export const info=soon('info','Info'),ordner=soon('ordner','Trainingsordner');

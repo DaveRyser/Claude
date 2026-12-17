@@ -1,0 +1,94 @@
+// Kalender: Events nach Monat, «Wer kommt?» und Kurse. Die Karten stehen auch auf der Startseite. Die Formulare sind in formulare.js.
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,mine,boss,list,group,main,head,back,sheet,linked} from './hilfe.js';
+import {draw,load} from '../app.js';
+import {edit as training,manages,tiles} from './training.js';
+import {person,late} from './personen.js';
+import {eventForm,courseForm,pageForm,REF,JS} from './formulare.js';
+
+// So 21. März, 09:30 oder 10. bis 11. April, 09:00
+const noon=s=>s+'T12:00Z',long=d=>`${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long'})}`;
+export const when=e=>{const a=e.starts_at,b=e.last_day&&noon(e.last_day),D=d=>DAY(d,{day:'numeric'})+'.',M=d=>DAY(d,{month:'long'});return (b?`${D(a)}${M(a)===M(b)?'':' '+M(a)} bis ${D(b)} ${M(b)}`:long(a))+', '+HM(a);};
+const until=e=>(e.signup_until===iso(Date.now())?'heute':long(noon(e.signup_until)))+(e.signup_until===iso(e.starts_at)?', '+HM(e.starts_at):'');
+const many=()=>boss(S.data)||mine(S.data.me).length>1; // mehrere Teams im Blick: dann steht das Team auf der Karte
+export const pic=(e,w)=>fill(T('pic-'+e.kind),{W:w,PIC:e.photo||''});
+
+// Was auf jeder Karte gleich ist, ob klein oder gross
+function parts(e,big){
+  const sign=!!e.signup_until,vote=sign&&e.member,off=e.cancelled,v=off||!vote||e.mine==null?2:+e.mine,who=e.can||!e.member;
+  const hint=off?['abgesagt',big?'#FF9C94':RED]:!sign?null:who&&!big?[`${e.yes} dabei`]:e.open?[`${v===2?'Anmelden':'Ändern'} bis ${until(e)}`]:v===2&&vote&&e.before_start?['Anmeldung vorbei']:null;
+  return {ID:e.id,TITLE:esc(e.title),PLACE:esc(e.place),TIME:when(e),COL:off?RED:!sign?'#000':[RED,GREEN,GOLD][v],
+    TEAM:many()&&e.team?fill(T('ev-team'),{NAME:esc(teamOf(e.team).name)}):'',HINT:hint?fill(T('ev-hint'),{TEXT:hint[0],FG:hint[1]||(big?'#D4D4CE':'inherit')}):'',
+    VOTE:vote?fill(T(`${big?'gb':'g'}-${v}-${e.open?0:1}`),{ID:e.id}):'',late:vote&&!off&&!e.open&&e.before_start&&!e.can?late(e.team,`${e.title} am ${long(e.starts_at)}`):'',vote};
+}
+export function card(e){
+  const o=parts(e),open=S.ev===e.id,sign=!!e.signup_until;
+  const acts=e.can&&S.eask!==e.id?['ev-edit',e.cancelled?'ev-undo':e.before_start&&'ev-cancel'].filter(Boolean).map(k=>fill(T(k),o)).join(''):'';
+  const closes=!sign||e.cancelled||!e.before_start?'':e.open?e.can||!e.member?`Anmelden geht bis ${until(e)}.`:'':'Die Anmeldung ist geschlossen.';
+  const txt=[e.about&&`<div class="ev-t">${linked(e.about)}</div>`,closes&&`<p>${closes}</p>`].filter(Boolean).join('')||(sign?'':'<p>Mehr Infos gibt es noch nicht.</p>');
+  const body=open?fill(T('ev-open'),{TEXT:txt,NUMS:sign&&!e.cancelled?`<div>${fill(T('ev-nums'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait})}</div>`:'',ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
+  return fill(T('ev-'+(o.vote?1:0)),{...o,PIC:pic(e,68),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:o.late+body});
+}
+export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:pic(e,104),BODY:o.late&&`<div class="hell">${o.late}</div>`});};
+
+const find=id=>S.data.events?.find(e=>e.id===id);
+export function bindEvents(){
+  $$('#app [data-ev]').forEach(b=>b.onclick=()=>{const id=+b.dataset.ev;S.ev=S.ev===id?null:id;S.eask=null;draw();});
+  $$('#app [data-g]').forEach(b=>b.onclick=()=>answer(+b.dataset.id,b.dataset.g==='1'));
+  $$('#app [data-wer]').forEach(b=>b.onclick=()=>{S.page='kalender';S.cal='events';S.who={id:+b.dataset.wer};draw(true);});
+  if($('#big'))$('#big').onclick=()=>{S.page='kalender';S.cal='events';S.ev=+$('#big').dataset.big;draw(true);show(S.ev);};
+  $$('#app [data-eact]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,k=b.dataset.eact;
+    if(k==='fragen'){S.eask=id;draw();byId('ez'+id)?.focus();}
+    else if(k==='zurueck'){S.eask=null;draw();byId('en'+id)?.focus();}
+    else if(k==='aendern')eventForm(find(id));
+    else{b.disabled=true;cancel(id,k==='absagen');}});
+}
+export const show=id=>byId('e'+id)?.scrollIntoView({block:'center'});
+async function answer(id,c){try{const r=await rpc('vote_event',{p_event:id,is_coming:c});if(r!=='ok')toast(TXT[r]||r);}catch(e){toast(why(e));}await load(true);}
+async function cancel(id,on){
+  try{const r=await rpc('cancel_event',{p_id:id,p_on:on});toast(r==='ok'?on?'Abgesagt. Alle sehen es in der App.':'Absage zurückgenommen.':TXT[r]||r);}catch(e){toast(why(e));}
+  S.eask=null;S.shown='';await load(true);if(!S.shown&&S.view==='app')draw();
+}
+
+// ---- Seiten ----------------------------------------------------------------------------------
+const year=d=>iso(d).slice(0,4),month=d=>DAY(d,{month:'long'})+(year(d)===year(Date.now())?'':' '+year(d));
+function events(){
+  const l=S.data.events,m=new Map();for(const e of l){const k=month(e.starts_at);m.set(k,(m.get(k)||'')+card(e));}
+  return l.length?[...m].map(([k,h])=>group(k,h)).join(''):fill(T('soon-kalender'),{TEXT:manages().length?'Tipp oben auf das Plus, um das erste zu erstellen.':'Hier stehen bald Gamedays und andere Events.'});
+}
+function people(e){
+  const l=S.who.list,part=(t,a)=>a.length?group(`${t}: ${a.length}`,`<div class="chips gross">${tiles(a)}</div>`):'';
+  return back('Wer kommt?',`${esc(e.title)}${e.last_day?',':' am'} ${when(e)}`)+main(l?part('Dabei',l.filter(p=>p.coming===true))+part('Nicht dabei',l.filter(p=>p.coming===false))+part('Noch keine Antwort',l.filter(p=>p.coming==null)):'<p style="margin:0">Wird geladen …</p>');
+}
+async function fetchPeople(e){
+  const w=S.who,key=[e.yes,e.no,e.wait].join();if(w.key===key)return;w.key=key;
+  try{w.list=await rpc('event_people',{p_event:e.id});if(S.who===w&&S.view==='app'&&S.page==='kalender')draw();}catch(x){w.key=null;toast(why(x));}
+}
+const page=k=>({...(k==='ref'?REF:JS),...S.kurse?.pages?.[k]}),edit=label=>boss(S.data)?`<div style="margin:-10px 0">${fill(T('k-change'),{LABEL:label})}</div>`:'',txt=t=>t?fill(T('k-text'),{TEXT:linked(t)}):'';
+function ref(){
+  const p=page('ref'),need=+p.need||0,bars=teams().filter(t=>need&&Number.isInteger(p.have?.[t.key])).map(t=>fill(T('k-bar'),{NAME:esc(t.name),A:p.have[t.key],B:need,PCT:Math.max(8,Math.min(100,p.have[t.key]/need*100))})).join('');
+  const l=(S.kurse.courses||[]).map(c=>fill(T('k-kurs'),{TITLE:esc(c.title),PLACE:esc(c.place),TIME:when(c),LINK:esc(c.link),ACTS:boss(S.data)?fill(T('k-kact'),{ID:c.id}):''})).join('');
+  return back('Refkurse')+main(`<section style="display:flex;flex-direction:column;gap:14px">${txt(p.text)}${p.rule||bars?fill(T('k-quote'),{RULE:linked(p.rule||''),BARS:bars}):''}</section>${edit('Text und Zahlen ändern')}${group('Nächste Kurse',l?l+fill(T('k-tip'),{TEXT:'Tipp auf einen Kurs, dann öffnet sich die Anmeldung im Browser.'}):fill(T('k-tip'),{TEXT:'Im Moment ist kein Kurs eingetragen.'}))}`);
+}
+function js(){
+  const p=page('js'),pts=(p.points||[]).filter(a=>a[0]||a[1]),l=(S.data.contacts||[]).filter(c=>c.roles.includes('js'));
+  return back('J+S im Flagfootball','',31)+main(txt(p.text)+(pts.length?fill(T('k-points'),{ITEMS:pts.map(([A,B])=>fill(T('k-point'),{A:esc(A),B:linked(B)})).join('')}):'')+edit('Text ändern')+(l.length?group('Fragen zu J+S',l.map(c=>person(c,JOBS.js)).join('')):''));
+}
+export async function fetchKurse(){
+  try{const d=await rpc('courses');if(!d)return;S.kurse=d;if(S.view==='app'&&S.page==='kalender'&&!S.who&&S.cal!=='events')draw();}catch(e){toast(why(e));}
+}
+export const kalender={
+  html(){
+    if(!S.data.events)return head('Kalender')+main(boss(S.data)?T('k-alt'):fill(T('soon-kalender'),{TEXT:'Hier stehen bald Gamedays und andere Events.'}));
+    const e=S.who&&find(S.who.id);if(e?.signup_until)return people(e);S.who=null;
+    if(S.cal==='ref'||S.cal==='js')return S.kurse?S.cal==='ref'?ref():js():(S.cal==='ref'?back('Refkurse'):back('J+S im Flagfootball','',31))+main('<p style="margin:0">Wird geladen …</p>');
+    return head('Kalender',manages().length?T('k-plus'):'')+main(fill(T('k-seg'),{E:S.cal==='events',K:S.cal==='kurse'})+(S.cal==='events'?events():T('k-picks')));
+  },
+  bind(){
+    if(!S.data.events)return;
+    if(S.who)fetchPeople(find(S.who.id));
+    $$('#app [data-cal]').forEach(b=>b.onclick=()=>{S.cal=b.dataset.cal;draw(true);if(S.cal!=='events')fetchKurse();byId('seg-'+S.cal)?.focus({preventScroll:true});});
+    if($('#back'))$('#back').onclick=()=>{const id=S.who?.id;if(id){S.who=null;S.ev=id;}else S.cal='kurse';draw(true);if(id)show(id);};
+    if($('#plus'))$('#plus').onclick=()=>sheet('Was möchtest du erstellen?',['training','event',boss(S.data)&&'kurs'].filter(Boolean).map(k=>fill(T('neu-'+k),{SUB:boss(S.data)?'HV, Trainingsweekend, Gameday':'Gameday, Teamessen und mehr'})).join(''),b=>({training,event:eventForm,kurs:courseForm})[b.dataset.neu]());
+    $$('#app [data-kurs]').forEach(b=>b.onclick=()=>courseForm(S.kurse.courses.find(c=>c.id===+b.dataset.kurs)));
+    if($('#seite'))$('#seite').onclick=()=>pageForm(S.cal,page(S.cal));
+  }};

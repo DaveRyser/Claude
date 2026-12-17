@@ -1,9 +1,11 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
 import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,mine,boss,coachy,pickTeam,main,head,root} from './hilfe.js';
+import {late} from './personen.js';
 import {draw,load} from '../app.js';
 
 const ST={offen:'open',statt:'on',wartet:'wait',abgesagt:'off'},DONE={zugesagt:'Zugesagt. Das Team sieht «findet statt».',abgesagt:'Abgesagt. Das Team sieht es in der App.'};
-const chips=(a,l)=>a.length?`<h3 class="gh">${l}: ${a.length}</h3><div class="chips">${a.map(p=>`<div class="chip"><b>${p.number??'–'}</b><span>${esc(p.name)}</span></div>`).join('')}</div>`:'';
+export const tiles=a=>a.map(p=>`<div class="chip"><b data-foto="${p.photo||''}">${p.number??'–'}</b><span>${esc(p.name)}</span></div>`).join('');
+const chips=(a,l)=>a.length?`<h3 class="gh">${l}: ${a.length}</h3><div class="chips">${tiles(a)}</div>`:'';
 export const manages=()=>S.data.manages||(coachy(S.data.me)?mine(S.data.me):[]);
 
 export function card(t){
@@ -17,6 +19,8 @@ export function card(t){
   const sure=can&&S.ask===t.id&&st!=='off',acts=can&&!sure?[st==='off'&&'a-undo',form&&'a-edit',(st==='open'||st==='on')&&'a-cancel'].filter(Boolean):[];
   d.ACTS=acts.map(k=>fill(T(k),d)).join('');
   d.FOOT=[sure?'f-sure':can&&st==='wait'?'f-ask':st!=='off'||coach?'f-who':'',acts.length?'f-row':''].filter(Boolean).map(k=>fill(T(k),d)).join('');
+  // Anmeldeschluss vorbei: Mitglieder schreiben dem Coach
+  if(!t.open&&t.before_start&&st!=='off'&&v!=='x'&&!can)d.FOOT+=late(key,`Training am ${d.DATE}`);
   return fill(T(`c-${st}-${v}`),d);
 }
 const find=id=>[...S.data.trainings,S.data.next].find(t=>t?.id===id);
@@ -74,6 +78,7 @@ export function edit(t){
     const r=t?{r:await rpc('change_training',{training:t.id,...a})}:await rpc(S.data.manages?'add_trainings_for':'add_trainings',{...S.data.manages&&{p_team:f.team?f.team.value:can[0]},...a,p_last:rep?f.last.value:null}),n=weeks();
     if(r.r!=='ok')return say(TXT[r.r]||r.r);
     if(S.team&&f.team)S.team=f.team.value;
+    if(!t)S.page='training';
     await load();toast(t?'Gespeichert.':r.n===1&&n===1?'Training veröffentlicht.':r.n<n?`${r.n} von ${n} Trainings veröffentlicht. Die anderen gab es schon.`:`${r.n} Trainings veröffentlicht.`);
   });
   if(t){

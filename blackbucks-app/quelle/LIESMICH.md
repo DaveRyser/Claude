@@ -2,7 +2,7 @@
 
 Aus diesen Dateien entsteht `../index.html`. Hier stehen keine Passwörter. Der Schlüssel in `config.json` ist der öffentliche von Supabase.
 
-- `app.js` und `teile/`: was die App macht (Anmeldung und Reiter, Training, Start und Kontakt, Admin)
+- `app.js` und `teile/`: was die App macht (Anmeldung und Reiter, Training, Kalender mit seinen Formularen, Start mit Kontakt und Profil, Fotos, Admin)
 - `vorlagen.mjs`, `stil.css` und `design/`: wie sie aussieht
 - `build.mjs`: baut daraus eine einzige Datei
 - `datenbank/`: die Texte für den SQL Editor, der Reihe nach. In Teil 1 trägt man dort das Vereinspasswort ein, nie hier.

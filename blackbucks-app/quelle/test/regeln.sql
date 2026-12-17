@@ -41,4 +41,32 @@ select pg_temp.gleich(was, pg_temp.als(n, replace(replace(replace(q, '$A', a::te
     (26, 'nur Ort und Zeit', 1, 'select public.change_training((select min(id) from public.trainings where place = ''Halle''), ' || pg_temp.tag(5) || ', ''20:30'', ''22:00'', ''Halle 2'')', 'ok'), (27, 'Antwort bleibt', 2, 'select count(*) from public.votes v join public.trainings t on t.id = v.training_id where t.place = ''Halle 2''', '1'),
     (28, 'neues Datum', 1, 'select public.change_training((select id from public.trainings where place = ''Halle 2''), ' || pg_temp.tag(6) || ', ''20:30'', ''22:00'', ''Halle 2'')', 'ok'), (29, 'Antwort weg', 2, 'select count(*) from public.votes v join public.trainings t on t.id = v.training_id where t.place = ''Halle 2''', '0')) v(nr, was, n, q, soll)
 order by nr;
+-- Schritt 4: Rollen. 1 Coach Black, 2 Mitglied Black, 3 Mitglied White, 4 Globaladmin Black, 5 Admin White
+insert into auth.users (id, email) select ('00000000-0000-4000-8000-00000000000' || i)::uuid, i || '@test' from generate_series(4, 5) i;
+insert into public.profiles (id, name, number, team, role, roles) values ('00000000-0000-4000-8000-000000000004', 'Global', 4, 'black', 'globaladmin', '{}'), ('00000000-0000-4000-8000-000000000005', 'Admin', 5, 'white', 'admin', '{admin}');
+delete from public.votes;
+create or replace function pg_temp.p(n int) returns text language sql as $$ select '''00000000-0000-4000-8000-00000000000' || n || '''' $$;
+create or replace function pg_temp.setze(wer int, wen int, teams text, rollen text) returns text language sql as $$ select pg_temp.als(wer, 'select public.set_person(' || pg_temp.p(wen) || ', ' || quote_literal(teams) || ', ' || quote_literal(rollen) || ')') $$;
+do $x$
+declare a text := (select id from public.trainings where place = 'A'); b text := (select id from public.trainings where place = 'B'); tag text := pg_temp.tag(9);
+begin
+  perform pg_temp.gleich('Mitglied liest alle', pg_temp.als(2, 'select public.people()'), null), pg_temp.gleich('Coach liest alle', pg_temp.als(1, 'select public.people()'), null),
+    pg_temp.gleich('ohne Login alle lesen', pg_temp.als(0, 'select public.people()'), 'verboten'), pg_temp.gleich('ohne Login Rolle geben', pg_temp.setze(0, 2, '{black}', '{admin}'), 'verboten'),
+    pg_temp.gleich('Admin liest alle', pg_temp.als(5, 'select json_array_length(public.people())'), '5'), pg_temp.gleich('Coach sieht nur sein Team', pg_temp.als(1, 'select string_agg(name, '','' order by name) from public.profiles'), 'Coach,Global,Mitglied');
+  perform pg_temp.gleich('Mitglied macht sich zum Admin', pg_temp.setze(2, 2, '{black}', '{admin}'), 'kein_admin'), pg_temp.gleich('Coach macht sich zum Admin', pg_temp.setze(1, 1, '{black}', '{coach,admin}'), 'kein_admin'),
+    pg_temp.gleich('Admin ändert Globaladmin', pg_temp.setze(5, 4, '{black}', '{}'), 'globaladmin'), pg_temp.gleich('Admin nimmt sich selbst die Rolle', pg_temp.setze(5, 5, '{white}', '{}'), 'selbst'),
+    pg_temp.gleich('Globaladmin als Rolle vergeben', pg_temp.setze(5, 2, '{black}', '{globaladmin}'), 'rolle_unbekannt'), pg_temp.gleich('ohne Team', pg_temp.setze(5, 2, '{}', '{}'), 'ohne_team'), pg_temp.gleich('erfundenes Team', pg_temp.setze(5, 2, '{gold}', '{}'), 'ohne_team'),
+    pg_temp.gleich('Admin schreibt direkt', pg_temp.als(5, 'update public.profiles set role = ''globaladmin'' returning role'), 'verboten'), pg_temp.gleich('unbekannte Person', pg_temp.setze(5, 9, '{black}', '{}'), 'person_weg');
+  perform pg_temp.gleich('White vorher', pg_temp.als(2, 'select public.vote(' || b || ', true)'), 'nicht_gefunden'); perform pg_temp.gleich('beide Teams', pg_temp.setze(5, 2, '{white,black,white}', '{}'), 'ok');
+  perform pg_temp.gleich('sieht beide', pg_temp.als(2, 'select string_agg(distinct team, '','' order by team) from public.trainings'), 'black,white'), pg_temp.gleich('antwortet bei White', pg_temp.als(2, 'select public.vote(' || b || ', true)'), 'ok'), pg_temp.gleich('und bei Black', pg_temp.als(2, 'select public.vote(' || a || ', true)'), 'ok');
+  perform pg_temp.gleich('White sieht ihn in der Liste', pg_temp.als(3, 'select (select json_array_length(x->''people'') from json_array_elements(public.overview()->''trainings'') x where x->>''id'' = ''' || b || ''')'), '3');
+  perform pg_temp.gleich('wieder nur Black', pg_temp.setze(5, 2, '{black}', '{}'), 'ok'); perform pg_temp.gleich('nur die Antwort bei White ist weg', (select string_agg(training_id::text, ',') from public.votes), a);
+  perform pg_temp.gleich('wird Coach', pg_temp.setze(5, 2, '{black}', '{coach}'), 'ok'); perform pg_temp.gleich('neuer Coach sagt ab', pg_temp.als(2, 'select public.decide(' || a || ', ''abgesagt'')'), 'ok'), pg_temp.gleich('aber nicht bei White', pg_temp.als(2, 'select public.decide(' || b || ', ''abgesagt'')'), 'nicht_gefunden'),
+    pg_temp.gleich('Coach gibt keine Rollen', pg_temp.setze(2, 3, '{white}', '{coach}'), 'kein_admin'), pg_temp.gleich('Coach erstellt für White', pg_temp.als(2, 'select public.add_trainings_for(''white'', ' || tag || ', ''20:00'', ''21:00'', ''X'')->>''r'''), 'kein_coach');
+  perform pg_temp.gleich('wieder Mitglied', pg_temp.setze(4, 2, '{black}', '{}'), 'ok'); perform pg_temp.gleich('darf nichts mehr', pg_temp.als(2, 'select public.decide(' || a || ', null)'), 'kein_coach');
+  perform pg_temp.gleich('Admin erstellt für ' || x, pg_temp.als(5, 'select public.add_trainings_for(''' || x || ''', ' || tag || ', ''20:00'', ''21:00'', ''Zwei'')->>''r'''), 'ok') from unnest(array['black', 'white']) x;
+  perform pg_temp.gleich('erfundenes Team', pg_temp.als(5, 'select public.add_trainings_for(''gold'', ' || tag || ', ''20:00'', ''21:00'', ''X'')->>''r'''), 'kein_coach'), pg_temp.gleich('Mitglied schaut White an', pg_temp.als(2, 'select (select string_agg(distinct x->>''team'', '','') from json_array_elements(public.overview_team(''white'', 60)->''trainings'') x)'), 'black'),
+    pg_temp.gleich('Admin schaut Black an', pg_temp.als(5, 'select (select string_agg(distinct x->>''team'' || (x->>''member''), '','') from json_array_elements(public.overview_team(''black'', 60)->''trainings'') x)'), 'blackfalse'), pg_temp.gleich('Admin antwortet nicht für Black', pg_temp.als(5, 'select public.vote(' || a || ', true)'), 'nicht_gefunden');
+  perform pg_temp.gleich('Globaladmin bleibt es', pg_temp.setze(4, 4, '{black,white}', '{coach}'), 'ok'); perform pg_temp.gleich('Stufe', (select role || teams::text || roles::text from public.profiles where number = 4), 'globaladmin{black,white}{coach}');
+end $x$;
 \echo Regeln: alles ok

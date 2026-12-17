@@ -9,4 +9,4 @@ Aus diesen Dateien entsteht `../index.html`. Hier stehen keine Passwörter. Der 
 
 Bauen: `npm ci`, dann `npm run build`. Testen: `npm test`.
 
-Die erste Person mit der Rolle Coach wird im SQL Editor bestimmt: `update public.profiles set role = 'coach' where id = '…';`
+Den Globaladmin bestimmt man einmal im SQL Editor: `update public.profiles set role = 'globaladmin' where id = '…';`. Alle anderen Rollen vergibt er in der App.

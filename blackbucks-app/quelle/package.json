@@ -1,0 +1,17 @@
+{
+  "name": "blackbucks-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "bash test/start.sh"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
+    "esbuild": "0.28.2",
+    "lucide-static": "1.92.0"
+  },
+  "devDependencies": {
+    "pg": "8.23.1"
+  }
+}

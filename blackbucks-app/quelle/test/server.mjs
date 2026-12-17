@@ -1,0 +1,13 @@
+// stand-in for Supabase, only for tests: real Postgres with the real rules, tiny login
+import http from 'node:http';import fs from 'node:fs';import pg from 'pg';import {randomUUID as uid} from 'node:crypto';
+const db=new pg.Pool({host:'127.0.0.1',port:+process.env.PGPORT,user:'postgres',database:'postgres'}),tok=new Map(),S=process.env.WWW;
+const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+http.createServer(async(q,r)=>{let b='';for await(const c of q)b+=c;const u=new URL(q.url,'http://x'),H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','content-type':'application/json'},send=(s,o)=>{r.writeHead(s,H);r.end(o===undefined?'':JSON.stringify(o));};
+ try{if(q.method==='OPTIONS')return send(200);const j=b?JSON.parse(b):{},t=(q.headers.authorization||'').slice(7),me=tok.get(t);
+ const ses=(id,email)=>{const e=Math.floor(Date.now()/1000)+3600,a=b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:id,exp:e,role:'authenticated',n:uid()})+'.eA';tok.set(a,id);return{access_token:a,refresh_token:uid(),token_type:'bearer',expires_in:3600,expires_at:e,user:{id,email,aud:'authenticated'}};};
+ if(u.pathname==='/auth/v1/signup'){const x=await db.query('select 1 from auth.users where email=$1',[j.email]);if(x.rowCount)return send(422,{code:422,error_code:'user_already_exists',msg:'x'});const id=uid();await db.query('insert into auth.users(id,email,pw) values($1,$2,$3)',[id,j.email,j.password]);return send(200,ses(id,j.email));}
+ if(u.pathname==='/auth/v1/token'){const x=await db.query('select id from auth.users where email=$1 and pw=$2',[j.email,j.password]);return x.rowCount?send(200,ses(x.rows[0].id,j.email)):send(400,{code:400,error_code:'invalid_credentials',msg:'x'});}
+ if(u.pathname==='/auth/v1/logout'){tok.delete(t);return send(204);}
+ if(u.pathname.startsWith('/rest/v1/rpc/')){const f=u.pathname.slice(13).replace(/\W/g,''),k=Object.keys(j),c=await db.connect();try{await c.query('begin');await c.query(`set local role ${me?'authenticated':'anon'}`);await c.query("select set_config('request.jwt.claim.sub',$1,true)",[me||'']);const x=await c.query(`select public.${f}(${k.map((n,i)=>n.replace(/\W/g,'')+' => $'+(i+1)).join(',')}) as r`,Object.values(j));await c.query('commit');return send(200,x.rows[0].r);}catch(e){await c.query('rollback');return send(400,{code:e.code,message:e.message});}finally{c.release();}}
+ const p=S+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname);r.writeHead(200,{'content-type':p.endsWith('html')?'text/html':'application/octet-stream'});r.end(fs.readFileSync(p));}catch(e){send(404,{message:String(e)});}
+}).listen(8124,'127.0.0.1');

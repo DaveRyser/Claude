@@ -1,0 +1,26 @@
+#!/bin/bash
+# Prüft die App mit einer eigenen Testdatenbank auf Weltzeit, wie bei Supabase. Die echte Datenbank wird nie berührt.
+# Braucht root, Postgres 16, Google Chrome, Python mit playwright und Pillow. Vorher einmal «npm ci».
+set -euo pipefail
+cd "$(dirname "$0")/.."; BIN=${PGBIN:-/usr/lib/postgresql/16/bin}; export PGPORT=${PGPORT:-5545}
+W=$(mktemp -d); export WWW=$W/www STEP=$W/2.sql; mkdir "$WWW" "$W/db"; chmod 755 "$W"; chown postgres "$W/db"
+sql(){ su postgres -c "psql -X -q -h 127.0.0.1 -p $PGPORT -v ON_ERROR_STOP=1 $1"; }
+trap 'kill ${SRV:-} 2>/dev/null || true; su postgres -c "$BIN/pg_ctl -D $W/db stop -m fast" >/dev/null || true; rm -rf "$W"' EXIT
+su postgres -c "$BIN/initdb -D $W/db -A trust -U postgres" >/dev/null
+su postgres -c "$BIN/pg_ctl -D $W/db -l $W/db/log -o '-p $PGPORT -c timezone=UTC -c client_min_messages=warning' -w start" >/dev/null
+sed "s/:= 'HIER-AENDERN'/:= 'nur-fuer-den-test'/" datenbank/1-grundlage.sql > "$W/1.sql"; cp datenbank/2-coach.sql test/auth.sql test/regeln.sql "$W/"; cp "$W/2-coach.sql" "$STEP"
+echo "update public.profiles set role = 'coach' where name = 'Mara Test';" >> "$STEP"
+# das nächste Training liegt für die Tests im Fenster nach Anmeldeschluss, egal wann sie laufen
+cat > "$W/fenster.sql" <<'SQL'
+create or replace function private.closes_at(starts timestamptz) returns timestamptz language sql stable set search_path = '' as $$ select starts - interval '7.5 hours' $$;
+update public.trainings set starts_at = now() + interval '3 hours', ends_at = now() + interval '4.5 hours' where id in (1, 2);
+SQL
+chmod 644 "$W"/*.sql
+sql "-c 'create role anon' -c 'create role authenticated'"; sql "-f $W/auth.sql" >/dev/null
+neu(){ sql "-c 'drop schema if exists private cascade' -c 'drop table if exists public.votes, public.trainings, public.profiles' -c 'delete from auth.users' -f $W/1.sql"; }
+neu; sql "-f $W/2-coach.sql -f $W/2-coach.sql -At -f $W/regeln.sql" | grep .
+mkdir "$WWW/blackbucks-app"; ln -s "$PWD/../../blackbucks" "$WWW/blackbucks"; echo '{"url":"http://127.0.0.1:8124","key":"test"}' > "$W/test.json"; CFG=$W/test.json node build.mjs "$WWW/blackbucks-app"
+node test/server.mjs & SRV=$!; sleep 1.5; kill -0 $SRV; T=$PWD/test; cd "$W"
+neu; sql "-f $W/fenster.sql -f $W/2-coach.sql"; python3 "$T/e2e.py"
+neu; sql "-f $W/fenster.sql"; python3 "$T/coach.py"
+[ -z "${BILDER:-}" ] || cp "$W"/*.png "$BILDER"/

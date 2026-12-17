@@ -1,0 +1,51 @@
+// Anmelden, Konto erstellen, Passwort vergessen, beitreten. Codes kommen per E-Mail und werden hier eingetippt.
+import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,pickTeam,privacy} from './hilfe.js';
+import {bar,load} from '../app.js';
+
+export const show=(v,h)=>{S.view=v;shut();bar();root.innerHTML=h;scrollTo(0,0);privacy();};
+const form=(v,o,run)=>{show(v,fill(T(v),o));submit(run);};
+const mail=f=>f.email.trim(),digits=f=>f.code.replace(/\s/g,''),isCode=c=>/^\d{6,10}$/.test(c),must=({error})=>{if(error)throw error;};
+// «Code nochmals schicken»: höchstens einmal pro Minute
+const again=run=>{$('#nochmals').onclick=async e=>{const b=e.currentTarget;b.disabled=true;say('');try{await run();say('Ein neuer Code ist unterwegs.',false);}catch(x){say(why(x));}setTimeout(()=>b.disabled=false,5000);};};
+
+export function login(m=''){
+  form('t-login',{},async f=>{const {error}=await sb.auth.signInWithPassword({email:mail(f),password:f.pw});if(error?.code==='email_not_confirmed')return confirm(mail(f));if(error)throw error;});
+  if(typeof m==='string')byId('email').value=m;
+  $('#to-signup').onclick=signup;$('#to-forgot').onclick=()=>forgot(byId('email').value.trim());
+}
+function signup(){
+  form('t-signup',{},async f=>{if(f.pw.length<8)return say(TXT.weak);const {data:d,error}=await sb.auth.signUp({email:mail(f),password:f.pw});if(error)throw error;if(d.user?.identities?.length===0)return say(TXT.exists);if(!d.session)confirm(mail(f));});
+  $('#to-login').onclick=()=>login();
+}
+// Das neue Konto bestätigen. Das braucht es erst, wenn «Confirm email» in Supabase eingeschaltet ist.
+function confirm(m){
+  form('t-bestaetigen',{TEXT:`Wir haben dir einen Code an ${esc(m)} geschickt. Schau auch im Spam nach.`},async f=>{const c=digits(f);if(!isCode(c))return say(TXT.code);must(await sb.auth.verifyOtp({email:m,token:c,type:'email'}));});
+  again(async()=>must(await sb.auth.resend({type:'signup',email:m})));$('#to-login').onclick=()=>login(m);
+}
+function forgot(m){
+  const send=async x=>must(await sb.auth.resetPasswordForEmail(x));
+  form('t-vergessen',{},async f=>{const x=mail(f);if(!/.+@.+\..+/.test(x))return say('Gib deine E-Mail-Adresse ein.');await send(x);newPw(x,()=>send(x));});
+  byId('email').value=m;$('#to-login').onclick=()=>login(byId('email').value.trim());
+}
+// Code und neues Passwort. Ohne m ist der Code schon geprüft, weil jemand auf den Link in einer E-Mail getippt hat.
+export function newPw(m,send){
+  let ok=!m;
+  form('t-neupw',{TEXT:m?`Gibt es ein Konto mit ${esc(m)}, ist der Code unterwegs. Schau auch im Spam nach.`:'Wähle ein neues Passwort für dein Konto.'},async f=>{
+    const c=ok?'':digits(f);if(!ok&&!isCode(c))return say(TXT.code);if(f.pw.length<8)return say(TXT.weak);
+    S.hold=true;
+    try{
+      if(!ok){must(await sb.auth.verifyOtp({email:m,token:c,type:'recovery'}));ok=true;$('#code-teil').hidden=$('#nochmals').hidden=true;}
+      must(await sb.auth.updateUser({password:f.pw}));await sb.auth.signOut({scope:'others'}).catch(()=>{});
+    }finally{S.hold=false;}
+    await load();toast('Neues Passwort gespeichert.');
+  });
+  byId('konto').value=m||S.session?.user?.email||'';$('#code-teil').hidden=$('#nochmals').hidden=ok;if(send)again(send);
+  $('#to-login').onclick=()=>ok?sb.auth.signOut({scope:'local'}):login(m); // nach dem Abmelden zeigt app.js das Anmelden
+}
+export function join(){
+  const keys=teams().map(t=>t.key);
+  form('t-join',{TEAM:pickTeam('Team',keys,keys[0])},async f=>{const n=f.name.trim(),z=f.number.trim();if(n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);
+    const r=await rpc('join_club',{code:f.code,my_name:n,my_number:z?+z:null,my_team:f.team});if(r!=='ok')return say(TXT[r]||r);
+    try{localStorage.setItem('bb-tutorial',S.session.user.id);}catch(e){}await load();});
+  $('#out').onclick=()=>sb.auth.signOut();
+}

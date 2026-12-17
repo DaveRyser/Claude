@@ -10,4 +10,4 @@ Mathe-Lern-App für die BM-Abschlussprüfung im Ordner `mathmaster/`.
 
 Testversion der Vereins-App für die Blackbucks Uni Bern im Ordner `blackbucks/`. Nur Beispieldaten, noch ohne Login und Datenbank.
 
-Mini-Version mit echtem Login im Ordner `blackbucks-app/`.
+Die echte App mit Login im Ordner `blackbucks-app/`. Alle Daten liegen in der Datenbank des Vereins, nicht hier.

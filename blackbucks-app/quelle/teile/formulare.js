@@ -1,12 +1,11 @@
-// Formulare des Kalenders: Event, Refkurs und die Texte der Seiten Refkurse und J+S
+// Formulare des Kalenders: Event, Refkurs, Refquote und die Seite J+S
 import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,boss,root} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {manages} from './training.js';
 import {pic,show,fetchKurse} from './kalender.js';
 import {chooser,paint} from './fotos.js';
 
-// So stehen die Seiten da, bis ein Admin sie ändert
-export const REF={text:'Als Ref leitest du Spiele der Schweizer Meisterschaft. Im Kurs lernst du Regeln, Zeichen und Laufwege. Vorwissen brauchst du keines.',rule:'Jedes Team braucht 5 lizenzierte Refs. Welche Stufen es sein müssen, hängt von der Liga ab.',need:5,have:{}};
+// So steht die Seite J+S da, bis ein Admin sie ändert
 export const JS={text:'Jugend+Sport (J+S) ist das Sportförderprogramm des Bundes für Kinder und Jugendliche von 5 bis 20 Jahren. Es unterstützt Vereine mit Beiträgen und vergünstigten Kursen.',points:[['Trainings leiten','Wer bei uns Jugendliche trainiert, besucht den J+S-Leiterkurs.'],['Kosten sparen','J+S bezahlt Beiträge an Trainings und Kurse.'],['Dranbleiben','Die Anerkennung gilt nicht ewig. Mit einer Weiterbildung bleibt sie gültig.']]};
 
 const set=(i,x)=>{const n=$(i);if(n.textContent!==x)n.textContent=x;n.hidden=!x;};
@@ -71,11 +70,10 @@ export function courseForm(c){
 
 export function pageForm(k,p){
   const ref=k==='ref',f=open('t-'+k,{TEAMS:ref?teams().map(t=>fill(T('t-have'),{KEY:esc(t.key),NAME:esc(t.name)})).join(''):''}),n=(s,max)=>/^\d{1,2}$/.test(s.trim())&&+s<=max?+s:null;
-  f.text.value=p.text||'';
   if(ref){f.rule.value=p.rule||'';f.need.value=p.need||'';teams().forEach(t=>f['have-'+t.key].value=p.have?.[t.key]??'');}
-  else [1,2,3].forEach(i=>{f['a'+i].value=p.points?.[i-1]?.[0]||'';f['b'+i].value=p.points?.[i-1]?.[1]||'';});
+  else [1,2,3].forEach(i=>{f.text.value=p.text||'';f['a'+i].value=p.points?.[i-1]?.[0]||'';f['b'+i].value=p.points?.[i-1]?.[1]||'';});
   submit(async()=>{
-    const d={text:f.text.value.trim()};
+    const d=ref?{...S.kurse?.pages?.ref}:{text:f.text.value.trim()};
     if(ref){
       d.rule=f.rule.value.trim();d.need=n(f.need.value,99);d.have={};if(!d.need)return say('Gib ein, wie viele Refs jedes Team braucht.');
       for(const t of teams()){const v=f['have-'+t.key].value,x=n(v,99);if(v.trim()&&x===null)return say(`Bei ${t.name} steht keine Zahl.`);if(x!==null)d.have[t.key]=x;}

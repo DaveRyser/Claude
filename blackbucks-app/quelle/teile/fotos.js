@@ -20,23 +20,31 @@ export async function paint(){
   }catch(e){miss.forEach(i=>have.has(i)||asked.delete(i));} // ohne Netz: beim nächsten Mal wieder versuchen
 }
 // Beim Start aufräumen: Fotos, die in den Daten nicht mehr vorkommen, verschwinden auch vom Gerät
-export async function tidy(data){
+export async function tidy(...data){
   if(!('caches'in window))return;const ids=new Set([...JSON.stringify(data).matchAll(/"photo":"([\w-]+)"/g)].map(m=>m[1])),c=await box();
   for(const r of await c?.keys()||[])if(!ids.has(r.url.split('/').pop()))await c.delete(r);
 }
 export const forget=()=>{have.clear();asked.clear();if('caches'in window)caches.delete(BOX).catch(()=>{});};
 
-// Foto vom Handy wählen und den Ausschnitt verschieben. Heraus kommt ein neues kleines Bild, ohne den Ort und die Zeit, die Handys in Fotos mitspeichern.
+// Bilddatei öffnen und verkleinern. Dabei fällt alles weg, was Handys in Fotos mitspeichern, zum Beispiel der Ort.
+async function open(file,max){
+  const i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=URL.createObjectURL(file);});
+  const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas'),q=c.getContext('2d');
+  c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);q.imageSmoothingQuality='high';q.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);return c;
+}
+// als JPEG, notfalls mit weniger Qualität, damit es klein genug bleibt
+const jpeg=(c,limit)=>{let q=.86,d;do{d=c.toDataURL('image/jpeg',q);q-=.08;}while(d.length>limit&&q>.2);return d;};
+// Ganzes Bild für eine Seite, ohne Ausschnitt
+export async function shrink(file,max,limit){let c=await open(file,max),src=jpeg(c,limit);while(src.length>limit&&max>400)c=await open(file,max*=.75),src=jpeg(c,limit);return {src,data:src.slice(PRE.length),w:c.width,h:c.height};}
+// Foto vom Handy wählen und den Ausschnitt verschieben. Heraus kommt ein neues kleines Bild.
 export function chooser(show){
   const file=byId('file'),cut=byId('cut'),zoom=byId('zoom'),g=cut.getContext('2d'),w=cut.width,h=cut.height,pts=new Map();let img,x,y;
   const size=()=>Math.max(w/img.width,h/img.height)*zoom.value;
   const draw=()=>{const s=size(),fit=(v,a,b)=>Math.min(Math.max(v,a/2/s),b-a/2/s);x=fit(x,w,img.width);y=fit(y,h,img.height);g.drawImage(img,w/2-x*s,h/2-y*s,img.width*s,img.height*s);show(cut);};
   byId('own').onclick=()=>file.click();
   file.onchange=async()=>{
-    const f=file.files[0],i=new Image();if(!f)return;say('');
-    try{await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=URL.createObjectURL(f);});}catch(e){return say(TXT.foto);}finally{file.value='';}
-    const k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas'),q=c.getContext('2d');
-    c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);q.imageSmoothingQuality='high';q.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);
+    const f=file.files[0];if(!f)return;say('');let c;
+    try{c=await open(f,1400);}catch(e){return say(TXT.foto);}finally{file.value='';}
     img=c;x=c.width/2;y=c.height*(c.height>c.width?.42:.5);zoom.value=1;g.imageSmoothingQuality='high';byId('crop').hidden=false;draw();
   };
   cut.onpointerdown=e=>{cut.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);};
@@ -51,7 +59,6 @@ export function chooser(show){
   return{
     get on(){return !!img;},
     clear(){img=null;byId('crop').hidden=true;},
-    // als JPEG, notfalls mit weniger Qualität, damit es klein genug bleibt
-    data(){let q=.86,d;do{d=cut.toDataURL('image/jpeg',q);q-=.08;}while(d.length>110000&&q>.2);return d.slice(PRE.length);}
+    data:()=>jpeg(cut,110000).slice(PRE.length)
   };
 }

@@ -11,11 +11,15 @@ export const rpc=async(f,a)=>{const {data,error}=await sb.rpc(f,a);if(error)thro
 export const S={session:null,data:null,view:'',page:'start',shown:'',
  open:null,ask:null,many:5,team:null,               // Trainings
  cal:'events',ev:null,eask:null,who:null,kurse:null, // Kalender: offenes Event, Rückfrage, «Wer kommt?», Kurse
- folk:null,person:null,drafts:{},bar:'people',q:'',all:false,rm:null};
+ inf:'info',                                        // Info: Verein oder Verband
+ folk:null,person:null,drafts:{},bar:'people',q:'',all:false,rm:null,
+ arch:null,arMany:10,arOpen:null,arFolk:{},arDraft:{},arAdd:false,arRm:false,             // Archiv
+ hold:false,epoch:0};                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
 const LEER={...S};
-export const reset=()=>Object.assign(S,{...LEER,drafts:{},session:S.session,view:S.view});
+export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},session:S.session,view:S.view});
 
-export const TXT={net:'Keine Verbindung. Prüf dein Internet und versuch es nochmals.',login:'E-Mail oder Passwort stimmt nicht.',exists:'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.',weak:'Das Passwort braucht mindestens 8 Zeichen.',mail:'Schau in dein Postfach und bestätige zuerst deine E-Mail.',rate:'Zu viele Versuche. Warte kurz und versuch es nochmals.',
+export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüf deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
+ net:'Keine Verbindung. Prüf dein Internet und versuch es nochmals.',login:'E-Mail oder Passwort stimmt nicht.',exists:'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.',weak:'Das Passwort braucht mindestens 8 Zeichen.',rate:'Zu viele Versuche. Warte kurz und versuch es nochmals.',
  falsch:'Das Vereinspasswort stimmt nicht.',zu_viele:'Zu viele Fehlversuche. Versuch es in einer Stunde nochmals.',name:'Trag deinen Namen ein (2 bis 40 Zeichen).',number:'Die Trikotnummer geht von 0 bis 99.',
  zu_spaet:'Die Anmeldung ist geschlossen. Schreib dem Coach.',abgesagt:'Dieses Training ist abgesagt.',kein_coach:'Das kann nur ein Coach.',vorbei:'Das Training hat schon angefangen.',nicht_gefunden:'Dieses Training gibt es nicht mehr.',
  fehlt:'Füll Datum, Von und Bis aus.',zeit:'Das Ende muss nach dem Beginn liegen.',ort:'Trag einen Ort ein (2 bis 80 Zeichen).',vergangen:'Dieser Zeitpunkt ist schon vorbei.',letztes:'«Wiederholen bis» muss nach dem ersten Datum liegen.',zu_weit:'Das geht höchstens ein Jahr im Voraus.',schon_da:'Um diese Zeit gibt es schon ein Training.',
@@ -24,7 +28,7 @@ export const TXT={net:'Keine Verbindung. Prüf dein Internet und versuch es noch
  event_weg:'Das gibt es nicht mehr.',event_abgesagt:'Dieses Event ist abgesagt.',event_recht:'Du kannst nur Events für deine Teams erstellen.',fehlt_event:'Füll Datum und Zeit aus.',titel:'Gib einen Titel ein (2 bis 60 Zeichen).',zu_weit_event:'Das geht höchstens zwei Jahre im Voraus.',
  letzter_tag:'«Letzter Tag» muss nach dem ersten liegen, höchstens 30 Tage später.',schluss_spaet:'«Anmelden bis» darf nicht nach dem Event liegen.',schluss_vorbei:'«Anmelden bis» ist schon vorbei.',text_lang:'Der Text ist zu lang.',link:'Dieser Link stimmt nicht. Kopier ihn am besten aus dem Browser.',
  team_weg:'Dieses Team gibt es nicht mehr.',teamname:'Gib einen Namen ein (2 bis 30 Zeichen).',team_gibt_es:'Ein Team mit diesem Namen gibt es schon.',genug_teams:'Mehr als 12 Teams gehen nicht.',letztes_team:'Das letzte Team kannst du nicht löschen.'};
-export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_credentials')return TXT.login;if(c==='user_already_exists'||c==='email_exists')return TXT.exists;if(c==='weak_password')return TXT.weak;if(c==='email_not_confirmed')return TXT.mail;if(/rate/.test(c)||e?.status===429)return TXT.rate;if(/fetch|network|load failed/i.test(m))return TXT.net;return 'Das hat nicht geklappt: '+(m||'unbekannter Fehler');};
+export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_credentials')return TXT.login;if(c==='user_already_exists'||c==='email_exists')return TXT.exists;if(c==='weak_password')return TXT.weak;if(c==='otp_expired')return TXT.code_alt;if(c==='same_password')return TXT.gleich;if(c==='email_address_not_authorized'||/sending .*email/i.test(m))return TXT.mail_aus;if(c==='email_address_invalid'||c==='validation_failed'&&/email/i.test(m))return TXT.mail_falsch;if(/rate/.test(c)||e?.status===429)return TXT.rate;if(/fetch|network|load failed/i.test(m))return TXT.net;return 'Das hat nicht geklappt: '+(m||'unbekannter Fehler');};
 export const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.hidden=!t;m.style.background=bad===false?'#CDEFD4':'#FBE1DE';}};
 export const toast=t=>{const b=$('#toast');b.textContent=t;b.hidden=false;clearTimeout(b.t);b.t=setTimeout(()=>b.hidden=true,3500);};
 export const hush=()=>{$('#toast').hidden=true;};
@@ -61,6 +65,8 @@ export function sheet(title,body,pick){
   o.onclick=e=>{const b=e.target.closest('button,a');if(e.target===o||b?.dataset.close)close();else if(b&&pick){close();pick(b);}};
   o.onkeydown=e=>{if(e.key==='Escape')close();};o.querySelector('[data-close]').focus({preventScroll:true});
 }
+// Datenschutz: liegt über der Seite, damit nichts verloren geht, was schon eingetippt ist
+export const privacy=()=>$$('#app [data-ds]').forEach(b=>b.onclick=()=>sheet('Datenschutz',T('ds')));
 export const shut=()=>{byId('sheet')?.remove();root.inert=$('#nav').inert=false;};
 // Text von Mitgliedern: harmlos machen, Adressen im Internet werden zu Links
 export const linked=t=>esc(t).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);

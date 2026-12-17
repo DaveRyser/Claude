@@ -1,10 +1,12 @@
-// Reiter Start und Kontakt, das eigene Profil, und die Seiten, die noch leer sind
-import {$,$$,T,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,iso,num,ROLE,JOBS,names,mine,coachy,boss,list,group,main,head,root} from './hilfe.js';
+// Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,list,group,main,head,root} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {card} from './training.js';
 import {card as event,bigCard} from './kalender.js';
 import {person,tel} from './personen.js';
 import {chooser,paint} from './fotos.js';
+import {page,blocks,canEdit} from './bausteine.js';
+import {tutorial} from './tutorial.js';
 
 const first=m=>m.first_name||m.name.split(' ')[0];
 // Bogen des Tachos, wie in design/lib.mjs
@@ -40,7 +42,7 @@ export const kontakt={
   },
   bind(){
     if($('#profil'))$('#profil').onclick=profil;
-    $('#out').onclick=()=>sb.auth.signOut();
+    $('#tut').onclick=()=>tutorial('kontakt');$('#out').onclick=()=>sb.auth.signOut();
   }};
 
 export function profil(){
@@ -65,5 +67,20 @@ export function profil(){
   $('#yes-del').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await rpc('delete_me');await sb.auth.signOut({scope:'local'});toast('Konto gelöscht');}catch(x){say(why(x));b.disabled=false;}};
 }
 export const bindProfil=()=>$$('#app [data-profil]').forEach(b=>b.onclick=profil);
-const soon=(k,title)=>({html:()=>head(title)+main(T('soon-'+k)),bind(){}});
-export const info=soon('info','Info'),ordner=soon('ordner','Trainingsordner');
+// Seiten aus Bausteinen. Der Stift ist nur für Admins da.
+const pen=k=>canEdit()?T('stift').replace('<button ',`<button data-k="${k}" `):'';
+const stand=k=>{const d=S.kurse?.updated?.[k];return d?fill(T('stand'),{TEXT:`Stand ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long',year:'numeric'})}`}):'';};
+export const info={
+  html(){
+    const k=S.inf,b=page(k).blocks.length;
+    return head('Info',pen(k))+main(fill(T('i-seg'),{A:k==='info',B:k==='verband'})+(b?blocks(k)+stand(k):S.kurse?fill(T('soon-info'),{TEXT:canEdit()?'Tipp oben auf den Stift und schreib das Wichtigste auf.':'Hier steht bald alles Wichtige vom Verein.'}):'<p style="margin:0">Wird geladen …</p>'));
+  },
+  bind(){$$('#app [data-inf]').forEach(b=>b.onclick=()=>{S.inf=b.dataset.inf;draw(true);byId('seg-'+S.inf)?.focus({preventScroll:true});});}};
+// Neumitglieder haben diesen Reiter 60 Tage lang
+export const neu={
+  html(){
+    const n=S.data.me.new_days;
+    return head('Neu im Team',pen('neu'),'Alles für deine ersten 60 Tage')+main(fill(T('neu-tage'),{N:n||'Heute',TEXT:n===0?'ist dieser Reiter zum letzten Mal da':n===1?'Tag bleibt dieser Reiter noch da':'Tage bleibt dieser Reiter noch da',PCT:Math.max(8,Math.min(100,(60-n)/60*100))})+blocks('neu'));
+  },
+  bind(){}};
+export const ordner={html:()=>head('Trainingsordner')+main(T('soon-ordner')),bind(){}};

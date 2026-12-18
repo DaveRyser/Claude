@@ -1,0 +1,203 @@
+// Trainingsordner: Inhaltsverzeichnis, Themen und Übungen mit Video, Bild, Ablauf und Material, wie der Dave-Drill in der Vorschau.
+// Lesen dürfen Coaches, Admins mit dem Code aus der Authenticator-App und Mitglieder, die ihn bei «Kontakt» freigeschaltet haben.
+// Bearbeiten dürfen nur Coaches und Admins. Videos liegen im Speicher «ordner» von Supabase, Bilder in der Datenbank.
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,main,head,back,root,sheet,v9} from './hilfe.js';
+import {draw,load,go} from '../app.js';
+import {paint,shrink} from './fotos.js';
+
+const B='ordner',MB=50,busy=new Set(),failed=new Set(),TYP={mov:'video/quicktime',mp4:'video/mp4',m4v:'video/x-m4v',webm:'video/webm'};
+const fmt=s=>s==null?'':`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const themen=()=>S.ord?.themen||[],thema=id=>themen().find(t=>t.id===id),kids=id=>themen().filter(t=>t.parent===id);
+const total=t=>t.n+kids(t.id).reduce((a,k)=>a+k.n,0),many=n=>n===1?'Übung':'Übungen';
+const size=t=>t.length>26?26:t.length>18?30:34,cut=(s,n=80)=>s.length>n?s.slice(0,n-1).trimEnd()+'…':s;
+const para=s=>esc(s).split(/\n{2,}/).map(p=>`<p style="margin:0;font-size:16px;line-height:1.55">${p.replace(/\n/g,'<br>')}</p>`).join('');
+const z=()=>S.oz||(S.oz={t:null,e:null}),cur=()=>(S.ordT?.[z().t]||[]).find(e=>e.id===z().e);
+const here=()=>S.page==='ordner'&&S.view==='app';
+// «Trainingsordner» ist ein langes Wort: die Schrift passt sich der Breite an, auch mit dem Plus daneben
+const WIDE='min(30px,6.8vw)';
+// Zeilen aus einem Textfeld, ohne Nummern oder Striche am Anfang
+const lines=s=>String(s||'').split('\n').map(x=>x.trim().replace(/^(\d{1,2}[.)]|[-•–*])\s*/,'').trim()).filter(Boolean);
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+const TEXT={titel:'Gib einen Titel ein (2 bis 60 Zeichen).',name:'Gib einen Namen ein (2 bis 60 Zeichen).',thema_weg:'Dieses Thema gibt es nicht mehr.',eintrag_weg:'Diese Übung gibt es nicht mehr.',
+  hat_kapitel:'Ein Thema mit Kapiteln kann selbst kein Kapitel sein.',video:'Der Link zum Video stimmt nicht. Er muss mit https:// beginnen.',zu_viel:'Zu viel auf einmal: höchstens 30 Schritte und 20 Materialien, je eine Zeile.',
+  zu_viele:'Der Ordner ist voll. Lösche zuerst etwas.',text_lang:'Der Text ist zu lang.',foto:'Dieses Bild geht nicht. Nimm ein Foto im Format JPEG oder PNG.',kein_coach:'Das können nur Coaches und Admins.'};
+const msg=r=>TEXT[r]||TXT[r]||r;
+
+// ---- Daten ----
+export async function loadOrdner(){
+  if(!v9()||busy.has('o'))return;busy.add('o');failed.delete('o');
+  try{S.ord=await rpc('ordner');}catch(e){failed.add('o');toast(why(e));}
+  busy.delete('o');if(here())draw();
+}
+async function loadThema(t){
+  if(busy.has(t))return;busy.add(t);
+  failed.delete(t);try{(S.ordT||(S.ordT={}))[t]=await rpc('ordner_thema',{p_id:t})||[];}catch(e){failed.add(t);toast(why(e));}
+  busy.delete(t);if(here())draw();
+}
+// Videos im Speicher löschen, die niemand mehr braucht. Klappt das nicht, bleibt die Datei liegen, die App läuft weiter.
+const drop=l=>l?.length&&sb.storage.from(B).remove(l).catch(()=>{});
+
+// ---- Seiten ----
+const row=t=>{const n=total(t),k=kids(t.id);return fill(T('o-row'),{ID:t.id,N:n,L:many(n),NAME:esc(t.name),SUB:esc(cut(k.length?k.map(x=>x.name).join(', '):t.info?t.info.match(/^[^.!?]*[.!?]?/)[0]:n?'':'Noch leer'))});};
+const erow=e=>fill(T(e.video?'o-erow-v':'o-erow-t'),{ID:e.id,PIC:e.bild||'',NAME:esc(e.titel),SUB:esc(cut(e.schritte.length?e.schritte.slice(0,3).join(', '):e.kurz||'',64)),
+  BADGE:e.video?fill(T('o-badge'),{T:e.video.startsWith('https://')?'Link':fmt(e.dauer)||'Video'}):''});
+const list=h=>`<div style="display:flex;flex-direction:column;gap:10px">${h}</div>`;
+function toc(){
+  const o=S.ord,top=themen().filter(t=>t.parent==null),rows=top.map(row).join('');
+  const code=o.edit?fill(T('o-code'),{CODE:o.code?o.code.replace(/(\d{3})(\d{3})/,'$1 $2'):'–'}):'';
+  return head('Trainingsordner',o.edit?T('o-plus'):'',o.edit?'':'Trainiere für dich. Bearbeiten können nur Coaches.',WIDE)
+    +main(code+(rows?list(rows):`<p style="margin:0;line-height:1.5">${o.edit?'Noch leer. Tippe oben auf das Plus und erstelle das erste Thema.':'Hier stehen bald Übungen.'}</p>`),18);
+}
+function topic(t){
+  const k=kids(t.id),l=S.ordT?.[t.id],edit=S.ord.edit;
+  const body=(t.info?`<div style="display:flex;flex-direction:column;gap:10px">${para(t.info)}</div>`:'')
+    +(k.length?list(k.map((c,i)=>fill(T('o-row'),{ID:c.id,N:c.n,L:many(c.n),NAME:esc(c.name),SUB:`Kapitel ${i+1}`})).join('')):'')
+    +(l?l.length?list(l.map(erow).join('')):k.length?'':`<p style="margin:0;line-height:1.5">${edit?'Noch keine Übungen. Tippe oben auf das Plus.':'Hier stehen bald Übungen.'}</p>`:failed.has(t.id)?T('o-again'):'<p style="margin:0">Wird geladen …</p>');
+  return back(esc(t.name),t.parent?esc(thema(t.parent)?.name||''):'',size(t.name),edit?`<div style="display:flex;gap:8px">${T('o-pen')}${T('o-plus')}</div>`:'')+main(body,22);
+}
+function entry(e){
+  const v=e.video,media=v?v.startsWith('https://')?fill(T('o-vlink'),{HREF:esc(v),PIC:e.bild||'',LABEL:'Video ansehen'}):fill(T('o-video'),{PIC:e.bild||'',LABEL:`Video ${fmt(e.dauer)}`.trim()})
+    :e.bild?fill(T('o-bild'),{PIC:e.bild}):'';
+  const sec=(t,b)=>fill(T('o-sec'),{TITLE:t,BODY:b});
+  const mat=e.material.map(m=>{const x=/^(\d{1,3})\s*(?:x|×)?\s+(.+)$/i.exec(m);return fill(T('o-mat'),{N:x?x[1]:'',TEXT:esc(x?x[2]:m)});}).join('');
+  return back(esc(e.titel),esc(thema(e.thema)?.name||''),size(e.titel),S.ord.edit?T('o-pen'):'')+main(media
+    +(e.kurz?sec('Kurzbeschrieb',para(e.kurz)):'')+(e.text?sec('Durchführung',para(e.text)):'')
+    +(e.schritte.length?sec('Ablauf',`<ol style="margin:0;padding:0;display:flex;flex-direction:column;gap:10px">${e.schritte.map((s,i)=>{const m=/^([^:]{2,60}):\s+([\s\S]+)$/.exec(s);return m?fill(T('o-step2'),{N:i+1,TITLE:esc(m[1]),BODY:esc(m[2])}):fill(T('o-step'),{N:i+1,TEXT:esc(s)});}).join('')}</ol>`):'')
+    +(mat?sec('Material',`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px">${mat}</div>`):''),26);
+}
+export const ordner={
+  html(){
+    if(!v9())return head('Trainingsordner','','',WIDE)+main(T('soon-ordner'));
+    if(!S.ord)return head('Trainingsordner','','',WIDE)+main(failed.has('o')?T('o-again'):'<p style="margin:0">Wird geladen …</p>');
+    const p=z();
+    if(p.e!=null){const e=cur();if(e)return entry(e);if(S.ordT?.[p.t])p.e=null;}
+    if(p.t!=null){const t=thema(p.t);if(t)return topic(t);p.t=p.e=null;}
+    return toc();
+  },
+  bind(){
+    if(!v9())return;
+    if($('#o-again'))$('#o-again').onclick=()=>{failed.clear();draw();};
+    if(!S.ord){if(!failed.has('o'))loadOrdner();return;}
+    const p=z();
+    if(p.t!=null&&!S.ordT?.[p.t]&&thema(p.t)&&!failed.has(p.t))loadThema(p.t);
+    if($('#back'))$('#back').onclick=()=>{if(p.e!=null)p.e=null;else p.t=thema(p.t)?.parent??null;draw(true);};
+    $$('#app [data-ot]').forEach(b=>b.onclick=()=>{p.t=+b.dataset.ot;p.e=null;draw(true);});
+    $$('#app [data-oe]').forEach(b=>b.onclick=()=>{p.e=+b.dataset.oe;draw(true);});
+    if($('#o-plus'))$('#o-plus').onclick=()=>sheet('Was möchtest du hinzufügen?',T('o-neu'),b=>b.dataset.on==='uebung'?entryForm(null):topicForm(null));
+    if($('#o-pen'))$('#o-pen').onclick=()=>p.e!=null?entryForm(cur()):topicForm(thema(p.t));
+    if($('#o-share'))$('#o-share').onclick=share;
+    if($('#o-newcode'))$('#o-newcode').onclick=async e=>{e.currentTarget.disabled=true;try{const c=await rpc('new_ordner_code');if(c){S.ord.code=c;draw();toast(`Neuer Code: ${c}. Der alte gilt nicht mehr.`);}}catch(x){toast(why(x));}};
+    if($('#o-play')?.tagName==='BUTTON')$('#o-play').onclick=play;
+  }};
+
+// Video abspielen: ein Link aus dem Speicher, der eine Stunde gilt
+async function play(){
+  const e=cur(),b=byId('o-play');b.disabled=true;
+  const {data,error}=await sb.storage.from(B).createSignedUrl(e.video,3600);
+  if(error||!data?.signedUrl){b.disabled=false;return toast('Das Video lässt sich gerade nicht laden. Versuch es nochmals.');}
+  const v=document.createElement('video');v.id='o-vid';v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=data.signedUrl;
+  v.style.cssText='display:block;width:100%;aspect-ratio:16/10;border-radius:18px;background:#000';b.replaceWith(v);v.play().catch(()=>{});
+}
+async function share(){
+  const c=S.ord.code,t=`Code für den Trainingsordner der Blackbucks: ${c}. In der App bei «Kontakt» ganz unten eingeben.`;
+  try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){if(e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(t);toast('Kopiert. Jetzt im Chat einfügen.');}catch(e){toast(`Der Code ist ${c}.`);}
+}
+
+// ---- Kontakt: Mitglieder schalten den Ordner mit dem Code frei ----
+export const codeBox=()=>v9()&&!S.data.me.ordner?T('k-code'):'';
+export function bindCode(){
+  const f=byId('oc');if(!f)return;
+  f.onsubmit=async e=>{
+    e.preventDefault();const b=f.querySelector('[type=submit]'),c=byId('ocode').value.replace(/\s/g,'');say('');
+    if(!/^\d{6}$/.test(c))return say('Der Code hat 6 Ziffern.');b.disabled=true;
+    try{const r=await rpc('open_ordner',{p_code:c});if(r==='ok'){await load(true);toast('Der Trainingsordner ist offen.');return go('ordner');}
+      say(r==='code_falsch'?'Der Code stimmt nicht. Frag deinen Coach nach dem aktuellen.':TXT[r]||r);}catch(x){say(why(x));}
+    b.disabled=false;
+  };
+}
+
+// ---- Formulare für Coaches und Admins ----
+const back2=to=>{S.view='app';if(to)Object.assign(z(),to);draw(true);};
+const options=(l,on)=>l.map(([v,t])=>`<option value="${v}"${v===on?' selected':''}>${esc(t)}</option>`).join('');
+const delBind=run=>{
+  const box=v=>{$('#del-t').hidden=v;$('#del-box').hidden=!v;$(v?'#del-no':'#del-t').focus();if(v)$('#del-box').scrollIntoView({block:'center'});};
+  $('#del-t').onclick=()=>box(true);$('#del-no').onclick=()=>box(false);
+  $('#del-1').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await run();}catch(x){say(why(x));b.disabled=false;}};
+};
+function topicForm(t){
+  const top=themen().filter(x=>x.parent==null&&x.id!==t?.id),p=z(),at=thema(p.t),k=t?kids(t.id):[],n=t?total(t):0;
+  const parent=t?t.parent:at?(at.parent??at.id):null;
+  S.view='form';hush();root.innerHTML=fill(T('o-thema'),{TITLE:t?'Thema ändern':'Neues Thema',OPTIONS:options(top.map(x=>[String(x.id),x.name]),String(parent??'')),
+    DEL:t?fill(T('o-tdel'),{TEXT:k.length||n?`Mit ${k.length?`${k.length} Kapitel${k.length===1?'':'n'} und `:''}${n} ${many(n)}.`:'Es ist noch leer.'}):''});scrollTo(0,0);
+  const f=$('form').elements,art=()=>f.art.value,show=()=>{byId('o-in').hidden=art()!=='kap';};
+  f.art.value=parent!=null&&top.length&&!k.length?'kap':'top';if(k.length||!top.length)$$('[name=art]').forEach(r=>{if(r.value==='kap')r.disabled=true;});
+  f.oname.value=t?.name||'';f.oinfo.value=t?.info||'';show();$$('[name=art]').forEach(r=>r.onchange=show);
+  $('#close').onclick=()=>back2();
+  submit(async x=>{
+    const name=x.oname.trim(),kap=art()==='kap';if(name.length<2)return say(TEXT.name);
+    const r=await rpc('save_thema',{p_id:t?.id??null,p_parent:kap?+x.parent:null,p_name:name,p_info:x.oinfo});if(r.r!=='ok')return say(msg(r.r));
+    await loadOrdner();toast(t?'Gespeichert.':`${name} erstellt.`);back2({t:r.id,e:null});
+  });
+  if(t)delBind(async()=>{const r=await rpc('remove_thema',{p_id:t.id});if(r.r!=='ok'&&r.r!=='thema_weg')return say(msg(r.r));drop(r.weg);await loadOrdner();toast(`${t.name} gelöscht.`);back2({t:t.parent,e:null});});
+}
+// Länge und ein Vorschaubild aus einem Video. Gelingt das nicht, geht es ohne.
+function videoInfo(file){
+  return new Promise(ok=>{
+    const v=document.createElement('video'),u=URL.createObjectURL(file);let done=false;
+    const end=(d,src)=>{if(done)return;done=true;URL.revokeObjectURL(u);ok({dauer:d,poster:src});};
+    v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    v.onloadedmetadata=()=>{const d=isFinite(v.duration)?Math.round(v.duration):null;v.onseeked=()=>{try{const k=Math.min(1,640/(v.videoWidth||640)),c=document.createElement('canvas');
+      c.width=Math.round((v.videoWidth||640)*k);c.height=Math.round((v.videoHeight||360)*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);end(d,c.toDataURL('image/jpeg',.8).slice(23));}catch(e){end(d,null);}};
+      v.currentTime=Math.min(1,(v.duration||4)/4);};
+    v.onerror=()=>end(null,null);setTimeout(()=>end(null,null),10000);v.src=u;
+  });
+}
+async function upload(file){
+  const ext=(file.name.split('.').pop()||'').toLowerCase(),typ=Object.values(TYP).includes(file.type)?file.type:TYP[ext];
+  if(!typ)throw {message:'Dieses Videoformat geht nicht. Nimm ein Video im Format MP4 oder MOV.'};
+  const name=`${uuid()}.${Object.keys(TYP).find(k=>TYP[k]===typ)}`;
+  const {error}=await sb.storage.from(B).upload(name,await file.arrayBuffer(),{contentType:typ,upsert:false});
+  if(error){const s=+(error.statusCode||error.status);throw {message:s===413?`Das Video ist grösser als ${MB} MB. Kürze es oder nimm es in 1080p auf.`:s===415?'Dieses Videoformat geht nicht. Nimm MP4 oder MOV.'
+    :s===403?'Hochladen dürfen nur Coaches und Admins.':'Das Video liess sich nicht hochladen. Prüf dein Internet und versuch es nochmals.'};}
+  return name;
+}
+function entryForm(e){
+  const p=z(),start=e?.thema??(thema(p.t)?p.t:null),opts=themen().filter(t=>t.parent==null).flatMap(t=>[[String(t.id),t.name],...kids(t.id).map(k=>[String(k.id),`${t.name}: ${k.name}`])]);
+  if(!opts.length)return toast('Erstelle zuerst ein Thema.');
+  S.view='form';hush();root.innerHTML=fill(T('o-eintrag'),{TITLE:e?'Übung ändern':'Neue Übung',OPTIONS:options(opts,String(start??opts[0][0])),DEL:e?T('o-del'):''});scrollTo(0,0);
+  const f=$('form').elements,vid={path:e?.video&&!e.video.startsWith('https://')?e.video:null,link:e?.video?.startsWith('https://')?e.video:'',dauer:e?.dauer??null,file:null,poster:null},pic={id:e?.bild||null,data:null,src:null};
+  f.otitel.value=e?.titel||'';f.okurz.value=e?.kurz||'';f.otext.value=e?.text||'';f.oschritte.value=(e?.schritte||[]).join('\n');f.omaterial.value=(e?.material||[]).join('\n');f.ovlink.value=vid.link;
+  if(vid.link)byId('o-vlinkbox').hidden=false;
+  const showV=()=>{const n=vid.file?{NAME:esc(vid.file.name),SUB:`${vid.dauer!=null?fmt(vid.dauer)+', ':''}${(vid.file.size/1048576).toFixed(1)} MB, wird beim Speichern hochgeladen`}:vid.path?{NAME:'Video',SUB:`${vid.dauer!=null?fmt(vid.dauer)+', ':''}hochgeladen`}:null;
+    byId('o-vid-now').innerHTML=n?fill(T('o-now'),{...n,ID:'o-vrm',LABEL:'Video entfernen'}):'';
+    if(byId('o-vrm'))byId('o-vrm').onclick=()=>{vid.file=null;vid.path=null;vid.dauer=null;vid.poster=null;showV();};};
+  const showP=()=>{const box=byId('o-pic-now');box.innerHTML=pic.src||pic.id?T('o-pnow'):'';if(!box.innerHTML)return;
+    const i=byId('o-pimg');if(pic.src)i.src=pic.src;else{i.replaceWith(Object.assign(document.createElement('div'),{id:'o-pimg',className:'ganz',style:'flex:1;min-width:0;height:180px;position:relative;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #F1F1EE;overflow:hidden'}));byId('o-pimg').dataset.foto=pic.id;paint();}
+    byId('o-prm').onclick=()=>{pic.id=null;pic.data=null;pic.src=null;showP();};};
+  showV();showP();
+  byId('o-vpick').onclick=()=>byId('o-vfile').click();byId('o-ppick').onclick=()=>byId('o-pfile').click();
+  byId('o-vlinkbtn').onclick=()=>{byId('o-vlinkbox').hidden=false;byId('ovlink').focus();};
+  byId('o-vfile').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;say('');
+    if(file.size>MB*1048576)return say(`Das Video ist grösser als ${MB} MB. Kürze es oder nimm es in 1080p auf.`);
+    vid.file=file;vid.path=null;vid.dauer=null;vid.poster=null;showV();const i=await videoInfo(file);if(vid.file!==file)return;vid.dauer=i.dauer;vid.poster=i.poster;showV();};
+  byId('o-pfile').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;say('');
+    try{const r=await shrink(file,1400,380000);pic.data=r.data;pic.src=r.src;pic.id=null;showP();}catch(x){say(TEXT.foto);}};
+  $('#close').onclick=()=>back2();
+  submit(async x=>{
+    const titel=x.otitel.trim(),link=x.ovlink.trim(),th=+x.thema;let neu=null;
+    if(titel.length<2)return say(TEXT.titel);if(x.okurz.trim().length>600)return say('Der Kurzbeschrieb ist zu lang, höchstens 600 Zeichen.');
+    if(link&&!/^https:\/\/\S+$/.test(link))return say(TEXT.video);
+    let bild=pic.id;
+    if(pic.data){const r=await rpc('add_ordner_photo',{p_data:pic.data});if(r.r!=='ok')return say(msg(r.r));bild=pic.id=r.id;pic.data=null;}
+    else if(vid.file&&!bild&&vid.poster){const r=await rpc('add_ordner_photo',{p_data:vid.poster});if(r.r==='ok')bild=pic.id=r.id;}
+    if(vid.file){say('Das Video wird hochgeladen. Das kann eine Minute dauern …',false);neu=await upload(vid.file);}
+    const video=neu||(link&&!vid.file?link:vid.path),dauer=video&&!video.startsWith('https://')?vid.dauer:null;
+    const r=await rpc('save_eintrag',{p_id:e?.id??null,p_thema:th,p_titel:titel,p_kurz:x.okurz,p_text:x.otext,p_schritte:lines(x.oschritte),p_material:lines(x.omaterial),p_video:video||null,p_dauer:dauer,p_bild:bild});
+    if(r.r!=='ok'){drop(neu&&[neu]);return say(msg(r.r));}
+    drop(r.weg);vid.file=null;vid.path=neu||vid.path;
+    for(const k of new Set([th,e?.thema]))if(k!=null)delete S.ordT?.[k];
+    await loadOrdner();await loadThema(th);toast('Gespeichert.');back2({t:th,e:r.id});
+  });
+  if(e)delBind(async()=>{const r=await rpc('remove_eintrag',{p_id:e.id});if(r.r!=='ok'&&r.r!=='eintrag_weg')return say(msg(r.r));drop(r.weg);delete S.ordT?.[e.thema];await loadOrdner();await loadThema(e.thema);toast(`${e.titel} gelöscht.`);back2({t:e.thema,e:null});});
+}

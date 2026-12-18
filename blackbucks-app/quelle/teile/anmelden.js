@@ -2,6 +2,7 @@
 import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,pickTeam,privacy} from './hilfe.js';
 import {bar,load} from '../app.js';
 import {verify} from './zweifaktor.js';
+export const DS_STAND='Dezember 2026';
 
 export const show=(v,h)=>{S.view=v;shut();bar();document.body.classList.remove('dunkel');root.innerHTML=h;scrollTo(0,0);privacy();};
 const form=(v,o,run)=>{show(v,fill(T(v),o));submit(run);};
@@ -15,7 +16,8 @@ export function login(m=''){
   $('#to-signup').onclick=signup;$('#to-forgot').onclick=()=>forgot(byId('email').value.trim());
 }
 function signup(){
-  form('t-signup',{},async f=>{if(f.pw.length<8)return say(TXT.weak);const {data:d,error}=await sb.auth.signUp({email:mail(f),password:f.pw});if(error)throw error;if(d.user?.identities?.length===0)return say(TXT.exists);if(!d.session)confirm(mail(f));});
+  // Wer ein Konto erstellt, bestätigt den Datenschutz. Supabase speichert dazu, welche Fassung es war.
+  form('t-signup',{},async f=>{if(f.pw.length<8)return say(TXT.weak);if(!f.ds)return say('Bestätige zuerst, dass du den Datenschutz gelesen hast.');const {data:d,error}=await sb.auth.signUp({email:mail(f),password:f.pw,options:{data:{datenschutz:DS_STAND}}});if(error)throw error;if(d.user?.identities?.length===0)return say(TXT.exists);if(!d.session)confirm(mail(f));});
   $('#to-login').onclick=()=>login();
 }
 // Das neue Konto bestätigen. Das braucht es erst, wenn «Confirm email» in Supabase eingeschaltet ist.

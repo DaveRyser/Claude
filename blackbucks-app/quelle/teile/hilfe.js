@@ -16,7 +16,8 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  arch:null,arMany:10,arOpen:null,arFolk:{},arDraft:{},arAdd:false,arRm:false,             // Archiv
  hold:false,epoch:0,                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
  skip:false,factor:null,                             // Zwei-Faktor: «Jetzt nicht» angetippt; hat eine Authenticator-App, falls die Datenbank es nicht sagt
- ga:null,blocks:null,zfl:null,bq:'',bsure:null,zsure:null}; // Globaladmin: offene Seite, Listen, Rückfragen
+ ga:null,blocks:null,zfl:null,bq:'',bsure:null,zsure:null, // Globaladmin: offene Seite, Listen, Rückfragen
+ ord:null,ordT:null,oz:null};                       // Trainingsordner: Inhaltsverzeichnis, Übungen je Thema, offene Seite
 const LEER={...S};
 export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},session:S.session,view:S.view});
 
@@ -58,13 +59,17 @@ export const rank=d=>!!d?.me?.teams&&(d.me.role==='admin'||d.me.role==='globalad
 export const zf=d=>{const m=d?.me;if(!m||!('aal'in m)||!rank(d))return 'aus';if(m.aal==='aal2')return 'ok';return (m.mfa??S.factor)?'code':'einrichten';};
 export const boss=d=>rank(d)&&['aus','ok'].includes(zf(d));
 export const top=d=>boss(d)&&d.me.role==='globaladmin'&&'blocked'in d.me;
+// ab Schritt 9: Trainingsordner, Teamfarben, Kontakte ohne Coaches
+export const v9=()=>'ordner'in(S.data?.me||{});
+export const LOOK={verein:'Gold',black:'Schwarz',white:'Weiss'};
+export const pickLook=on=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">Farbe</legend><div class="seg">${Object.entries(LOOK).map(([k,l])=>`<label><input type="radio" name="look" value="${k}"${k===on?' checked':''}><span><i class="dot dot-${k}" aria-hidden="true"></i>${l}</span></label>`).join('')}</div></fieldset>`;
 export const jobName=k=>JOBS[k]||S.data?.jobs?.find(j=>j.key===k)?.name||'';
 // Coach, Admin oder Globaladmin. Admins brauchen ab Schritt 8 dafür den Code aus der Authenticator-App, ohne gelten sie als Mitglied.
 export const coachy=m=>!!ROLE[m?.role]&&(m.role==='coach'||!('aal'in m)||m.aal==='aal2');
 export const pickTeam=(legend,keys,on)=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">${legend}</legend><div class="seg">${keys.map(k=>`<label><input type="radio" name="team" value="${esc(k)}"${k===on?' checked':''}><span>${esc(teamOf(k).name)}</span></label>`).join('')}</div></fieldset>`;
 export const group=(title,items)=>fill(T('group'),{TITLE:title,ITEMS:items}),main=(body,gap=28)=>fill(T('main'),{BODY:body,GAP:gap});
-export const head=(title,action='',sub='')=>fill(T(coachy(S.data.me)?'head-k':'head-m'),{TITLE:title,ACTION:action,SUB:sub});
-export const back=(title,sub='',size=34)=>fill(T(coachy(S.data.me)?'back-k':'back-m'),{TITLE:title,SUB:sub,SIZE:size});
+export const head=(title,action='',sub='',size='36px')=>fill(T(coachy(S.data.me)?'head-k':'head-m'),{TITLE:title,ACTION:action,SUB:sub,HSIZE:size});
+export const back=(title,sub='',size=34,action='')=>fill(T(coachy(S.data.me)?'back-k':'back-m'),{TITLE:title,SUB:sub,SIZE:size,ACTION:action});
 
 export const num=n=>n??'–',RED='#C2231B',GREEN='#1B7A35',GOLD='#E4B009';
 

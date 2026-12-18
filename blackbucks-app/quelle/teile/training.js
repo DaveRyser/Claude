@@ -1,11 +1,13 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,mine,boss,coachy,pickTeam,main,head,root} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,mine,boss,coachy,pickTeam,main,head,root,group} from './hilfe.js';
 import {late} from './personen.js';
 import {draw,load} from '../app.js';
 
 const ST={offen:'open',statt:'on',wartet:'wait',abgesagt:'off'},DONE={zugesagt:'Zugesagt. Das Team sieht «findet statt».',abgesagt:'Abgesagt. Das Team sieht es in der App.'};
 export const tiles=a=>a.map(p=>`<div class="chip"><b data-foto="${p.photo||''}">${p.number??'–'}</b><span>${esc(p.name)}</span></div>`).join('');
 const chips=(a,l)=>a.length?`<h3 class="gh">${l}: ${a.length}</h3><div class="chips">${tiles(a)}</div>`:'';
+// nach Monaten geordnet, nur der Name des Monats. Zwei Januare hintereinander bleiben getrennt.
+export const months=(l,draw)=>{const m=new Map();for(const x of l){const k=iso(x.starts_at).slice(0,7);if(!m.has(k))m.set(k,[DAY(x.starts_at,{month:'long'}),'']);m.get(k)[1]+=draw(x);}return [...m.values()].map(([n,h])=>group(n,h)).join('');};
 export const manages=()=>S.data.manages||(coachy(S.data.me)?mine(S.data.me):[]);
 
 export function card(t){
@@ -43,8 +45,8 @@ export const training={
   html(){
     const d=S.data,plusB=manages().length&&'total'in d?T('f-plus'):'',none=!mine(d.me).length&&!boss(d);
     const seg=boss(d)&&S.team?`<div class="seg" role="group" aria-label="Team">${teams().map(t=>`<button type="button" id="tab-${esc(t.key)}" data-tab="${esc(t.key)}" aria-pressed="${t.key===S.team}">${esc(t.name)}</button>`).join('')}</div>`:'';
-    const cards=d.trainings.map(card).join('')||`<p style="margin:4px 2px;line-height:1.5">${none?'Du bist noch in keinem Team. Ein Admin teilt dich ein.':`Im Moment ist kein Training geplant.${plusB?' Tippe oben auf das Plus, um eines zu erstellen.':''}`}</p>`;
-    return head('Training',plusB,'An- und abmelden bis 12:00 am Trainingstag')+main(seg+cards+(d.total>d.trainings.length?T('f-more'):''),10);
+    const cards=d.trainings.length?months(d.trainings,card):`<p style="margin:4px 2px;line-height:1.5">${none?'Du bist noch in keinem Team. Ein Admin teilt dich ein.':`Im Moment ist kein Training geplant.${plusB?' Tippe oben auf das Plus, um eines zu erstellen.':''}`}</p>`;
+    return head('Training',plusB,'An- und abmelden bis 12:00 am Trainingstag')+main(seg+cards+(d.total>d.trainings.length?T('f-more'):''),24);
   },
   bind(){
     if($('#plus'))$('#plus').onclick=()=>edit();

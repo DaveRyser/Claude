@@ -4,7 +4,8 @@ import {askCode} from './teile/zweifaktor.js';
 import {show,login,newPw,join} from './teile/anmelden.js';
 import {tutorial,due} from './teile/tutorial.js';
 import {training,bindCards} from './teile/training.js';
-import {start,kontakt,info,neu,ordner,bindProfil} from './teile/seiten.js';
+import {start,kontakt,info,neu,bindProfil} from './teile/seiten.js';
+import {ordner,loadOrdner} from './teile/ordner.js';
 import {kalender,bindEvents,fetchKurse} from './teile/kalender.js';
 import {bindBlocks} from './teile/bausteine.js';
 import {bindLate} from './teile/personen.js';
@@ -13,7 +14,8 @@ import {admin,loadFolk} from './teile/admin.js';
 
 // ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin ----------------
 const PAGES={start,training,kalender,ordner,info,kontakt,neu,admin},nav=$('#nav');
-export const tabsOf=d=>['start','training','kalender',coachy(d.me)&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)&&'admin'].filter(Boolean);
+// Ordner: ab Schritt 9 für alle mit Zugang, davor nur der leere Platz für Coaches
+export const tabsOf=d=>['start','training','kalender',('ordner'in d.me?d.me.ordner:coachy(d.me))&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)&&'admin'].filter(Boolean);
 const keep=p=>{try{p?sessionStorage.setItem('bb-reiter',p):sessionStorage.removeItem('bb-reiter');}catch(e){}};
 export function bar(tabs){
   const on=tabs&&tabs.join();document.body.classList.toggle('tabs',!!tabs);nav.hidden=!tabs;if(!tabs)return nav.dataset.on='';
@@ -28,7 +30,7 @@ export function draw(top){
   root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindLate();bindProfil();bindBlocks(open);privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
-function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=null;draw(true);load(true);if(p==='admin')loadFolk();if(p==='info'||p==='neu')fetchKurse();}
+export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=null;draw(true);load(true);if(p==='admin')loadFolk();if(p==='info'||p==='neu')fetchKurse();if(p==='ordner')loadOrdner();}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&tabsOf(S.data).includes(k))go(k);}
 

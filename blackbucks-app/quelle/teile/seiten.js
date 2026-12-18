@@ -2,6 +2,7 @@
 import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,list,group,main,head,root,zf,top,jobName} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {codeForm} from './global.js';
+import {codeBox,bindCode} from './ordner.js';
 import {draw,load} from '../app.js';
 import {card} from './training.js';
 import {card as event,bigCard} from './kalender.js';
@@ -15,7 +16,7 @@ const first=m=>m.first_name||m.name.split(' ')[0];
 const arc=(r,a0,a1)=>{const p=a=>[195+r*Math.cos((a-90)*Math.PI/180),296+r*Math.sin((a-90)*Math.PI/180)].map(n=>+n.toFixed(2)),[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`;};
 const hero=()=>{
   const m=S.data.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,d=r=>pct?arc(r,-135,-135+270*pct/100):'M0 0',count=s.total?`${s.mine} von ${s.total} ${s.total===1?'Training':'Trainings'}`:'Noch kein Training vorbei';
-  return fill(T(coachy(m)?'hero-k':'hero-m'),{NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:ROLE[m.role],A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:esc(names(mine(m)))});
+  return fill(T(coachy(m)?'hero-k':'hero-m'),{NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:ROLE[m.role],A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:esc(names(mine(m)))});
 };
 // Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht
 const job=(p,keys,team)=>list(keys.filter(k=>p.roles.includes(k)).map(jobName).filter(Boolean))+(team.length?`, ${names(team)}`:'');
@@ -34,8 +35,9 @@ export const start={
   bind(){$('#me').onclick=profil;if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');}};
 
 // Kontakte kommen von selbst aus den Rollen. Wer mehrere hat, steht in jeder Gruppe mit der passenden.
-const GROUPS=[['Vorstand',['praesidium','co_praesidium','finanzen','sport','vorstand']],['Verantwortliche',['material','hudl','js']],['Coaches',['coach','spielervertretung']],['Admins',['admin']]];
-const groups=()=>[...GROUPS,['Weitere',(S.data.jobs||[]).filter(j=>j.contact).map(j=>j.key)]];
+// Vorstand und Verantwortliche. Coaches stehen bei ihrem Team auf der Startseite. Eigene Rollen zählen zu den Verantwortlichen.
+const GROUPS=[['Vorstand',['praesidium','co_praesidium','finanzen','sport','vorstand']],['Verantwortliche',['material','hudl','js','spielervertretung','admin']]];
+const groups=()=>[GROUPS[0],['Verantwortliche',[...GROUPS[1][1],...(S.data.jobs||[]).filter(j=>j.contact).map(j=>j.key)]]];
 const part=([title,keys])=>{
   const own=p=>keys.filter(k=>p.roles.includes(k)),of=p=>own(p).length>1?own(p).filter(k=>k!=='vorstand'):own(p),l=(S.data.contacts||[]).filter(p=>own(p).length).sort((a,b)=>keys.indexOf(own(a)[0])-keys.indexOf(own(b)[0]));
   return l.length?group(title,l.map(p=>person(p,job(p,of(p),title==='Coaches'?p.teams||[]:[]))).join('')):'';
@@ -43,10 +45,10 @@ const part=([title,keys])=>{
 export const kontakt={
   html(){
     const d=S.data,m=d.me,info=[names(mine(m))||'Noch kein Team',ROLE[m.role]].filter(Boolean).join(', '),parts=d.contacts?groups().map(part).join(''):'';
-    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),PIC:m.photo||'',EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!parts?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand, Coaches und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt.</p>`:'')+parts+T('k-konto'));
+    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),PIC:m.photo||'',EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!parts?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt.</p>`:'')+parts+codeBox()+T('k-konto'));
   },
   bind(){
-    if($('#profil'))$('#profil').onclick=profil;
+    if($('#profil'))$('#profil').onclick=profil;bindCode();
     $('#tut').onclick=()=>tutorial('kontakt');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});
   }};
 

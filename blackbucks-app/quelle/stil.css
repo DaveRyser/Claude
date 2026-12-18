@@ -55,3 +55,8 @@ body.tabs #toast{bottom:calc(var(--nav) + 14px)}
 @media(max-width:389px){.buehne>*>*{zoom:.88}}@media(max-height:700px),(max-width:359px){.buehne>*>*{zoom:.8}}@media(max-height:700px){.wappen{zoom:.6}.nacht h1{font-size:27px!important}}
 .fuss{position:sticky;z-index:1;bottom:var(--nav);margin:auto -24px -22px;padding:14px 24px 22px;background:#000}
 .nacht{box-sizing:border-box;min-height:calc(100vh - var(--nav));min-height:calc(100dvh - var(--nav));display:flex;flex-direction:column;background:#000;color:#fff}
+
+/* Häkchen, zum Beispiel für den Datenschutz beim Konto erstellen */
+.ck{position:relative;display:flex;align-items:flex-start;gap:12px;font-size:15.5px;line-height:1.45;cursor:pointer}.ck input{position:absolute;opacity:0;width:1px;height:1px}.ck i{flex:none;width:30px;height:30px;box-sizing:border-box;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 2px #000;display:flex;align-items:center;justify-content:center;margin-top:-3px}.ck input:checked+i{background:#000}.ck input:checked+i::after{content:'';width:13px;height:7px;border-left:3.4px solid #E4B009;border-bottom:3.4px solid #E4B009;transform:translateY(-2px) rotate(-45deg)}.ck input:focus-visible+i{outline:3px solid #2F6FED;outline-offset:2px}
+.dot{flex:none;width:16px;height:16px;border-radius:50%;margin-right:8px;box-sizing:border-box}.dot-black{background:#000;box-shadow:0 0 0 2px #fff}.dot-white{background:#fff;box-shadow:inset 0 0 0 2px #000}.dot-verein{background:#E4B009}
+.ganz>.foto{object-fit:contain}

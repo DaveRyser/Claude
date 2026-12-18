@@ -10,7 +10,7 @@ export const codeAge=n=>n==null?'':n<=0?'Heute geändert.':n>=60?`Seit ${n} Tage
 export const globalPart=()=>fill(T('a-global'),{CODE:codeAge(S.data.me.code_age),ZF:'Zurücksetzen, wenn ein Handy weg ist',ROLLEN:'Eigene Rollen erfassen',SPERREN:'Zugang entziehen'});
 
 // ---- Unterseiten im Reiter Admin ----
-const FEST={coach:'Verwaltet die Trainings im eigenen Team',admin:'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.',spielervertretung:'Steht bei den Coaches'};
+const FEST={coach:'Verwaltet die Trainings und den Ordner. Steht bei seinem Team auf der Startseite.',admin:'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.',spielervertretung:'Steht bei den Kontakten und beim Team auf der Startseite'};
 const loading='<p style="margin:0">Wird geladen …</p>';
 export function subpage(){
   if(S.ga==='rollen'){

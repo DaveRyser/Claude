@@ -2,13 +2,13 @@
 
 Aus diesen Dateien entsteht `../index.html`. Hier stehen keine Passwörter. Der Schlüssel in `config.json` ist der öffentliche von Supabase.
 
-- `app.js` und `teile/`: was die App macht (Reiter und Laden der Daten, Anmeldung, Tutorial, Training, Kalender mit seinen Formularen, Start mit Info, Kontakt und Profil, Fotos, Admin mit Archiv, Seiten aus Bausteinen, Zwei-Faktor für Admins, Bereich des Globaladmins)
+- `app.js` und `teile/`: was die App macht (Reiter und Laden der Daten, Anmeldung, Tutorial, Training, Kalender mit seinen Formularen, Start mit Info, Kontakt und Profil, Fotos, Admin mit Archiv, Seiten aus Bausteinen, Zwei-Faktor für Admins, Bereich des Globaladmins, Trainingsordner)
 - `vorlagen.mjs`, `stil.css` und `design/`: wie sie aussieht
 - `build.mjs`: baut daraus eine einzige Datei
 - `datenbank/`: die Texte für den SQL Editor, der Reihe nach. In Teil 1 trägt man dort das Vereinspasswort ein, nie hier.
 - `test/`: prüft Regeln, Rechte und Bedienung mit einer eigenen Testdatenbank
 
-Was den Verein betrifft, zum Beispiel Namen, HV-Beschlüsse oder Links ins Google Drive, steht nur in der Datenbank. Dieser Ordner ist öffentlich.
+Was den Verein betrifft, zum Beispiel Namen, HV-Beschlüsse oder Links ins Google Drive, steht nur in der Datenbank. Dieser Ordner ist öffentlich. Auch die Übungen im Trainingsordner stehen nur dort, die Videos dazu im privaten Speicher «ordner» von Supabase.
 
 Bauen: `npm ci`, dann `npm run build`. Testen: `npm test`.
 

@@ -1,6 +1,6 @@
 // Reiter Admin: Mitglieder, Teams, Archiv, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
 // Ab Schritt 8 erst nach dem Code aus der Authenticator-App.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,JOBS,teams,teamOf,names,look,main,head,sheet,zf,top,jobName} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,JOBS,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,v9,pickLook,root} from './hilfe.js';
 import {globalPart,subpage,bindGlobal} from './global.js';
 import {setup,askCode} from './zweifaktor.js';
 import {draw,load} from '../app.js';
@@ -22,7 +22,7 @@ export const admin={
     if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
     const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
-    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows}):'')+bar('archiv','Archiv',S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
+    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+bar('archiv','Archiv',S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
       +(top(S.data)?globalPart():me.role==='globaladmin'?'<p style="margin:14px 2px 0;font-size:15px;line-height:1.5;color:#5A5A54">Vereinspasswort, Zwei-Faktor, eigene Rollen und Personen sperren kommen mit dem Text von Schritt 8.</p>':''),10);
   },
   bind(){
@@ -36,9 +36,17 @@ export const admin={
     if($('#team-no'))$('#team-no').onclick=()=>{const k=S.rm;S.rm=null;draw();byId('rm-'+k)?.focus();};
     if($('#team-yes'))$('#team-yes').onclick=async e=>{e.currentTarget.disabled=true;const n=teamOf(S.rm).name;try{const r=await rpc('remove_team',{p_key:S.rm});toast(r==='ok'?`${n} gelöscht.`:TXT[r]||r);}catch(x){toast(why(x));}S.rm=null;await fresh();};
     if($('#new-team'))$('#new-team').onsubmit=async e=>{e.preventDefault();const b=$('#new-team [type=submit]'),n=$('#tname').value.trim();say('');if(n.length<2)return say(TXT.teamname);b.disabled=true;
-      try{const r=await rpc('add_team',{p_name:n});if(r==='ok'){toast(`${n} erstellt.`);return fresh();}say(TXT[r]||r);}catch(x){say(why(x));}b.disabled=false;};
+      try{const r=v9()?await rpc('save_team',{p_key:null,p_name:n,p_look:$('#new-team [name=look]:checked')?.value||'verein'}):await rpc('add_team',{p_name:n});if(r==='ok'){toast(`${n} erstellt.`);return fresh();}say(TXT[r]||r);}catch(x){say(why(x));}b.disabled=false;};
+    $$('[data-te]').forEach(b=>b.onclick=()=>teamForm(teamOf(b.dataset.te)));
   }};
 // alles neu laden, nachdem sich Teams oder Personen geändert haben
+// Team umbenennen oder eine andere Farbe geben
+function teamForm(t){
+  if(!v9())return toast('Die Farbe ändern geht ab dem Text von Schritt 9.');
+  S.view='form';hush();root.innerHTML=fill(T('team-edit'),{LOOKS:pickLook(t.look)});scrollTo(0,0);$('#tname').value=t.name;
+  $('#close').onclick=()=>draw(true);
+  submit(async f=>{const n=f.tname.trim();if(n.length<2)return say(TXT.teamname);const r=await rpc('save_team',{p_key:t.key,p_name:n,p_look:f.look});if(r!=='ok')return say(TXT[r]||r);toast('Gespeichert.');S.view='app';await fresh();draw(true);});
+}
 async function fresh(){await load(true);await loadFolk();if(S.view==='app'&&S.page==='admin')draw();}
 export async function loadFolk(){
   if(!S.data?.teams)return;

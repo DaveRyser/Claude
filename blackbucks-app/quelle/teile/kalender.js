@@ -1,7 +1,7 @@
 // Kalender: Events nach Monat, «Wer kommt?» und Kurse. Die Karten stehen auch auf der Startseite. Die Formulare sind in formulare.js.
 import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,mine,boss,list,group,main,head,back,sheet,linked} from './hilfe.js';
 import {draw,load} from '../app.js';
-import {edit as training,manages,tiles} from './training.js';
+import {edit as training,manages,tiles,months} from './training.js';
 import {person,late} from './personen.js';
 import {eventForm,courseForm,pageForm,JS} from './formulare.js';
 import {page,blocks,canEdit,editPage} from './bausteine.js';
@@ -52,10 +52,9 @@ async function cancel(id,on){
 }
 
 // ---- Seiten ----------------------------------------------------------------------------------
-const year=d=>iso(d).slice(0,4),month=d=>DAY(d,{month:'long'})+(year(d)===year(Date.now())?'':' '+year(d));
 function events(){
-  const l=S.data.events,m=new Map();for(const e of l){const k=month(e.starts_at);m.set(k,(m.get(k)||'')+card(e));}
-  return l.length?[...m].map(([k,h])=>group(k,h)).join(''):fill(T('soon-kalender'),{TEXT:manages().length?'Tipp oben auf das Plus, um das erste zu erstellen.':'Hier stehen bald Gamedays und andere Events.'});
+  const l=S.data.events;
+  return l.length?months(l,card):fill(T('soon-kalender'),{TEXT:manages().length?'Tipp oben auf das Plus, um das erste zu erstellen.':'Hier stehen bald Gamedays und andere Events.'});
 }
 function people(e){
   const l=S.who.list,part=(t,a)=>a.length?group(`${t}: ${a.length}`,`<div class="chips gross">${tiles(a)}</div>`):'';

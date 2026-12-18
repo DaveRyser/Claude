@@ -1,6 +1,8 @@
 // stand-in for Supabase, only for tests: real Postgres with the real rules, a small login with sessions and authenticator codes like Supabase
 import http from 'node:http';import fs from 'node:fs';import pg from 'pg';import {randomUUID as uid,randomBytes,createHash,createHmac} from 'node:crypto';
 const db=new pg.Pool({host:'127.0.0.1',port:+process.env.PGPORT,user:'postgres',database:'postgres'}),tok=new Map(),ref=new Map(),codes=new Map(),chal=new Map(),S=process.env.WWW;
+// Dateien im Speicher liegen hier. Wer sie hochladen, ansehen und löschen darf, entscheiden wie bei Supabase die Policies auf storage.objects.
+const STORE=(process.env.W||'/tmp')+'/speicher',KEY=randomBytes(16);
 // E-Mails verschickt der Ersatz keine, die Tests holen den Code unter /test/code. Adressen mit «bestaetigen» müssen zuerst bestätigt werden, an «@aus.test» geht keine E-Mail.
 const mail=m=>codes.set(m,String(Math.floor(1e5+Math.random()*9e5)));const offen=new Set();
 // /test/aal2?on=1: alle neuen Anmeldungen gelten als mit Code bestätigt. Für ältere Tests, die nichts mit Zwei-Faktor zu tun haben.
@@ -22,15 +24,45 @@ const ses=async(id,email,sid,aal)=>{
   const a=b64({alg:'HS256',typ:'JWT'})+'.'+b64(p)+'.eA',r=uid();tok.set(a,{id,sid,p});ref.set(r,{id,sid,email});
   return{access_token:a,refresh_token:r,token_type:'bearer',expires_in:3600,expires_at:e,user:await user(id,email)};
 };
-http.createServer(async(q,r)=>{let b='';for await(const c of q)b+=c;const u=new URL(q.url,'http://x'),H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','content-type':'application/json'},send=(s,o)=>{r.writeHead(s,H);r.end(o===undefined?'':JSON.stringify(o));};
- try{if(q.method==='OPTIONS')return send(200);const j=b?JSON.parse(b):{},t=(q.headers.authorization||'').slice(7),T=tok.get(t),me=T?.id,P=u.pathname;
+// als die angemeldete Person in der Datenbank arbeiten, mit ihren Rechten
+const als=async(T,run)=>{const c=await db.connect();try{await c.query('begin');await c.query(`set local role ${T?'authenticated':'anon'}`);await c.query("select set_config('request.jwt.claim.sub',$1,true), set_config('request.jwt.claims',$2,true)",[T?.id||'',T?JSON.stringify(T.p):'']);const x=await run(c);await c.query('commit');return x;}catch(e){await c.query('rollback');throw e;}finally{c.release();}};
+const sign=(n,exp)=>exp+'.'+createHmac('sha256',KEY).update(n+'|'+exp).digest('base64url');
+http.createServer(async(q,r)=>{const parts=[];for await(const c of q)parts.push(c);const raw=Buffer.concat(parts);let b=raw.toString();const u=new URL(q.url,'http://x'),H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*','content-type':'application/json'},send=(s,o)=>{r.writeHead(s,H);r.end(o===undefined?'':JSON.stringify(o));};
+ try{if(q.method==='OPTIONS')return send(200);const t=(q.headers.authorization||'').slice(7),T=tok.get(t),me=T?.id,P=u.pathname;
+ // Speicher wie bei Supabase: hochladen, Link mit Ablaufzeit, abspielen mit Range, löschen
+ if(P.startsWith('/storage/v1/')){
+   const err=(s,code,m)=>send(s,{statusCode:String(code),error:code,message:m});
+   let m=P.match(/^\/storage\/v1\/object\/sign\/([\w-]+)\/(.+)$/);
+   if(m&&q.method==='GET'){const [, bk,n]=m,name=decodeURIComponent(n),[exp]=(u.searchParams.get('token')||'').split('.');
+     if(!exp||sign(bk+'/'+name,exp)!==u.searchParams.get('token')||+exp<Date.now()/1000)return err(400,'InvalidJWT','invalid signature');
+     const f=STORE+'/'+bk+'/'+name;if(!fs.existsSync(f))return err(404,'not_found','Object not found');
+     const typ=(await db.query("select metadata->>'mimetype' as t from storage.objects where bucket_id=$1 and name=$2",[bk,name])).rows[0]?.t||'application/octet-stream',size=fs.statSync(f).size,rg=/bytes=(\d*)-(\d*)/.exec(q.headers.range||'');
+     if(rg){const a=rg[1]?+rg[1]:size-+rg[2],z=rg[1]&&rg[2]?Math.min(+rg[2],size-1):size-1;r.writeHead(206,{'content-type':typ,'accept-ranges':'bytes','content-range':`bytes ${a}-${z}/${size}`,'content-length':z-a+1,'access-control-allow-origin':'*'});return fs.createReadStream(f,{start:a,end:z}).pipe(r);}
+     r.writeHead(200,{'content-type':typ,'accept-ranges':'bytes','content-length':size,'access-control-allow-origin':'*'});return fs.createReadStream(f).pipe(r);}
+   if(m&&q.method==='POST'){const [, bk,n]=m,name=decodeURIComponent(n),j=b?JSON.parse(b):{};
+     const ok=await als(T,c=>c.query('select 1 from storage.objects where bucket_id=$1 and name=$2',[bk,name]));if(!ok.rowCount)return err(400,'not_found','Object not found');
+     const exp=Math.floor(Date.now()/1000)+(+j.expiresIn||60);return send(200,{signedURL:`/object/sign/${bk}/${encodeURIComponent(name)}?token=${sign(bk+'/'+name,exp)}`});}
+   m=P.match(/^\/storage\/v1\/object\/([\w-]+)$/);
+   if(m&&q.method==='DELETE'){const j=b?JSON.parse(b):{},l=Array.isArray(j.prefixes)?j.prefixes:[];
+     const x=await als(T,c=>c.query('delete from storage.objects where bucket_id=$1 and name = any($2::text[]) returning name,id',[m[1],l]));
+     for(const o of x.rows)fs.rmSync(STORE+'/'+m[1]+'/'+o.name,{force:true});return send(200,x.rows.map(o=>({name:o.name,id:o.id,bucket_id:m[1]})));}
+   m=P.match(/^\/storage\/v1\/object\/([\w-]+)\/(.+)$/);
+   if(m&&q.method==='POST'){const [, bk,n]=m,name=decodeURIComponent(n),typ=(q.headers['content-type']||'').split(';')[0];
+     const k=(await db.query('select file_size_limit as l, allowed_mime_types as a from storage.buckets where id=$1',[bk])).rows[0];if(!k)return err(400,'Bucket not found','Bucket not found');
+     if(k.l&&raw.length>+k.l)return err(413,'Payload too large','The object exceeded the maximum allowed size');
+     if(k.a&&!k.a.includes(typ))return err(415,'invalid_mime_type',`mime type ${typ} is not supported`);
+     try{await als(T,c=>c.query('insert into storage.objects(bucket_id,name,owner,metadata) values($1,$2,$3,$4)',[bk,name,me||null,{mimetype:typ,size:raw.length}]));}
+     catch(e){return e.code==='23505'?err(409,'Duplicate','The resource already exists'):err(403,'Unauthorized','new row violates row-level security policy');}
+     fs.mkdirSync(STORE+'/'+bk,{recursive:true});fs.writeFileSync(STORE+'/'+bk+'/'+name,raw);return send(200,{Id:uid(),Key:bk+'/'+name});}
+   return err(404,'not_found','unbekannt '+P);}
+ const j=b?JSON.parse(b):{};
  // Login-Funktionen prüfen, ob es das Gerät noch gibt. Die Datenbank prüft nur den Ausweis, wie bei Supabase.
  const live=async()=>T&&(await db.query('select aal from auth.sessions where id=$1',[T.sid])).rows[0];
  const mail1=async id=>(await db.query('select email from auth.users where id=$1',[id])).rows[0]?.email;
  if(P==='/test/aal2'){AAL2=u.searchParams.get('on')==='1';return send(200,AAL2);}
  if(P==='/test/code')return send(200,codes.get(u.searchParams.get('m'))||null);
  if(P==='/test/totp'){const x=await db.query("select f.secret from auth.mfa_factors f join auth.users u on u.id=f.user_id where u.email=$1 order by f.created_at desc limit 1",[u.searchParams.get('m')]);return send(200,x.rowCount?totp(x.rows[0].secret,Math.floor(Date.now()/30000)):null);}
- if(P==='/auth/v1/signup'){const x=await db.query('select 1 from auth.users where email=$1',[j.email]),zu=/bestaetigen/.test(j.email);if(x.rowCount&&zu)return send(200,{id:uid(),email:j.email,aud:'authenticated',identities:[]});if(x.rowCount)return send(422,{code:422,error_code:'user_already_exists',msg:'x'});const id=uid();await db.query('insert into auth.users(id,email,pw) values($1,$2,$3)',[id,j.email,j.password]);if(zu){offen.add(j.email);mail(j.email);return send(200,{id,email:j.email,aud:'authenticated',identities:[{id}]});}return send(200,await ses(id,j.email));}
+ if(P==='/auth/v1/signup'){const x=await db.query('select 1 from auth.users where email=$1',[j.email]),zu=/bestaetigen/.test(j.email);if(x.rowCount&&zu)return send(200,{id:uid(),email:j.email,aud:'authenticated',identities:[]});if(x.rowCount)return send(422,{code:422,error_code:'user_already_exists',msg:'x'});const id=uid();await db.query('insert into auth.users(id,email,pw,raw_user_meta_data) values($1,$2,$3,$4)',[id,j.email,j.password,j.data||{}]);if(zu){offen.add(j.email);mail(j.email);return send(200,{id,email:j.email,aud:'authenticated',identities:[{id}]});}return send(200,await ses(id,j.email));}
  if(P==='/auth/v1/recover'||P==='/auth/v1/resend'){if(/@aus\.test$/.test(j.email))return send(400,{code:400,error_code:'email_address_not_authorized',msg:'Email address "'+j.email+'" cannot be used as it is not authorized'});if((await db.query('select 1 from auth.users where email=$1',[j.email])).rowCount)mail(j.email);return send(200,{});}
  if(P==='/auth/v1/verify'){const x=await db.query('select id from auth.users where email=$1',[j.email]);if(!x.rowCount||codes.get(j.email)!==j.token)return send(403,{code:403,error_code:'otp_expired',msg:'Token has expired or is invalid'});codes.delete(j.email);offen.delete(j.email);return send(200,await ses(x.rows[0].id,j.email));}
  if(P==='/auth/v1/token'&&u.searchParams.get('grant_type')==='refresh_token'){

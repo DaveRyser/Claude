@@ -6,18 +6,20 @@ def sql(q):
     r=subprocess.run(['su','postgres','-c',f'psql -X -h 127.0.0.1 -p {os.environ["PGPORT"]} -v ON_ERROR_STOP=1 -At -f -'],input=q,capture_output=True,text=True); assert r.returncode==0,r.stderr; return r.stdout.strip()
 MIT7=bool(os.environ.get('MIT7')) # dann folgt auf Schritt 6 immer gleich Schritt 7
 MIT8=bool(os.environ.get('MIT8')) # und auf Schritt 7 gleich Schritt 8, Admins gelten dann als mit Code bestätigt
+MIT9=bool(os.environ.get('MIT9')) # und auf Schritt 8 gleich Schritt 9
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
         if nur: continue
         if MIT7 and x=='6-kalender': step('7-verein')
         elif MIT8 and x=='7-verein': step('8-sicherheit')
+        elif MIT9 and x=='8-sicherheit': step('9-ordner')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
     g=b.new_context(viewport={'width':w,'height':h},has_touch=True,device_scale_factor=2,locale='de-CH',timezone_id=zone).new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.goto(B+'blackbucks-app/'); g.wait_for_timeout(500); return g
 def snap(g,n,full=False): g.wait_for_timeout(250); g.screenshot(path=f'{n}.png',full_page=full); assert g.evaluate('document.documentElement.scrollWidth<=innerWidth'),n
-def signup(g,m): g.click('#to-signup'); g.fill('#email',m); g.fill('#pw','sicher-12345'); g.click('[type=submit]'); g.wait_for_selector('#code')
+def signup(g,m): g.click('#to-signup'); g.fill('#email',m); g.fill('#pw','sicher-12345'); g.click('#ds-ok + i'); g.click('[type=submit]'); g.wait_for_selector('#code')
 def join(g,n,z,t='black',c='nur-fuer-den-test'): g.fill('#code',c); g.fill('#name',n); g.fill('#number',z); g.locator(f'label:has(input[value="{t}"])').click(); g.click('[type=submit]')
 def skip(g): g.click('#tut-weg'); g.wait_for_selector('#nav:not([hidden]):not([inert])'); g.wait_for_timeout(200) # Tutorial überspringen
 def reg(g,m,n,z,t='black'): signup(g,m); join(g,n,z,t); skip(g)

@@ -22,6 +22,6 @@ Ab Teil 11 prüft die Rolle «Trainingsordner (Verwaltung)» die Übungen der Co
 
 Events ohne Zeit (00:00) zeigt die App nur mit dem Datum, zum Beispiel wenn die Zeit noch nicht feststeht.
 
-Ab Teil 12 können Trainings mehreren Teams gehören (nur Admins wählen die Teams), es gibt die Teamfarbe Grün, Events speichern ihr Bild, und der Globaladmin löscht gesperrte Personen ganz. Die Bilder für Events liegen in `../bilder/`: je Teamfarbe Event und Gameday, dazu Film Study, Home Game, Playoffs und Training für alle, und HV, Bowls, Weekend und Event für den ganzen Verein (`teile/bilder.js`).
+Ab Teil 12 können Trainings mehreren Teams gehören (nur Admins wählen die Teams), es gibt die Teamfarbe Grün, Events speichern ihr Bild, und der Globaladmin löscht gesperrte Personen ganz. Die Bilder für Events liegen in `../bilder/`: je Teamfarbe Event und Gameday, dazu Film Study, Home Game, Playoffs und Training für alle, und HV, Bowls, Weekend und Event für den ganzen Verein (`teile/bilder.js`). Für die Kurse liegen dort `ref.jpg` und `js.jpg`.
 
 Die Anmeldung gilt nur, solange die App benutzt wird: Nach 10 Minuten ohne Tippen, oder wenn die App 10 Minuten zu war, meldet sie ab (`app.js`). Supabase selbst kann das erst im bezahlten Plan.

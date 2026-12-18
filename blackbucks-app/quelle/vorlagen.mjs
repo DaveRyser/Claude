@@ -179,9 +179,11 @@ Object.assign(tpl,{
 for(const [k,i,a,b] of [['training','calendar-check-2','Training','Datum, Zeit und Ort'],['event','star','Event','%%SUB%%'],['kurs','graduation-cap','Refkurs','Mit Link zur Anmeldung']])tpl['neu-'+k]=U.row({panel:U.iconPanel(i),title:a,sub:b,h:` data-neu="${k}"`,min:80});
 
 // ---- Kalender: Kurse ---------------------------------------------------------------------
-const bigPick=(k,a,b,h)=>`<button type="button"${h} style="${RB}${U.card()}box-sizing:border-box;width:100%;display:flex;gap:14px;min-height:150px;padding:10px 2px 10px 10px">${U.pic(k,120)}<span style="flex:1;min-width:0;padding:6px 0;display:flex;flex-direction:column;justify-content:center;gap:6px"><span style="${H(23)}">${a}</span><span style="font-size:15px;line-height:1.45;color:${C.mute}">${b}</span></span><span style="flex:none;width:36px;display:flex;align-items:center">${ic('chevron-right',24)}</span></button>`;
+// Refkurs und J+S: die Bilder des Vereins aus ../bilder
+const kursImg=(k,w)=>`<span role="img" aria-label="${k==='ref'?'Refkurs':'J+S-Kurs'}" style="flex:none;display:block;width:${w}px;height:${w}px;align-self:center;${U.BOX}overflow:hidden;background:#000 url('bilder/${k}.jpg') center/cover no-repeat"></span>`;
+const bigPick=(k,a,b,h)=>`<button type="button"${h} style="${RB}${U.card()}box-sizing:border-box;width:100%;display:flex;gap:14px;min-height:150px;padding:10px 2px 10px 10px">${kursImg(k,120)}<span style="flex:1;min-width:0;padding:6px 0;display:flex;flex-direction:column;justify-content:center;gap:6px"><span style="${H(23)}">${a}</span><span style="font-size:15px;line-height:1.45;color:${C.mute}">${b}</span></span><span style="flex:none;width:36px;display:flex;align-items:center">${ic('chevron-right',24)}</span></button>`;
 const P='font-size:15.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;';
-let kurs=U.event({k:'ref',title:'%%TITLE%%',place:'%%PLACE%%',time:'%%TIME%%',right:'external-link'});
+let kurs=U.event({k:'ref',title:'%%TITLE%%',place:'%%PLACE%%',time:'%%TIME%%',right:'external-link'});kurs=must(kurs,U.pic('ref',68),kursImg('ref',68));
 kurs=must(kurs,'<div style="display:flex;gap:8px;padding:8px 8px 8px 14px"><button type="button"','<a href="%%LINK%%" target="_blank" rel="noopener" style="display:flex;gap:8px;padding:8px 8px 8px 14px;color:inherit;text-decoration:none"><span');kurs=must(kurs,'</button>','</span>');kurs=must(kurs,'</div></article>','</a>%%ACTS%%</article>');
 Object.assign(tpl,{
  'k-picks':`<div style="display:flex;flex-direction:column;gap:12px">${bigPick('ref','Refkurse','Pflicht für alle. Hier steht, wie du dich anmeldest.',' id="go-ref" data-cal="ref"')}${bigPick('js','J+S-Kurse','Was Jugend+Sport im Flagfootball bedeutet.',' id="go-js" data-cal="js"')}</div>`,

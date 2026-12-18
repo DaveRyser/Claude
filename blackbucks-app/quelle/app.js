@@ -11,6 +11,7 @@ import {bindBlocks} from './teile/bausteine.js';
 import {bindLate} from './teile/personen.js';
 import {paint,forget} from './teile/fotos.js';
 import {admin,loadFolk} from './teile/admin.js';
+import {loadNotes} from './teile/mitteilungen.js';
 
 // ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin ----------------
 const PAGES={start,training,kalender,ordner,info,kontakt,neu,admin},nav=$('#nav');
@@ -30,7 +31,7 @@ export function draw(top){
   root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindLate();bindProfil();bindBlocks(open);privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
-export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=null;draw(true);load(true);if(p==='admin')loadFolk();if(p==='info'||p==='neu')fetchKurse();if(p==='ordner')loadOrdner();}
+export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=null;draw(true);load(true);if(p==='admin'){loadFolk();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner')loadOrdner();}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&tabsOf(S.data).includes(k))go(k);}
 

@@ -334,7 +334,7 @@ begin
   update public.profiles set roles = '{coach,vorstand}' where number = 1;
   perform pg_temp.sag('Coach im Vorstand schon', 2, '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''number'' = ''1'')::text', '1');
   update public.profiles set roles = '{spielervertretung}' where number = 8;
-  perform pg_temp.sag('Spielervertretung auch', 2, '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''number'' = ''8'')::text', '1');
+  perform pg_temp.sag('Spielervertretung ab Schritt 10 nicht mehr', 2, '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''number'' = ''8'')::text', '0');
   update public.profiles set roles = '{coach}' where number = 1; update public.profiles set roles = '{}' where number = 8;
   -- Wer den Ordner sieht
   perform pg_temp.sag('Mitglied: zu', 2, '(public.overview()->''me''->>''ordner'') || coalesce(public.ordner()::text, ''-'') || coalesce(public.ordner_thema(1)::text, ''-'')', 'false--');
@@ -418,5 +418,115 @@ begin
   perform pg_temp.als(1, 'select public.add_ordner_photo(' || quote_literal(jpg) || ')');
   perform pg_temp.gleich('alte weg', (select count(*)::text from private.photos where ordner), '1');
   delete from private.themen; delete from private.photos where ordner or id = g::uuid; delete from storage.objects; update public.profiles set ordner_at = null where true;
+end $x$;
+-- Schritt 10: Events für mehrere Teams, WhatsApp, Kontakte, Mitteilungen, Grau. 1 Coach Black, 2 Mitglied Black, 4 Globaladmin, 5 Admin, 6 Team Drei, 8 Team Grau
+create or replace function pg_temp.evt(wer int, teams text, was text, tag int, id text default 'null', bis text default 'null') returns json language plpgsql as $$ declare r text; begin
+  r := pg_temp.als(wer, format('select public.save_event_for(%s, ''gameday'', %s, %L, ''Allmend'', %s, ''10:00'', null, %s, '''', null)::text', id, teams, was, pg_temp.tag(tag), bis));
+  return (case when r = 'verboten' then '{"r":"verboten"}' else r end)::json; end $$;
+do $x$
+declare g text; d text; e text; f text; h text; n text; ga text; bg text;
+begin
+  delete from public.events; delete from private.notices; delete from private.phones;
+  update public.profiles set blocked_at = null where true;
+  update public.profiles set roles = '{coach}', role = 'coach', teams = '{black}', team = 'black' where number = 1;
+  update public.profiles set roles = '{}', teams = '{black}', team = 'black' where number = 2;
+  -- Rechte
+  perform pg_temp.gleich('ohne Login: ' || q, pg_temp.als(0, 'select ' || q), 'verboten') from unnest(array['public.set_whatsapp(true)', 'public.remove_phone()', 'public.dismiss_notice(1)', 'public.notices_admin()::text',
+    'public.save_notice(''Hallo'', '''', null)::text', 'public.remove_notice(1)', 'public.save_event_for(null, ''gameday'', null, ''X'', ''Y'', current_date + 3, ''10:00'', null, null, '''', null)::text']) q;
+  perform pg_temp.gleich('intern: ' || q, pg_temp.als(2, 'select ' || q), 'verboten') from unnest(array['(select count(*) from private.notices)::text', '(select count(*) from private.notice_seen)::text', 'private.can_teams(null)::text',
+    'private.sees_teams(null)::text', '(select count(*) from public.events)::text']) q;
+  -- Grau
+  perform pg_temp.sag('graues Team', 5, 'public.save_team(null, ''Team Grau'', ''grau'')', 'ok'), pg_temp.sag('drittes Team', 5, 'public.save_team(null, ''Team Drei'', ''white'')', 'ok'), pg_temp.sag('Rot gibt es nicht', 5, 'public.save_team(null, ''Team Rot'', ''rot'')', 'farbe');
+  select key into g from public.teams where name = 'Team Grau'; select key into d from public.teams where name = 'Team Drei';
+  perform pg_temp.gleich('grau gespeichert', (select look from public.teams where key = g), 'grau');
+  update public.profiles set teams = array[g], team = g, roles = '{}' where number = 8; update public.profiles set teams = array[d], team = d, roles = '{}' where number = 6;
+  ga := format('array[''black'', %L]', g); bg := format('array[%L, ''black'']', g);
+  -- Events für mehrere Teams: wer sie sieht, wer sie verwaltet
+  perform pg_temp.gleich('Coach für zwei Teams, eines nicht seins', pg_temp.evt(1, ga, 'Zwei', 5)->>'r', 'event_recht'), pg_temp.gleich('Coach für den Verein', pg_temp.evt(1, 'null', 'Alle', 5)->>'r', 'event_recht'),
+    pg_temp.gleich('Mitglied', pg_temp.evt(2, 'array[''black'']', 'Black', 5)->>'r', 'kein_coach'), pg_temp.gleich('erfundenes Team', pg_temp.evt(5, 'array[''black'', ''gibtsnicht'']', 'Zwei', 5)->>'r', 'team_weg'),
+    pg_temp.gleich('Admin ohne Code', pg_temp.ohne_code(5, format('public.save_event_for(null, ''gameday'', %s, ''Zwei'', ''Allmend'', %s, ''10:00'', null, null, '''', null)->>''r''', ga, pg_temp.tag(5))), 'kein_coach');
+  e := pg_temp.evt(5, bg, '  Black   und Grau ', 5, bis => pg_temp.tag(3))->>'id';
+  perform pg_temp.gleich('gespeichert, Teams in ihrer Reihenfolge', (select title || ' ' || teams::text || ' ' || team from public.events where id = e::bigint), format('Black und Grau {black,%s} black', g));
+  perform pg_temp.sag('Black sieht es', 2, format('(select (x->>''member'') || (x->>''can'') || (x->>''teams'') from json_array_elements(public.overview()->''events'') x where x->>''id'' = %L)', e), format('truefalse["black","%s"]', g));
+  perform pg_temp.sag('Grau auch', 8, format('(select (x->>''member'') || (x->>''team'') from json_array_elements(public.overview()->''events'') x where x->>''id'' = %L)', e), 'trueblack');
+  perform pg_temp.sag('Team Drei nicht', 6, 'json_array_length(public.overview()->''events'')::text', '0'), pg_temp.sag('und nicht wer kommt', 6, 'public.event_people(' || e || ')::text', '[]');
+  perform pg_temp.sag('Coach von Black verwaltet es nicht', 1, format('(select x->>''can'' from json_array_elements(public.overview()->''events'') x where x->>''id'' = %L)', e), 'false'),
+    pg_temp.sag('sagt nicht ab', 1, 'public.cancel_event(' || e || ', true)', 'event_weg'), pg_temp.sag('löscht nicht', 1, 'public.remove_event(' || e || ')', 'event_weg'), pg_temp.gleich('ändert nicht', pg_temp.evt(1, 'array[''black'']', 'Nur Black', 5, e)->>'r', 'event_weg');
+  perform pg_temp.sag('Black antwortet', 2, 'public.vote_event(' || e || ', true)', 'ok'), pg_temp.sag('Grau antwortet', 8, 'public.vote_event(' || e || ', false)', 'ok'), pg_temp.sag('Drei nicht', 6, 'public.vote_event(' || e || ', true)', 'event_weg');
+  perform pg_temp.sag('Zahlen', 5, format('(select (x->>''yes'') || (x->>''no'') || (x->>''wait'') from json_array_elements(public.overview()->''events'') x where x->>''id'' = %L)', e),
+    '11' || ((select count(*) from public.profiles where blocked_at is null and coalesce(teams, array[team]) && array['black', g]) - 2));
+  perform pg_temp.sag('wer kommt: beide Teams', 2, '(select string_agg(x->>''name'', '','' order by x->>''name'') from json_array_elements(public.event_people(' || e || ')) x where x->>''coming'' is not null)', (select string_agg(name, ',' order by name) from public.profiles where number in (2, 8)));
+  -- Teams ändern: wer nicht mehr eingeladen ist, verliert seine Antwort
+  perform pg_temp.gleich('nur noch Grau', pg_temp.evt(5, format('array[%L]', g), 'Black und Grau', 5, e, pg_temp.tag(3))->>'r', 'ok');
+  perform pg_temp.gleich('Antwort von Black weg, Grau bleibt', (select string_agg(p.number::text || v.coming, ',') from public.event_votes v join public.profiles p on p.id = v.user_id where v.event_id = e::bigint), '8false');
+  perform pg_temp.sag('Black sieht es nicht mehr', 2, 'json_array_length(public.overview()->''events'')::text', '0');
+  perform pg_temp.gleich('ganzer Verein', pg_temp.evt(5, '''{}''', 'Black und Grau', 5, e, pg_temp.tag(3))->>'r', 'ok');
+  perform pg_temp.gleich('ohne Teams', (select coalesce(teams::text, '-') || coalesce(team, '-') from public.events where id = e::bigint), '--');
+  perform pg_temp.sag('jetzt sieht es auch Drei', 6, '(public.overview()->''events''->0->>''member'')', 'true'), pg_temp.gleich('Antwort von Grau bleibt', (select count(*)::text from public.event_votes where event_id = e::bigint), '1');
+  -- eine ältere App ändert nur den Titel, die Teams bleiben
+  perform pg_temp.gleich('alte App ändert', pg_temp.ev(5, 'Neuer Titel', '''black''', 5, 3, id => e), 'ok');
+  perform pg_temp.gleich('Teams geblieben', (select title || coalesce(teams::text, '-') from public.events where id = e::bigint), 'Neuer Titel-');
+  f := pg_temp.als(5, format('select public.save_event(null, ''event'', ''black'', ''Alt'', ''Halle'', %s, ''18:00'', null, %s, '''', null)->>''id''', pg_temp.tag(6), pg_temp.tag(4)));
+  perform pg_temp.gleich('alte App erstellt für ein Team', (select teams::text || team from public.events where id = f::bigint), '{black}black');
+  -- Coach: eigene Teams ja, beim Ändern auch
+  h := pg_temp.evt(1, 'array[''black'', ''black'']', 'Coach', 7)->>'id';
+  perform pg_temp.gleich('Coach für sein Team', (select teams::text from public.events where id = h::bigint), '{black}');
+  perform pg_temp.gleich('Admin nimmt Grau dazu', pg_temp.evt(5, bg, 'Coach', 7, h)->>'r', 'ok'), pg_temp.gleich('dann darf der Coach nicht mehr', pg_temp.evt(1, 'array[''black'']', 'Coach', 7, h)->>'r', 'event_weg');
+  -- Ein Team löschen: Events mehrerer Teams bleiben, Events nur dieses Teams verschwinden
+  perform pg_temp.gleich('Event nur für Grau', pg_temp.evt(5, format('array[%L]', g), 'Nur Grau', 8)->>'r', 'ok');
+  perform pg_temp.sag('Grau löschen', 5, 'public.remove_team(' || quote_literal(g) || ')', 'ok');
+  perform pg_temp.gleich('übrig', (select string_agg(title || teams::text, ',' order by title) from public.events where teams is not null), 'Alt{black},Coach{black}');
+  -- Archiv: vergangenes Event zweier Teams
+  insert into public.events (kind, teams, title, place, starts_at, signup_until) values ('event', array['black', d], 'Vorbei', 'Halle', now() - interval '3 days', ((now() - interval '4 days') at time zone 'Europe/Zurich')::date) returning id::text into n;
+  perform pg_temp.gleich('Trigger setzt team', (select team from public.events where id = n::bigint), 'black');
+  perform pg_temp.sag('Archiv kennt die Teams', 5, format('(select x->>''teams'' from json_array_elements(public.archive(50)->''items'') x where x->>''id'' = %L and x->>''type'' = ''e'')', n), format('["black","%s"]', d));
+  perform pg_temp.sag('zum Nachtragen: beide Teams', 5, format('(select count(*)::text from json_array_elements(public.archive_people(''e'', %s)) x)', n), (select count(*)::text from public.profiles where blocked_at is null and coalesce(teams, array[team]) && array['black', d]));
+  insert into public.events (kind, team, title, place, starts_at) values ('event', d, 'Alt eingefügt', 'Halle', now() + interval '9 days') returning id::text into n;
+  perform pg_temp.gleich('alter Weg: teams kommt mit', (select teams::text from public.events where id = n::bigint), format('{%s}', d));
+  -- Person aus dem Team genommen: Antworten bei Teamevents weg, bei Vereinsevents nicht
+  perform pg_temp.sag('2 antwortet Verein', 2, 'public.vote_event(' || e || ', true)', 'ok'), pg_temp.sag('2 antwortet Black', 2, 'public.vote_event(' || f || ', true)', 'ok');
+  perform pg_temp.gleich('2 nach Drei', pg_temp.sp(5, 2, format('{%s}', d), '{}'), 'ok');
+  perform pg_temp.gleich('nur die Antwort beim Verein bleibt', (select string_agg(event_id::text, ',') from public.event_votes v join public.profiles p on p.id = v.user_id where p.number = 2), e);
+  perform pg_temp.gleich('wieder Black', pg_temp.sp(5, 2, '{black}', '{}'), 'ok');
+  -- WhatsApp und Handynummer
+  perform pg_temp.sag('2 trägt Nummer ein', 2, 'public.save_me(''Mitglied'', '''', 2, ''079 555 01 24'', false, null)', 'ok'), pg_temp.gleich('2 im Vorstand', pg_temp.sp(5, 2, '{black}', '{vorstand,finanzen}'), 'ok');
+  perform pg_temp.sag('WhatsApp an', 8, '(select coalesce(x->>''wa'', ''-'') || coalesce(x->>''tel'', ''-'') from json_array_elements(public.overview()->''contacts'') x where x->>''number'' = ''2'')', '41795550124-');
+  perform pg_temp.sag('selbst: an', 2, 'public.overview()->''me''->>''wa_on''', 'true'), pg_temp.sag('ausschalten', 2, 'public.set_whatsapp(false)', 'ok'), pg_temp.sag('selbst: aus', 2, 'public.overview()->''me''->>''wa_on''', 'false');
+  perform pg_temp.sag('andere sehen keine Nummer mehr', 8, '(select coalesce(x->>''wa'', ''-'') || coalesce(x->>''tel'', ''-'') from json_array_elements(public.overview()->''contacts'') x where x->>''number'' = ''2'')', '--');
+  perform pg_temp.sag('Nummer zeigen geht weiter', 2, 'public.save_me(''Mitglied'', '''', 2, ''079 555 01 24'', true, null)', 'ok');
+  perform pg_temp.sag('dann nur die Nummer', 8, '(select coalesce(x->>''wa'', ''-'') || coalesce(x->>''tel'', ''-'') from json_array_elements(public.overview()->''contacts'') x where x->>''number'' = ''2'')', '-+41795550124');
+  perform pg_temp.sag('wieder an', 2, 'public.set_whatsapp(true)', 'ok'), pg_temp.sag('ohne Nummer', 8, 'public.set_whatsapp(true)', 'keine_nummer');
+  perform pg_temp.sag('8 hat auch eine Nummer', 8, 'public.save_me(''Acht'', '''', 8, ''079 555 01 08'', false, null)', 'ok');
+  perform pg_temp.sag('Nummer löschen', 2, 'public.remove_phone()', 'ok');
+  perform pg_temp.gleich('die Nummer von 8 bleibt', (select count(*)::text from private.phones p join public.profiles x on x.id = p.user_id where x.number = 8), '1');
+  perform pg_temp.gleich('ganz weg', (select count(*)::text from private.phones p join public.profiles x on x.id = p.user_id where x.number = 2), '0');
+  perform pg_temp.sag('nirgends mehr', 8, '(select coalesce(x->>''wa'', ''-'') || coalesce(x->>''tel'', ''-'') from json_array_elements(public.overview()->''contacts'') x where x->>''number'' = ''2'')', '--'),
+    pg_temp.sag('auch nicht im Profil', 2, 'coalesce(public.overview()->''me''->>''phone'', ''-'')', '-'), pg_temp.sag('nochmals löschen geht', 2, 'public.remove_phone()', 'ok');
+  -- Kontakte: Spielervertretung und Coaches nur auf der Startseite
+  update public.profiles set roles = '{spielervertretung}', teams = '{black}', team = 'black' where number = 8; update public.profiles set roles = '{coach,material}' where number = 1;
+  perform pg_temp.sag('Kontakte', 2, '(select string_agg(x->>''number'', '','' order by x->>''number'') from json_array_elements(public.overview()->''contacts'') x)', '1,2,5');
+  perform pg_temp.sag('Startseite: Coach und Spielervertretung', 2, '(select string_agg(x->>''number'', '','' order by x->>''number'') from json_array_elements(public.overview()->''coaches'') x)', '1,8');
+  update public.profiles set roles = '{coach}' where number = 1;
+  perform pg_temp.sag('Coach allein nicht', 2, '(select string_agg(x->>''number'', '','' order by x->>''number'') from json_array_elements(public.overview()->''contacts'') x)', '2,5');
+  -- Mitteilungen
+  perform pg_temp.sag('Mitglied schreibt keine', 2, 'public.save_notice(''Hallo'', '''', null)->>''r''', 'kein_admin'), pg_temp.gleich('Admin ohne Code auch nicht', pg_temp.ohne_code(5, 'public.save_notice(''Hallo'', '''', null)->>''r'''), 'kein_admin'),
+    pg_temp.sag('Coach auch nicht', 1, 'public.save_notice(''Hallo'', '''', null)->>''r''', 'kein_admin');
+  perform pg_temp.gleich('Fehler: ' || w, pg_temp.als(5, 'select public.save_notice(' || q || ')->>''r'''), w) from (values ('''x'', '''', null', 'titel'), ('''Hallo'', repeat(''x'', 801), null', 'text_lang'),
+    ('''Hallo'', '''', ' || pg_temp.tag(-1), 'bis_vorbei'), ('''Hallo'', '''', ' || pg_temp.tag(400), 'zu_weit')) t(q, w);
+  n := pg_temp.als(5, 'select public.save_notice(''  Winterpause  '', ''Ab nächster Woche ist Pause. Man sieht sich im Januar!'', ' || pg_temp.tag(20) || ')->>''id''');
+  perform pg_temp.sag('alle sehen sie', 2, '(public.overview()->''notices''->0->>''title'') || json_array_length(public.overview()->''notices'')', 'Winterpause1'), pg_temp.sag('auch Admins', 4, 'json_array_length(public.overview()->''notices'')::text', '1');
+  perform pg_temp.sag('wegklicken', 2, 'public.dismiss_notice(' || n || ')', 'ok'), pg_temp.sag('nochmals geht', 2, 'public.dismiss_notice(' || n || ')', 'ok'), pg_temp.sag('unbekannt', 2, 'public.dismiss_notice(999999)', 'mitteilung_weg');
+  perform pg_temp.sag('weg für 2', 2, 'json_array_length(public.overview()->''notices'')::text', '0'), pg_temp.sag('nicht für 8', 8, 'json_array_length(public.overview()->''notices'')::text', '1');
+  perform pg_temp.sag('Admin sieht, wer sie gelesen hat', 5, '(public.notices_admin()->''items''->0->>''seen'') || (public.notices_admin()->''items''->0->>''live'')', '1true'), pg_temp.sag('Mitglied nicht', 2, 'coalesce(public.notices_admin()::text, ''-'')', '-');
+  update public.profiles set blocked_at = now() where number = 8;
+  perform pg_temp.sag('gesperrt sieht keine', 8, 'coalesce(public.overview()->>''notices'', ''-'')', '-'), pg_temp.sag('und klickt keine weg', 8, 'public.dismiss_notice(' || n || ')', 'person_weg');
+  update public.profiles set blocked_at = null where number = 8;
+  update private.notices set until = private.today() - 1 where id = n::bigint;
+  perform pg_temp.sag('abgelaufen: weg', 8, 'json_array_length(public.overview()->''notices'')::text', '0'), pg_temp.sag('beim Admin noch da, nicht mehr aktiv', 5, '(public.notices_admin()->''items''->0->>''live'')', 'false');
+  perform pg_temp.als(5, 'select public.save_notice(''Nummer ' || i || ''', '''', null)') from generate_series(1, 10) i;
+  perform pg_temp.sag('höchstens 10 aufs Mal', 5, 'public.save_notice(''Elf'', '''', null)->>''r''', 'zu_viele'), pg_temp.sag('neueste zuerst, höchstens 5', 2, '(public.overview()->''notices''->0->>''title'') || json_array_length(public.overview()->''notices'')', 'Nummer 105');
+  perform pg_temp.sag('Mitglied löscht nicht', 2, 'public.remove_notice(' || n || ')', 'kein_admin'), pg_temp.sag('Admin löscht', 5, 'public.remove_notice(' || n || ')', 'ok'), pg_temp.sag('nochmals', 5, 'public.remove_notice(' || n || ')', 'mitteilung_weg');
+  perform pg_temp.gleich('weggeklickt auch weg', (select count(*)::text from private.notice_seen where notice = n::bigint), '0');
+  delete from private.notices; delete from public.events; update public.profiles set roles = '{}' where number in (2, 8);
 end $x$;
 \echo Regeln: alles ok

@@ -1,5 +1,5 @@
 // Kalender: Events nach Monat, «Wer kommt?» und Kurse. Die Karten stehen auch auf der Startseite. Die Formulare sind in formulare.js.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,mine,boss,list,group,main,head,back,sheet,linked} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,list,group,main,head,back,sheet,linked} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {edit as training,manages,tiles,months} from './training.js';
 import {person,late} from './personen.js';
@@ -15,12 +15,14 @@ const many=()=>boss(S.data)||mine(S.data.me).length>1; // mehrere Teams im Blick
 export const pic=(e,w)=>fill(T('pic-'+e.kind),{W:w,PIC:e.photo||''});
 
 // Was auf jeder Karte gleich ist, ob klein oder gross
+// die Teams eines Events. Leer heisst ganzer Verein. Vor Schritt 10 gibt es nur eines.
+export const teamsOf=e=>e.teams||(e.team?[e.team]:null);
 function parts(e,big){
-  const sign=!!e.signup_until,vote=sign&&e.member,off=e.cancelled,v=off||!vote||e.mine==null?2:+e.mine,who=e.can||!e.member;
+  const ts=teamsOf(e),key=ts?.find(k=>mine(S.data.me).includes(k))??e.team,sign=!!e.signup_until,vote=sign&&e.member,off=e.cancelled,v=off||!vote||e.mine==null?2:+e.mine,who=e.can||!e.member;
   const hint=off?['abgesagt',big?'#FF9C94':RED]:!sign?null:who&&!big?[`${e.yes} dabei`]:e.open?[`${v===2?'Anmelden':'Ändern'} bis ${until(e)}`]:v===2&&vote&&e.before_start?['Anmeldung vorbei']:null;
   return {ID:e.id,TITLE:esc(e.title),PLACE:esc(e.place),TIME:when(e),COL:off?RED:!sign?'#000':[RED,GREEN,GOLD][v],
-    TEAM:many()&&e.team?fill(T('ev-team'),{NAME:esc(teamOf(e.team).name)}):'',HINT:hint?fill(T('ev-hint'),{TEXT:hint[0],FG:hint[1]||(big?'#D4D4CE':'inherit')}):'',
-    VOTE:vote?fill(T(`${big?'gb':'g'}-${v}-${e.open?0:1}`),{ID:e.id}):'',late:vote&&!off&&!e.open&&e.before_start&&!e.can?late(e.team,`${e.title} am ${long(e.starts_at)}`):'',vote};
+    TEAM:many()&&ts?fill(T('ev-team'),{NAME:esc(names(ts))}):'',HINT:hint?fill(T('ev-hint'),{TEXT:hint[0],FG:hint[1]||(big?'#D4D4CE':'inherit')}):'',
+    VOTE:vote?fill(T(`${big?'gb':'g'}-${v}-${e.open?0:1}`),{ID:e.id}):'',late:vote&&!off&&!e.open&&e.before_start&&!e.can?late(key,`${e.title} am ${long(e.starts_at)}`):'',vote};
 }
 export function card(e){
   const o=parts(e),open=S.ev===e.id,sign=!!e.signup_until;

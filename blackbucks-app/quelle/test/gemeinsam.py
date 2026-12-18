@@ -7,6 +7,7 @@ def sql(q):
 MIT7=bool(os.environ.get('MIT7')) # dann folgt auf Schritt 6 immer gleich Schritt 7
 MIT8=bool(os.environ.get('MIT8')) # und auf Schritt 7 gleich Schritt 8, Admins gelten dann als mit Code bestätigt
 MIT9=bool(os.environ.get('MIT9')) # und auf Schritt 8 gleich Schritt 9
+MIT10=bool(os.environ.get('MIT10')) # und auf Schritt 9 gleich Schritt 10
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -14,6 +15,7 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         if MIT7 and x=='6-kalender': step('7-verein')
         elif MIT8 and x=='7-verein': step('8-sicherheit')
         elif MIT9 and x=='8-sicherheit': step('9-ordner')
+        elif MIT10 and x=='9-ordner': step('10-mitteilungen')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):

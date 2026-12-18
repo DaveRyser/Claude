@@ -1,6 +1,7 @@
 // Reiter Admin: Mitglieder, Teams, Archiv, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
 // Ab Schritt 8 erst nach dem Code aus der Authenticator-App.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,JOBS,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,v9,pickLook,root} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,JOBS,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,v9,v10,pickLook,root} from './hilfe.js';
+import {noteAdmin,bindNoteAdmin,loadNotes,live} from './mitteilungen.js';
 import {globalPart,subpage,bindGlobal} from './global.js';
 import {setup,askCode} from './zweifaktor.js';
 import {draw,load} from '../app.js';
@@ -22,14 +23,14 @@ export const admin={
     if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
     const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
-    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+bar('archiv','Archiv',S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
+    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
       +(top(S.data)?globalPart():me.role==='globaladmin'?'<p style="margin:14px 2px 0;font-size:15px;line-height:1.5;color:#5A5A54">Vereinspasswort, Zwei-Faktor, eigene Rollen und Personen sperren kommen mit dem Text von Schritt 8.</p>':''),10);
   },
   bind(){
     if($('#a-zf'))$('#a-zf').onclick=()=>zf(S.data)==='code'?askCode('admin'):setup('admin');
     bindGlobal();if(S.ga&&top(S.data))return;
-    $$('[data-b]').forEach(b=>b.onclick=()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=null;draw();byId('b-'+b.dataset.b)?.focus();if(S.bar==='archiv')loadArchive();});
-    if(S.bar==='archiv')bindArchive();
+    $$('[data-b]').forEach(b=>b.onclick=()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=null;draw();byId('b-'+b.dataset.b)?.focus();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();});
+    if(S.bar==='archiv')bindArchive();if(S.bar==='notes')bindNoteAdmin();
     if($('#inhalte'))$('#inhalte').onclick=()=>sheet('Was möchtest du ändern?',T('a-seiten'),b=>{const k=b.dataset.seite;k==='js'?pageForm('js',{...JS,...S.kurse?.pages?.js}):editPage(k,'admin');});
     if($('#list')){$('#q').value=S.q;$('#q').oninput=()=>{S.q=$('#q').value;people();};people();}
     $$('[data-rm]').forEach(b=>b.onclick=()=>{if(teams().length<2)return toast(TXT.letztes_team);S.rm=b.dataset.rm;draw();byId('team-no')?.focus();});

@@ -4,13 +4,13 @@ import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {setup} from './zweifaktor.js';
 
-const look=p=>['black','white','verein'].includes(p.look)?p.look:'verein',first=n=>String(n).split(' ')[0];
+const look=p=>['black','white','verein','grau'].includes(p.look)?p.look:'verein',first=n=>String(n).split(' ')[0];
 export const codeAge=n=>n==null?'':n<=0?'Heute geändert.':n>=60?`Seit ${n} Tagen gleich. Zeit für ein neues.`:`Vor ${n===1?'1 Tag':n+' Tagen'} geändert. Ein neues in ${60-n===1?'1 Tag':60-n+' Tagen'}.`;
 // der Bereich unten im Admin
 export const globalPart=()=>fill(T('a-global'),{CODE:codeAge(S.data.me.code_age),ZF:'Zurücksetzen, wenn ein Handy weg ist',ROLLEN:'Eigene Rollen erfassen',SPERREN:'Zugang entziehen'});
 
 // ---- Unterseiten im Reiter Admin ----
-const FEST={coach:'Verwaltet die Trainings und den Ordner. Steht bei seinem Team auf der Startseite.',admin:'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.',spielervertretung:'Steht bei den Kontakten und beim Team auf der Startseite'};
+const FEST={coach:'Verwaltet die Trainings und den Ordner. Steht bei seinem Team auf der Startseite.',admin:'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.',spielervertretung:'Steht bei seinem Team auf der Startseite, nicht bei den Kontakten.',vorstand:'Steht bei den Kontakten unter «Vorstand», mit den Ämtern darunter.',...Object.fromEntries(['praesidium','co_praesidium','finanzen','sport'].map(k=>[k,'Amt im Vorstand. Mit dem Haken Vorstand steht es dort unter dem Namen.']))};
 const loading='<p style="margin:0">Wird geladen …</p>';
 export function subpage(){
   if(S.ga==='rollen'){

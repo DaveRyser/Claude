@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,list,group,main,head,root,zf,top,jobName} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,list,group,main,head,root,zf,top,jobName,v10} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {codeForm} from './global.js';
 import {codeBox,bindCode} from './ordner.js';
@@ -7,6 +7,7 @@ import {draw,load} from '../app.js';
 import {card} from './training.js';
 import {card as event,bigCard} from './kalender.js';
 import {person,tel} from './personen.js';
+import {notes,bindNotes} from './mitteilungen.js';
 import {chooser,paint} from './fotos.js';
 import {page,blocks,canEdit} from './bausteine.js';
 import {tutorial} from './tutorial.js';
@@ -29,26 +30,45 @@ export const start={
     // Kommt ein Gameday vor dem nächsten Training, steht er gross zuoberst
     const big=g&&(!t||new Date(g.starts_at)<new Date(t.starts_at))?g:null,more=ev.filter(e=>e!==big).slice(0,3);
     const body=big?group(today(big.starts_at)?'Heute':'Als Nächstes',bigCard(big)):t?group(today(t.starts_at)?'Heute':'Nächstes Training',card(t)):`<p style="margin:0;line-height:1.5">${my.length?'Im Moment ist kein Training geplant.':'Du bist noch in keinem Team. Ein Admin teilt dich ein.'}</p>`;
-    const coaches=(d.coaches||[]).map(p=>person(p,job(p,['coach','spielervertretung'],my.length>1?p.teams.filter(k=>my.includes(k)):[]))).join('');
-    return hero()+main(hints()+body+(more.length?group('Nächste Events',more.map(event).join('')):'')+(coaches?group('Deine Coaches',coaches):''));
+    // Coaches und Spielervertretung des eigenen Teams. Wer beides ist, steht bei den Coaches.
+    const tm=p=>my.length>1?p.teams.filter(k=>my.includes(k)):[],near=d.coaches||[];
+    const coaches=near.filter(p=>p.roles.includes('coach')).map(p=>person(p,job(p,['coach','spielervertretung'],tm(p)))).join('');
+    const reps=near.filter(p=>p.roles.includes('spielervertretung')&&!p.roles.includes('coach')).map(p=>person(p,job(p,['spielervertretung'],tm(p)))).join('');
+    return hero()+main(notes()+hints()+body+(more.length?group('Nächste Events',more.map(event).join('')):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
-  bind(){$('#me').onclick=profil;if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');}};
+  bind(){$('#me').onclick=profil;if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();}};
 
-// Kontakte kommen von selbst aus den Rollen. Wer mehrere hat, steht in jeder Gruppe mit der passenden.
-// Vorstand und Verantwortliche. Coaches stehen bei ihrem Team auf der Startseite. Eigene Rollen zählen zu den Verantwortlichen.
-const GROUPS=[['Vorstand',['praesidium','co_praesidium','finanzen','sport','vorstand']],['Verantwortliche',['material','hudl','js','spielervertretung','admin']]];
-const groups=()=>[GROUPS[0],['Verantwortliche',[...GROUPS[1][1],...(S.data.jobs||[]).filter(j=>j.contact).map(j=>j.key)]]];
-const part=([title,keys])=>{
-  const own=p=>keys.filter(k=>p.roles.includes(k)),of=p=>own(p).length>1?own(p).filter(k=>k!=='vorstand'):own(p),l=(S.data.contacts||[]).filter(p=>own(p).length).sort((a,b)=>keys.indexOf(own(a)[0])-keys.indexOf(own(b)[0]));
-  return l.length?group(title,l.map(p=>person(p,job(p,of(p),title==='Coaches'?p.teams||[]:[]))).join('')):'';
-};
+// Kontakte kommen von selbst aus den Rollen. Coaches und Spielervertretung stehen bei ihrem Team auf der Startseite.
+// Vorstand: alle mit dem Haken Vorstand, darunter ihre Ämter im Vorstand. Verantwortliche: alle anderen Aufgaben, auch eigene Rollen.
+// Wer beides hat, steht in beiden Gruppen. Ein Amt ohne den Haken Vorstand zählt bei den Verantwortlichen.
+const AMT=['praesidium','co_praesidium','finanzen','sport'],JOB=['material','hudl','js','admin'];
+const own=(p,keys)=>keys.filter(k=>p.roles.includes(k)),order=(l,of,keys)=>l.map((p,i)=>[p,i,keys.indexOf(of(p)[0])+1||99]).sort((a,b)=>a[2]-b[2]||a[1]-b[1]).map(x=>x[0]);
+function parts(){
+  const l=S.data.contacts||[],keys=[...AMT,...JOB,...(S.data.jobs||[]).filter(j=>j.contact).map(j=>j.key)];
+  const amt=p=>own(p,AMT),jobs=p=>own(p,keys).filter(k=>!AMT.includes(k)||!p.roles.includes('vorstand'));
+  const vor=order(l.filter(p=>p.roles.includes('vorstand')),amt,AMT),ver=order(l.filter(p=>jobs(p).length),jobs,keys).map(p=>person(p,list(jobs(p).map(jobName))));
+  return (vor.length?group('Vorstand',vor.map(p=>person(p,list(amt(p).map(jobName)))).join('')):'')+(ver.length?group('Verantwortliche',ver.join('')):'');
+}
+// Unter «Dein Konto»: Handynummer, WhatsApp ein und aus, Nummer ganz löschen
+function telBox(){
+  const m=S.data.me;if(!v10())return '';if(!m.phone)return T('k-notel');
+  const role=m.roles?.some(r=>r!=='admin'||m.role!=='globaladmin');
+  return fill(T('k-tel'),{TEL:esc(tel(m.phone)),SUB:!m.wa_on?'Aus: Niemand kann dir über die App auf WhatsApp schreiben.':role?'Wer dich bei den Kontakten oder auf der Startseite sieht, kann dir schreiben.':'Im Moment sieht deine Nummer niemand. Erst mit einer Rolle stehst du bei den Kontakten.'});
+}
+function bindTel(){
+  const w=byId('k-wa');if(!w)return;w.checked=!!S.data.me.wa_on;
+  w.onchange=async()=>{const on=w.checked;w.disabled=true;try{const r=await rpc('set_whatsapp',{p_on:on});if(r!=='ok'){w.checked=!on;toast(TXT[r]||r);}else toast(on?'WhatsApp ist eingeschaltet.':'WhatsApp ist ausgeschaltet.');}catch(x){w.checked=!on;toast(why(x));}w.disabled=false;await load(true);};
+  const box=v=>{byId('k-delbox').hidden=!v;byId('k-del').hidden=v;byId(v?'k-delno':'k-del').focus();};
+  byId('k-del').onclick=()=>box(true);byId('k-delno').onclick=()=>box(false);
+  byId('k-delyes').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('remove_phone');if(r!=='ok'){toast(TXT[r]||r);b.disabled=false;return;}toast('Deine Handynummer ist gelöscht.');await load(true);}catch(x){toast(why(x));b.disabled=false;}};
+}
 export const kontakt={
   html(){
-    const d=S.data,m=d.me,info=[names(mine(m))||'Noch kein Team',ROLE[m.role]].filter(Boolean).join(', '),parts=d.contacts?groups().map(part).join(''):'';
-    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),PIC:m.photo||'',EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!parts?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt.</p>`:'')+parts+codeBox()+T('k-konto'));
+    const d=S.data,m=d.me,info=[names(mine(m))||'Noch kein Team',ROLE[m.role]].filter(Boolean).join(', '),all=d.contacts?parts():'';
+    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),PIC:m.photo||'',EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!all?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt.</p>`:'')+all+codeBox()+fill(T('k-konto'),{TEL:telBox()}));
   },
   bind(){
-    if($('#profil'))$('#profil').onclick=profil;bindCode();
+    if($('#profil'))$('#profil').onclick=profil;bindCode();bindTel();
     $('#tut').onclick=()=>tutorial('kontakt');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});
   }};
 

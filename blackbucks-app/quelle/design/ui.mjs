@@ -25,7 +25,7 @@ export const NEU='Sportplatz Neufeld';
 export const wordmark=(w,ex='')=>`<img src="${E.img('wordmark.png')}" alt="Blackbucks Uni Bern" style="display:block;width:${w}px;height:auto;${ex}">`;
 export const headImg=(h,ex='')=>`<img src="${E.img('head.png')}" alt="" style="display:block;height:${h}px;width:auto;${ex}">`;
 // ---- number tile: the block with the big number -------------------------------
-const TT={black:[C.k,C.w,C.g,''],white:[C.w,C.k,C.k,`box-shadow:inset 0 0 0 2.5px ${C.k};`],verein:[C.g,C.k,C.k,'']};
+const TT={black:[C.k,C.w,C.g,''],white:[C.w,C.k,C.k,`box-shadow:inset 0 0 0 2.5px ${C.k};`],verein:[C.g,C.k,C.k,''],grau:['#6B6B65',C.w,C.w,'']};
 export const tile=({top,num,bot,team='black',w=64,size=32})=>{const s=TT[team];return `<div style="flex:none;width:${w}px;box-sizing:border-box;${BOX}background:${s[0]};color:${s[1]};${s[3]}display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 0">${top?`<span style="font-size:13px;font-weight:700;line-height:1.2;color:${s[2]}">${top}</span>`:''}<span style="${H(size)}">${num}</span>${bot?`<span style="font-size:13px;font-weight:600;line-height:1.2">${bot}</span>`:''}</div>`;};
 export const sq=(num,team='black',s=48,fs=19)=>{const T=TT[team];return `<span style="flex:none;width:${s}px;height:${s}px;box-sizing:border-box;border-radius:${s>90?22:s>44?12:10}px;display:flex;align-items:center;justify-content:center;background:${T[0]};color:${T[1]};${T[3]}${H(fs)}">${num}</span>`;};
 // ---- sample portrait that stands for an uploaded photo --------------------------

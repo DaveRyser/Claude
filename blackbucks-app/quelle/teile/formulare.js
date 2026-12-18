@@ -1,5 +1,5 @@
 // Formulare des Kalenders: Event, Refkurs, Refquote und die Seite J+S
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,boss,root} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,boss,root,v10} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {manages} from './training.js';
 import {pic,show,fetchKurse} from './kalender.js';
@@ -19,11 +19,20 @@ function removable(id,done,after){
 // aus dem Titel das passende Bild. Als Gameday zählt das Event auch auf der Startseite.
 const guess=t=>/game ?day|\bspiel(e|tag)?\b|heimspiel|auswärtsspiel|turnier/i.test(t)?'gameday':/weekend|wochenende|lager|camp/i.test(t)?'weekend':/versammlung|\bhv\b|\bgv\b|sitzung/i.test(t)?'hv':'event';
 
+// Für wen? Ab Schritt 10 kreuzen Admins den ganzen Verein oder beliebig viele Teams an, auch beim Ändern. Coaches wählen unter ihren Teams.
 export function eventForm(e){
   const can=manages(),all=boss(S.data),now=()=>iso(Date.now()),was=e&&iso(e.starts_at),answers=e?e.yes+e.no:0,keys=all?['',...teams().map(t=>t.key)]:can;
-  const who=e||keys.length<2?fill(T('e-lock'),{NAME:esc(e&&!e.team?'Ganzer Verein':teamOf(e?e.team:can[0]).name)}):fill(T('w-box'),{ITEMS:keys.map(k=>fill(T('w-item'),{KEY:esc(k),LOOK:k?teamOf(k).look:'verein',NAME:k?esc(teamOf(k).name.replace(/^Team /,'')):'Verein'})).join(''),HINT:all?T('w-hint'):''});
+  const multi=v10(),cur=e?e.teams||(e.team?[e.team]:null):null,pick=multi&&keys.length>1,item=k=>({KEY:esc(k),LOOK:k?teamOf(k).look:'verein',NAME:k?esc(teamOf(k).name.replace(/^Team /,'')):'Verein'});
+  const who=pick?fill(T('w-box'),{ITEMS:keys.map(k=>fill(T('w-check'),item(k))).join(''),HINT:all?T('w-hint2'):'',NOTE:e&&answers?T('w-note'):''})
+    :e||keys.length<2?fill(T('e-lock'),{NAME:esc(e?cur?names(cur):'Ganzer Verein':teamOf(can[0]).name)}):fill(T('w-box'),{ITEMS:keys.map(k=>fill(T('w-item'),item(k))).join(''),HINT:all?T('w-hint'):'',NOTE:''});
   const f=open('t-event',{TITLE:e?'Event ändern':'Event erstellen',WHO:who,CTA:e?'Speichern':'Veröffentlichen',DELETE:e?T('del-event'):''});
   if(f.team)$('[name=team]').checked=true;
+  // ganzer Verein oder Teams: das eine schliesst das andere aus
+  const boxes=()=>$$('[name=teams]'),chosen=()=>boxes().filter(x=>x.checked).map(x=>x.value),same=()=>JSON.stringify([...chosen()].sort())===JSON.stringify(cur?[...cur].sort():['']);
+  if(pick){
+    const on=e?cur||['']:[keys[0]];boxes().forEach(x=>x.checked=on.includes(x.value));
+    boxes().forEach(x=>x.onchange=()=>{if(x.checked)boxes().forEach(y=>{if((x.value==='')!==(y.value===''))y.checked=false;});const n=byId('h-teams');if(n){const t=same()?'':'Andere Teams: Wer danach nicht mehr eingeladen ist, verliert seine Antwort.';n.textContent=t;n.hidden=!t;}});
+  }
   // Bild: ein Standardbild, das zum Titel passt, bis jemand eines wählt, oder ein eigenes Foto
   let photo=e?.photo||'',own=false,kind=e?.kind||'event',picked=!!e,touched={sign:!!e,until:!!e};
   const face=()=>{
@@ -50,7 +59,10 @@ export function eventForm(e){
   submit(async()=>{
     const d=f.day.value,t=f.time.value;if(f.title.value.trim().length<2)return say(TXT.titel);if(!d||!t)return say(TXT.fehlt_event);if(f.place.value.trim().length<2)return say(TXT.ort);
     if(f.multi.checked&&!(f.last.value>d))return say(TXT.letzter_tag);if(f.sign.checked&&!f.until.value)return say('Füll «Anmelden bis» aus.');
-    const r=await rpc('save_event',{p_id:e?.id??null,p_kind:kind,p_team:e?e.team:(f.team?f.team.value:can[0])||null,p_title:f.title.value,p_place:f.place.value,p_day:d,p_time:t,p_last:f.multi.checked?f.last.value:null,p_until:f.sign.checked?f.until.value:null,p_about:f.about.value,p_photo:own?cut.data():photo?null:e?'':null});
+    const sel=pick&&chosen();if(sel&&!sel.length)return say(TXT.teams_leer);
+    const rest={p_title:f.title.value,p_place:f.place.value,p_day:d,p_time:t,p_last:f.multi.checked?f.last.value:null,p_until:f.sign.checked?f.until.value:null,p_about:f.about.value,p_photo:own?cut.data():photo?null:e?'':null};
+    const r=multi?await rpc('save_event_for',{p_id:e?.id??null,p_kind:kind,p_teams:sel?sel.includes('')?null:sel:e?cur:[can[0]],...rest})
+      :await rpc('save_event',{p_id:e?.id??null,p_kind:kind,p_team:e?e.team:(f.team?f.team.value:can[0])||null,...rest});
     if(r.r!=='ok')return say(TXT[r.r]||r.r);
     S.page='kalender';S.cal='events';S.who=S.eask=null;S.ev=e?e.id:null;await load();show(r.id);toast(e?'Gespeichert.':'Event veröffentlicht.');
   });

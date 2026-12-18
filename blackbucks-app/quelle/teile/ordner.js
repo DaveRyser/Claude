@@ -4,6 +4,7 @@
 import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,main,head,back,root,sheet,v9} from './hilfe.js';
 import {draw,load,go} from '../app.js';
 import {paint,shrink} from './fotos.js';
+import {shrinkVideo,needShrink,recType,plays,MAXSEC,RATE} from './video.js';
 
 const B='ordner',MB=50,busy=new Set(),failed=new Set(),TYP={mov:'video/quicktime',mp4:'video/mp4',m4v:'video/x-m4v',webm:'video/webm'};
 const fmt=s=>s==null?'':`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
@@ -153,14 +154,26 @@ function videoInfo(file){
     v.onerror=()=>end(null,null);setTimeout(()=>end(null,null),10000);v.src=u;
   });
 }
-async function upload(file){
-  const ext=(file.name.split('.').pop()||'').toLowerCase(),typ=Object.values(TYP).includes(file.type)?file.type:TYP[ext];
+async function upload(file,over){
+  const ext=over?.ext||(file.name.split('.').pop()||'').toLowerCase(),typ=over?.type||(Object.values(TYP).includes(file.type)?file.type:TYP[ext]);
   if(!typ)throw {message:'Dieses Videoformat geht nicht. Nimm ein Video im Format MP4 oder MOV.'};
   const name=`${uuid()}.${Object.keys(TYP).find(k=>TYP[k]===typ)}`;
   const {error}=await sb.storage.from(B).upload(name,await file.arrayBuffer(),{contentType:typ,upsert:false});
   if(error){const s=+(error.statusCode||error.status);throw {message:s===413?`Das Video ist grösser als ${MB} MB. Kürze es oder nimm es in 1080p auf.`:s===415?'Dieses Videoformat geht nicht. Nimm MP4 oder MOV.'
     :s===403?'Hochladen dürfen nur Coaches und Admins.':'Das Video liess sich nicht hochladen. Prüf dein Internet und versuch es nochmals.'};}
   return name;
+}
+// Solange das Video kleiner wird und hochlädt: ein Fenster über allem, mit Vorschau, Fortschritt und «Abbrechen»
+function working(file,dauer){
+  const o=document.createElement('div'),stop=new AbortController();o.innerHTML=T('o-busy');document.body.append(o);root.inert=$('#nav').inert=true;
+  const p=byId('ob-p'),bar=byId('ob-bar');let closed=false;
+  byId('ob-stop').onclick=()=>stop.abort();byId('ob-stop').focus();
+  const tick=f=>{if(closed)return;bar.style.width=Math.round(f*100)+'%';const rest=dauer?Math.max(0,Math.round(dauer*(1-f))):null;p.textContent=`${Math.round(f*100)} Prozent${rest?`, noch etwa ${rest} Sekunde${rest===1?'':'n'}`:''}`;};
+  const done=shrinkVideo(file,{show:(v,c)=>byId('ob-v').append(v,c),tick,signal:stop.signal});
+  return {done,
+    up(){if(closed)return;byId('ob-t').textContent='Video wird hochgeladen';byId('ob-v').hidden=true;byId('ob-stop').hidden=true;bar.style.width='100%';p.textContent='Fast fertig …';byId('ob-x').textContent='Lass die App offen, bis es fertig ist.';},
+    // schliessen hält auch ein Verkleinern an, das noch läuft, zum Beispiel nach einem Fehler beim Bild
+    close(){if(closed)return;closed=true;stop.abort();o.remove();root.inert=$('#nav').inert=false;}};
 }
 function entryForm(e){
   const p=z(),start=e?.thema??(thema(p.t)?p.t:null),opts=themen().filter(t=>t.parent==null).flatMap(t=>[[String(t.id),t.name],...kids(t.id).map(k=>[String(k.id),`${t.name}: ${k.name}`])]);
@@ -169,7 +182,10 @@ function entryForm(e){
   const f=$('form').elements,vid={path:e?.video&&!e.video.startsWith('https://')?e.video:null,link:e?.video?.startsWith('https://')?e.video:'',dauer:e?.dauer??null,file:null,poster:null},pic={id:e?.bild||null,data:null,src:null};
   f.otitel.value=e?.titel||'';f.okurz.value=e?.kurz||'';f.otext.value=e?.text||'';f.oschritte.value=(e?.schritte||[]).join('\n');f.omaterial.value=(e?.material||[]).join('\n');f.ovlink.value=vid.link;
   if(vid.link)byId('o-vlinkbox').hidden=false;
-  const showV=()=>{const n=vid.file?{NAME:esc(vid.file.name),SUB:`${vid.dauer!=null?fmt(vid.dauer)+', ':''}${(vid.file.size/1048576).toFixed(1)} MB, wird beim Speichern hochgeladen`}:vid.path?{NAME:'Video',SUB:`${vid.dauer!=null?fmt(vid.dauer)+', ':''}hochgeladen`}:null;
+  const can=!!recType(),mb=n=>n.toFixed(1).replace('.',','),small=f=>can&&needShrink(f);
+  byId('o-vhint').textContent=can?`Die App verkleinert das Video beim Speichern auf etwa 1 MB pro 10 Sekunden. Das dauert so lange wie das Video. Höchstens ${MAXSEC/60} Minuten, längere lädst du besser auf Hudl hoch und fügst den Link ein.`
+    :`Höchstens ${MB} MB, das sind etwa 30 Sekunden in 1080p. Längere Videos lädst du besser auf Hudl hoch und fügst den Link ein.`;
+  const showV=()=>{const n=vid.file?{NAME:esc(vid.file.name),SUB:`${vid.dauer!=null?fmt(vid.dauer)+', ':''}${mb(vid.file.size/1048576)} MB, ${small(vid.file)?`wird beim Speichern verkleinert${vid.dauer?`, auf etwa ${mb(Math.max(.1,vid.dauer*RATE/1048576))} MB`:''}`:'wird beim Speichern hochgeladen'}`}:vid.path?{NAME:'Video',SUB:`${vid.dauer!=null?fmt(vid.dauer)+', ':''}hochgeladen`}:null;
     byId('o-vid-now').innerHTML=n?fill(T('o-now'),{...n,ID:'o-vrm',LABEL:'Video entfernen'}):'';
     if(byId('o-vrm'))byId('o-vrm').onclick=()=>{vid.file=null;vid.path=null;vid.dauer=null;vid.poster=null;showV();};};
   const showP=()=>{const box=byId('o-pic-now');box.innerHTML=pic.src||pic.id?T('o-pnow'):'';if(!box.innerHTML)return;
@@ -179,8 +195,10 @@ function entryForm(e){
   byId('o-vpick').onclick=()=>byId('o-vfile').click();byId('o-ppick').onclick=()=>byId('o-pfile').click();
   byId('o-vlinkbtn').onclick=()=>{byId('o-vlinkbox').hidden=false;byId('ovlink').focus();};
   byId('o-vfile').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;say('');
-    if(file.size>MB*1048576)return say(`Das Video ist grösser als ${MB} MB. Kürze es oder nimm es in 1080p auf.`);
-    vid.file=file;vid.path=null;vid.dauer=null;vid.poster=null;showV();const i=await videoInfo(file);if(vid.file!==file)return;vid.dauer=i.dauer;vid.poster=i.poster;showV();};
+    if(!small(file)&&file.size>MB*1048576)return say(`Das Video ist grösser als ${MB} MB. Kürze es oder lade es auf Hudl hoch und füg den Link ein.`);
+    vid.file=file;vid.path=null;vid.dauer=null;vid.poster=null;showV();const i=await videoInfo(file);if(vid.file!==file)return;vid.dauer=i.dauer;vid.poster=i.poster;
+    if(small(file)&&i.dauer>MAXSEC){vid.file=null;vid.dauer=vid.poster=null;showV();return say(`Das Video ist länger als ${MAXSEC/60} Minuten. Kürze es in der Fotos-App oder lade es auf Hudl hoch und füg den Link ein.`);}
+    showV();};
   byId('o-pfile').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;say('');
     try{const r=await shrink(file,1400,380000);pic.data=r.data;pic.src=r.src;pic.id=null;showP();}catch(x){say(TEXT.foto);}};
   $('#close').onclick=()=>back2();
@@ -188,16 +206,29 @@ function entryForm(e){
     const titel=x.otitel.trim(),link=x.ovlink.trim(),th=+x.thema;let neu=null;
     if(titel.length<2)return say(TEXT.titel);if(x.okurz.trim().length>600)return say('Der Kurzbeschrieb ist zu lang, höchstens 600 Zeichen.');
     if(link&&!/^https:\/\/\S+$/.test(link))return say(TEXT.video);
-    let bild=pic.id;
-    if(pic.data){const r=await rpc('add_ordner_photo',{p_data:pic.data});if(r.r!=='ok')return say(msg(r.r));bild=pic.id=r.id;pic.data=null;}
-    else if(vid.file&&!bild&&vid.poster){const r=await rpc('add_ordner_photo',{p_data:vid.poster});if(r.r==='ok')bild=pic.id=r.id;}
-    if(vid.file){say('Das Video wird hochgeladen. Das kann eine Minute dauern …',false);neu=await upload(vid.file);}
-    const video=neu||(link&&!vid.file?link:vid.path),dauer=video&&!video.startsWith('https://')?vid.dauer:null;
-    const r=await rpc('save_eintrag',{p_id:e?.id??null,p_thema:th,p_titel:titel,p_kurz:x.okurz,p_text:x.otext,p_schritte:lines(x.oschritte),p_material:lines(x.omaterial),p_video:video||null,p_dauer:dauer,p_bild:bild});
-    if(r.r!=='ok'){drop(neu&&[neu]);return say(msg(r.r));}
-    drop(r.weg);vid.file=null;vid.path=neu||vid.path;
-    for(const k of new Set([th,e?.thema]))if(k!=null)delete S.ordT?.[k];
-    await loadOrdner();await loadThema(th);toast('Gespeichert.');back2({t:th,e:r.id});
+    // Das Verkleinern startet gleich beim Antippen: nur dann darf das Handy das Video mit Ton abspielen
+    const file=vid.file,job=file&&small(file)?working(file,vid.dauer):null;
+    try{
+      let bild=pic.id;
+      if(pic.data){const r=await rpc('add_ordner_photo',{p_data:pic.data});if(r.r!=='ok')return say(msg(r.r));bild=pic.id=r.id;pic.data=null;}
+      else if(file&&!bild&&vid.poster){const r=await rpc('add_ordner_photo',{p_data:vid.poster});if(r.r==='ok')bild=pic.id=r.id;}
+      if(file){
+        let up=file,over=null;
+        if(job){
+          try{const r=await job.done;if(r.blob.size>4096&&r.blob.size<file.size&&await plays(r.blob)){up=r.blob;over=r;}}
+          catch(x){if(x?.name==='AbortError')return say('Abgebrochen. Das Video ist noch nicht gespeichert.');}
+          if(up===file&&file.size>MB*1048576)return say(`Das Video liess sich auf diesem Handy nicht verkleinern und ist grösser als ${MB} MB. Kürze es in der Fotos-App oder lade es auf Hudl hoch und füg den Link ein.`);
+          job.up();
+        }else say('Das Video wird hochgeladen. Das kann eine Minute dauern …',false);
+        neu=await upload(up,over);
+      }
+      const video=neu||(link&&!vid.file?link:vid.path),dauer=video&&!video.startsWith('https://')?vid.dauer:null;
+      const r=await rpc('save_eintrag',{p_id:e?.id??null,p_thema:th,p_titel:titel,p_kurz:x.okurz,p_text:x.otext,p_schritte:lines(x.oschritte),p_material:lines(x.omaterial),p_video:video||null,p_dauer:dauer,p_bild:bild});
+      if(r.r!=='ok'){drop(neu&&[neu]);return say(msg(r.r));}
+      drop(r.weg);vid.file=null;vid.path=neu||vid.path;
+      for(const k of new Set([th,e?.thema]))if(k!=null)delete S.ordT?.[k];
+      job?.close();await loadOrdner();await loadThema(th);toast('Gespeichert.');back2({t:th,e:r.id});
+    }finally{job?.close();}
   });
   if(e)delBind(async()=>{const r=await rpc('remove_eintrag',{p_id:e.id});if(r.r!=='ok'&&r.r!=='eintrag_weg')return say(msg(r.r));drop(r.weg);delete S.ordT?.[e.thema];await loadOrdner();await loadThema(e.thema);toast(`${e.titel} gelöscht.`);back2({t:e.thema,e:null});});
 }

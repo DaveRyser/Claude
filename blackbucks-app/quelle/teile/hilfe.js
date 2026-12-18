@@ -17,7 +17,8 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  hold:false,epoch:0,                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
  skip:false,factor:null,                             // Zwei-Faktor: «Jetzt nicht» angetippt; hat eine Authenticator-App, falls die Datenbank es nicht sagt
  ga:null,blocks:null,zfl:null,bq:'',bsure:null,zsure:null, // Globaladmin: offene Seite, Listen, Rückfragen
- ord:null,ordT:null,oz:null};                       // Trainingsordner: Inhaltsverzeichnis, Übungen je Thema, offene Seite
+ ord:null,ordT:null,oz:null,                        // Trainingsordner: Inhaltsverzeichnis, Übungen je Thema, offene Seite
+ notes:null};                                       // Mitteilungen im Admin
 const LEER={...S};
 export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},session:S.session,view:S.view});
 
@@ -31,7 +32,8 @@ export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_
  telefon:'Diese Handynummer stimmt nicht. Schreib sie so: 079 555 01 24. Nummern aus dem Ausland beginnen mit +49, +43 und so weiter.',foto:'Dieses Foto lässt sich nicht verwenden. Nimm ein anderes.',
  event_weg:'Das gibt es nicht mehr.',event_abgesagt:'Dieses Event ist abgesagt.',event_recht:'Du kannst nur Events für deine Teams erstellen.',fehlt_event:'Füll Datum und Zeit aus.',titel:'Gib einen Titel ein (2 bis 60 Zeichen).',zu_weit_event:'Das geht höchstens zwei Jahre im Voraus.',
  letzter_tag:'«Letzter Tag» muss nach dem ersten liegen, höchstens 30 Tage später.',schluss_spaet:'«Anmelden bis» darf nicht nach dem Event liegen.',schluss_vorbei:'«Anmelden bis» ist schon vorbei.',text_lang:'Der Text ist zu lang.',link:'Dieser Link stimmt nicht. Kopier ihn am besten aus dem Browser.',
- team_weg:'Dieses Team gibt es nicht mehr.',teamname:'Gib einen Namen ein (2 bis 30 Zeichen).',team_gibt_es:'Ein Team mit diesem Namen gibt es schon.',genug_teams:'Mehr als 12 Teams gehen nicht.',letztes_team:'Das letzte Team kannst du nicht löschen.'};
+ team_weg:'Dieses Team gibt es nicht mehr.',teamname:'Gib einen Namen ein (2 bis 30 Zeichen).',team_gibt_es:'Ein Team mit diesem Namen gibt es schon.',genug_teams:'Mehr als 12 Teams gehen nicht.',letztes_team:'Das letzte Team kannst du nicht löschen.',
+ farbe:'Wähl eine Farbe.',keine_nummer:'Du hast keine Handynummer eingetragen.',mitteilung_weg:'Diese Mitteilung gibt es nicht mehr.',bis_vorbei:'«Anzeigen bis» ist schon vorbei.',teams_leer:'Wähl mindestens ein Team oder den ganzen Verein.'};
 export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_credentials')return TXT.login;if(c==='user_already_exists'||c==='email_exists')return TXT.exists;if(c==='weak_password')return TXT.weak;if(c==='otp_expired')return TXT.code_alt;if(c==='mfa_verification_failed')return 'Der Code stimmt nicht. Nimm den aktuellen aus der App.';if(c==='mfa_challenge_expired')return 'Der Code ist abgelaufen. Gib den aktuellen ein.';if(c==='insufficient_aal')return 'Gib zuerst den Code aus deiner Authenticator-App ein.';if(/^mfa_totp_(enroll|verify)_not_enabled$/.test(c))return 'Zwei-Faktor ist in Supabase ausgeschaltet. Schalte unter Authentication bei «Multi-Factor» die Authenticator-App (TOTP) ein.';if(c==='too_many_enrolled_mfa_factors')return 'Zu viele angefangene Einrichtungen. Melde dich beim Globaladmin.';if(c==='same_password')return TXT.gleich;if(c==='email_address_not_authorized'||/sending .*email/i.test(m))return TXT.mail_aus;if(c==='email_address_invalid'||c==='validation_failed'&&/email/i.test(m))return TXT.mail_falsch;if(/rate/.test(c)||e?.status===429)return TXT.rate;if(/fetch|network|load failed/i.test(m))return TXT.net;return 'Das hat nicht geklappt: '+(m||'unbekannter Fehler');};
 export const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.hidden=!t;m.style.background=bad===false?'#CDEFD4':'#FBE1DE';}};
 export const toast=t=>{const b=$('#toast');b.textContent=t;b.hidden=false;clearTimeout(b.t);b.t=setTimeout(()=>b.hidden=true,3500);};
@@ -61,8 +63,10 @@ export const boss=d=>rank(d)&&['aus','ok'].includes(zf(d));
 export const top=d=>boss(d)&&d.me.role==='globaladmin'&&'blocked'in d.me;
 // ab Schritt 9: Trainingsordner, Teamfarben, Kontakte ohne Coaches
 export const v9=()=>'ordner'in(S.data?.me||{});
-export const LOOK={verein:'Gold',black:'Schwarz',white:'Weiss'};
-export const pickLook=on=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">Farbe</legend><div class="seg">${Object.entries(LOOK).map(([k,l])=>`<label><input type="radio" name="look" value="${k}"${k===on?' checked':''}><span><i class="dot dot-${k}" aria-hidden="true"></i>${l}</span></label>`).join('')}</div></fieldset>`;
+export const LOOK={verein:'Gold',black:'Schwarz',white:'Weiss',grau:'Grau'};
+// ab Schritt 10: Mitteilungen, Events für mehrere Teams, WhatsApp-Schalter, Grau
+export const v10=()=>'wa_on'in(S.data?.me||{});
+export const pickLook=on=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">Farbe</legend><div class="seg">${Object.entries(LOOK).filter(([k])=>k!=='grau'||v10()||k===on).map(([k,l])=>`<label><input type="radio" name="look" value="${k}"${k===on?' checked':''}><span><i class="dot dot-${k}" aria-hidden="true"></i>${l}</span></label>`).join('')}</div></fieldset>`;
 export const jobName=k=>JOBS[k]||S.data?.jobs?.find(j=>j.key===k)?.name||'';
 // Coach, Admin oder Globaladmin. Admins brauchen ab Schritt 8 dafür den Code aus der Authenticator-App, ohne gelten sie als Mitglied.
 export const coachy=m=>!!ROLE[m?.role]&&(m.role==='coach'||!('aal'in m)||m.aal==='aal2');

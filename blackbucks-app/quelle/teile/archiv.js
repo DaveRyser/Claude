@@ -1,5 +1,5 @@
 // Admin, Archiv: vergangene Trainings und Events. Admins tragen nach, wer da war. Das zählt in der Statistik auf der Startseite.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,DAY,iso,num,RED,teamOf,boss} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,DAY,iso,num,RED,teamOf,names,boss} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 
@@ -21,7 +21,7 @@ export function archive(){
     const k=key(x),on=S.arOpen===k,y=iso(x.starts_at).slice(0,4),m=DAY(x.starts_at,{month:'long'})+(y===now?'':' '+y),n=S.arDraft[k]?.length??x.yes;
     const h=m===month?'':`<h3 class="gh" style="margin:8px 2px 0">${month=m}</h3>`;
     return h+fill(T(`ar-${x.team?teamOf(x.team).look:'verein'}-${on?1:0}`),{KEY:k,DOW:DAY(x.starts_at,{weekday:'short'}),DAY:DAY(x.starts_at,{day:'numeric'}),MON:DAY(x.starts_at,{month:'short'}),TITLE:esc(x.title),
-      INFO:`${x.team?esc(teamOf(x.team).name):'Ganzer Verein'}, ${x.cancelled?`<span style="font-weight:700;color:${RED}">abgesagt</span>`:`${n} dabei`}${S.arDraft[k]?`<br>${T('p-dirty')}`:''}`,BODY:on?fill(T('ar-body'),{BODY:body(x)})+(S.arDraft[k]?T('ar-save'):''):''});
+      INFO:`${x.teams?.length>1?esc(names(x.teams)):x.team?esc(teamOf(x.team).name):'Ganzer Verein'}, ${x.cancelled?`<span style="font-weight:700;color:${RED}">abgesagt</span>`:`${n} dabei`}${S.arDraft[k]?`<br>${T('p-dirty')}`:''}`,BODY:on?fill(T('ar-body'),{BODY:body(x)})+(S.arDraft[k]?T('ar-save'):''):''});
   }).join('');
   return fill(T('a-archiv'),{ROWS:(rows||'<p style="margin:4px 2px;line-height:1.5">Noch ist nichts vorbei. Nach dem nächsten Training steht es hier.</p>')+(S.arch.total>S.arch.items.length?T('f-more'):'')});
 }

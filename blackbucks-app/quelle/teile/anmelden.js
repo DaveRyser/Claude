@@ -1,8 +1,9 @@
 // Anmelden, Konto erstellen, Passwort vergessen, beitreten. Codes kommen per E-Mail und werden hier eingetippt.
 import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,pickTeam,privacy} from './hilfe.js';
 import {bar,load} from '../app.js';
+import {verify} from './zweifaktor.js';
 
-export const show=(v,h)=>{S.view=v;shut();bar();root.innerHTML=h;scrollTo(0,0);privacy();};
+export const show=(v,h)=>{S.view=v;shut();bar();document.body.classList.remove('dunkel');root.innerHTML=h;scrollTo(0,0);privacy();};
 const form=(v,o,run)=>{show(v,fill(T(v),o));submit(run);};
 const mail=f=>f.email.trim(),digits=f=>f.code.replace(/\s/g,''),isCode=c=>/^\d{6,10}$/.test(c),must=({error})=>{if(error)throw error;};
 // «Code nochmals schicken»: höchstens einmal pro Minute
@@ -35,7 +36,11 @@ export function newPw(m,send){
     S.hold=true;
     try{
       if(!ok){must(await sb.auth.verifyOtp({email:m,token:c,type:'recovery'}));ok=true;$('#code-teil').hidden=$('#nochmals').hidden=true;}
-      must(await sb.auth.updateUser({password:f.pw}));await sb.auth.signOut({scope:'others'}).catch(()=>{});
+      // Wer Zwei-Faktor eingerichtet hat, braucht zuerst den Code aus der Authenticator-App
+      if(!$('#zf-teil').hidden){const z=String(f.zcode||'').replace(/\s/g,'');if(!/^\d{6}$/.test(z))return say('Gib die 6 Ziffern aus der Authenticator-App ein.');await verify(z);$('#zf-teil').hidden=true;}
+      const r=await sb.auth.updateUser({password:f.pw});
+      if(r.error?.code==='insufficient_aal'){$('#zf-teil').hidden=false;byId('zcode').focus();return say('Du hast Zwei-Faktor eingerichtet. Gib zuerst den Code aus deiner Authenticator-App ein.');}
+      must(r);await sb.auth.signOut({scope:'others'}).catch(()=>{});
     }finally{S.hold=false;}
     await load();toast('Neues Passwort gespeichert.');
   });
@@ -47,5 +52,5 @@ export function join(){
   form('t-join',{TEAM:pickTeam('Team',keys,keys[0])},async f=>{const n=f.name.trim(),z=f.number.trim();if(n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);
     const r=await rpc('join_club',{code:f.code,my_name:n,my_number:z?+z:null,my_team:f.team});if(r!=='ok')return say(TXT[r]||r);
     try{localStorage.setItem('bb-tutorial',S.session.user.id);}catch(e){}await load();});
-  $('#out').onclick=()=>sb.auth.signOut();
+  $('#out').onclick=()=>sb.auth.signOut({scope:'local'});
 }

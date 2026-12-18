@@ -2,7 +2,7 @@
 
 Aus diesen Dateien entsteht `../index.html`. Hier stehen keine Passwörter. Der Schlüssel in `config.json` ist der öffentliche von Supabase.
 
-- `app.js` und `teile/`: was die App macht (Reiter und Laden der Daten, Anmeldung, Tutorial, Training, Kalender mit seinen Formularen, Start mit Info, Kontakt und Profil, Fotos, Admin mit Archiv, Seiten aus Bausteinen)
+- `app.js` und `teile/`: was die App macht (Reiter und Laden der Daten, Anmeldung, Tutorial, Training, Kalender mit seinen Formularen, Start mit Info, Kontakt und Profil, Fotos, Admin mit Archiv, Seiten aus Bausteinen, Zwei-Faktor für Admins, Bereich des Globaladmins)
 - `vorlagen.mjs`, `stil.css` und `design/`: wie sie aussieht
 - `build.mjs`: baut daraus eine einzige Datei
 - `datenbank/`: die Texte für den SQL Editor, der Reihe nach. In Teil 1 trägt man dort das Vereinspasswort ein, nie hier.
@@ -13,3 +13,5 @@ Was den Verein betrifft, zum Beispiel Namen, HV-Beschlüsse oder Links ins Googl
 Bauen: `npm ci`, dann `npm run build`. Testen: `npm test`.
 
 Den Globaladmin bestimmt man einmal im SQL Editor: `update public.profiles set role = 'globaladmin' where id = '…';`. Alle anderen Rollen vergibt er in der App.
+
+Ab Teil 8 brauchen Admins neben dem Passwort einen Code aus einer Authenticator-App. Ist das Handy des Globaladmins weg und hat er die App auf keinem zweiten Gerät, löscht man im SQL Editor seine Authenticator-App: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '…');`. Danach richtet er nach dem Anmelden eine neue ein.

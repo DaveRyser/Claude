@@ -1,5 +1,8 @@
-// Reiter Admin: Mitglieder, Teams, Archiv und Inhalte. Änderungen an einer Person gelten erst nach «Speichern».
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,JOBS,teams,teamOf,names,look,main,head,sheet} from './hilfe.js';
+// Reiter Admin: Mitglieder, Teams, Archiv, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
+// Ab Schritt 8 erst nach dem Code aus der Authenticator-App.
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,JOBS,teams,teamOf,names,look,main,head,sheet,zf,top,jobName} from './hilfe.js';
+import {globalPart,subpage,bindGlobal} from './global.js';
+import {setup,askCode} from './zweifaktor.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {archive,bindArchive,loadArchive} from './archiv.js';
@@ -14,11 +17,17 @@ const bar=(key,title,n)=>fill(T('bar-'+(S.bar===key?1:0)),{KEY:key,TITLE:title,N
 export const admin={
   html(){
     if(!S.data.teams)return head('Admin')+main(fill(T('a-old'),{NR:6}));
+    const z=zf(S.data),me=S.data.me;
+    if(z==='code'||z==='einrichten')return head('Admin')+main(fill(T('a-zf'),z==='code'?{TITLE:'Code eingeben',TEXT:'Admin-Sachen gehen erst nach dem Code aus deiner Authenticator-App.'}:{TITLE:'Zwei-Faktor einrichten',TEXT:'Als Admin siehst du Daten aller Mitglieder. Darum braucht es neben dem Passwort einen Code aus einer App. Dauert zwei Minuten.'}));
+    if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
     const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
-    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows}):'')+bar('archiv','Archiv',S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):''),10);
+    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows}):'')+bar('archiv','Archiv',S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
+      +(top(S.data)?globalPart():me.role==='globaladmin'?'<p style="margin:14px 2px 0;font-size:15px;line-height:1.5;color:#5A5A54">Vereinspasswort, Zwei-Faktor, eigene Rollen und Personen sperren kommen mit dem Text von Schritt 8.</p>':''),10);
   },
   bind(){
+    if($('#a-zf'))$('#a-zf').onclick=()=>zf(S.data)==='code'?askCode('admin'):setup('admin');
+    bindGlobal();if(S.ga&&top(S.data))return;
     $$('[data-b]').forEach(b=>b.onclick=()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=null;draw();byId('b-'+b.dataset.b)?.focus();if(S.bar==='archiv')loadArchive();});
     if(S.bar==='archiv')bindArchive();
     if($('#inhalte'))$('#inhalte').onclick=()=>sheet('Was möchtest du ändern?',T('a-seiten'),b=>{const k=b.dataset.seite;k==='js'?pageForm('js',{...JS,...S.kurse?.pages?.js}):editPage(k,'admin');});
@@ -51,13 +60,13 @@ function people(){
   if($('#undo'))$('#undo').onclick=()=>{delete S.drafts[p.id];people();byId('p-'+p.id)?.focus();};
 }
 function row(p){
-  const d=now(p),g=p.role==='globaladmin',jobs=[p.new_days!=null&&'Neu',g&&'Globaladmin',...Object.keys(JOBS).filter(k=>p.roles.includes(k)&&!(g&&k==='admin')).map(k=>JOBS[k])].filter(Boolean),k=look(p.teams);
+  const d=now(p),g=p.role==='globaladmin',jobs=[p.new_days!=null&&'Neu',g&&'Globaladmin',...p.roles.filter(k=>!(g&&k==='admin')).map(jobName)].filter(Boolean),k=look(p.teams);
   const o={ID:p.id,NAME:esc(p.name)+(p.me?' (du)':''),MAIL:esc(p.email)};
   if(S.person!==p.id)return fill(T('p-row'),{...o,SQ:fill(T('sq-'+k),{NUM:p.number??'–',PIC:p.photo||''}),INFO:S.drafts[p.id]?T('p-dirty'):p.teams.length?esc([names(p.teams),...jobs].join(', ')):T('p-none')+(jobs.length?esc(', '+jobs.join(', ')):'')});
   const box=(key,label,on)=>fill(T('x-'+(on?1:0)),{KEY:esc(key),LABEL:esc(label),LOCK:!!locked(p,key)});
   return fill(T('p-open'),{...o,SQ:fill(T('sq68-'+k),{NUM:p.number??'–',PIC:p.photo||''}),
     TEAMS:teams().map(t=>box('team:'+t.key,t.name,d.teams.includes(t.key))).join(''),
-    ROLES:Object.entries(JOBS).map(([k,l])=>box(k,k==='admin'&&g?'Globaladmin':l,k==='admin'&&g||d.roles.includes(k))).join(''),
+    ROLES:[...Object.entries(JOBS),...(S.data.jobs||[]).map(j=>[j.key,j.name])].map(([k,l])=>box(k,k==='admin'&&g?'Globaladmin':l,k==='admin'&&g||d.roles.includes(k))).join(''),
     NEU:'new_days'in p?fill(T('neu-'+(d.neu?1:0)),{LOCK:!!locked(p,'neu'),SUB:p.new_days!=null&&d.neu?`Noch ${p.new_days===1?'1 Tag':p.new_days+' Tage'} den Reiter «Neu».`:'Zeigt 60 Tage lang den Reiter «Neu».'}):'',SAVE:S.drafts[p.id]?T('p-save'):''});
 }
 // ankreuzen merkt sich nur die Änderung, gespeichert wird mit dem Knopf

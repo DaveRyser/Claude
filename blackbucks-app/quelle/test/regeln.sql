@@ -3,6 +3,7 @@
 create or replace function pg_temp.gleich(was text, ist text, soll text) returns void language plpgsql as $$ begin if ist is distinct from soll then raise exception '% : % statt %', was, ist, soll; end if; end $$;
 create or replace function pg_temp.als(n int, q text) returns text language plpgsql as $$ declare r text; begin
   perform set_config('request.jwt.claim.sub', case when n > 0 then '00000000-0000-4000-8000-00000000000' || n else '' end, true);
+  perform set_config('request.jwt.claims', case when n > 0 then json_build_object('sub', '00000000-0000-4000-8000-00000000000' || n, 'role', 'authenticated', 'aal', coalesce(nullif(current_setting('test.aal', true), ''), 'aal2'))::text else '' end, true);
   execute 'set local role ' || case when n > 0 then 'authenticated' else 'anon' end;
   begin execute q into r; exception when insufficient_privilege then r := 'verboten'; end; reset role; return r; end $$;
 select pg_temp.gleich(tag || ' ' || uhr || ' ' || coalesce(e, '-') || ' ' || n, private.status((tag || ' 19:30 Europe/Zurich')::timestamptz, e, n, (tag || ' ' || uhr || ' Europe/Zurich')::timestamptz), soll)
@@ -215,5 +216,91 @@ begin
   perform pg_temp.sag('Bild gross', 5, 'public.add_page_photo(''info'', ' || gross || ')->>''r''', 'ok'), pg_temp.sag('kein Bild', 5, 'public.add_page_photo(''info'', ''<svg>'')->>''r''', 'foto'), pg_temp.sag('falsche Seite', 5, 'public.add_page_photo(''x'', ' || jpg || ')->>''r''', 'fehlt_event'), pg_temp.sag('als Porträt zu gross', 8, 'public.save_me(''A'', ''B'', 8, '''', true, ' || gross || ')', 'foto');
   select id::text into f from private.photos where page = 'info'; perform pg_temp.sag('Seite speichern', 5, 'public.save_page(''info'', ''{"blocks": [{"t": "bild", "photo": "' || f || '"}]}'')', 'ok'), pg_temp.sag('Seite von anderen unberührt', 5, 'public.save_page(''neu'', ''{"blocks": []}'')', 'ok'), pg_temp.sag('alle lesen sie', 6, '(public.courses()->''pages''->''info''->''blocks''->0->>''photo'' = ''' || f || ''')::text || (public.courses()->''updated''->>''info'' is not null)', 'truetrue'), pg_temp.sag('und sehen das Bild', 6, 'json_array_length(public.photos(array[''' || f || ''']::uuid[]))', '1'), pg_temp.sag('vor dem Beitritt nicht', 7, 'public.courses()', null);
   perform pg_temp.sag('Baustein weg', 5, 'public.save_page(''info'', ''{"blocks": []}'')', 'ok'); perform pg_temp.gleich('Bild bleibt noch zehn Minuten', (select count(*)::text from private.photos where page = 'info'), '1'); update private.photos set created_at = now() - interval '11 minutes' where page = 'info'; perform pg_temp.sag('danach gespeichert', 5, 'public.save_page(''info'', ''{"blocks": []}'')', 'ok'); perform pg_temp.gleich('Bild auch weg', (select count(*)::text from private.photos where page = 'info'), '0'); perform pg_temp.sag('viel zu lang', 5, 'public.save_page(''info'', jsonb_build_object(''a'', repeat(''x'', 40001)))', 'text_lang'); delete from public.pages;
+end $x$;
+-- Schritt 8: Zwei-Faktor, Sperren, Vereinspasswort, eigene Rollen. 1 Coach Black, 2 Mitglied Black, 4 Globaladmin Black, 5 Admin Black, 7 nicht beigetreten, 8 Mitglied Black
+create or replace function pg_temp.ohne_code(wer int, q text) returns text language plpgsql as $$ declare r text; begin perform set_config('test.aal', 'aal1', true); r := pg_temp.als(wer, 'select ' || q); perform set_config('test.aal', '', true); return r; end $$;
+create or replace function pg_temp.anz(wer int, q text) returns text language sql as $$ select pg_temp.als(wer, 'select count(*)::text from (' || q || ') x') $$;
+do $x$
+declare t text; p text; e text; f text;
+begin
+  delete from public.trainings; delete from public.events; delete from private.roles; delete from auth.mfa_factors; delete from auth.sessions;
+  insert into auth.users (id, email) values ('00000000-0000-4000-8000-000000000002', '2@test') on conflict do nothing;
+  insert into public.profiles (id, name, number, team, teams) values ('00000000-0000-4000-8000-000000000002', 'Mitglied', 2, 'black', '{black}') on conflict (id) do nothing;
+  insert into public.teams (key, name, look) values ('black', 'Team Black', 'black') on conflict (key) do nothing;
+  update public.profiles set teams = '{black}', team = 'black', blocked_at = null, roles = case number when 1 then '{coach}'::text[] when 5 then '{admin}'::text[] else '{}'::text[] end,
+    role = case number when 1 then 'coach' when 4 then 'globaladmin' when 5 then 'admin' else 'mitglied' end where number in (1, 2, 4, 5, 8);
+  insert into public.trainings (team, starts_at, ends_at, place) values ('black', now() + interval '2 days', now() + interval '2 days 1 hour', 'Bald'), ('black', now() - interval '2 days', now() - interval '47 hours', 'War');
+  insert into public.events (kind, team, title, place, starts_at, signup_until) values ('gameday', null, 'Fest', 'Ort', now() + interval '5 days', current_date + 3);
+  select id into t from public.trainings where place = 'Bald'; select id into p from public.trainings where place = 'War'; select id into e from public.events where title = 'Fest';
+  insert into public.votes (training_id, user_id, coming) select t::bigint, id, true from public.profiles where number in (2, 8);
+  insert into public.votes (training_id, user_id, coming) select p::bigint, id, true from public.profiles where number = 8;
+  insert into public.event_votes (event_id, user_id, coming) select e::bigint, id, true from public.profiles where number in (2, 8);
+  -- Rechte
+  perform pg_temp.sag('ohne Login: ' || q, 0, q, 'verboten') from unnest(array['public.block_list()', 'public.block_person(null, true)', 'public.set_club_code(''x'')', 'public.admins_2fa()', 'public.reset_2fa(null)', 'public.save_role(null, ''x'', true)', 'public.remove_role(''x'')']) q;
+  perform pg_temp.gleich('intern ' || q, pg_temp.als(2, 'select ' || q), 'verboten') from unnest(array['private.is_global()', 'private.has_2fa(null)', 'private.shown_roles(null)']) q;
+  perform pg_temp.sag('nur Globaladmin ' || i || ': ' || q, i, q, soll) from unnest(array[1, 2, 5]) i, (values ('public.block_list()', null), ('public.block_person(' || pg_temp.p(8) || ', true)', 'kein_globaladmin'), ('public.set_club_code(''Ein-neues-Passwort'')', 'kein_globaladmin'),
+    ('public.admins_2fa()', null), ('public.reset_2fa(' || pg_temp.p(5) || ')', 'kein_globaladmin'), ('public.save_role(null, ''Social Media'', true)', 'kein_globaladmin'), ('public.remove_role(''xabcdefg'')', 'kein_globaladmin')) v(q, soll);
+  -- Ohne Code aus der Authenticator-App: Admins sind wie Mitglieder, Coaches bleiben Coaches
+  perform pg_temp.gleich('Admin ohne Code: ' || q, pg_temp.ohne_code(5, q), soll) from (values ('public.people()', null), ('public.save_person(' || pg_temp.p(2) || ', ''{black}'', ''{}'', false)', 'kein_admin'), ('public.archive(10)', null),
+    ('public.save_page(''info'', ''{"blocks": []}'')', 'kein_admin'), ('public.add_team(''Gold'')', 'kein_admin'), ('public.overview()->>''manages''', null), ('public.overview()->''me''->>''aal''', 'aal1'), ('public.overview()->''me''->>''mfa''', 'false'),
+    ('(select x->>''can'' from json_array_elements(public.overview()->''events'') x)', 'false'), ('public.remove_training(' || t || ')->>''r''', 'kein_coach'), ('public.cancel_event(' || e || ', true)', 'event_weg')) v(q, soll);
+  perform pg_temp.gleich('Admin ohne Code sieht nur das eigene Team', pg_temp.ohne_code(5, '(select count(*)::text from public.profiles)'), (select count(*)::text from public.profiles where 'black' = any (teams) and blocked_at is null));
+  perform pg_temp.gleich('Globaladmin ohne Code: ' || q, pg_temp.ohne_code(4, q), soll) from (values ('public.block_person(' || pg_temp.p(8) || ', true)', 'kein_globaladmin'), ('public.set_club_code(''Ein-neues-Passwort'')', 'kein_globaladmin'), ('public.admins_2fa()', null),
+    ('public.save_role(null, ''Social Media'', true)', 'kein_globaladmin'), ('public.people()', null), ('public.overview()->''me''->>''code_age''', '0')) v(q, soll);
+  perform pg_temp.gleich('Coach ohne Code bleibt Coach', pg_temp.ohne_code(1, 'public.overview()->>''manages'''), '["black"]'), pg_temp.gleich('Mitglied ohne Code', pg_temp.ohne_code(2, 'json_array_length(public.overview()->''trainings'')::text'), '1');
+  perform pg_temp.sag('Admin mit Code', 5, 'json_array_length(public.people()) > 3', 'true'), pg_temp.sag('mit Code: aal2', 5, 'public.overview()->''me''->>''aal''', 'aal2'), pg_temp.sag('kein Zwei-Faktor bei Mitgliedern', 2, 'public.overview()->''me''->>''mfa''', null);
+  -- Zwei-Faktor zurücksetzen
+  insert into auth.mfa_factors (id, user_id, status) values (gen_random_uuid(), '00000000-0000-4000-8000-000000000005', 'verified'), (gen_random_uuid(), '00000000-0000-4000-8000-000000000004', 'unverified');
+  insert into auth.sessions (id, user_id) values (gen_random_uuid(), '00000000-0000-4000-8000-000000000005'), (gen_random_uuid(), '00000000-0000-4000-8000-000000000005'), (gen_random_uuid(), '00000000-0000-4000-8000-000000000004');
+  perform pg_temp.sag('eingerichtet', 5, 'public.overview()->''me''->>''mfa''', 'true'), pg_temp.sag('nur angefangen zählt nicht', 4, 'public.overview()->''me''->>''mfa''', 'false');
+  perform pg_temp.sag('Liste der Admins', 4, '(select string_agg((x->>''name'') || ''='' || (x->>''mfa'') || (x->>''me''), '','') from json_array_elements(public.admins_2fa()) x)', 'Global=falsetrue,Admin=truefalse');
+  perform pg_temp.sag('Mitglied ist kein Ziel', 4, 'public.reset_2fa(' || pg_temp.p(2) || ')', 'kein_ziel'), pg_temp.sag('Unbekannt', 4, 'public.reset_2fa(gen_random_uuid())', 'person_weg');
+  perform pg_temp.sag('zurücksetzen', 4, 'public.reset_2fa(' || pg_temp.p(5) || ')', 'ok'); perform pg_temp.gleich('weg, auch alle Geräte abgemeldet', (select count(*) from auth.mfa_factors where user_id::text like '%5')::text || (select count(*) from auth.sessions where user_id::text like '%5'), '00');
+  perform pg_temp.sag('sich selbst', 4, 'public.reset_2fa(' || pg_temp.p(4) || ')', 'ok'); perform pg_temp.gleich('selbst bleibt angemeldet', (select count(*) from auth.mfa_factors where user_id::text like '%4')::text || (select count(*) from auth.sessions where user_id::text like '%4'), '01');
+  -- Sperren
+  update public.profiles set roles = '{vorstand}' where number = 8;
+  perform pg_temp.sag('vorher bei den Kontakten', 2, '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''name'' = ''Acht'')::text', '1');
+  perform pg_temp.sag('sich selbst sperren', 4, 'public.block_person(' || pg_temp.p(4) || ', true)', 'selbst'), pg_temp.sag('Unbekannt sperren', 4, 'public.block_person(gen_random_uuid(), true)', 'person_weg');
+  -- gäbe es einen zweiten Globaladmin, könnte man ihn nicht sperren
+  update public.profiles set role = 'globaladmin' where number = 6;
+  perform pg_temp.sag('anderen Globaladmin sperren', 4, 'public.block_person(' || pg_temp.p(6) || ', true)', 'globaladmin');
+  update public.profiles set role = 'mitglied' where number = 6;
+  perform pg_temp.sag('sperren', 4, 'public.block_person(' || pg_temp.p(8) || ', true)', 'ok'), pg_temp.sag('nochmals', 4, 'public.block_person(' || pg_temp.p(8) || ', true)', 'ok');
+  perform pg_temp.gleich('kommende Antworten weg, alte bleiben', (select string_agg(training_id::text, ',') from public.votes where user_id::text like '%8') || '/' || (select count(*) from public.event_votes where user_id::text like '%8'), p || '/0');
+  perform pg_temp.gleich('Gesperrt sieht: ' || q, pg_temp.als(8, 'select ' || q), soll) from (values ('public.overview()->''me''->>''blocked''', 'true'), ('json_array_length(public.overview()->''trainings'')::text', '0'), ('json_array_length(public.overview()->''events'')::text', '0'),
+    ('public.overview()->>''contacts''', null), ('json_array_length(public.overview()->''coaches'')::text', '0'), ('public.overview()->>''next''', null), ('public.overview()->>''jobs''', null), ('public.courses()::text', null),
+    ('public.vote(' || t || ', true)', 'nicht_gefunden'), ('public.vote_event(' || e || ', true)', 'event_weg'), ('json_array_length(public.event_people(' || e || '))::text', '0'), ('public.photos(array[gen_random_uuid()])::text', '[]'),
+    ('(select count(*) from public.profiles)::text', '1'), ('(select count(*) from public.trainings)::text', '0'), ('(select count(*) from public.votes)::text', '0'), ('public.join_club(''nur-fuer-den-test'', ''Acht'', 8, ''black'')', 'ok'), ('public.overview()->''me''->>''blocked''', 'true')) v(q, soll);
+  perform pg_temp.gleich('andere sehen sie nicht: ' || q, pg_temp.als(2, 'select ' || q), '0') from unnest(array['(select count(*) from public.profiles where number = 8)::text',
+    '(select count(*) from json_array_elements(public.overview()->''trainings''->0->''people'') x where x->>''name'' = ''Acht'')::text', '(select count(*) from json_array_elements(public.event_people(' || e || ')) x where x->>''name'' = ''Acht'')::text',
+    '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''name'' = ''Acht'')::text']) q;
+  perform pg_temp.sag('wer noch antworten muss, ohne Gesperrte', 2, '(select (x->>''yes'') || ''/'' || (x->>''wait'') from json_array_elements(public.overview()->''events'') x)', '1/' || (select count(*) - 1 from public.profiles where blocked_at is null)); -- Vereinsevent: alle ausser Acht, eine Zusage
+  perform pg_temp.sag('Admins sehen sie nicht in der Liste', 5, '(select count(*) from json_array_elements(public.people()) x where x->>''name'' = ''Acht'')::text', '0'), pg_temp.sag('und ändern sie nicht', 5, 'public.save_person(' || pg_temp.p(8) || ', ''{black}'', ''{}'', false)', 'gesperrt');
+  perform pg_temp.sag('Admin sieht sie bei den Trainings nicht', 5, '(select count(*) from json_array_elements(public.overview()->''trainings''->0->''people'') x where x->>''name'' = ''Acht'')::text', '0');
+  perform pg_temp.sag('im Archiv, wo sie dabei war', 5, '(select string_agg(x->>''name'', '','') from json_array_elements(public.archive_people(''t'', ' || p || ')) x where x->>''name'' = ''Acht'')', 'Acht'),
+    pg_temp.sag('sonst nicht', 5, '(select count(*) from json_array_elements(public.archive_people(''t'', ' || t || ')) x where x->>''name'' = ''Acht'')::text', '0');
+  perform pg_temp.sag('Liste zum Sperren', 4, '(select string_agg((x->>''name'') || case when x->>''blocked'' is null then '''' else ''!'' end, '','') from json_array_elements(public.block_list()) x where x->>''name'' in (''Acht'', ''Mitglied'', ''Global''))', 'Acht!,Mitglied');
+  perform pg_temp.sag('Admin sperren', 4, 'public.block_person(' || pg_temp.p(5) || ', true)', 'ok'), pg_temp.sag('gesperrter Admin hat keine Rechte', 5, 'coalesce(public.people()::text, ''-'') || public.save_page(''info'', ''{}'') || coalesce(public.overview()->>''manages'', ''-'')', '-kein_admin-');
+  perform pg_temp.sag('freigeben', 4, 'public.block_person(' || pg_temp.p(5) || ', false) || public.block_person(' || pg_temp.p(8) || ', false)', 'okok'), pg_temp.sag('wieder da', 2, '(select count(*) from public.profiles where number = 8)::text', '1'),
+    pg_temp.sag('Rollen noch da', 2, '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''name'' = ''Acht'')::text', '1'), pg_temp.sag('darf wieder antworten', 8, 'public.vote(' || t || ', true)', 'ok'), pg_temp.sag('Admin wieder Admin', 5, 'json_typeof(public.people())', 'array');
+  -- Vereinspasswort
+  perform pg_temp.sag('zu kurz', 4, 'public.set_club_code('' kurz  '')', 'kurz'), pg_temp.sag('zu lang', 4, 'public.set_club_code(repeat(''x'', 61))', 'lang'), pg_temp.sag('gleich wie bisher', 4, 'public.set_club_code('' nur-fuer-den-test '')', 'gleich');
+  update private.club set set_at = now() - interval '61 days'; perform pg_temp.sag('seit 61 Tagen', 4, 'public.overview()->''me''->>''code_age''', '61'), pg_temp.sag('nur der Globaladmin sieht das', 5, 'public.overview()->''me''->>''code_age''', null);
+  perform pg_temp.sag('neues Passwort', 4, 'public.set_club_code(''  Zebra-Streifen 2027 '')', 'ok'), pg_temp.sag('wieder frisch', 4, 'public.overview()->''me''->>''code_age''', '0');
+  delete from private.tries; perform pg_temp.sag('altes gilt nicht mehr', 7, 'public.join_club(''nur-fuer-den-test'', ''Sieben'', 7, ''black'')', 'falsch'), pg_temp.sag('neues gilt', 7, 'public.join_club(''Zebra-Streifen 2027'', ''Sieben'', 7, ''black'')', 'ok');
+  delete from public.profiles where number = 7;
+  -- Eigene Rollen
+  perform pg_temp.sag('Rolle erfassen', 4, 'public.save_role(null, ''  Social   Media '', true)', 'ok'), pg_temp.sag('gibt es schon', 4, 'public.save_role(null, ''social media'', false)', 'rolle_gibt_es'), pg_temp.sag('feste Rolle', 4, 'public.save_role(null, ''Präsident:in'', true)', 'rolle_gibt_es'),
+    pg_temp.sag('zu kurz', 4, 'public.save_role(null, ''x'', true)', 'name'), pg_temp.sag('zu lang', 4, 'public.save_role(null, repeat(''x'', 31), true)', 'name'), pg_temp.sag('unbekannte ändern', 4, 'public.save_role(''xabcdefg'', ''Fotos'', true)', 'rolle_weg');
+  select key into f from private.roles where name = 'Social Media';
+  perform pg_temp.sag('alle sehen den Namen', 2, '(select string_agg((x->>''name'') || (x->>''contact''), '','') from json_array_elements(public.overview()->''jobs'') x)', 'Social Mediatrue'), pg_temp.sag('vor dem Beitritt nicht', 7, 'public.overview()->>''jobs''', null);
+  perform pg_temp.gleich('Admin vergibt sie', pg_temp.sp(5, 2, '{black}', '{' || f || '}'), 'ok'), pg_temp.gleich('erfundene nicht', pg_temp.sp(5, 2, '{black}', '{xzzzzzzz}'), 'rolle_unbekannt');
+  perform pg_temp.sag('bei den Kontakten', 8, '(select x->>''roles'' from json_array_elements(public.overview()->''contacts'') x where x->>''name'' = ''Mitglied'')', '["' || f || '"]');
+  perform pg_temp.sag('nicht mehr bei den Kontakten', 4, 'public.save_role(''' || f || ''', ''Social Media'', false)', 'ok'), pg_temp.sag('weg', 8, '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''name'' = ''Mitglied'')::text', '0');
+  update public.profiles set roles = array['vorstand', f] where number = 2; perform pg_temp.sag('mit anderer Rolle: nur diese steht da', 8, '(select x->>''roles'' from json_array_elements(public.overview()->''contacts'') x where x->>''name'' = ''Mitglied'')', '["vorstand"]');
+  perform pg_temp.sag('umbenennen', 4, 'public.save_role(''' || f || ''', ''Medien'', true)', 'ok'), pg_temp.sag('löschen', 4, 'public.remove_role(''' || f || ''')', 'ok'), pg_temp.sag('nochmals', 4, 'public.remove_role(''' || f || ''')', 'rolle_weg');
+  perform pg_temp.gleich('bei allen entfernt', (select array_to_string(roles, ',') from public.profiles where number = 2), 'vorstand');
+  perform pg_temp.gleich('höchstens 30', (select string_agg(pg_temp.als(4, 'select public.save_role(null, ''Rolle ' || i || ''', true)'), '' order by i) from generate_series(1, 31) i), repeat('ok', 30) || 'zu_viele');
+  delete from private.roles;
 end $x$;
 \echo Regeln: alles ok

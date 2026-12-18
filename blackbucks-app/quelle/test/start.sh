@@ -8,7 +8,7 @@ sql(){ su postgres -c "psql -X -q -h 127.0.0.1 -p $PGPORT -v ON_ERROR_STOP=1 $1"
 trap 'kill ${SRV:-} 2>/dev/null || true; su postgres -c "$BIN/pg_ctl -D $W/db stop -m fast" >/dev/null || true; rm -rf "$W"' EXIT
 su postgres -c "$BIN/initdb -D $W/db -A trust -U postgres" >/dev/null
 su postgres -c "$BIN/pg_ctl -D $W/db -l $W/db/log -o '-p $PGPORT -c timezone=UTC -c client_min_messages=warning' -w start" >/dev/null
-sed "s/:= 'HIER-AENDERN'/:= 'nur-fuer-den-test'/" datenbank/1-grundlage.sql > "$W/1.sql"; cp datenbank/[2-7]-*.sql test/auth.sql test/regeln.sql "$W/"
+sed "s/:= 'HIER-AENDERN'/:= 'nur-fuer-den-test'/" datenbank/1-grundlage.sql > "$W/1.sql"; cp datenbank/[2-8]-*.sql test/auth.sql test/regeln.sql "$W/"
 # das nächste Training liegt für die Tests im Fenster nach Anmeldeschluss, egal wann sie laufen
 cat > "$W/fenster.sql" <<'SQL'
 create or replace function private.closes_at(starts timestamptz) returns timestamptz language sql stable set search_path = '' as $$ select starts - interval '7.5 hours' $$;
@@ -20,13 +20,16 @@ chmod 644 "$W"/*.sql
 sql "-c 'create role anon' -c 'create role authenticated'"; sql "-f $W/auth.sql" >/dev/null
 neu(){ sql "-c 'drop schema if exists private cascade' -c 'drop schema public cascade' -c 'create schema public' -c 'grant usage on schema public to anon, authenticated' -c 'delete from auth.users' -f $W/1.sql -f $W/uhrzeit.sql"; }
 # jeder Schritt muss sich zweimal ausführen lassen
-neu; for f in 2-coach 2-coach 3-trainings 3-trainings 4-rollen 4-rollen 5-teams 5-teams 6-kalender 6-kalender 7-verein 7-verein; do sql "-f $W/$f.sql" >/dev/null; done; sql "-At -f $W/regeln.sql" | grep .
+neu; for f in 2-coach 2-coach 3-trainings 3-trainings 4-rollen 4-rollen 5-teams 5-teams 6-kalender 6-kalender 7-verein 7-verein 8-sicherheit 8-sicherheit; do sql "-f $W/$f.sql" >/dev/null; done; sql "-At -f $W/regeln.sql" | grep .
 # aus Versehen einen älteren Text nochmals ausgeführt: die App muss weiterlaufen, der neueste Text stellt alles wieder her
-for f in 1 2-coach 3-trainings 4-rollen 5-teams 6-kalender; do sql "-1 -f $W/$f.sql" >/dev/null 2>&1 || echo "$f wird abgelehnt, weil Team White gelöscht ist, und ändert nichts"; sql "-At -c \"select 'nach $f nochmals: ' || json_typeof(public.overview())\""; done; sql "-f $W/7-verein.sql" >/dev/null; sql "-At -c \"select 'danach 7: ' || (public.overview()->>'events' is not null)\""
+for f in 1 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein; do sql "-1 -f $W/$f.sql" >/dev/null 2>&1 || echo "$f wird abgelehnt, weil Team White gelöscht ist, und ändert nichts"; sql "-At -c \"select 'nach $f nochmals: ' || json_typeof(public.overview())\""; done; sql "-f $W/7-verein.sql" >/dev/null; sql "-f $W/8-sicherheit.sql" >/dev/null; sql "-At -c \"select 'danach 8: ' || (public.overview()->>'events' is not null) || ' ' || (pg_get_functiondef('private.is_admin()'::regprocedure) like '%aal2%')\""
 mkdir "$WWW/blackbucks-app"; ln -s "$PWD/../../blackbucks" "$WWW/blackbucks"; echo "{\"url\":\"http://127.0.0.1:$PORT\",\"key\":\"test\"}" > "$W/test.json"; CFG=$W/test.json node build.mjs "$WWW/blackbucks-app"
 node test/server.mjs & SRV=$!; sleep 1.5; kill -0 $SRV; T=$PWD/test; cd "$W"
 # alle, oder nur einer: bash test/start.sh trainings. Mit MIT7=1 folgt auf Schritt 6 immer Schritt 7, ohne laufen die älteren Tests mit der Datenbank davor.
-lauf(){ [[ ${NUR:-$1} != "$1" ]] && return; local n=$1; shift; neu; for f in "$@"; do sql "-f $W/$f.sql" >/dev/null; [[ -n ${MIT7:-} && $f == 6-kalender ]] && sql "-f $W/7-verein.sql" >/dev/null; done; echo "== $n ${MIT7:+mit Schritt 7}"; python3 "$T/$n.py"; }
+# Mit MIT8=1 folgt auch auf Schritt 7 immer Schritt 8, und alle Anmeldungen gelten als mit dem Code der Authenticator-App bestätigt.
+lauf(){ [[ ${NUR:-$1} != "$1" ]] && return; local n=$1; shift; neu; curl -s --noproxy '*' "http://127.0.0.1:$PORT/test/aal2?on=${MIT8:+1}" >/dev/null
+  for f in "$@"; do sql "-f $W/$f.sql" >/dev/null; [[ -n ${MIT7:-} && $f == 6-kalender ]] && { sql "-f $W/7-verein.sql" >/dev/null; f=7-verein; }; [[ -n ${MIT8:-} && $f == 7-verein ]] && sql "-f $W/8-sicherheit.sql" >/dev/null; done
+  echo "== $n ${MIT7:+mit Schritt 7}${MIT8:+ und 8}"; python3 "$T/$n.py"; }
 NUR=${1:-}
 lauf grund 2-coach 3-trainings 4-rollen 5-teams 6-kalender fenster
 lauf coach fenster
@@ -39,6 +42,8 @@ lauf passwort 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein
 lauf neu 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein
 lauf archiv 2-coach 3-trainings 4-rollen 5-teams 6-kalender
 lauf seiten 2-coach 3-trainings 4-rollen 5-teams 6-kalender
+lauf zweifaktor 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein
+lauf global 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein 8-sicherheit
 # die älteren Tests nochmals, diesmal von Anfang an mit Schritt 7
 if [ -z "$NUR" ]; then
   export MIT7=1
@@ -47,5 +52,17 @@ if [ -z "$NUR" ]; then
   lauf reiter 2-coach 3-trainings 4-rollen 5-teams 6-kalender
   lauf profil 2-coach 3-trainings 4-rollen 5-teams 6-kalender
   lauf kalender 2-coach 3-trainings 4-rollen 5-teams
+  # und mit Schritt 8: Admins mit bestätigtem Code dürfen alles wie bisher
+  export MIT8=1
+  lauf grund 2-coach 3-trainings 4-rollen 5-teams 6-kalender fenster
+  lauf rollen 2-coach 3-trainings 4-rollen
+  lauf reiter 2-coach 3-trainings 4-rollen 5-teams 6-kalender
+  lauf profil 2-coach 3-trainings 4-rollen 5-teams 6-kalender
+  lauf kalender 2-coach 3-trainings 4-rollen 5-teams
+  lauf passwort 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein
+  lauf neu 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein
+  # diese beiden prüfen zuerst den Stand vor Schritt 7 und holen ihn während des Tests nach, Schritt 8 kommt dann gleich mit
+  ( unset MIT7; lauf archiv 2-coach 3-trainings 4-rollen 5-teams 6-kalender; lauf seiten 2-coach 3-trainings 4-rollen 5-teams 6-kalender )
+  unset MIT8; curl -s --noproxy '*' "http://127.0.0.1:$PORT/test/aal2?on=" >/dev/null
 fi
 [ -z "${BILDER:-}" ] || cp "$W"/*.png "$BILDER"/

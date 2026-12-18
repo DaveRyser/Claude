@@ -5,8 +5,13 @@ B=f"http://127.0.0.1:{os.environ.get('PORT','8124')}/"; errs=[]; T0=dt.datetime.
 def sql(q):
     r=subprocess.run(['su','postgres','-c',f'psql -X -h 127.0.0.1 -p {os.environ["PGPORT"]} -v ON_ERROR_STOP=1 -At -f -'],input=q,capture_output=True,text=True); assert r.returncode==0,r.stderr; return r.stdout.strip()
 MIT7=bool(os.environ.get('MIT7')) # dann folgt auf Schritt 6 immer gleich Schritt 7
+MIT8=bool(os.environ.get('MIT8')) # und auf Schritt 7 gleich Schritt 8, Admins gelten dann als mit Code bestätigt
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
-    for x in n: sql(open(os.environ['W']+f'/{x}.sql').read()); MIT7 and not nur and x=='6-kalender' and step('7-verein')
+    for x in n:
+        sql(open(os.environ['W']+f'/{x}.sql').read())
+        if nur: continue
+        if MIT7 and x=='6-kalender': step('7-verein')
+        elif MIT8 and x=='7-verein': step('8-sicherheit')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
@@ -27,3 +32,11 @@ small=lambda g:g.evaluate("[...document.querySelectorAll('button,input')].filter
 # am Formular vorbei direkt an die Schnittstelle, als die angemeldete Person
 CALL='''async([f,x])=>{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('sb-'))));const r=await fetch('/rest/v1/rpc/'+f,{method:'POST',headers:{authorization:'Bearer '+(x.anon?'':s.access_token)},body:JSON.stringify(x.anon?{}:x)});return await r.json()}'''
 call=lambda g,f,**x:g.evaluate(CALL,[f,x])
+# was sonst per E-Mail oder in der Authenticator-App käme, holt der Test direkt beim Ersatz für Supabase
+mailcode=lambda g,m:g.evaluate("async m=>await (await fetch('/test/code?m='+m)).json()",m)
+totp=lambda g,m:g.evaluate("async m=>await (await fetch('/test/totp?m='+m)).json()",m)
+aal2=lambda g,on:g.evaluate("async on=>await (await fetch('/test/aal2?on='+on)).json()",'1' if on else '0')
+sessions=lambda m:int(sql(f"select count(*) from auth.sessions s join auth.users u on u.id=s.user_id where u.email='{m}'"))
+# der Ausweis eines Geräts lässt sich nicht mehr erneuern: das Gerät ist abgemeldet, spätestens wenn der Ausweis abläuft
+REFRESH='''async()=>{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('sb-'))));const r=await fetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh_token})});return r.status}'''
+stale=lambda g:g.evaluate(REFRESH)!=200

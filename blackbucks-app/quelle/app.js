@@ -1,5 +1,6 @@
 // Blackbucks-App: Reiter und Laden der Daten. Der Rest steht in teile/.
-import {$,$$,T,byId,ready,sb,rpc,S,reset,why,say,root,teams,mine,boss,coachy,privacy} from './teile/hilfe.js';
+import {$,$$,T,byId,ready,sb,rpc,S,reset,why,say,root,teams,mine,boss,rank,zf,coachy,privacy} from './teile/hilfe.js';
+import {askCode} from './teile/zweifaktor.js';
 import {show,login,newPw,join} from './teile/anmelden.js';
 import {tutorial,due} from './teile/tutorial.js';
 import {training,bindCards} from './teile/training.js';
@@ -12,7 +13,7 @@ import {admin,loadFolk} from './teile/admin.js';
 
 // ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin ----------------
 const PAGES={start,training,kalender,ordner,info,kontakt,neu,admin},nav=$('#nav');
-export const tabsOf=d=>['start','training','kalender',coachy(d.me)&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',boss(d)&&'admin'].filter(Boolean);
+export const tabsOf=d=>['start','training','kalender',coachy(d.me)&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)&&'admin'].filter(Boolean);
 const keep=p=>{try{p?sessionStorage.setItem('bb-reiter',p):sessionStorage.removeItem('bb-reiter');}catch(e){}};
 export function bar(tabs){
   const on=tabs&&tabs.join();document.body.classList.toggle('tabs',!!tabs);nav.hidden=!tabs;if(!tabs)return nav.dataset.on='';
@@ -23,13 +24,16 @@ export function bar(tabs){
 export function draw(top){
   const tabs=tabsOf(S.data);if(!tabs.includes(S.page))S.page='start';
   const y=S.view==='app'&&!top?scrollY:0,f=document.activeElement?.id;
-  S.view='app';S.shown=JSON.stringify(S.data);keep(S.page);
+  S.view='app';S.shown=JSON.stringify(S.data);keep(S.page);document.body.classList.remove('dunkel');
   root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindLate();bindProfil();bindBlocks(open);privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
-function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=null;draw(true);load(true);if(p==='admin')loadFolk();if(p==='info'||p==='neu')fetchKurse();}
+function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=null;draw(true);load(true);if(p==='admin')loadFolk();if(p==='info'||p==='neu')fetchKurse();}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&tabsOf(S.data).includes(k))go(k);}
+
+// Gesperrt: nur dieser Bildschirm, ohne Reiter
+function blocked(){show('gesperrt',T('gesperrt'));document.body.classList.add('dunkel');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}
 
 // ---- Daten laden. quiet: im Hintergrund, zeichnet nur neu, wenn sich etwas geändert hat ----
 const LIVE=['start','training','kalender','kontakt','neu'];
@@ -38,6 +42,8 @@ export async function load(quiet){
   try{
     const team=()=>rpc('overview_team',{p_team:S.team,how_many:S.many});
     let d=await(S.team?team():S.many>5?rpc('overview_more',{how_many:S.many}):rpc('overview'));if(gone())return;
+    // Verrät die Datenbank nicht, ob eine Authenticator-App eingerichtet ist, fragt die App Supabase selbst
+    if(d?.me&&'aal'in d.me&&d.me.mfa==null&&rank(d)){try{const {data:a}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();S.factor=a?.nextLevel==='aal2';}catch(e){}}
     if(!boss(d))S.team=null;
     else{
       const keys=(d.teams||teams()).map(t=>t.key),old=S.team;
@@ -47,8 +53,11 @@ export async function load(quiet){
     }
     const tabs=S.data?.me&&tabsOf(S.data).join(),first=!S.data?.me;S.data=d;
     if(!d.me){if(S.view!=='t-join')join();return;}
+    if(d.me.blocked){if(S.view!=='gesperrt')blocked();return;}
+    if(S.view==='gesperrt')return draw(true);
     if(first)fetchKurse(true);
     if(!quiet&&due())return tutorial();
+    if(!quiet&&zf(d)==='code'&&!S.skip&&S.view!=='zf')return askCode();
     if(quiet){
       if(S.view!=='app')return;
       if(LIVE.includes(S.page)?S.shown===JSON.stringify(d):tabs===tabsOf(d).join())return paint();
@@ -60,7 +69,7 @@ export async function load(quiet){
 if(!ready)show('setup',T('t-setup'));
 else{
   // die Anzeige bleibt aktuell, auch wenn andere etwas antippen
-  setInterval(()=>{if(S.session&&S.view==='app'&&!document.hidden)load(true);},8000);
+  setInterval(()=>{if(S.session&&(S.view==='app'||S.view==='gesperrt')&&!document.hidden)load(true);},8000);
   // Der Browser behält die Seite bis zu 10 Minuten, und auf dem Home-Bildschirm gibt es kein Neuladen. Darum prüft die App
   // beim Öffnen selbst: Zur neuesten Version liegt eine Datei stand-….txt auf dem Server. Fehlt die zu dieser Seite, ist sie alt.
   const fresh=async first=>{

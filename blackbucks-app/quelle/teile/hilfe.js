@@ -14,11 +14,14 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  inf:'info',                                        // Info: Verein oder Verband
  folk:null,person:null,drafts:{},bar:'people',q:'',all:false,rm:null,
  arch:null,arMany:10,arOpen:null,arFolk:{},arDraft:{},arAdd:false,arRm:false,             // Archiv
- hold:false,epoch:0};                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
+ hold:false,epoch:0,                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
+ skip:false,factor:null,                             // Zwei-Faktor: «Jetzt nicht» angetippt; hat eine Authenticator-App, falls die Datenbank es nicht sagt
+ ga:null,blocks:null,zfl:null,bq:'',bsure:null,zsure:null}; // Globaladmin: offene Seite, Listen, Rückfragen
 const LEER={...S};
 export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},session:S.session,view:S.view});
 
-export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüf deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
+export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_globaladmin:'Das kann nur der Globaladmin, mit dem Code aus der Authenticator-App.',gesperrt:'Diese Person ist gesperrt. Gib sie zuerst frei.',kurz:'Das Vereinspasswort braucht mindestens 8 Zeichen.',lang:'Höchstens 60 Zeichen.',
+ rolle_gibt_es:'Eine Rolle mit diesem Namen gibt es schon.',rolle_weg:'Diese Rolle gibt es nicht mehr.',kein_ziel:'Das geht nur bei Admins.',geht_nicht:'Supabase lässt das nicht zu. Setz es im Supabase-Dashboard bei der Person zurück.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüf deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
  net:'Keine Verbindung. Prüf dein Internet und versuch es nochmals.',login:'E-Mail oder Passwort stimmt nicht.',exists:'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.',weak:'Das Passwort braucht mindestens 8 Zeichen.',rate:'Zu viele Versuche. Warte kurz und versuch es nochmals.',
  falsch:'Das Vereinspasswort stimmt nicht.',zu_viele:'Zu viele Fehlversuche. Versuch es in einer Stunde nochmals.',name:'Trag deinen Namen ein (2 bis 40 Zeichen).',number:'Die Trikotnummer geht von 0 bis 99.',
  zu_spaet:'Die Anmeldung ist geschlossen. Schreib dem Coach.',abgesagt:'Dieses Training ist abgesagt.',kein_coach:'Das kann nur ein Coach.',vorbei:'Das Training hat schon angefangen.',nicht_gefunden:'Dieses Training gibt es nicht mehr.',
@@ -28,7 +31,7 @@ export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',code_
  event_weg:'Das gibt es nicht mehr.',event_abgesagt:'Dieses Event ist abgesagt.',event_recht:'Du kannst nur Events für deine Teams erstellen.',fehlt_event:'Füll Datum und Zeit aus.',titel:'Gib einen Titel ein (2 bis 60 Zeichen).',zu_weit_event:'Das geht höchstens zwei Jahre im Voraus.',
  letzter_tag:'«Letzter Tag» muss nach dem ersten liegen, höchstens 30 Tage später.',schluss_spaet:'«Anmelden bis» darf nicht nach dem Event liegen.',schluss_vorbei:'«Anmelden bis» ist schon vorbei.',text_lang:'Der Text ist zu lang.',link:'Dieser Link stimmt nicht. Kopier ihn am besten aus dem Browser.',
  team_weg:'Dieses Team gibt es nicht mehr.',teamname:'Gib einen Namen ein (2 bis 30 Zeichen).',team_gibt_es:'Ein Team mit diesem Namen gibt es schon.',genug_teams:'Mehr als 12 Teams gehen nicht.',letztes_team:'Das letzte Team kannst du nicht löschen.'};
-export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_credentials')return TXT.login;if(c==='user_already_exists'||c==='email_exists')return TXT.exists;if(c==='weak_password')return TXT.weak;if(c==='otp_expired')return TXT.code_alt;if(c==='same_password')return TXT.gleich;if(c==='email_address_not_authorized'||/sending .*email/i.test(m))return TXT.mail_aus;if(c==='email_address_invalid'||c==='validation_failed'&&/email/i.test(m))return TXT.mail_falsch;if(/rate/.test(c)||e?.status===429)return TXT.rate;if(/fetch|network|load failed/i.test(m))return TXT.net;return 'Das hat nicht geklappt: '+(m||'unbekannter Fehler');};
+export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_credentials')return TXT.login;if(c==='user_already_exists'||c==='email_exists')return TXT.exists;if(c==='weak_password')return TXT.weak;if(c==='otp_expired')return TXT.code_alt;if(c==='mfa_verification_failed')return 'Der Code stimmt nicht. Nimm den aktuellen aus der App.';if(c==='mfa_challenge_expired')return 'Der Code ist abgelaufen. Gib den aktuellen ein.';if(c==='insufficient_aal')return 'Gib zuerst den Code aus deiner Authenticator-App ein.';if(/^mfa_totp_(enroll|verify)_not_enabled$/.test(c))return 'Zwei-Faktor ist in Supabase ausgeschaltet. Schalte unter Authentication bei «Multi-Factor» die Authenticator-App (TOTP) ein.';if(c==='too_many_enrolled_mfa_factors')return 'Zu viele angefangene Einrichtungen. Melde dich beim Globaladmin.';if(c==='same_password')return TXT.gleich;if(c==='email_address_not_authorized'||/sending .*email/i.test(m))return TXT.mail_aus;if(c==='email_address_invalid'||c==='validation_failed'&&/email/i.test(m))return TXT.mail_falsch;if(/rate/.test(c)||e?.status===429)return TXT.rate;if(/fetch|network|load failed/i.test(m))return TXT.net;return 'Das hat nicht geklappt: '+(m||'unbekannter Fehler');};
 export const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.hidden=!t;m.style.background=bad===false?'#CDEFD4':'#FBE1DE';}};
 export const toast=t=>{const b=$('#toast');b.textContent=t;b.hidden=false;clearTimeout(b.t);b.t=setTimeout(()=>b.hidden=true,3500);};
 export const hush=()=>{$('#toast').hidden=true;};
@@ -49,8 +52,15 @@ export const teamOf=k=>teams().find(t=>t.key===k)||{key:k,name:'Team',look:'vere
 export const list=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' und '+a[a.length-1];
 export const names=a=>{const n=a.map(k=>teamOf(k).name);return list(n.length>1&&n.every(x=>x.startsWith('Team '))?n.map((x,i)=>i?x.slice(5):x):n);};
 export const mine=m=>m.teams||(m.team?[m.team]:[]);
-export const boss=d=>!!d?.me?.teams&&(d.me.role==='admin'||d.me.role==='globaladmin');
-export const coachy=m=>!!ROLE[m?.role];
+// Admin von der Rolle her. Die Rechte gibt es ab Schritt 8 erst nach dem Code aus der Authenticator-App.
+export const rank=d=>!!d?.me?.teams&&(d.me.role==='admin'||d.me.role==='globaladmin');
+// aus: kein Zwei-Faktor nötig (Mitglied, oder Datenbank vor Schritt 8). ok: bestätigt. code: App eingerichtet, Code fehlt. einrichten: noch keine App.
+export const zf=d=>{const m=d?.me;if(!m||!('aal'in m)||!rank(d))return 'aus';if(m.aal==='aal2')return 'ok';return (m.mfa??S.factor)?'code':'einrichten';};
+export const boss=d=>rank(d)&&['aus','ok'].includes(zf(d));
+export const top=d=>boss(d)&&d.me.role==='globaladmin'&&'blocked'in d.me;
+export const jobName=k=>JOBS[k]||S.data?.jobs?.find(j=>j.key===k)?.name||'';
+// Coach, Admin oder Globaladmin. Admins brauchen ab Schritt 8 dafür den Code aus der Authenticator-App, ohne gelten sie als Mitglied.
+export const coachy=m=>!!ROLE[m?.role]&&(m.role==='coach'||!('aal'in m)||m.aal==='aal2');
 export const pickTeam=(legend,keys,on)=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">${legend}</legend><div class="seg">${keys.map(k=>`<label><input type="radio" name="team" value="${esc(k)}"${k===on?' checked':''}><span>${esc(teamOf(k).name)}</span></label>`).join('')}</div></fieldset>`;
 export const group=(title,items)=>fill(T('group'),{TITLE:title,ITEMS:items}),main=(body,gap=28)=>fill(T('main'),{BODY:body,GAP:gap});
 export const head=(title,action='',sub='')=>fill(T(coachy(S.data.me)?'head-k':'head-m'),{TITLE:title,ACTION:action,SUB:sub});

@@ -1,6 +1,7 @@
 // Formulare des Kalenders: Event, Refkurs, Refquote und die Seite J+S
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,boss,root,v10} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,boss,root,v10,v12} from './hilfe.js';
 import {draw,load} from '../app.js';
+import {allowed,auto,kindOf,label,picOf} from './bilder.js';
 import {manages} from './training.js';
 import {pic,show,fetchKurse} from './kalender.js';
 import {chooser,paint} from './fotos.js';
@@ -16,8 +17,6 @@ function removable(id,done,after){
   $('#del-t').onclick=()=>box(true);$('#del-no').onclick=()=>box(false);
   $('#del-1').onclick=async e=>{const b=e.currentTarget;b.disabled=true;say('');try{const r=await rpc('remove_event',{p_id:id});if(r==='ok'){await after();toast(done);}else say(TXT[r]||r);}catch(x){say(why(x));}b.disabled=false;};
 }
-// aus dem Titel das passende Bild. Als Gameday zählt das Event auch auf der Startseite.
-const guess=t=>/game ?day|\bspiel(e|tag)?\b|heimspiel|auswärtsspiel|turnier/i.test(t)?'gameday':/weekend|wochenende|lager|camp/i.test(t)?'weekend':/versammlung|\bhv\b|\bgv\b|sitzung/i.test(t)?'hv':'event';
 
 // Für wen? Ab Schritt 10 kreuzen Admins den ganzen Verein oder beliebig viele Teams an, auch beim Ändern. Coaches wählen unter ihren Teams.
 export function eventForm(e){
@@ -31,23 +30,29 @@ export function eventForm(e){
   const boxes=()=>$$('[name=teams]'),chosen=()=>boxes().filter(x=>x.checked).map(x=>x.value),same=()=>JSON.stringify([...chosen()].sort())===JSON.stringify(cur?[...cur].sort():['']);
   if(pick){
     const on=e?cur||['']:[keys[0]];boxes().forEach(x=>x.checked=on.includes(x.value));
-    boxes().forEach(x=>x.onchange=()=>{if(x.checked)boxes().forEach(y=>{if((x.value==='')!==(y.value===''))y.checked=false;});const n=byId('h-teams');if(n){const t=same()?'':'Andere Teams: Wer danach nicht mehr eingeladen ist, verliert seine Antwort.';n.textContent=t;n.hidden=!t;}});
+    boxes().forEach(x=>x.onchange=()=>{if(x.checked)boxes().forEach(y=>{if((x.value==='')!==(y.value===''))y.checked=false;});const n=byId('h-teams');if(n){const t=same()?'':'Andere Teams: Wer danach nicht mehr eingeladen ist, verliert seine Antwort.';n.textContent=t;n.hidden=!t;}retarget();});
   }
-  // Bild: ein Standardbild, das zum Titel passt, bis jemand eines wählt, oder ein eigenes Foto
-  let photo=e?.photo||'',own=false,kind=e?.kind||'event',picked=!!e,touched={sign:!!e,until:!!e};
+  // für wen: null heisst ganzer Verein
+  const target=()=>{if(pick){const c=chosen();return !c.length||c.includes('')?null:c;}if(f.team)return f.team.value?[f.team.value]:null;return e?cur:can[0]?[can[0]]:null;};
+  // Bild: zuerst für wen, dann passen die Bilder dazu. Bis jemand eines wählt, nimmt die App eines, das zum Titel passt. Oder ein eigenes Foto.
+  let photo=e?.photo||'',own=false,kind=e?.kind||'event',pk=e?picOf(e):'verein',picked=!!e,touched={sign:!!e,until:!!e};
+  const grid=()=>{const ts=target();$('#pics-grid').innerHTML=allowed(ts).map(k=>fill(T('pic-opt'),{KEY:k,LABEL:esc(label(k,ts))})).join('');
+    $$('[name=pic]').forEach(r=>{r.checked=!own&&!photo&&r.value===pk;r.onclick=()=>{pk=r.value;kind=kindOf(pk);picked=true;own=false;photo='';cut.clear();face();upd();};});};
   const face=()=>{
-    if(!own){$('#tile').innerHTML=pic({kind,photo},88);paint();}
-    $('#pic-name').textContent=own||photo?'Eigenes Foto':'Standardbild';$$('[name=kind]').forEach(r=>r.checked=!own&&!photo&&r.value===kind);
+    if(!own){$('#tile').innerHTML=pic({pic:pk,kind,photo},88);paint();}
+    $('#pic-name').textContent=own||photo?'Eigenes Foto':label(pk,target());$$('[name=pic]').forEach(r=>r.checked=!own&&!photo&&r.value===pk);
   };
-  const cut=chooser(c=>{own=true;const n=$('#tile canvas')||$('#tile').appendChild(Object.assign(document.createElement('canvas'),{width:220,height:275}));if(n.parentNode.children.length>1)$('#tile').replaceChildren(n);n.style.cssText='display:block;width:88px;height:110px;border-radius:12px';n.getContext('2d').drawImage(c,0,0,220,275);face();});
+  // anderes Ziel: passt das Bild nicht mehr, nimmt die App wieder eines, das passt
+  const retarget=()=>{const ts=target();if(!picked||!allowed(ts).includes(pk)){pk=auto(f.title.value,ts);if(!e||picked)kind=kindOf(pk);}grid();face();upd();};
+  const cut=chooser(c=>{own=true;const n=$('#tile canvas')||$('#tile').appendChild(Object.assign(document.createElement('canvas'),{width:220,height:220}));if(n.parentNode.children.length>1)$('#tile').replaceChildren(n);n.style.cssText='display:block;width:88px;height:88px;border-radius:12px';n.getContext('2d').drawImage(c,0,0,220,220);face();});
   $('#pics-open').onclick=()=>{const n=$('#pics');n.hidden=!n.hidden;$('#pics-open').setAttribute('aria-expanded',!n.hidden);};
-  $$('[name=kind]').forEach(r=>r.onclick=()=>{kind=r.value;picked=true;own=false;photo='';cut.clear();face();upd();});
+  $$('[name=team]').forEach(r=>r.addEventListener('change',retarget));
   if(e){f.title.value=e.title;f.day.value=was;f.time.value=HM(e.starts_at)==='00:00'?'':HM(e.starts_at);f.place.value=e.place;f.about.value=e.about;f.multi.checked=!!e.last_day;f.last.value=e.last_day||'';f.sign.checked=!!e.signup_until;f.until.value=e.signup_until||'';}
   else f.day.min=now();
   const upd=ev=>{
     const d=f.day.value,today=now(),n=ev?.target?.name;
     if(n==='sign'||n==='until')touched[n]=true;
-    if(!picked){const k=guess(f.title.value);if(k!==kind){kind=k;face();}}
+    if(!picked){const k=auto(f.title.value,target());if(k!==pk){pk=k;kind=kindOf(k);face();}}
     if(!touched.sign)f.sign.checked=kind==='gameday';
     if(!touched.until&&d){const u=plus(d,-2);f.until.value=u<today?(d<today?d:today):u;}
     set('#h-day',d?`${weekday(d)}${d===today?', heute':d===plus(today,1)?', morgen':''}`:'');
@@ -56,13 +61,13 @@ export function eventForm(e){
     $('#multi-box').hidden=!f.multi.checked;$('#sign-box').hidden=!f.sign.checked;f.last.min=d&&plus(d,1);if(f.multi.checked&&!f.last.value&&d)f.last.value=plus(d,1);
     const u=f.until.value;f.until.max=d;f.until.min=e?'':today;set('#h-until',f.sign.checked&&u?`${weekday(u)}. ${u===d?'Anmelden geht bis zum Beginn.':'Anmelden geht bis am Ende dieses Tages.'}`:'');
   };
-  $('form').oninput=$('form').onchange=upd;upd();face();
+  $('form').oninput=$('form').onchange=upd;if(!e)pk=auto('',target());grid();upd();face();
   submit(async()=>{
     const d=f.day.value,t=f.time.value||'00:00';if(f.title.value.trim().length<2)return say(TXT.titel);if(!d)return say(TXT.fehlt_datum);if(f.place.value.trim().length<2)return say(TXT.ort);
     if(f.multi.checked&&!(f.last.value>d))return say(TXT.letzter_tag);if(f.sign.checked&&!f.until.value)return say('Füll «Anmelden bis» aus.');
     const sel=pick&&chosen();if(sel&&!sel.length)return say(TXT.teams_leer);
     const rest={p_title:f.title.value,p_place:f.place.value,p_day:d,p_time:t,p_last:f.multi.checked?f.last.value:null,p_until:f.sign.checked?f.until.value:null,p_about:f.about.value,p_photo:own?cut.data():photo?null:e?'':null};
-    const r=multi?await rpc('save_event_for',{p_id:e?.id??null,p_kind:kind,p_teams:sel?sel.includes('')?null:sel:e?cur:[can[0]],...rest})
+    const r=multi?await rpc(v12()?'save_event_pic':'save_event_for',{p_id:e?.id??null,p_kind:kind,p_teams:sel?sel.includes('')?null:sel:e?cur:[can[0]],...rest,...v12()&&{p_pic:pk}})
       :await rpc('save_event',{p_id:e?.id??null,p_kind:kind,p_team:e?e.team:(f.team?f.team.value:can[0])||null,...rest});
     if(r.r!=='ok')return say(TXT[r.r]||r.r);
     S.page='kalender';S.cal='events';S.who=S.eask=null;S.ev=e?e.id:null;await load();show(r.id);toast(e?'Gespeichert.':'Event veröffentlicht.');

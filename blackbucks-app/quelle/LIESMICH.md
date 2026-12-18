@@ -21,3 +21,7 @@ Videos im Trainingsordner verkleinert die App vor dem Hochladen auf höchstens 6
 Ab Teil 11 prüft die Rolle «Trainingsordner (Verwaltung)» die Übungen der Coaches, bevor sie im Ordner stehen. Die Rolle steht nirgends in der App, nur im Admin bei den Mitgliedern. Nur sie ordnet die Themen und ändert Übungen, die schon im Ordner stehen. Was ein Text im SQL Editor direkt in den Ordner einträgt, gilt als freigegeben.
 
 Events ohne Zeit (00:00) zeigt die App nur mit dem Datum, zum Beispiel wenn die Zeit noch nicht feststeht.
+
+Ab Teil 12 können Trainings mehreren Teams gehören (nur Admins wählen die Teams), es gibt die Teamfarbe Grün, Events speichern ihr Bild, und der Globaladmin löscht gesperrte Personen ganz. Die Bilder für Events liegen in `../bilder/`: je Teamfarbe Event und Gameday, dazu Film Study, Home Game, Playoffs und Training für alle, und HV, Bowls, Weekend und Event für den ganzen Verein (`teile/bilder.js`).
+
+Die Anmeldung gilt nur, solange die App benutzt wird: Nach 10 Minuten ohne Tippen, oder wenn die App 10 Minuten zu war, meldet sie ab (`app.js`). Supabase selbst kann das erst im bezahlten Plan.

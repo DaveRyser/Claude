@@ -1,6 +1,6 @@
 // Anmelden, Konto erstellen, Passwort vergessen, beitreten. Codes kommen per E-Mail und werden hier eingetippt.
 import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,pickTeam,privacy} from './hilfe.js';
-import {bar,load} from '../app.js';
+import {bar,load,seen} from '../app.js';
 import {verify} from './zweifaktor.js';
 export const DS_STAND='Dezember 2026';
 
@@ -10,19 +10,21 @@ const mail=f=>f.email.trim(),digits=f=>f.code.replace(/\s/g,''),isCode=c=>/^\d{6
 // «Code nochmals schicken»: höchstens einmal pro Minute
 const again=run=>{$('#nochmals').onclick=async e=>{const b=e.currentTarget;b.disabled=true;say('');try{await run();say('Ein neuer Code ist unterwegs.',false);}catch(x){say(why(x));}setTimeout(()=>b.disabled=false,5000);};};
 
-export function login(m=''){
-  form('t-login',{},async f=>{const {error}=await sb.auth.signInWithPassword({email:mail(f),password:f.pw});if(error?.code==='email_not_confirmed')return confirm(mail(f));if(error)throw error;});
+// note: abgemeldet, weil die App 10 Minuten nicht benutzt wurde
+export function login(m='',note=false){
+  form('t-login',{},async f=>{seen();const {error}=await sb.auth.signInWithPassword({email:mail(f),password:f.pw});if(error?.code==='email_not_confirmed')return confirm(mail(f));if(error)throw error;});
   if(typeof m==='string')byId('email').value=m;
+  if(note===true)say('Zur Sicherheit abgemeldet: Die App war 10 Minuten nicht in Gebrauch. Melde dich wieder an.',false);
   $('#to-signup').onclick=signup;$('#to-forgot').onclick=()=>forgot(byId('email').value.trim());
 }
 function signup(){
   // Wer ein Konto erstellt, bestätigt den Datenschutz. Supabase speichert dazu, welche Fassung es war.
-  form('t-signup',{},async f=>{if(f.pw.length<8)return say(TXT.weak);if(!f.ds)return say('Bestätige zuerst, dass du den Datenschutz gelesen hast.');const {data:d,error}=await sb.auth.signUp({email:mail(f),password:f.pw,options:{data:{datenschutz:DS_STAND}}});if(error)throw error;if(d.user?.identities?.length===0)return say(TXT.exists);if(!d.session)confirm(mail(f));});
+  form('t-signup',{},async f=>{if(f.pw.length<8)return say(TXT.weak);if(!f.ds)return say('Bestätige zuerst, dass du den Datenschutz gelesen hast.');seen();const {data:d,error}=await sb.auth.signUp({email:mail(f),password:f.pw,options:{data:{datenschutz:DS_STAND}}});if(error)throw error;if(d.user?.identities?.length===0)return say(TXT.exists);if(!d.session)confirm(mail(f));});
   $('#to-login').onclick=()=>login();
 }
 // Das neue Konto bestätigen. Das braucht es erst, wenn «Confirm email» in Supabase eingeschaltet ist.
 function confirm(m){
-  form('t-bestaetigen',{TEXT:`Wir haben dir einen Code an ${esc(m)} geschickt. Schau auch im Spam nach.`},async f=>{const c=digits(f);if(!isCode(c))return say(TXT.code);must(await sb.auth.verifyOtp({email:m,token:c,type:'email'}));});
+  form('t-bestaetigen',{TEXT:`Wir haben dir einen Code an ${esc(m)} geschickt. Schau auch im Spam nach. Das braucht es nur einmal, danach meldest du dich mit E-Mail und Passwort an.`},async f=>{const c=digits(f);if(!isCode(c))return say(TXT.code);seen();must(await sb.auth.verifyOtp({email:m,token:c,type:'email'}));});
   again(async()=>must(await sb.auth.resend({type:'signup',email:m})));$('#to-login').onclick=()=>login(m);
 }
 function forgot(m){
@@ -37,7 +39,7 @@ export function newPw(m,send){
     const c=ok?'':digits(f);if(!ok&&!isCode(c))return say(TXT.code);if(f.pw.length<8)return say(TXT.weak);
     S.hold=true;
     try{
-      if(!ok){must(await sb.auth.verifyOtp({email:m,token:c,type:'recovery'}));ok=true;$('#code-teil').hidden=$('#nochmals').hidden=true;}
+      if(!ok){seen();must(await sb.auth.verifyOtp({email:m,token:c,type:'recovery'}));ok=true;$('#code-teil').hidden=$('#nochmals').hidden=true;}
       // Wer Zwei-Faktor eingerichtet hat, braucht zuerst den Code aus der Authenticator-App
       if(!$('#zf-teil').hidden){const z=String(f.zcode||'').replace(/\s/g,'');if(!/^\d{6}$/.test(z))return say('Gib die 6 Ziffern aus der Authenticator-App ein.');await verify(z);$('#zf-teil').hidden=true;}
       const r=await sb.auth.updateUser({password:f.pw});

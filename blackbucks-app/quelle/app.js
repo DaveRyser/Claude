@@ -69,8 +69,29 @@ export async function load(quiet){
   }catch(e){if(!quiet){show('err',T('t-err'));say(why(e));$('#again').onclick=()=>load();$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}}
 }
 
+// ---- Die Anmeldung gilt nur, solange die App benutzt wird. Nach 10 Minuten ohne Tippen, oder wenn die App 10 Minuten zu war, ist man abgemeldet. ----
+// Supabase kann das im Gratis-Plan nicht selbst, darum macht es die App: Sie merkt sich, wann zuletzt jemand etwas getan hat.
+// Die Tests bauen die App mit einer längeren Zeit, damit niemand mitten im Test abgemeldet wird. Online gelten 10 Minuten.
+const IDLE=CONFIG.idle||10*6e4,LAST='bb-zuletzt';let mem=0,ending=false;
+export const seen=()=>{mem=Date.now();try{localStorage.setItem(LAST,String(mem));}catch(e){}};
+// gilt, was gespeichert ist. Nur ohne Speicher im Browser zählt, was die offene Seite selbst weiss.
+const stamp=()=>{let t=null;try{t=localStorage.getItem(LAST);}catch(e){}return t!=null?+t||0:mem;},idle=()=>Date.now()-stamp()>IDLE;
+const touch=()=>{if(Date.now()-stamp()>1e4)seen();};
+async function expire(){
+  if(ending||!S.session)return;ending=true;S.idleOut=S.session.user?.email||'';
+  try{await sb.auth.signOut({scope:'local'});}catch(e){}finally{ending=false;}
+}
+// läuft ein Video hoch, zählt das als Benutzung
+const check=()=>{if(!S.session||document.hidden)return;if($('.busy'))return touch();if(idle())expire();};
+
 if(!ready)show('setup',T('t-setup'));
 else{
+  // nur was jemand selbst tut: tippen, wischen, schreiben. Was die App selbst scrollt, zählt nicht.
+  for(const k of ['pointerdown','keydown','touchstart','wheel','input'])addEventListener(k,e=>{if(e.isTrusted)touch();},{capture:true,passive:true});
+  // Wer mit einem Link aus einer E-Mail kommt, ist gerade erst angekommen
+  if(/access_token|refresh_token|[?&](code|token_hash)=/.test(location.hash+location.search))seen();
+  setInterval(check,15000);
+  addEventListener('pagehide',()=>{if(S.session)seen();});
   // die Anzeige bleibt aktuell, auch wenn andere etwas antippen
   setInterval(()=>{if(S.session&&(S.view==='app'||S.view==='gesperrt')&&!document.hidden)load(true);},8000);
   // Der Browser behält die Seite bis zu 10 Minuten, und auf dem Home-Bildschirm gibt es kein Neuladen. Darum prüft die App
@@ -84,8 +105,13 @@ else{
       sessionStorage.setItem('bb-neu',Date.now());await fetch(location.href,{cache:'reload'});location.reload();
     }catch(x){}
   };
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(S.session&&S.view==='app'){load(true);if(S.page!=='start')fetchKurse(true);}fresh();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.session)seen();return;}if(S.session&&idle()){expire();return;}if(S.session){seen();if(S.view==='app'){load(true);if(S.page!=='start')fetchKurse(true);}}fresh();});
   fresh(true);
   try{S.page=sessionStorage.getItem('bb-reiter')||'start';}catch(e){}
-  sb.auth.onAuthStateChange((ev,s)=>{const was=S.session?.user?.id;S.session=s;setTimeout(()=>{if(!s){if(was){keep();forget();}const p=was?'start':S.page;document.body.classList.remove('dunkel');reset();S.page=p;login();}else if(S.hold)return;else if(ev==='PASSWORD_RECOVERY'){S.epoch++;newPw();}else if(was!==s.user.id)load();},0);});
+  sb.auth.onAuthStateChange((ev,s)=>{
+    // Die erste Anmeldung dieser Seite: Wurde die App zu lange nicht benutzt, zuerst abmelden. Sonst gilt das Öffnen als Benutzung.
+    // Supabase meldet beim Öffnen manchmal zuerst SIGNED_IN, dann INITIAL_SESSION. Darum zählt hier jedes Ereignis.
+    const was=S.session?.user?.id;
+    if(s&&!was){if(idle()&&ev!=='PASSWORD_RECOVERY'){S.session=s;expire();return;}seen();}
+    S.session=s;setTimeout(()=>{if(!s){if(was){keep();forget();}const p=was?'start':S.page,m=S.idleOut;S.idleOut=null;document.body.classList.remove('dunkel');reset();S.page=p;login(m??'',m!=null);}else if(S.hold)return;else if(ev==='PASSWORD_RECOVERY'){S.epoch++;newPw();}else if(was!==s.user.id)load();},0);});
 }

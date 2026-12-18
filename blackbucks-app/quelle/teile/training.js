@@ -1,5 +1,5 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,mine,boss,coachy,pickTeam,main,head,root,group} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,v12} from './hilfe.js';
 import {late} from './personen.js';
 import {draw,load} from '../app.js';
 
@@ -11,9 +11,11 @@ export const months=(l,draw)=>{const m=new Map();for(const x of l){const k=iso(x
 export const manages=()=>S.data.manages||(coachy(S.data.me)?mine(S.data.me):[]);
 
 export function card(t){
-  const m=S.data.me,yes=t.people.filter(p=>p.coming===true),no=t.people.filter(p=>p.coming===false),wait=t.people.filter(p=>p.coming==null),n=yes.length,coach=coachy(m),key=t.team||m.team;
-  const st=ST[t.status]||(t.open?'open':n>=10?'on':'wait'),v=t.member===false?'x':st==='off'?2:t.mine===true?1:t.mine===false?0:2,can=coach&&t.before_start&&manages().includes(key),form='total'in S.data;
-  const d={ID:t.id,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(teamOf(key).name),N:n,EXP:S.open===t.id,WHO:S.open===t.id?`<div class="who">${chips(yes,'Dabei')}${chips(no,'Nicht dabei')}${chips(wait,'Noch keine Antwort')}</div>`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
+  // Ab Schritt 12 kann ein Training mehreren Teams gehören. Die Farbe ist die des eigenen Teams, sonst die des ersten.
+  const m=S.data.me,yes=t.people.filter(p=>p.coming===true),no=t.people.filter(p=>p.coming===false),wait=t.people.filter(p=>p.coming==null),n=yes.length,coach=coachy(m),ts=t.teams||[t.team||m.team];
+  const key=ts.find(k=>k===S.team)||ts.find(k=>mine(m).includes(k))||ts[0];
+  const st=ST[t.status]||(t.open?'open':n>=10?'on':'wait'),v=t.member===false?'x':st==='off'?2:t.mine===true?1:t.mine===false?0:2,can=coach&&t.before_start&&('can'in t?t.can:manages().includes(key)),form='total'in S.data;
+  const d={ID:t.id,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:S.open===t.id,WHO:S.open===t.id?`<div class="who">${chips(yes,'Dabei')}${chips(no,'Nicht dabei')}${chips(wait,'Noch keine Antwort')}</div>`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
   d.TILE=fill(T('tile-'+teamOf(key).look),d);d.DATE=`${d.DOW} ${d.DAY}. ${d.MON}`;
   const early=t.closes_at&&iso(t.closes_at)!==iso(t.starts_at)&&DAY(t.closes_at,{weekday:'short'});
   d.HINT=v==='x'?`Anmeldung offen bis ${early?early+', 12:00':'12:00 am Trainingstag'}`:v===2?early?`Bist du dabei? Antworte bis ${early}, 12:00`:'Bist du dabei?':early?`Ändern bis ${early}, 12:00`:'Ändern bis 12:00 am Trainingstag';
@@ -57,10 +59,17 @@ export const training={
 async function pick(k){const old=S.team,was=S.data;S.team=k;S.open=S.ask=null;S.many=5;S.shown='';await load(true);if(S.data===was){S.team=old;draw();toast(TXT.net);}}
 
 // Formular: ohne t ein neues Training, mit t ein bestehendes ändern
+// Admins kreuzen ab Schritt 12 ein oder mehrere Teams an, auch beim Ändern. Den ganzen Verein gibt es bei Trainings nicht. Coaches sehen das nicht.
 export function edit(t){
   const l=S.data.trainings,o=t||l[l.length-1],today=iso(Date.now()),was=t&&iso(t.starts_at),answers=t?t.people.filter(p=>p.coming!=null).length:0,later=t?.later||0,can=manages();
+  const multi=v12()&&boss(S.data),all=teams().map(x=>x.key),cur=t?(t.teams||[t.team]):null;
   S.view='form';hush();
-  root.innerHTML=fill(T('t-edit'),{TITLE:t?'Training ändern':'Training erstellen',TEAM:t||can.length<2?fill(T('e-lock'),{NAME:esc(teamOf(t?t.team||S.data.me.team:can[0]).name)}):pickTeam('Für welches Team?',can,S.team&&can.includes(S.team)?S.team:can[0]),CTA:t?'Speichern':'Veröffentlichen',SUB:later?T('e-sub'):'',REPEAT:t?'':T('e-rep'),DELETE:t?fill(T('e-del'),{ONE:later?'Nur dieses Training':'Endgültig löschen',ALL:later?fill(T('e-all'),{ALLTXT:later===1?'Dieses und das spätere der Serie':`Dieses und die ${later} späteren der Serie`}):''}):''});scrollTo(0,0);
+  root.innerHTML=fill(T('t-edit'),{TITLE:t?'Training ändern':'Training erstellen',TEAM:multi?fill(T('w-box'),{ITEMS:all.map(k=>fill(T('w-check'),{KEY:esc(k),LOOK:teamOf(k).look,NAME:esc(teamOf(k).name.replace(/^Team /,''))})).join(''),HINT:T('w-hint3'),NOTE:t&&answers?T('w-note'):''})
+    :t||can.length<2?fill(T('e-lock'),{NAME:esc(teamOf(t?t.team||S.data.me.team:can[0]).name)}):pickTeam('Für welches Team?',can,S.team&&can.includes(S.team)?S.team:can[0]),CTA:t?'Speichern':'Veröffentlichen',SUB:later?T('e-sub'):'',REPEAT:t?'':T('e-rep'),DELETE:t?fill(T('e-del'),{ONE:later?'Nur dieses Training':'Endgültig löschen',ALL:later?fill(T('e-all'),{ALLTXT:later===1?'Dieses und das spätere der Serie':`Dieses und die ${later} späteren der Serie`}):''}):''});scrollTo(0,0);
+  if(multi){
+    const on=cur||[S.team&&all.includes(S.team)?S.team:all[0]],box=()=>$$('[name=teams]');box().forEach(x=>x.checked=on.includes(x.value));
+    box().forEach(x=>x.onchange=()=>{const n=byId('h-teams');if(n){const now=box().filter(y=>y.checked).map(y=>y.value).sort().join(),txt=now===[...on].sort().join()?'':'Andere Teams: Wer danach nicht mehr eingeladen ist, verliert seine Antwort.';n.textContent=txt;n.hidden=!txt;}});
+  }
   const f=$('form').elements,cta=$('form [type=submit] span'),weeks=()=>f.rep?.checked&&f.last.value>=f.day.value&&f.day.value?Math.floor((new Date(f.last.value)-new Date(f.day.value))/6048e5)+1:1;
   f.day.min=today;f.day.value=was||plus(today,1);f.from.value=o?HM(o.starts_at):'19:30';f.to.value=o?HM(o.ends_at):'21:00';f.place.value=o?o.place:'';
   const set=(i,x)=>{const n=$(i);if(n.textContent!==x)n.textContent=x;n.hidden=!x;};
@@ -77,9 +86,13 @@ export function edit(t){
   submit(async()=>{
     const d=f.day.value,a={p_day:d,p_from:f.from.value,p_to:f.to.value,p_place:f.place.value.trim()},rep=f.rep?.checked,bad=!d||!a.p_from||!a.p_to?'fehlt':a.p_to<=a.p_from?'zeit':a.p_place.length<2?'ort':`${d} ${a.p_from}`<=`${today} ${HM(Date.now())}`?'vergangen':rep&&!(f.last.value>=d)?'letztes':'';
     if(bad)return say(TXT[bad]);
-    const r=t?{r:await rpc('change_training',{training:t.id,...a})}:await rpc(S.data.manages?'add_trainings_for':'add_trainings',{...S.data.manages&&{p_team:f.team?f.team.value:can[0]},...a,p_last:rep?f.last.value:null}),n=weeks();
+    const sel=multi&&$$('[name=teams]').filter(x=>x.checked).map(x=>x.value);if(multi&&!sel.length)return say(TXT.teams_t);
+    const r=t?{r:await rpc(multi?'change_training_for':'change_training',{training:t.id,...multi&&{p_teams:sel},...a})}
+      :multi?await rpc('add_trainings_teams',{p_teams:sel,...a,p_last:rep?f.last.value:null})
+      :await rpc(S.data.manages?'add_trainings_for':'add_trainings',{...S.data.manages&&{p_team:f.team?f.team.value:can[0]},...a,p_last:rep?f.last.value:null}),n=weeks();
     if(r.r!=='ok')return say(TXT[r.r]||r.r);
     if(S.team&&f.team)S.team=f.team.value;
+    if(S.team&&sel&&!sel.includes(S.team))S.team=sel[0];
     if(!t)S.page='training';
     await load();toast(t?'Gespeichert.':r.n===1&&n===1?'Training veröffentlicht.':r.n<n?`${r.n} von ${n} Trainings veröffentlicht. Die anderen gab es schon.`:`${r.n} Trainings veröffentlicht.`);
   });

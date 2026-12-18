@@ -5,6 +5,7 @@ import {edit as training,manages,tiles,months} from './training.js';
 import {person,late} from './personen.js';
 import {eventForm,courseForm,pageForm,JS} from './formulare.js';
 import {page,blocks,canEdit,editPage} from './bausteine.js';
+import {pic} from './bilder.js';
 import {tidy} from './fotos.js';
 
 // So 21. März, 09:30 oder 10. bis 11. April, 09:00. Steht die Zeit noch nicht fest (00:00), nur das Datum.
@@ -13,7 +14,8 @@ const noon=s=>s+'T12:00Z',long=d=>`${DAY(d,{weekday:'short'})} ${DAY(d,{day:'num
 export const when=e=>{const a=e.starts_at,b=e.last_day&&noon(e.last_day),D=d=>DAY(d,{day:'numeric'})+'.',M=d=>DAY(d,{month:'long'});return (b?`${D(a)}${M(a)===M(b)?'':' '+M(a)} bis ${D(b)} ${M(b)}`:long(a))+hm(a);};
 const until=e=>(e.signup_until===iso(Date.now())?'heute':long(noon(e.signup_until)))+(e.signup_until===iso(e.starts_at)?hm(e.starts_at):'');
 const many=()=>boss(S.data)||mine(S.data.me).length>1; // mehrere Teams im Blick: dann steht das Team auf der Karte
-export const pic=(e,w)=>fill(T('pic-'+e.kind),{W:w,PIC:e.photo||''});
+// Bild eines Events: eigenes Foto oder eines der Bilder der App, passend zu Verein oder Team
+export {pic};
 
 // Was auf jeder Karte gleich ist, ob klein oder gross
 // die Teams eines Events. Leer heisst ganzer Verein. Vor Schritt 10 gibt es nur eines.

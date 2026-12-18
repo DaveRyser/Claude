@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,list,group,main,head,root,zf,top,jobName,v10} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,list,group,main,head,root,zf,top,jobName,v10,privacy} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {codeForm} from './global.js';
 import {codeBox,bindCode} from './ordner.js';
@@ -55,26 +55,27 @@ function telBox(){
   const role=m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));
   return fill(T('k-tel'),{TEL:esc(tel(m.phone)),SUB:!m.wa_on?'Aus: Niemand kann dir über die App auf WhatsApp schreiben.':role?'Wer dich bei den Kontakten oder auf der Startseite sieht, kann dir schreiben.':'Im Moment sieht deine Nummer niemand. Erst mit einer Rolle stehst du bei den Kontakten.'});
 }
-function bindTel(){
+function bindTel(after){
   const w=byId('k-wa');if(!w)return;w.checked=!!S.data.me.wa_on;
   w.onchange=async()=>{const on=w.checked;w.disabled=true;try{const r=await rpc('set_whatsapp',{p_on:on});if(r!=='ok'){w.checked=!on;toast(TXT[r]||r);}else toast(on?'WhatsApp ist eingeschaltet.':'WhatsApp ist ausgeschaltet.');}catch(x){w.checked=!on;toast(why(x));}w.disabled=false;await load(true);};
   const box=v=>{byId('k-delbox').hidden=!v;byId('k-del').hidden=v;byId(v?'k-delno':'k-del').focus();};
   byId('k-del').onclick=()=>box(true);byId('k-delno').onclick=()=>box(false);
-  byId('k-delyes').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('remove_phone');if(r!=='ok'){toast(TXT[r]||r);b.disabled=false;return;}toast('Deine Handynummer ist gelöscht.');await load(true);}catch(x){toast(why(x));b.disabled=false;}};
+  byId('k-delyes').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('remove_phone');if(r!=='ok'){toast(TXT[r]||r);b.disabled=false;return;}toast('Deine Handynummer ist gelöscht.');after?.();await load(true);}catch(x){toast(why(x));b.disabled=false;}};
 }
 export const kontakt={
   html(){
     const d=S.data,m=d.me,info=[names(mine(m))||'Noch kein Team',ROLE[m.role]].filter(Boolean).join(', '),all=d.contacts?parts():'';
-    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),PIC:m.photo||'',EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!all?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt.</p>`:'')+all+codeBox()+fill(T('k-konto'),{TEL:telBox()}));
+    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),PIC:m.photo||'',EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!all?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt.</p>`:'')+all+codeBox()+(d.teams?'':fill(T('k-konto'),{TEL:telBox()})));
   },
   bind(){
     if($('#profil'))$('#profil').onclick=profil;bindCode();bindTel();
-    $('#tut').onclick=()=>tutorial('kontakt');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});
+    if($('#tut'))$('#tut').onclick=()=>tutorial('kontakt');if($('#out'))$('#out').onclick=()=>sb.auth.signOut({scope:'local'});
   }};
 
 export function profil(){
   const m=S.data.me,neu=!!S.data.events,f1=first(m),job=m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
-  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Aus: Die Nummer steht nicht in der App. WhatsApp geht weiterhin, dort sieht man sie.':'Deine Nummer sieht im Moment niemand. Erst mit einer Rolle, zum Beispiel als Coach, stehst du bei den Kontakten.'});scrollTo(0,0);
+  // Dein Konto steht im Profil: Handynummer mit WhatsApp, Tutorial, Datenschutz, Abmelden
+  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:fill(T('p-konto'),{TEL:m.phone&&v10()?telBox():''}),NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Aus: Die Nummer steht nicht in der App. WhatsApp geht weiterhin, dort sieht man sie.':'Deine Nummer sieht im Moment niemand. Erst mit einer Rolle, zum Beispiel als Coach, stehst du bei den Kontakten.'});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#show-teil').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
@@ -82,7 +83,9 @@ export function profil(){
   const face=()=>{$('#foto-text').textContent=has()?'Dein Foto sehen alle Mitglieder statt der Nummer.':'Ohne Foto erscheint deine Trikotnummer.';$('#own span').textContent=has()?'Anderes Foto':'Foto wählen';$('#foto-weg').hidden=!has();};
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
-  face();paint();
+  face();paint();privacy();
+  $('#tut').onclick=()=>tutorial('kontakt');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});
+  bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{
     const a=f.pfirst.value.trim().replace(/\s+/g,' '),b=f.plast.value.trim().replace(/\s+/g,' '),n=(a+' '+b).trim(),z=f.pnumber.value.trim();if(!a||n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);

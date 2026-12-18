@@ -45,3 +45,7 @@ ALTER TABLE storage.buckets ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA storage TO anon, authenticated;
 GRANT ALL ON storage.objects TO anon, authenticated;
 GRANT SELECT ON storage.buckets TO anon, authenticated;
+-- wie bei Supabase: Identitäten, Refresh-Tokens und das Protokoll der Anmeldungen. Wer eine Person löscht, räumt auch hier auf.
+CREATE TABLE auth.identities (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES auth.users (id) ON DELETE CASCADE, provider text NOT NULL DEFAULT 'email', identity_data jsonb);
+CREATE TABLE auth.refresh_tokens (id bigserial PRIMARY KEY, token text, user_id varchar(255), session_id uuid REFERENCES auth.sessions (id) ON DELETE CASCADE, revoked boolean DEFAULT false);
+CREATE TABLE auth.audit_log_entries (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), payload json, created_at timestamptz DEFAULT now());

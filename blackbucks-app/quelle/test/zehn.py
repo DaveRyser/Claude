@@ -15,9 +15,9 @@ with sync_playwright() as p:
     sql("update public.profiles set role='globaladmin',roles='{}' where number=29; update public.profiles set role='coach',roles='{"+('coach,ordner_verwaltung' if MIT11 else 'coach')+"}' where number=11")
     for g in (a,k): g.reload(); drin(g)
     # ---- Grau, und die Teams stehen symmetrisch ----
-    tab(a,'admin'); a.click('#b-teams'); ok('vier Farben zur Wahl',a.locator('#new-team [name=look]').count()==4 and 'Grau' in a.inner_text('#new-team'))
+    tab(a,'admin'); a.click('#b-teams'); ok('vier Farben zur Wahl, ab Schritt 12 fünf',a.locator('#new-team [name=look]').count()==(5 if MIT12 else 4) and 'Grau' in a.inner_text('#new-team'))
     rows=lambda g,sel:g.evaluate(f"[...document.querySelectorAll('{sel}')].map(e=>{{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width)]}})")
-    r=rows(a,'#new-team .seg>label'); ok('vier Farben: zwei Reihen mit je zwei, gleich breit',len({x[1] for x in r})==2 and len({x[2] for x in r})==1 and r[0][0]==r[2][0],r)
+    r=rows(a,'#new-team .seg>label'); ok('vier Farben: zwei Reihen mit je zwei, gleich breit',len({x[1] for x in r})==2 and len({x[2] for x in r})==1 and r[0][0]==r[2][0],r) if not MIT12 else ok('fünf Farben: zwei, zwei und eine in der Mitte, gleich breit',len(r)==5 and len({x[1] for x in r})==3 and len({x[2] for x in r})==1 and abs(2*r[4][0]+r[4][2]-(r[0][0]+r[1][0]+r[1][2]))<=3,r)
     a.fill('#tname','Team Grau'); a.locator('#new-team label:has(input[value=grau])').click(); a.click('#new-team [type=submit]'); a.wait_for_timeout(900); ok('graues Team erstellt',sql("select look from public.teams where name='Team Grau'")=='grau')
     g_=sql("select key from public.teams where name='Team Grau'"); ok('Kachel grau',a.evaluate(f"getComputedStyle(document.querySelector('#te-{g_} span')).backgroundColor")=='rgb(107, 107, 101)'); snap(a,'z_grau',True)
     a.fill('#tname','Team Gold'); a.locator('#new-team label:has(input[value=verein])').click(); a.click('#new-team [type=submit]'); a.wait_for_timeout(900)
@@ -49,15 +49,16 @@ with sync_playwright() as p:
     ok('Spielervertretung und Coaches nicht bei den Kontakten','Wanda' not in main(m) and 'Kim' not in main(m)); snap(m,'z_kontakt',True)
     tab(m,'start'); ok('auf Start: Coaches und Spielervertretung','Deine Coaches' in main(m) and 'Spielervertretung' in main(m) and m.locator('section:has(h2:text-is("Spielervertretung"))').inner_text().count('Wanda')==1); snap(m,'z_start_vertretung',True)
     # ---- WhatsApp ein und aus, Nummer löschen ----
-    tab(m,'kontakt'); ok('ohne Nummer: Hinweis zum Eintragen','Keine Handynummer gespeichert' in main(m))
-    (call(m,'save_me',p_first='Peter',p_last='Test',p_number=7,p_phone='079 555 01 07',p_show=False,p_photo=None)); tick(m); tab(m,'kontakt')
-    ok('Nummer und Schalter',m.locator('#k-tel,#k-wa').count()>=1 and '079 555 01 07' in main(m) and m.is_checked('#k-wa'))
+    # «Dein Konto» steht im Profil: ohne Nummer gibt es dort nur das Feld, mit Nummer den Schalter und «Handynummer löschen»
+    tab(m,'kontakt'); ok('Kontakt ohne «Dein Konto»','Dein Konto' not in main(m) and m.locator('#k-wa').count()==0); m.click('#profil'); m.wait_for_selector('#p-konto'); ok('ohne Nummer: im Profil kein Schalter','Dein Konto' in main(m) and m.locator('#k-wa').count()==0); m.click('#close')
+    (call(m,'save_me',p_first='Peter',p_last='Test',p_number=7,p_phone='079 555 01 07',p_show=False,p_photo=None)); tick(m); tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#p-konto')
+    ok('Nummer und Schalter im Profil',m.locator('#k-wa').count()==1 and '079 555 01 07' in m.inner_text('#p-konto') and m.is_checked('#k-wa'))
     tick(a); tab(a,'kontakt'); ok('andere sehen WhatsApp',a.locator('a[href^="https://wa.me/41795550107"]').count()>=1)
     m.locator('label:has(#k-wa)').click(); ok('ausgeschaltet','ausgeschaltet' in toast(m) and sql("select wa from private.phones p join public.profiles x on x.id=p.user_id where x.number=7")=='f'); snap(m,'z_wa_aus',True)
-    tick(a); ok('dann nicht mehr',a.locator('a[href^="https://wa.me/41795550107"]').count()==0); ok('eigene Karte: kein «Handynummer eintragen»','Handynummer eintragen' not in m.locator('article:has(h2:text-is("Peter Test"))').first.inner_text())
+    tick(a); ok('dann nicht mehr',a.locator('a[href^="https://wa.me/41795550107"]').count()==0)
     m.locator('label:has(#k-wa)').click(); ok('wieder an','eingeschaltet' in toast(m) and sql("select wa from private.phones p join public.profiles x on x.id=p.user_id where x.number=7")=='t')
     m.click('#k-del'); ok('Löschen fragt nach',m.locator('#k-delbox').is_visible() and m.evaluate('document.activeElement.id')=='k-delno'); m.click('#k-delno'); ok('Abbrechen',m.locator('#k-delbox').is_hidden())
-    m.click('#k-del'); m.click('#k-delyes'); ok('gelöscht','gelöscht' in toast(m) and sql("select count(*) from private.phones p join public.profiles x on x.id=p.user_id where x.number=7")=='0'); tick(m); ok('danach: Hinweis zum Eintragen','Keine Handynummer gespeichert' in main(m))
+    m.click('#k-del'); m.click('#k-delyes'); ok('gelöscht','gelöscht' in toast(m) and sql("select count(*) from private.phones p join public.profiles x on x.id=p.user_id where x.number=7")=='0'); ok('danach: Feld leer, kein Schalter',m.input_value('#pphone')=='' and m.locator('#k-wa').count()==0); m.click('#close')
     tick(a); ok('auch bei den anderen weg',a.locator('a[href^="https://wa.me/41795550107"]').count()==0)
     # ---- Mitteilungen ----
     tab(a,'admin'); a.click('#b-notes'); a.wait_for_selector('#new-note'); a.wait_for_function("!document.querySelector('#n-list').innerText.includes('Wird geladen')"); ok('Formular und noch keine','Noch keine Mitteilung' in main(a)); a.click('#new-note [type=submit]'); ok('Titel fehlt','Titel' in msg(a))

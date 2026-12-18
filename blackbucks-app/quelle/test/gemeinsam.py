@@ -9,6 +9,7 @@ MIT8=bool(os.environ.get('MIT8')) # und auf Schritt 7 gleich Schritt 8, Admins g
 MIT9=bool(os.environ.get('MIT9')) # und auf Schritt 8 gleich Schritt 9
 MIT10=bool(os.environ.get('MIT10')) # und auf Schritt 9 gleich Schritt 10
 MIT11=bool(os.environ.get('MIT11')) # und auf Schritt 10 gleich Schritt 11
+MIT12=bool(os.environ.get('MIT12')) # und auf Schritt 11 gleich Schritt 12
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -18,6 +19,7 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT9 and x=='8-sicherheit': step('9-ordner')
         elif MIT10 and x=='9-ordner': step('10-mitteilungen')
         elif MIT11 and x=='10-mitteilungen': step('11-pruefung')
+        elif MIT12 and x=='11-pruefung': step('12-gemeinsam')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
@@ -29,7 +31,7 @@ def skip(g): g.click('#tut-weg'); g.wait_for_selector('#nav:not([hidden]):not([i
 def reg(g,m,n,z,t='black'): signup(g,m); join(g,n,z,t); skip(g)
 def login(g,m): g.fill('#email',m); g.fill('#pw','sicher-12345'); g.click('[type=submit]'); g.wait_for_selector('#nav:not([hidden])')
 def tab(g,k): g.click('#n-'+k); g.wait_for_timeout(250)
-def out(g): tab(g,'kontakt'); g.click('#out'); g.wait_for_selector('#to-signup')
+def out(g): tab(g,'kontakt'); (g.click('#profil'),g.wait_for_selector('#out')) if g.locator('#profil').count() else None; g.click('#out'); g.wait_for_selector('#to-signup') # Abmelden steht ab Schritt 6 im Profil
 def tick(g): g.wait_for_timeout(8700) # so lange, bis die Liste sicher neu geladen hat
 def toast(g): g.wait_for_timeout(700); return g.inner_text('#toast')
 def tabs(g): return [x.strip() for x in g.locator('#nav button').all_inner_texts()]

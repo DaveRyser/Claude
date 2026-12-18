@@ -10,7 +10,7 @@ with sync_playwright() as p:
     b=browser(p); msg=lambda g:(g.wait_for_timeout(400),g.inner_text('#msg'))[1]; send=lambda g:g.click('form [type=submit]'); h1=lambda g:g.inner_text('h1').replace('\n',' '); drin=lambda g:g.wait_for_selector('#nav:not([hidden])')
     files=lambda:sorted(os.listdir(W+'/speicher/ordner')) if os.path.isdir(W+'/speicher/ordner') else []
     k=phone(b); aal2(k,True); reg(k,'k@x.ch','Kim Coach','11'); a=phone(b); reg(a,'a@x.ch','Dave Test','29'); m=phone(b); reg(m,'m@x.ch','Peter Test','7'); w=phone(b,320,640); reg(w,'w@x.ch','Wanda Weiss','9','white')
-    sql("update public.profiles set role='coach',roles='{coach}' where number=11; update public.profiles set role='globaladmin' where number=29")
+    sql("update public.profiles set role='coach',roles='{"+('coach,ordner_verwaltung' if MIT11 else 'coach')+"}' where number=11; update public.profiles set role='globaladmin' where number=29")
     for g in (k,a): g.reload(); drin(g)
     # vorher: Mitglieder ohne Ordner, mit dem Feld bei Kontakt
     ok('Mitglied: kein Reiter Ordner','Ordner' not in tabs(m)); tab(m,'kontakt'); ok('Kontakt: Code eingeben, wie in der Vorschau','Trainingsordner freischalten' in main(m) and m.locator('#ocode').count()==1); snap(m,'o_kontakt',True)

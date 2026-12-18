@@ -1,5 +1,5 @@
 // Nur für den Globaladmin: Vereinspasswort, Zwei-Faktor der Admins, eigene Rollen, Personen sperren
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,JOBS,num,names,main,back,group,root,top} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,JOBS,allJobs,v11,num,names,main,back,group,root,top} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {setup} from './zweifaktor.js';
@@ -10,13 +10,13 @@ export const codeAge=n=>n==null?'':n<=0?'Heute geändert.':n>=60?`Seit ${n} Tage
 export const globalPart=()=>fill(T('a-global'),{CODE:codeAge(S.data.me.code_age),ZF:'Zurücksetzen, wenn ein Handy weg ist',ROLLEN:'Eigene Rollen erfassen',SPERREN:'Zugang entziehen'});
 
 // ---- Unterseiten im Reiter Admin ----
-const FEST={coach:'Verwaltet die Trainings und den Ordner. Steht bei seinem Team auf der Startseite.',admin:'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.',spielervertretung:'Steht bei seinem Team auf der Startseite, nicht bei den Kontakten.',vorstand:'Steht bei den Kontakten unter «Vorstand», mit den Ämtern darunter.',...Object.fromEntries(['praesidium','co_praesidium','finanzen','sport'].map(k=>[k,'Amt im Vorstand. Mit dem Haken Vorstand steht es dort unter dem Namen.']))};
+const FEST={get coach(){return v11()?'Verwaltet die Trainings und schlägt Übungen für den Ordner vor. Steht bei seinem Team auf der Startseite.':'Verwaltet die Trainings und den Ordner. Steht bei seinem Team auf der Startseite.';},admin:'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.',spielervertretung:'Steht bei seinem Team auf der Startseite, nicht bei den Kontakten.',ordner_verwaltung:'Prüft die Übungen der Coaches im Trainingsordner und gibt sie frei. Steht nirgends, auch nicht bei den Kontakten.',vorstand:'Steht bei den Kontakten unter «Vorstand», mit den Ämtern darunter.',...Object.fromEntries(['praesidium','co_praesidium','finanzen','sport'].map(k=>[k,'Amt im Vorstand. Mit dem Haken Vorstand steht es dort unter dem Namen.']))};
 const loading='<p style="margin:0">Wird geladen …</p>';
 export function subpage(){
   if(S.ga==='rollen'){
     const own=S.data.jobs||[],r=(name,sub,pen='')=>fill(T('r-row'),{NAME:name,SUB:sub,PEN:pen});
     return back('Rollen','',32)+main(T('r-neu')+group('Eigene Rollen',own.length?own.map(j=>r(esc(j.name),j.contact?'Steht bei den Kontakten':'Nicht bei den Kontakten',fill(T('r-pen'),{KEY:j.key,NAME:esc(j.name)}))).join(''):'<p style="margin:0;line-height:1.5">Noch keine. Erfasse oben die erste.</p>')
-      +group('Feste Rollen',Object.entries(JOBS).map(([k,l])=>r(l,FEST[k]||'Steht bei den Kontakten')).join(''))+'<p style="margin:0;font-size:15px;line-height:1.5;color:#5A5A54">Eine Rolle gibst du einer Person oben im Admin bei «Mitglieder». Eigene Rollen geben keine Rechte.</p>',24);
+      +group('Feste Rollen',allJobs().map(([k,l])=>r(l,FEST[k]||'Steht bei den Kontakten')).join(''))+'<p style="margin:0;font-size:15px;line-height:1.5;color:#5A5A54">Eine Rolle gibst du einer Person oben im Admin bei «Mitglieder». Eigene Rollen geben keine Rechte.</p>',24);
   }
   if(S.ga==='zf'){
     const l=S.zfl,row=p=>fill(T('pr-'+look(p)),{NUM:num(p.number),PIC:p.photo||'',NAME:esc(p.name)+(p.me?' (du)':''),SUB:p.mfa?'Eingerichtet':p.mfa===false?'Noch nicht eingerichtet':'Unbekannt',STYLE:p.mfa?'font-weight:700;color:#1B7A35':'color:#5A5A54',

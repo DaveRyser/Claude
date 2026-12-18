@@ -12,7 +12,7 @@ with sync_playwright() as p:
     files=lambda:sorted(os.listdir(W+'/speicher/ordner')) if os.path.isdir(W+'/speicher/ordner') else []
     karte=lambda g,t:g.locator(f'main article:has([data-ev]:has-text("{t}"))'); auf=lambda g,t:(karte(g,t).locator('[data-ev][aria-expanded=false]').click() if karte(g,t).locator('[data-ev][aria-expanded=false]').count() else None); fertig=lambda g:(g.click('form [type=submit]'),g.wait_for_selector('form',state='detached'),g.wait_for_timeout(450))
     a=phone(b); aal2(a,True); reg(a,'a@x.ch','Dave Test','29'); k=phone(b); reg(k,'k@x.ch','Kim Coach','11'); m=phone(b); reg(m,'m@x.ch','Peter Test','7'); w=phone(b,320,640); reg(w,'w@x.ch','Wanda Weiss','9','white')
-    sql("update public.profiles set role='globaladmin',roles='{}' where number=29; update public.profiles set role='coach',roles='{coach}' where number=11")
+    sql("update public.profiles set role='globaladmin',roles='{}' where number=29; update public.profiles set role='coach',roles='{"+('coach,ordner_verwaltung' if MIT11 else 'coach')+"}' where number=11")
     for g in (a,k): g.reload(); drin(g)
     # ---- Grau, und die Teams stehen symmetrisch ----
     tab(a,'admin'); a.click('#b-teams'); ok('vier Farben zur Wahl',a.locator('#new-team [name=look]').count()==4 and 'Grau' in a.inner_text('#new-team'))

@@ -17,3 +17,7 @@ Den Globaladmin bestimmt man einmal im SQL Editor: `update public.profiles set r
 Ab Teil 8 brauchen Admins neben dem Passwort einen Code aus einer Authenticator-App. Ist das Handy des Globaladmins weg und hat er die App auf keinem zweiten Gerät, löscht man im SQL Editor seine Authenticator-App: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '…');`. Danach richtet er nach dem Anmelden eine neue ein.
 
 Videos im Trainingsordner verkleinert die App vor dem Hochladen auf höchstens 640 × 360 Punkte, etwa 1 MB pro 10 Sekunden (`teile/video.js`). Das Handy spielt das Video dafür einmal ab, darum dauert es so lange wie das Video. Kann ein Browser das nicht, lädt die App das Original hoch, wenn es höchstens 50 MB hat.
+
+Ab Teil 11 prüft die Rolle «Trainingsordner (Verwaltung)» die Übungen der Coaches, bevor sie im Ordner stehen. Die Rolle steht nirgends in der App, nur im Admin bei den Mitgliedern. Nur sie ordnet die Themen und ändert Übungen, die schon im Ordner stehen. Was ein Text im SQL Editor direkt in den Ordner einträgt, gilt als freigegeben.
+
+Events ohne Zeit (00:00) zeigt die App nur mit dem Datum, zum Beispiel wenn die Zeit noch nicht feststeht.

@@ -7,10 +7,11 @@ import {eventForm,courseForm,pageForm,JS} from './formulare.js';
 import {page,blocks,canEdit,editPage} from './bausteine.js';
 import {tidy} from './fotos.js';
 
-// So 21. März, 09:30 oder 10. bis 11. April, 09:00
+// So 21. März, 09:30 oder 10. bis 11. April, 09:00. Steht die Zeit noch nicht fest (00:00), nur das Datum.
+const hm=d=>HM(d)==='00:00'?'':', '+HM(d);
 const noon=s=>s+'T12:00Z',long=d=>`${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long'})}`;
-export const when=e=>{const a=e.starts_at,b=e.last_day&&noon(e.last_day),D=d=>DAY(d,{day:'numeric'})+'.',M=d=>DAY(d,{month:'long'});return (b?`${D(a)}${M(a)===M(b)?'':' '+M(a)} bis ${D(b)} ${M(b)}`:long(a))+', '+HM(a);};
-const until=e=>(e.signup_until===iso(Date.now())?'heute':long(noon(e.signup_until)))+(e.signup_until===iso(e.starts_at)?', '+HM(e.starts_at):'');
+export const when=e=>{const a=e.starts_at,b=e.last_day&&noon(e.last_day),D=d=>DAY(d,{day:'numeric'})+'.',M=d=>DAY(d,{month:'long'});return (b?`${D(a)}${M(a)===M(b)?'':' '+M(a)} bis ${D(b)} ${M(b)}`:long(a))+hm(a);};
+const until=e=>(e.signup_until===iso(Date.now())?'heute':long(noon(e.signup_until)))+(e.signup_until===iso(e.starts_at)?hm(e.starts_at):'');
 const many=()=>boss(S.data)||mine(S.data.me).length>1; // mehrere Teams im Blick: dann steht das Team auf der Karte
 export const pic=(e,w)=>fill(T('pic-'+e.kind),{W:w,PIC:e.photo||''});
 

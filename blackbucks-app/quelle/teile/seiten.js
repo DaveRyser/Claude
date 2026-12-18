@@ -52,7 +52,7 @@ function parts(){
 // Unter «Dein Konto»: Handynummer, WhatsApp ein und aus, Nummer ganz löschen
 function telBox(){
   const m=S.data.me;if(!v10())return '';if(!m.phone)return T('k-notel');
-  const role=m.roles?.some(r=>r!=='admin'||m.role!=='globaladmin');
+  const role=m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));
   return fill(T('k-tel'),{TEL:esc(tel(m.phone)),SUB:!m.wa_on?'Aus: Niemand kann dir über die App auf WhatsApp schreiben.':role?'Wer dich bei den Kontakten oder auf der Startseite sieht, kann dir schreiben.':'Im Moment sieht deine Nummer niemand. Erst mit einer Rolle stehst du bei den Kontakten.'});
 }
 function bindTel(){
@@ -73,7 +73,7 @@ export const kontakt={
   }};
 
 export function profil(){
-  const m=S.data.me,neu=!!S.data.events,f1=first(m),job=m.roles?.some(r=>r!=='admin'||m.role!=='globaladmin');if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
+  const m=S.data.me,neu=!!S.data.events,f1=first(m),job=m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
   S.view='form';hush();root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Aus: Die Nummer steht nicht in der App. WhatsApp geht weiterhin, dort sieht man sie.':'Deine Nummer sieht im Moment niemand. Erst mit einer Rolle, zum Beispiel als Coach, stehst du bei den Kontakten.'});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#show-teil').hidden=true;$('#alt').hidden=false;}

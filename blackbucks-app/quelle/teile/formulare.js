@@ -42,7 +42,7 @@ export function eventForm(e){
   const cut=chooser(c=>{own=true;const n=$('#tile canvas')||$('#tile').appendChild(Object.assign(document.createElement('canvas'),{width:220,height:275}));if(n.parentNode.children.length>1)$('#tile').replaceChildren(n);n.style.cssText='display:block;width:88px;height:110px;border-radius:12px';n.getContext('2d').drawImage(c,0,0,220,275);face();});
   $('#pics-open').onclick=()=>{const n=$('#pics');n.hidden=!n.hidden;$('#pics-open').setAttribute('aria-expanded',!n.hidden);};
   $$('[name=kind]').forEach(r=>r.onclick=()=>{kind=r.value;picked=true;own=false;photo='';cut.clear();face();upd();});
-  if(e){f.title.value=e.title;f.day.value=was;f.time.value=HM(e.starts_at);f.place.value=e.place;f.about.value=e.about;f.multi.checked=!!e.last_day;f.last.value=e.last_day||'';f.sign.checked=!!e.signup_until;f.until.value=e.signup_until||'';}
+  if(e){f.title.value=e.title;f.day.value=was;f.time.value=HM(e.starts_at)==='00:00'?'':HM(e.starts_at);f.place.value=e.place;f.about.value=e.about;f.multi.checked=!!e.last_day;f.last.value=e.last_day||'';f.sign.checked=!!e.signup_until;f.until.value=e.signup_until||'';}
   else f.day.min=now();
   const upd=ev=>{
     const d=f.day.value,today=now(),n=ev?.target?.name;
@@ -51,13 +51,14 @@ export function eventForm(e){
     if(!touched.sign)f.sign.checked=kind==='gameday';
     if(!touched.until&&d){const u=plus(d,-2);f.until.value=u<today?(d<today?d:today):u;}
     set('#h-day',d?`${weekday(d)}${d===today?', heute':d===plus(today,1)?', morgen':''}`:'');
+    set('#h-time',f.time.value?'':'Ohne Zeit steht im Kalender nur das Datum. Gut, wenn die Zeit noch nicht feststeht.');
     set('#h-moved',e&&d&&d!==was&&answers?`Neues Datum: ${answers===1?'Die bisherige Antwort wird':`Die ${answers} bisherigen Antworten werden`} gelöscht, alle müssen sich neu an- oder abmelden.`:'');
     $('#multi-box').hidden=!f.multi.checked;$('#sign-box').hidden=!f.sign.checked;f.last.min=d&&plus(d,1);if(f.multi.checked&&!f.last.value&&d)f.last.value=plus(d,1);
     const u=f.until.value;f.until.max=d;f.until.min=e?'':today;set('#h-until',f.sign.checked&&u?`${weekday(u)}. ${u===d?'Anmelden geht bis zum Beginn.':'Anmelden geht bis am Ende dieses Tages.'}`:'');
   };
   $('form').oninput=$('form').onchange=upd;upd();face();
   submit(async()=>{
-    const d=f.day.value,t=f.time.value;if(f.title.value.trim().length<2)return say(TXT.titel);if(!d||!t)return say(TXT.fehlt_event);if(f.place.value.trim().length<2)return say(TXT.ort);
+    const d=f.day.value,t=f.time.value||'00:00';if(f.title.value.trim().length<2)return say(TXT.titel);if(!d)return say(TXT.fehlt_datum);if(f.place.value.trim().length<2)return say(TXT.ort);
     if(f.multi.checked&&!(f.last.value>d))return say(TXT.letzter_tag);if(f.sign.checked&&!f.until.value)return say('Füll «Anmelden bis» aus.');
     const sel=pick&&chosen();if(sel&&!sel.length)return say(TXT.teams_leer);
     const rest={p_title:f.title.value,p_place:f.place.value,p_day:d,p_time:t,p_last:f.multi.checked?f.last.value:null,p_until:f.sign.checked?f.until.value:null,p_about:f.about.value,p_photo:own?cut.data():photo?null:e?'':null};

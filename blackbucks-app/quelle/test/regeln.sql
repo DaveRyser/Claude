@@ -336,6 +336,8 @@ begin
   update public.profiles set roles = '{spielervertretung}' where number = 8;
   perform pg_temp.sag('Spielervertretung ab Schritt 10 nicht mehr', 2, '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''number'' = ''8'')::text', '0');
   update public.profiles set roles = '{coach}' where number = 1; update public.profiles set roles = '{}' where number = 8;
+  -- ab Schritt 11 ordnet nur die Verwaltung des Ordners: Coach 1 und Globaladmin 4 bekommen sie hier, damit alles wie bisher geht
+  update public.profiles set roles = '{coach,ordner_verwaltung}' where number = 1; update public.profiles set roles = roles || '{ordner_verwaltung}' where number = 4;
   -- Wer den Ordner sieht
   perform pg_temp.sag('Mitglied: zu', 2, '(public.overview()->''me''->>''ordner'') || coalesce(public.ordner()::text, ''-'') || coalesce(public.ordner_thema(1)::text, ''-'')', 'false--');
   perform pg_temp.sag('Coach: offen und bearbeiten', 1, '(public.overview()->''me''->>''ordner'') || (public.overview()->''me''->>''ordner_edit'') || (public.ordner()->>''edit'') || (public.ordner()->>''code'')', 'truetruetrue482731');
@@ -346,7 +348,7 @@ begin
   perform pg_temp.sag('gesperrter Coach', 1, 'coalesce(public.ordner()::text, ''-'') || (public.overview()->''me''->>''ordner'')', '-false');
   update public.profiles set blocked_at = null where number = 1;
   -- Themen
-  perform pg_temp.sag('Mitglied erstellt kein Thema', 2, 'public.save_thema(null, null, ''Drills Defense'', '''')->>''r''', 'kein_coach'), pg_temp.gleich('Admin ohne Code auch nicht', pg_temp.ohne_code(5, 'public.save_thema(null, null, ''Drills Defense'', '''')->>''r'''), 'kein_coach');
+  perform pg_temp.sag('Mitglied erstellt kein Thema', 2, 'public.save_thema(null, null, ''Drills Defense'', '''')->>''r''', 'keine_verwaltung'), pg_temp.gleich('Admin ohne Code auch nicht', pg_temp.ohne_code(5, 'public.save_thema(null, null, ''Drills Defense'', '''')->>''r'''), 'keine_verwaltung');
   a := pg_temp.als(1, 'select public.save_thema(null, null, ''  Drills   Defense '', '''')->>''id''');
   b := pg_temp.als(1, 'select public.save_thema(null, ' || a || ', ''Speed & Agility'', ''Schnell starten'')->>''id''');
   c := pg_temp.als(4, 'select public.save_thema(null, null, ''Konditions-Drills'', '''')->>''id''');
@@ -402,14 +404,14 @@ begin
   -- Ändern, verschieben, löschen
   h := pg_temp.als(1, 'select public.add_ordner_photo(' || quote_literal(jpg) || ')->>''id''');
   perform pg_temp.sag('Video durch Link ersetzt: altes Video weg', 1, 'public.save_eintrag(' || e || ', ' || b || ', ''Dave-Drill'', '''', '''', null, null, ''https://www.hudl.com/video/1'', 48, ' || quote_literal(h) || ')::text',
-    '{"r" : "ok", "id" : ' || e || ', "weg" : ["' || v || '"]}');
+    '{"r" : "ok", "id" : ' || e || ', "frei" : true, "weg" : ["' || v || '"]}');
   perform pg_temp.gleich('altes Bild gelöscht', (select count(*)::text from private.photos where id = f::uuid), '0');
   perform pg_temp.sag('gleiches Video: nichts weg', 1, 'public.save_eintrag(' || e || ', ' || c || ', ''Dave-Drill'', '''', '''', null, null, ''https://www.hudl.com/video/1'', null, ' || quote_literal(h) || ')->>''weg''', '[]');
   perform pg_temp.gleich('verschoben, Link ohne Dauer', (select thema::text || '/' || coalesce(dauer::text, '-') from private.eintraege where id = e::bigint), c || '/-');
   e := pg_temp.als(1, 'select public.save_eintrag(null, ' || b || ', ''W-Drill'', '''', '''', null, null, ' || quote_literal(v) || ', 42, null)->>''id''');
   perform pg_temp.sag('Thema löschen: Kapitel und Videos mit', 1, 'public.remove_thema(' || a || ')::text', '{"r" : "ok", "weg" : ["' || v || '"]}');
   perform pg_temp.gleich('weg', (select count(*)::text from private.themen where id in (a::bigint, b::bigint)) || (select count(*) from private.eintraege where id = e::bigint), '00');
-  perform pg_temp.sag('Mitglied löscht kein Thema', 2, 'public.remove_thema(' || c || ')->>''r''', 'kein_coach');
+  perform pg_temp.sag('Mitglied löscht kein Thema', 2, 'public.remove_thema(' || c || ')->>''r''', 'keine_verwaltung');
   e := (select id::text from private.eintraege where thema = c::bigint);
   perform pg_temp.sag('Eintrag löschen', 1, 'public.remove_eintrag(' || e || ')::text', '{"r" : "ok", "weg" : []}'), pg_temp.sag('nochmals', 1, 'public.remove_eintrag(' || e || ')->>''r''', 'eintrag_weg');
   perform pg_temp.gleich('sein Bild auch', (select count(*)::text from private.photos where id = h::uuid), '0');
@@ -418,6 +420,7 @@ begin
   perform pg_temp.als(1, 'select public.add_ordner_photo(' || quote_literal(jpg) || ')');
   perform pg_temp.gleich('alte weg', (select count(*)::text from private.photos where ordner), '1');
   delete from private.themen; delete from private.photos where ordner or id = g::uuid; delete from storage.objects; update public.profiles set ordner_at = null where true;
+  update public.profiles set roles = array_remove(roles, 'ordner_verwaltung') where true;
 end $x$;
 -- Schritt 10: Events für mehrere Teams, WhatsApp, Kontakte, Mitteilungen, Grau. 1 Coach Black, 2 Mitglied Black, 4 Globaladmin, 5 Admin, 6 Team Drei, 8 Team Grau
 create or replace function pg_temp.evt(wer int, teams text, was text, tag int, id text default 'null', bis text default 'null') returns json language plpgsql as $$ declare r text; begin
@@ -528,5 +531,90 @@ begin
   perform pg_temp.sag('Mitglied löscht nicht', 2, 'public.remove_notice(' || n || ')', 'kein_admin'), pg_temp.sag('Admin löscht', 5, 'public.remove_notice(' || n || ')', 'ok'), pg_temp.sag('nochmals', 5, 'public.remove_notice(' || n || ')', 'mitteilung_weg');
   perform pg_temp.gleich('weggeklickt auch weg', (select count(*)::text from private.notice_seen where notice = n::bigint), '0');
   delete from private.notices; delete from public.events; update public.profiles set roles = '{}' where number in (2, 8);
+end $x$;
+-- Schritt 11: Übungen von Coaches warten auf die Prüfung. 1 Coach Black, 2 Mitglied mit Code, 5 Admin, 8 Mitglied mit der Rolle «Trainingsordner (Verwaltung)»
+do $x$
+declare a text; b text; e text; f text; k text; v text := gen_random_uuid() || '.mp4'; w text := gen_random_uuid() || '.mp4'; jpg text := '/9j/' || repeat('B', 100);
+begin
+  delete from private.themen; delete from storage.objects; delete from private.photos where ordner;
+  update public.profiles set blocked_at = null, ordner_at = null where true;
+  update public.profiles set roles = '{coach}', role = 'coach', teams = '{black}', team = 'black' where number = 1;
+  update public.profiles set roles = '{}', teams = '{black}', team = 'black', ordner_at = now() where number = 2;
+  update public.profiles set roles = '{}', teams = '{black}', team = 'black' where number = 8;
+  -- Rechte
+  perform pg_temp.gleich('ohne Login: ' || q, pg_temp.als(0, 'select ' || q), 'verboten') from unnest(array['public.ordner_offen()::text', 'public.approve_eintrag(1)']) q;
+  perform pg_temp.gleich('intern: ' || q, pg_temp.als(2, 'select ' || q), 'verboten') from unnest(array['private.ordner_chef()::text', '(select count(*) from private.eintraege)::text']) q;
+  -- Die Rolle: Admins geben sie, sie steht nirgends
+  perform pg_temp.gleich('Mitglied gibt sie nicht', pg_temp.sp(2, 8, '{black}', '{ordner_verwaltung}'), 'kein_admin');
+  perform pg_temp.gleich('Admin gibt sie', pg_temp.sp(5, 8, '{black}', '{ordner_verwaltung,spielervertretung}'), 'ok');
+  perform pg_temp.gleich('unbekannte Rolle weiter nicht', pg_temp.sp(5, 8, '{black}', '{ordner_chef}'), 'rolle_unbekannt');
+  perform pg_temp.sag('8 ist Verwaltung', 8, '(public.overview()->''me''->>''ordner_chef'') || (public.overview()->''me''->>''ordner'') || (public.overview()->''me''->>''ordner_edit'') || (public.ordner()->>''chef'') || (public.ordner()->>''edit'')', 'truetruetruetruetrue');
+  perform pg_temp.sag('Coach nicht', 1, '(public.overview()->''me''->>''ordner_chef'') || (public.ordner()->>''chef'')', 'falsefalse');
+  perform pg_temp.sag('Mitglied mit Code nicht', 2, '(public.overview()->''me''->>''ordner_chef'') || (public.ordner()->>''chef'') || (public.ordner()->>''offen'')', 'falsefalse0');
+  perform pg_temp.sag('steht nirgends für Mitglieder', 2, 'position(''ordner_verwaltung'' in public.overview()::text)::text', '0');
+  perform pg_temp.sag('8 steht bei der Spielervertretung, ohne die Rolle', 2, '(select x->>''roles'' from json_array_elements(public.overview()->''coaches'') x where x->>''number'' = ''8'')', '["spielervertretung"]');
+  perform pg_temp.sag('und nicht bei den Kontakten', 2, '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''number'' = ''8'')::text', '0');
+  perform pg_temp.sag('Admin sieht sie in der Liste', 5, '(select x->>''roles'' from json_array_elements(public.people()) x where x->>''name'' = ''Acht'')', '["ordner_verwaltung","spielervertretung"]');
+  update public.profiles set roles = '{ordner_verwaltung}' where number = 8;
+  -- Themen: nur die Verwaltung
+  perform pg_temp.sag('Coach erstellt kein Thema', 1, 'public.save_thema(null, null, ''Basics'', '''')->>''r''', 'keine_verwaltung'), pg_temp.sag('Admin auch nicht', 5, 'public.save_thema(null, null, ''Basics'', '''')->>''r''', 'keine_verwaltung');
+  a := pg_temp.als(8, 'select public.save_thema(null, null, ''Basics'', '''')->>''id''');
+  perform pg_temp.sag('Coach ändert kein Thema', 1, 'public.save_thema(' || a || ', null, ''Anders'', '''')->>''r''', 'keine_verwaltung'), pg_temp.sag('und löscht keines', 1, 'public.remove_thema(' || a || ')->>''r''', 'keine_verwaltung');
+  perform pg_temp.sag('Verwaltung ändert', 8, 'public.save_thema(' || a || ', null, ''Basics'', ''Die Grundlagen'')->>''r''', 'ok');
+  -- Eine Übung vom Coach wartet
+  f := pg_temp.als(1, 'select public.add_ordner_photo(' || quote_literal(jpg) || ')->>''id''');
+  perform pg_temp.gleich('Coach lädt ein Video hoch', pg_temp.als(1, 'with x as (insert into storage.objects (bucket_id, name) values (''ordner'', ' || quote_literal(v) || ') returning 1) select count(*)::text from x'), '1');
+  perform pg_temp.sag('Coach erstellt', 1, 'public.save_eintrag(null, ' || a || ', ''Coach-Drill'', ''Kurz'', '''', array[''Start''], null, ' || quote_literal(v) || ', 12, ' || quote_literal(f) || ')::jsonb - ''id''', '{"r": "ok", "weg": [], "frei": false}');
+  e := (select id::text from private.eintraege where titel = 'Coach-Drill');
+  perform pg_temp.gleich('wartet', (select (approved_at is null)::text || (created_by = '00000000-0000-4000-8000-000000000001')::text from private.eintraege where id = e::bigint), 'truetrue');
+  perform pg_temp.sag('Mitglied sieht sie nicht', 2, '(select x->>''n'' from json_array_elements(public.ordner()->''themen'') x) || json_array_length(public.ordner_thema(' || a || '))', '00');
+  perform pg_temp.sag('der Coach auch nicht im Ordner', 1, 'json_array_length(public.ordner_thema(' || a || '))::text || (public.ordner()->>''offen'')', '01');
+  perform pg_temp.sag('aber in seiner Prüfung', 1, '(select string_agg((x->>''titel'') || (x->>''eigen'') || (x->>''von'') || (x->>''dauer''), '','') from json_array_elements(public.ordner_offen()) x)', 'Coach-Drilltrue' || (select name from public.profiles where number = 1) || '12');
+  perform pg_temp.sag('Verwaltung sieht sie', 8, '(public.ordner()->>''offen'') || (select string_agg((x->>''titel'') || (x->>''eigen'') || (x->>''von''), '','') from json_array_elements(public.ordner_offen()) x)', '1Coach-Drillfalse' || (select name from public.profiles where number = 1));
+  perform pg_temp.sag('anderer, der beiträgt, nicht', 5, '(public.ordner()->>''offen'') || json_array_length(public.ordner_offen())', '00');
+  perform pg_temp.sag('Mitglied gar nicht', 2, 'coalesce(public.ordner_offen()::text, ''-'')', '-');
+  perform pg_temp.sag('Bild der Übung für die Verwaltung', 8, 'json_array_length(public.photos(array[' || quote_literal(f) || ']::uuid[]))::text', '1');
+  -- Ändern und freigeben: nur die Verwaltung
+  perform pg_temp.sag('Coach ändert sie nicht mehr', 1, 'public.save_eintrag(' || e || ', ' || a || ', ''Anders'', '''', '''', null, null, ' || quote_literal(v) || ', 12, ' || quote_literal(f) || ')->>''r''', 'keine_verwaltung');
+  perform pg_temp.sag('anderer löscht sie nicht', 5, 'public.remove_eintrag(' || e || ')->>''r''', 'keine_verwaltung');
+  perform pg_temp.gleich('freigeben: ' || n, pg_temp.als(n, 'select public.approve_eintrag(' || e || ')'), 'keine_verwaltung') from unnest(array[1, 2, 5]) n;
+  perform pg_temp.sag('Verwaltung ändert', 8, 'public.save_eintrag(' || e || ', ' || a || ', ''Coach-Drill 2'', ''Kurz'', '''', array[''Start''], null, ' || quote_literal(v) || ', 12, ' || quote_literal(f) || ')::jsonb - ''id''', '{"r": "ok", "weg": [], "frei": false}');
+  perform pg_temp.gleich('wartet weiter', (select (approved_at is null)::text || titel from private.eintraege where id = e::bigint), 'trueCoach-Drill 2');
+  perform pg_temp.sag('freigeben', 8, 'public.approve_eintrag(' || e || ')', 'ok'), pg_temp.sag('nochmals geht', 8, 'public.approve_eintrag(' || e || ')', 'ok'), pg_temp.sag('unbekannt', 8, 'public.approve_eintrag(999999)', 'eintrag_weg');
+  perform pg_temp.gleich('wer freigab', (select (approved_by = '00000000-0000-4000-8000-000000000008')::text || (approved_at is not null) from private.eintraege where id = e::bigint), 'truetrue');
+  perform pg_temp.sag('jetzt sieht sie das Mitglied', 2, '(select x->>''n'' from json_array_elements(public.ordner()->''themen'') x) || (select string_agg(x->>''titel'', '','') from json_array_elements(public.ordner_thema(' || a || ')) x)', '1Coach-Drill 2');
+  perform pg_temp.sag('ohne den Namen, wer sie eingereicht hat', 2, '((public.ordner_thema(' || a || ')->0)::jsonb ? ''von'')::text', 'false');
+  perform pg_temp.sag('nicht mehr in der Prüfung', 1, '(public.ordner()->>''offen'') || json_array_length(public.ordner_offen())', '00');
+  perform pg_temp.sag('Coach ändert die freigegebene nicht', 1, 'public.save_eintrag(' || e || ', ' || a || ', ''Anders'', '''', '''', null, null, null, null, null)->>''r''', 'keine_verwaltung');
+  perform pg_temp.sag('und löscht sie nicht', 1, 'public.remove_eintrag(' || e || ')->>''r''', 'keine_verwaltung');
+  perform pg_temp.gleich('Coach löscht ihr Video nicht', pg_temp.als(1, 'with x as (delete from storage.objects where name = ' || quote_literal(v) || ' returning 1) select count(*)::text from x'), '0');
+  perform pg_temp.gleich('auch die Verwaltung nicht direkt', pg_temp.als(8, 'with x as (delete from storage.objects where name = ' || quote_literal(v) || ' returning 1) select count(*)::text from x'), '0');
+  perform pg_temp.sag('Verwaltung ändert die freigegebene, sie bleibt frei', 8, 'public.save_eintrag(' || e || ', ' || a || ', ''Coach-Drill'', ''Kurz'', '''', array[''Start''], null, ' || quote_literal(v) || ', 12, ' || quote_literal(f) || ')->>''frei''', 'true');
+  -- Übung der Verwaltung: gleich im Ordner
+  perform pg_temp.sag('Verwaltung erstellt', 8, 'public.save_eintrag(null, ' || a || ', ''Chef-Drill'', '''', '''', null, null, null, null, null)->>''frei''', 'true');
+  perform pg_temp.sag('gleich zu sehen', 2, '(select string_agg(x->>''titel'', '','') from json_array_elements(public.ordner_thema(' || a || ')) x)', 'Coach-Drill,Chef-Drill');
+  -- Coach löscht seine wartende Übung, mit Video
+  perform pg_temp.als(1, 'with x as (insert into storage.objects (bucket_id, name) values (''ordner'', ' || quote_literal(w) || ') returning 1) select count(*)::text from x');
+  b := pg_temp.als(1, 'select public.save_eintrag(null, ' || a || ', ''Zweiter'', '''', '''', null, null, ' || quote_literal(w) || ', 9, null)->>''id''');
+  perform pg_temp.gleich('Coach löscht das Video nicht, solange es zur Übung gehört', pg_temp.als(1, 'with x as (delete from storage.objects where name = ' || quote_literal(w) || ' returning 1) select count(*)::text from x'), '0');
+  perform pg_temp.sag('Coach löscht seine', 1, 'public.remove_eintrag(' || b || ')::text', '{"r" : "ok", "weg" : ["' || w || '"]}');
+  perform pg_temp.gleich('danach löscht die App das Video', pg_temp.als(1, 'with x as (delete from storage.objects where name = ' || quote_literal(w) || ' returning 1) select count(*)::text from x'), '1');
+  perform pg_temp.gleich('Mitglied löscht kein Video', pg_temp.als(2, 'with x as (delete from storage.objects where bucket_id = ''ordner'' returning 1) select count(*)::text from x'), '0');
+  -- Höchstens 30 warten pro Coach
+  perform pg_temp.gleich('höchstens 30', (select string_agg(pg_temp.als(1, 'select public.save_eintrag(null, ' || a || ', ''Nummer ' || i || ''', '''', '''', null, null, null, null, null)->>''r'''), '' order by i) from generate_series(1, 31) i), repeat('ok', 30) || 'zu_viele_offen');
+  perform pg_temp.sag('Verwaltung sieht alle 30', 8, 'public.ordner()->>''offen''', '30');
+  -- Thema löschen: wartende Übungen mit
+  perform pg_temp.sag('Thema weg', 8, 'public.remove_thema(' || a || ')->>''r''', 'ok');
+  perform pg_temp.gleich('alles weg', (select count(*)::text from private.eintraege), '0');
+  -- Gesperrt: keine Verwaltung mehr
+  k := pg_temp.als(8, 'select public.save_thema(null, null, ''Basics'', '''')->>''id''');
+  update public.profiles set blocked_at = now() where number = 8;
+  perform pg_temp.sag('gesperrt', 8, 'coalesce(public.ordner()::text, ''-'') || (public.save_thema(null, null, ''Neu'', '''')->>''r'')', '-keine_verwaltung');
+  update public.profiles set blocked_at = null where number = 8;
+  -- Was ein Text im SQL Editor direkt einträgt, ist freigegeben, wie die Übungen von vorher
+  insert into private.eintraege (thema, titel) values (k::bigint, 'Aus dem Text');
+  perform pg_temp.sag('direkt eingetragen: frei', 2, '(select string_agg(x->>''titel'', '','') from json_array_elements(public.ordner_thema(' || k || ')) x)', 'Aus dem Text');
+  delete from private.themen; delete from storage.objects; delete from private.photos where ordner;
+  update public.profiles set roles = '{}', ordner_at = null where number in (2, 8);
 end $x$;
 \echo Regeln: alles ok

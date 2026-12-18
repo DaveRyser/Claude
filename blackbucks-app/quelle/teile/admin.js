@@ -1,6 +1,6 @@
 // Reiter Admin: Mitglieder, Teams, Archiv, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
 // Ab Schritt 8 erst nach dem Code aus der Authenticator-App.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,JOBS,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,v9,v10,pickLook,root} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,JOBS,allJobs,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,v9,v10,pickLook,root} from './hilfe.js';
 import {noteAdmin,bindNoteAdmin,loadNotes,live} from './mitteilungen.js';
 import {globalPart,subpage,bindGlobal} from './global.js';
 import {setup,askCode} from './zweifaktor.js';
@@ -75,7 +75,7 @@ function row(p){
   const box=(key,label,on)=>fill(T('x-'+(on?1:0)),{KEY:esc(key),LABEL:esc(label),LOCK:!!locked(p,key)});
   return fill(T('p-open'),{...o,SQ:fill(T('sq68-'+k),{NUM:p.number??'–',PIC:p.photo||''}),
     TEAMS:teams().map(t=>box('team:'+t.key,t.name,d.teams.includes(t.key))).join(''),
-    ROLES:[...Object.entries(JOBS),...(S.data.jobs||[]).map(j=>[j.key,j.name])].map(([k,l])=>box(k,k==='admin'&&g?'Globaladmin':l,k==='admin'&&g||d.roles.includes(k))).join(''),
+    ROLES:[...allJobs(),...(S.data.jobs||[]).map(j=>[j.key,j.name])].map(([k,l])=>box(k,k==='admin'&&g?'Globaladmin':l,k==='admin'&&g||d.roles.includes(k))).join(''),
     NEU:'new_days'in p?fill(T('neu-'+(d.neu?1:0)),{LOCK:!!locked(p,'neu'),SUB:p.new_days!=null&&d.neu?`Noch ${p.new_days===1?'1 Tag':p.new_days+' Tage'} den Reiter «Neu».`:'Zeigt 60 Tage lang den Reiter «Neu».'}):'',SAVE:S.drafts[p.id]?T('p-save'):''});
 }
 // ankreuzen merkt sich nur die Änderung, gespeichert wird mit dem Knopf

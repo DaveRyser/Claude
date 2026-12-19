@@ -23,7 +23,7 @@ export const admin={
     if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
     const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
-    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
+    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',S.arCtx==='admin'&&S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
       +(top(S.data)?globalPart():me.role==='globaladmin'?'<p style="margin:14px 2px 0;font-size:15px;line-height:1.5;color:#5A5A54">Vereinspasswort, Zwei-Faktor, eigene Rollen und Personen sperren kommen mit dem Text von Schritt 8.</p>':''),10);
   },
   bind(){

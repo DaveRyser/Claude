@@ -19,7 +19,7 @@ with sync_playwright() as p:
     v.reload(); drin(v); ok('Verwaltung: Reiter Ordner, auch als Mitglied','Ordner' in tabs(v))
     tab(m,'kontakt'); ok('nicht bei den Kontakten','Vera Verwaltung' not in main(m)); tab(m,'start'); ok('nicht auf der Startseite','Vera Verwaltung' not in main(m))
     tab(v,'kontakt'); ok('auch bei sich selbst nicht als Aufgabe','Trainingsordner (Verwaltung)' not in main(v)); v.click('#profil'); v.wait_for_selector('form')
-    ok('Profil: die Rolle macht die Nummer nicht sichtbar','sieht im Moment niemand' in main(v) or 'sieht im Moment niemand' in v.inner_text('body')); v.click('#close'); drin(v)
+    ok('Profil: die Rolle macht die Nummer nicht sichtbar','Wirkt erst mit einer Rolle' in v.inner_text('body')); v.click('#close'); drin(v)
     # ---- Themen ordnet nur die Verwaltung ----
     tab(v,'ordner'); v.wait_for_selector('#o-plus'); ok('Verwaltung: Code für Mitglieder, kein New',v.locator('#o-code').count()==1 and v.locator('#o-new').count()==0)
     v.click('#o-plus'); ok('Plus: Übung und Thema',v.locator('#sheet [data-on=thema]').count()==1 and v.locator('#sheet [data-on=uebung]').count()==1); v.click('#sheet [data-on=thema]'); v.fill('#oname','Basics'); v.fill('#oinfo','Die Grundlagen.'); send(v); v.wait_for_selector('#back')

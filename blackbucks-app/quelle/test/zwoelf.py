@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # ---- Trainings mehrerer Teams: nur Admins ----
     tab(k,'training'); k.click('#plus'); ok('Coach: keine Teams zum Ankreuzen',k.locator('[name=teams]').count()==0); k.click('#close')
     tab(a,'training'); a.click('#plus'); a.wait_for_selector('form'); ok('Admin: Teams zum Ankreuzen, ohne Verein',a.locator('[name=teams]').count()==3 and a.locator('.fw label:has-text("Verein")').count()==0)
-    a.locator('.fw label:has-text("White")').click(); a.fill('#day',D(5)); a.fill('#from','19:30'); a.fill('#to','21:00'); a.fill('#place','Neufeld'); snap(a,'zw_training_form',True); send(a); a.wait_for_selector('form',state='detached'); a.wait_for_timeout(500)
+    a.locator('.fw label:has-text("White")').click(); a.fill('#day',D(5)); a.fill('#from','18:15'); a.fill('#to','19:45'); a.fill('#place','Neufeld'); snap(a,'zw_training_form',True); send(a); a.wait_for_selector('form',state='detached'); a.wait_for_timeout(500)
     t_=sql("select id from public.trainings where place='Neufeld'"); ok('für Black und White',sql(f"select array_to_string(teams,',') from public.trainings where id={t_}")=='black,white')
     for g in (m,w): tick(g); tab(g,'training')
     ok('Black sieht es, mit beiden Teams',m.locator(f'#v{t_}-1').count()==1 and 'Team Black und White' in main(m)); ok('White auch',w.locator(f'#v{t_}-1').count()==1)
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     tick(w); ok('White sieht es nicht mehr',w.locator(f'#v{t_}-1').count()==0)
     # ---- Kontakt und Profil: «Dein Konto» steht im Profil ----
     tab(m,'kontakt'); ok('Kontakt: Personen, kein «Dein Konto»','Dein Konto' not in main(m) and m.locator('#out').count()==0 and m.locator('#profil').count()==1)
-    m.click('#profil'); m.wait_for_selector('#p-konto'); t=m.inner_text('#p-konto'); ok('Profil: Dein Konto mit Tutorial, Datenschutz, Abmelden, Version',all(x in t for x in ('Dein Konto','Tutorial ansehen','Datenschutz','Abmelden','Version 14'))); snap(m,'zw_profil',True)
+    m.click('#profil'); m.wait_for_selector('#p-konto'); t=m.inner_text('#p-konto'); ok('Profil: Dein Konto mit Tutorial, Datenschutz, Abmelden, Version',all(x in t for x in ('Dein Konto','Tutorial ansehen','Datenschutz','Abmelden','Version 15'))); snap(m,'zw_profil',True)
     m.click('[data-ds]'); ok('Datenschutz öffnet sich',m.locator('#sheet').count()==1 and '10 Minuten' in m.inner_text('#sheet')); m.keyboard.press('Escape'); m.click('#close'); drin(m)
     # ---- Abmelden nach der Zeit ohne Benutzung ----
     alt=lambda g,mi:g.evaluate(f"localStorage.setItem('bb-zuletzt',String(Date.now()-{mi}*60000))")

@@ -21,8 +21,8 @@ with sync_playwright() as p:
     a.fill('#tname','Team Grau'); a.locator('#new-team label:has(input[value=grau])').click(); a.click('#new-team [type=submit]'); a.wait_for_timeout(900); ok('graues Team erstellt',sql("select look from public.teams where name='Team Grau'")=='grau')
     g_=sql("select key from public.teams where name='Team Grau'"); ok('Kachel grau',a.evaluate(f"getComputedStyle(document.querySelector('#te-{g_} span')).backgroundColor")=='rgb(107, 107, 101)'); snap(a,'z_grau',True)
     a.fill('#tname','Team Gold'); a.locator('#new-team label:has(input[value=verein])').click(); a.click('#new-team [type=submit]'); a.wait_for_timeout(900)
-    tab(a,'training'); r=rows(a,'.seg>button'); ok('vier Teams: zwei und zwei, gleich breit',len(r)==4 and len({x[1] for x in r})==2 and len({x[2] for x in r})==1,r); snap(a,'z_vier')
-    tab(a,'admin'); a.fill('#tname','Team W'); a.click('#new-team [type=submit]'); a.wait_for_timeout(900); tab(a,'training'); r=rows(a,'.seg>button'); box=a.evaluate("(r=>[r.left,r.right])(document.querySelector('.seg').getBoundingClientRect())")
+    tab(a,'training'); r=rows(a,'.seg[aria-label=Team]>button'); ok('vier Teams: zwei und zwei, gleich breit',len(r)==4 and len({x[1] for x in r})==2 and len({x[2] for x in r})==1,r); snap(a,'z_vier')
+    tab(a,'admin'); a.fill('#tname','Team W'); a.click('#new-team [type=submit]'); a.wait_for_timeout(900); tab(a,'training'); r=rows(a,'.seg[aria-label=Team]>button'); box=a.evaluate("(r=>[r.left,r.right])(document.querySelector('.seg[aria-label=Team]').getBoundingClientRect())")
     l2=[x for x in r if x[1]==max(y[1] for y in r)]; ok('fünf Teams: drei und zwei, die zweite Reihe in der Mitte',len(r)==5 and len(l2)==2 and abs((l2[0][0]-box[0])-(box[1]-(l2[1][0]+l2[1][2])))<=2,(r,box)); snap(a,'z_fuenf')
     sql("delete from public.teams where name in ('Team Gold','Team W')")
     # ---- Events für mehrere Teams ----
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     # «Dein Konto» steht im Profil: ohne Nummer gibt es dort nur das Feld, mit Nummer den Schalter und «Handynummer löschen»
     tab(m,'kontakt'); ok('Kontakt ohne «Dein Konto»','Dein Konto' not in main(m) and m.locator('#k-wa').count()==0); m.click('#profil'); m.wait_for_selector('#p-konto'); ok('ohne Nummer: im Profil kein Schalter','Dein Konto' in main(m) and m.locator('#k-wa').count()==0); m.click('#close')
     (call(m,'save_me',p_first='Peter',p_last='Test',p_number=7,p_phone='079 555 01 07',p_show=False,p_photo=None)); tick(m); tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#p-konto')
-    ok('Nummer und Schalter im Profil',m.locator('#k-wa').count()==1 and '079 555 01 07' in m.inner_text('#p-konto') and m.is_checked('#k-wa'))
+    ok('Nummer und Schalter im Profil, gleich unter der Nummer',m.locator('#p-tel #k-wa').count()==1 and m.input_value('#pphone')=='079 555 01 07' and m.is_checked('#k-wa') and 'Deine Handynummer' not in m.inner_text('form'))
     tick(a); tab(a,'kontakt'); ok('andere sehen WhatsApp',a.locator('a[href^="https://wa.me/41795550107"]').count()>=1)
     m.locator('label:has(#k-wa)').click(); ok('ausgeschaltet','ausgeschaltet' in toast(m) and sql("select wa from private.phones p join public.profiles x on x.id=p.user_id where x.number=7")=='f'); snap(m,'z_wa_aus',True)
     tick(a); ok('dann nicht mehr',a.locator('a[href^="https://wa.me/41795550107"]').count()==0)

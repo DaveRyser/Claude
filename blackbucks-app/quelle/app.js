@@ -1,5 +1,5 @@
 // Blackbucks-App: Reiter und Laden der Daten. Der Rest steht in teile/.
-import {$,$$,T,byId,ready,sb,rpc,S,reset,why,say,root,teams,mine,boss,rank,zf,coachy,privacy} from './teile/hilfe.js';
+import {$,$$,T,byId,ready,sb,rpc,S,reset,why,say,root,teams,mine,boss,rank,zf,coachy,privacy,trainer} from './teile/hilfe.js';
 import {askCode} from './teile/zweifaktor.js';
 import {show,login,newPw,join} from './teile/anmelden.js';
 import {tutorial,due} from './teile/tutorial.js';
@@ -47,7 +47,7 @@ export async function load(quiet){
     let d=await(S.team?team():S.many>5?rpc('overview_more',{how_many:S.many}):rpc('overview'));if(gone())return;
     // Verrät die Datenbank nicht, ob eine Authenticator-App eingerichtet ist, fragt die App Supabase selbst
     if(d?.me&&'aal'in d.me&&d.me.mfa==null&&rank(d)){try{const {data:a}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();S.factor=a?.nextLevel==='aal2';}catch(e){}}
-    if(!boss(d))S.team=null;
+    if(!trainer(d))S.team=null;
     else{
       const keys=(d.teams||teams()).map(t=>t.key),old=S.team;
       if(!keys.includes(S.team))S.team=mine(d.me)[0]||keys[0];

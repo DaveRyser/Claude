@@ -1,0 +1,66 @@
+# Schritt 13: alle Coaches planen Trainings für alle Teams, Auswertung im Reiter Training (Präsenz und Archiv), klarere Texte zu WhatsApp
+from gemeinsam import *
+with sync_playwright() as p:
+    b=browser(p); send=lambda g:g.click('form [type=submit]'); drin=lambda g:g.wait_for_selector('#nav:not([hidden])')
+    a=phone(b); aal2(a,True); reg(a,'a@x.ch','Dave Test','29'); k=phone(b); reg(k,'k@x.ch','Kim Coach','11'); m=phone(b); reg(m,'m@x.ch','Peter Test','7'); w=phone(b); reg(w,'w@x.ch','Wanda Weiss','9','white')
+    sql("update public.profiles set role='globaladmin',roles='{}' where number=29; update public.profiles set role='coach',roles='{coach}' where number=11")
+    sql("update public.profiles set created_at=now()-interval '90 days'")
+    for g in (a,k,m,w): g.reload(); drin(g)
+    # ---- Coach plant für alle Teams ----
+    tab(m,'training'); ok('Mitglied: keine Auswertung',m.locator('#seg-aus').count()==0)
+    tab(k,'training'); ok('Coach: Trainings und Auswertung',k.locator('#seg-list').count()==1 and k.locator('#seg-aus').count()==1)
+    ok('Coach wählt das Team oben, alle Teams',k.locator('[data-tab]').count()==2)
+    k.click('#plus'); k.wait_for_selector('form'); ok('Coach: Teams zum Ankreuzen',k.locator('[name=teams]').count()==2)
+    k.locator('.fw label:has-text("White")').click(); k.fill('#day',D(5)); k.fill('#from','18:15'); k.fill('#to','19:45'); k.fill('#place','Neufeld'); send(k); k.wait_for_selector('form',state='detached'); k.wait_for_timeout(500)
+    t_=sql("select id from public.trainings where place='Neufeld'"); ok('Black und White zusammen',sql(f"select array_to_string(teams,',') from public.trainings where id={t_}")=='black,white')
+    sql(f"insert into public.trainings (team, starts_at, ends_at, place) values ('white', now() + interval '6 days', now() + interval '6 days 2 hours', 'Weissfeld')")
+    tick(k); k.click('#tab-white'); k.wait_for_timeout(900); ok('Coach sieht White',"Weissfeld" in main(k))
+    wid=sql("select id from public.trainings where place='Weissfeld'"); ok('und darf es ändern',k.locator(f'[data-act=aendern][data-id="{wid}"]').count()==1)
+    k.click('#tab-black'); k.wait_for_timeout(900)
+    # ---- Vergangene Trainings: 5 von Black, eines abgesagt ----
+    pid=sql("select id from public.profiles where number=7"); kid=sql("select id from public.profiles where number=11")
+    for i,(d,dec) in enumerate([(30,None),(23,None),(16,None),(9,'abgesagt'),(2,None)]):
+        sql(f"insert into public.trainings (team, starts_at, ends_at, place, decision) values ('black', now() - interval '{d} days', now() - interval '{d} days' + interval '90 minutes', 'Alt{i}', {('%r' % dec) if dec else 'null'})")
+    for i in (0,1,4): sql(f"insert into public.votes (training_id, user_id, coming) select id, '{pid}', true from public.trainings where place='Alt{i}'")
+    sql(f"insert into public.votes (training_id, user_id, coming) select id, '{kid}', true from public.trainings where place='Alt4'")
+    k.click('#seg-aus'); k.wait_for_timeout(1200)
+    t=main(k); ok('Auswertung: Präsenz und Archiv','Präsenz' in t and 'Archiv' in t and 'Letzte 4 Wochen' in t)
+    ok('noch nichts bestätigt: Hinweis (4 Wochen: 3, das abgesagte zählt nicht)','3 Trainings sind noch nicht bestätigt' in t,t[:900])
+    ok('Archiv: die letzten 3, mit Mehr',k.locator('[data-ar]').count()==3 and k.locator('#more').count()==1)
+    ok('Coach mit einem Team: keine Teamwahl',k.locator('[data-st]').count()==0)
+    snap(k,'dz_auswertung',True)
+    # bestätigen: so war es
+    alt=lambda i:'t'+sql(f"select id from public.trainings where place='Alt{i}'")
+    k.click(f'#ar-{alt(4)}'); k.wait_for_selector('#ar-ok'); k.click('#ar-ok'); k.wait_for_timeout(1500)
+    ok('bestätigt',sql("select checked_at is not null from public.trainings where place='Alt4'")=='t')
+    t=main(k); ok('Peter: 1 von 1','1 von 1 Training da' in t and '100 %' in t,t[:600])
+    ok('noch 2 offen','2 Trainings sind noch nicht bestätigt' in t)
+    # nachtragen: Peter war bei Alt2 doch da, Kim nicht
+    k.click('#more'); k.wait_for_timeout(1200); ok('Mehr: alle 5',k.locator('[data-ar]').count()==5)
+    k.click(f'#ar-{alt(2)}'); k.wait_for_selector('#ar-add'); k.click('#ar-add'); k.click(f'#da-{pid}'); k.click('#ar-save'); k.wait_for_timeout(1500)
+    ok('nachgetragen und bestätigt',sql(f"select coming::text||(checked_at is not null)::text from public.votes v join public.trainings t on t.id=v.training_id where t.place='Alt2' and v.user_id='{pid}'")=='truetrue')
+    t=main(k); ok('Peter: 2 von 2, Kim 1 von 2','2 von 2 Trainings da' in t and '1 von 2 Trainings da' in t,t[:700])
+    rows=k.locator('main article:has-text("Trainings da")').all_inner_texts(); ok('sortiert: Peter vor Kim',rows and 'Peter' in rows[0],rows[:2])
+    k.click(f'#ar-{alt(3)}'); k.wait_for_timeout(500); ok('abgesagt: kein Bestätigen',k.locator('#ar-ok').count()==0)
+    k.click('#span-saison'); k.wait_for_timeout(1200); ok('Saison',k.locator('#span-saison[aria-pressed=true]').count()==1 and 'Trainings da' in main(k))
+    snap(k,'dz_archiv',True)
+    # Admin: Teamwahl, White hat nichts
+    tab(a,'training'); a.click('#seg-aus'); a.wait_for_timeout(1200); ok('Admin: alle Teams zur Wahl',a.locator('[data-st]').count()==2)
+    a.click('#st-white'); a.wait_for_timeout(1200); t=main(a); ok('White: Wanda, noch nichts','Wanda Weiss' in t and 'Noch kein bestätigtes Training' in t and 'Peter' not in t)
+    # zurück zu den Trainings
+    k.click('#seg-list'); k.wait_for_timeout(500); ok('zurück zu den Trainings',k.locator(f'#v{t_}-1').count()==1 or 'Neufeld' in main(k))
+    # Admin-Archiv zeigt bestätigt
+    tab(a,'admin'); a.click('#b-archiv'); a.wait_for_timeout(1500); ok('Admin-Archiv: noch nicht bestätigt sichtbar','Noch nicht bestätigt' in main(a))
+    # ---- WhatsApp: klarer Text ----
+    sql("insert into private.phones (user_id, phone, shown, wa) select id, '+41774213609', true, true from public.profiles where number in (7, 11) on conflict (user_id) do update set phone=excluded.phone")
+    for g in (m,k): g.reload(); drin(g)
+    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#k-wa',state='attached')
+    ok('ohne Rolle: wirkt erst mit Rolle','Wirkt erst mit einer Rolle' in m.inner_text('label:has(#k-wa)'))
+    ok('Nummer nicht doppelt','Deine Handynummer' not in m.inner_text('form'))
+    ok('WhatsApp gleich unter der Nummer, vor «Dein Konto»',m.evaluate("document.querySelector('#k-wa').compareDocumentPosition(document.querySelector('#p-konto'))&Node.DOCUMENT_POSITION_FOLLOWING")>0)
+    ok('Version 15','Version 15' in m.inner_text('#p-konto')); snap(m,'dz_profil',True)
+    m.click('#close'); drin(m)
+    tab(k,'kontakt'); k.click('#profil'); k.wait_for_selector('#k-wa',state='attached'); ok('Coach: Ein mit Knopf','Ein: Bei deinem Namen' in k.inner_text('label:has(#k-wa)'))
+    k.locator('label:has(#k-wa)').click(); k.wait_for_timeout(1200); ok('ausgeschaltet: Text passt sofort','Aus: Kein WhatsApp-Knopf' in k.inner_text('label:has(#k-wa)') and sql(f"select wa::text from private.phones where user_id='{kid}'")=='false')
+    ok('Datenschutz: Präsenz',k.evaluate("document.querySelector('#tpl-ds')?.innerHTML.includes('Präsenz')") or 'Präsenz' in k.content())
+    ok('keine Fehler im Browser',not errs,errs)

@@ -18,7 +18,7 @@ select pg_temp.gleich(was, pg_temp.als(n, replace(replace(replace(q, '$A', a::te
   (select (select id from public.trainings where place = 'A') a, (select id from public.trainings where place = 'B') b, (select id from public.trainings where place = 'C') c) t,
   (values (1, 'Mitglied sagt ab', 2, 'select public.decide($A, ''abgesagt'')', 'kein_coach'), (2, 'ohne Login', 0, 'select public.decide($A, ''abgesagt'')', 'verboten'), (3, 'ohne Login lesen', 0, 'select public.overview()', 'verboten'),
     (4, 'Rolle ändern', 2, 'update public.profiles set role = ''coach'' returning role', 'verboten'), (5, 'Training direkt ändern', 1, 'update public.trainings set place = '''' returning place', 'verboten'), (6, 'Passwort lesen', 2, 'select hash from private.club', 'verboten'),
-    (7, 'anderes Team absagen', 1, 'select public.decide($B, ''abgesagt'')', 'nicht_gefunden'), (8, 'Unsinn', 1, 'select public.decide($A, ''x'')', 'nicht_gefunden'), (9, 'läuft schon', 1, 'select public.decide($C, ''abgesagt'')', 'vorbei'),
+    (7, 'anderes Team: alle Coaches dürfen (Schritt 13)', 1, 'select public.decide($B, null)', 'ok'), (8, 'Unsinn', 1, 'select public.decide($A, ''x'')', 'nicht_gefunden'), (9, 'läuft schon', 1, 'select public.decide($C, ''abgesagt'')', 'vorbei'),
     (10, 'anderes Team lesen', 3, 'select count(*) from public.profiles', '1'), (11, 'anmelden', 2, 'select public.vote($A, true)', 'ok'), (12, 'absagen', 1, 'select public.decide($A, ''abgesagt'')', 'ok'), (13, 'abgesagt ist zu', 2, 'select public.vote($A, false)', 'abgesagt'),
     (14, 'zurücknehmen', 1, 'select public.decide($A, null)', 'ok'), (15, 'Antwort noch da', 2, 'select coming from public.votes where training_id = $A', 'true')) v(nr, was, n, q, soll);
 -- Schritt 3: Anmeldeschluss am Vortag, wenn das Training vor 18:00 beginnt
@@ -29,7 +29,7 @@ select pg_temp.gleich(was, pg_temp.als(n, replace(replace(replace(q, '$A', a::te
   (select (select id from public.trainings where place = 'A') a, (select id from public.trainings where place = 'B') b, (select id from public.trainings where place = 'C') c) t,
   (values (1, 'Mitglied erstellt', 2, 'select public.add_trainings(' || pg_temp.tag(5) || ', ''20:00'', ''21:00'', ''Halle'')->>''r''', 'kein_coach'), (2, 'Mitglied ändert', 2, 'select public.change_training($A, ' || pg_temp.tag(5) || ', ''20:00'', ''21:00'', ''Halle'')', 'kein_coach'),
     (3, 'Mitglied löscht', 2, 'select public.remove_training($A)->>''r''', 'kein_coach'), (4, 'ohne Login erstellen', 0, 'select public.add_trainings(' || pg_temp.tag(5) || ', ''20:00'', ''21:00'', ''Halle'')', 'verboten'), (5, 'ohne Login löschen', 0, 'select public.remove_training($A)', 'verboten'),
-    (6, 'interne Funktion', 1, 'select private.coach_team()', 'verboten'), (7, 'anderes Team ändern', 1, 'select public.change_training($B, ' || pg_temp.tag(5) || ', ''20:00'', ''21:00'', ''Halle'')', 'nicht_gefunden'), (8, 'anderes Team löschen', 1, 'select public.remove_training($B, true)->>''r''', 'nicht_gefunden'),
+    (6, 'interne Funktion', 1, 'select private.coach_team()', 'verboten'), (7, 'anderes Team ändern: darf, prüft die Zeit', 1, 'select public.change_training($B, ' || pg_temp.tag(5) || ', ''20:00'', ''20:00'', ''Halle'')', 'zeit'), (8, 'Training, das es nicht gibt', 1, 'select public.remove_training(-1, true)->>''r''', 'nicht_gefunden'),
     (9, 'laufendes ändern', 1, 'select public.change_training($C, ' || pg_temp.tag(5) || ', ''20:00'', ''21:00'', ''Halle'')', 'vorbei'), (10, 'laufendes löschen', 1, 'select public.remove_training($C)->>''r''', 'vorbei'),
     (11, 'gestern', 1, 'select public.add_trainings(' || pg_temp.tag(-1) || ', ''20:00'', ''21:00'', ''Halle'')->>''r''', 'vergangen'), (12, 'Ende vor Beginn', 1, 'select public.add_trainings(' || pg_temp.tag(5) || ', ''20:00'', ''20:00'', ''Halle'')->>''r''', 'zeit'),
     (13, 'ohne Ort', 1, 'select public.add_trainings(' || pg_temp.tag(5) || ', ''20:00'', ''21:00'', ''  '')->>''r''', 'ort'), (14, 'ohne Datum', 1, 'select public.add_trainings(null, ''20:00'', ''21:00'', ''Halle'')->>''r''', 'fehlt'),
@@ -62,8 +62,8 @@ begin
   perform pg_temp.gleich('sieht beide', pg_temp.als(2, 'select string_agg(distinct team, '','' order by team) from public.trainings'), 'black,white'), pg_temp.gleich('antwortet bei White', pg_temp.als(2, 'select public.vote(' || b || ', true)'), 'ok'), pg_temp.gleich('und bei Black', pg_temp.als(2, 'select public.vote(' || a || ', true)'), 'ok');
   perform pg_temp.gleich('White sieht ihn in der Liste', pg_temp.als(3, 'select (select json_array_length(x->''people'') from json_array_elements(public.overview()->''trainings'') x where x->>''id'' = ''' || b || ''')'), '3');
   perform pg_temp.gleich('wieder nur Black', pg_temp.setze(5, 2, '{black}', '{}'), 'ok'); perform pg_temp.gleich('nur die Antwort bei White ist weg', (select string_agg(training_id::text, ',') from public.votes), a);
-  perform pg_temp.gleich('wird Coach', pg_temp.setze(5, 2, '{black}', '{coach}'), 'ok'); perform pg_temp.gleich('neuer Coach sagt ab', pg_temp.als(2, 'select public.decide(' || a || ', ''abgesagt'')'), 'ok'), pg_temp.gleich('aber nicht bei White', pg_temp.als(2, 'select public.decide(' || b || ', ''abgesagt'')'), 'nicht_gefunden'),
-    pg_temp.gleich('Coach gibt keine Rollen', pg_temp.setze(2, 3, '{white}', '{coach}'), 'kein_admin'), pg_temp.gleich('Coach erstellt für White', pg_temp.als(2, 'select public.add_trainings_for(''white'', ' || tag || ', ''20:00'', ''21:00'', ''X'')->>''r'''), 'kein_coach');
+  perform pg_temp.gleich('wird Coach', pg_temp.setze(5, 2, '{black}', '{coach}'), 'ok'); perform pg_temp.gleich('neuer Coach sagt ab', pg_temp.als(2, 'select public.decide(' || a || ', ''abgesagt'')'), 'ok'), pg_temp.gleich('ab Schritt 13 auch bei White', pg_temp.als(2, 'select public.decide(' || b || ', null)'), 'ok'),
+    pg_temp.gleich('Coach gibt keine Rollen', pg_temp.setze(2, 3, '{white}', '{coach}'), 'kein_admin'), pg_temp.gleich('Coach darf für White, prüft den Ort', pg_temp.als(2, 'select public.add_trainings_for(''white'', ' || tag || ', ''20:00'', ''21:00'', ''X'')->>''r'''), 'ort');
   perform pg_temp.gleich('wieder Mitglied', pg_temp.setze(4, 2, '{black}', '{}'), 'ok'); perform pg_temp.gleich('darf nichts mehr', pg_temp.als(2, 'select public.decide(' || a || ', null)'), 'kein_coach');
   perform pg_temp.gleich('Admin erstellt für ' || x, pg_temp.als(5, 'select public.add_trainings_for(''' || x || ''', ' || tag || ', ''20:00'', ''21:00'', ''Zwei'')->>''r'''), 'ok') from unnest(array['black', 'white']) x;
   perform pg_temp.gleich('erfundenes Team', pg_temp.als(5, 'select public.add_trainings_for(''gold'', ' || tag || ', ''20:00'', ''21:00'', ''X'')->>''r'''), 'kein_coach'), pg_temp.gleich('Mitglied schaut White an', pg_temp.als(2, 'select (select string_agg(distinct x->>''team'', '','') from json_array_elements(public.overview_team(''white'', 60)->''trainings'') x)'), 'black'),
@@ -189,7 +189,7 @@ begin
   select id into t1 from public.trainings where place = 'T1'; select id into t2 from public.trainings where place = 'T20'; select id into t3 from public.trainings where place = 'T3'; select id into e1 from public.events where title = 'Altes Event'; select id into e2 from public.events where title = 'Alte HV';
   -- Rechte
   perform pg_temp.sag('ohne Login: ' || q, 0, q, 'verboten') from unnest(array['public.archive(10)', 'public.archive_people(''t'', 1)', 'public.save_archive(''t'', 1, ''{}'')', 'public.remove_past(''t'', 1)', 'public.be_new(true)', 'public.tick_step(''a'', true)', 'public.add_page_photo(''info'', ''x'')']) q;
-  perform pg_temp.sag('kein Admin ' || i || ': ' || q, i, q, soll) from unnest(array[1, 8, 7]) i, (values ('public.archive(10)', null), ('public.archive_people(''t'', ' || t1 || ')', null), ('public.save_archive(''t'', ' || t1 || ', ''{}'')', 'kein_admin'), ('public.remove_past(''t'', ' || t1 || ')', 'kein_admin'), ('public.add_page_photo(''info'', ' || jpg || ')->>''r''', 'kein_admin'), ('public.save_page(''info'', ''{}'')', 'kein_admin')) x(q, soll);
+  perform pg_temp.sag('kein Admin ' || i || ': ' || q, i, q, soll) from unnest(array[1, 8, 7]) i, (values ('public.archive(10)', null, true), ('public.archive_people(''t'', ' || t1 || ')', null, false), ('public.save_archive(''t'', ' || t1 || ', ''{}'')', 'kein_admin', false), ('public.remove_past(''t'', ' || t1 || ')', 'kein_admin', false), ('public.add_page_photo(''info'', ' || jpg || ')->>''r''', 'kein_admin', true), ('public.save_page(''info'', ''{}'')', 'kein_admin', true)) x(q, soll, coach) where i <> 1 or coach;
   perform pg_temp.gleich('intern ' || q, pg_temp.als(i, 'select ' || q), 'verboten') from unnest(array['private.today()', 'private.is_over(null)']) q, unnest(array[0, 8]) i;
   -- Archiv: nur Vergangenes, das Neueste zuerst
   perform pg_temp.sag('Archiv', 5, '(select string_agg((x->>''title'') || (x->>''place'') || case when (x->>''cancelled'')::boolean then ''!'' else '''' end, '','') from json_array_elements(public.archive(50)->''items'') x)', 'TrainingT1,TrainingT2,Altes EventOrt,TrainingT3!,Alte HVOrt,TrainingT20,TrainingT25'), pg_temp.sag('Anzahl', 4, '(public.archive(2)->>''total'') || ''/'' || json_array_length(public.archive(2)->''items'')', '7/2');
@@ -638,9 +638,9 @@ begin
   perform pg_temp.sag('grünes Team', 5, 'public.save_team(null, ''Team Women'', ''gruen'')', 'ok'), pg_temp.sag('Lila gibt es nicht', 5, 'public.save_team(null, ''Team Lila'', ''lila'')', 'farbe');
   select key into g from public.teams where name = 'Team Women';
   perform pg_temp.gleich('grün gespeichert', (select look from public.teams where key = g), 'gruen');
-  -- Trainings mehrerer Teams erstellen nur Admins
-  perform pg_temp.sag('Coach: mehrere Teams nicht', 1, 'public.add_trainings_teams(array[''black'', ''white''], ' || t5 || ', ''19:30'', ''21:00'', ''Halle'', null)->>''r''', 'kein_admin');
-  perform pg_temp.sag('Coach: fremdes Team nicht', 1, 'public.add_trainings_teams(array[''white''], ' || t5 || ', ''19:30'', ''21:00'', ''Halle'', null)->>''r''', 'kein_coach');
+  -- Trainings mehrerer Teams: ab Schritt 13 dürfen das alle Coaches (die Prüfung des Orts zeigt, dass das Recht da ist)
+  perform pg_temp.sag('Coach: mehrere Teams', 1, 'public.add_trainings_teams(array[''black'', ''white''], ' || t5 || ', ''19:30'', ''21:00'', ''H'', null)->>''r''', 'ort');
+  perform pg_temp.sag('Coach: fremdes Team', 1, 'public.add_trainings_teams(array[''white''], ' || t5 || ', ''19:30'', ''21:00'', ''H'', null)->>''r''', 'ort');
   perform pg_temp.sag('Mitglied gar nicht', 2, 'public.add_trainings_teams(array[''black''], ' || t5 || ', ''19:30'', ''21:00'', ''Halle'', null)->>''r''', 'kein_coach');
   perform pg_temp.sag('Coach: eigenes Team', 1, 'public.add_trainings_teams(array[''black''], ' || pg_temp.tag(4) || ', ''19:30'', ''21:00'', ''Halle'', null)->>''r''', 'ok');
   perform pg_temp.gleich('Admin ohne Code nicht', pg_temp.ohne_code(5, 'public.add_trainings_teams(array[''white'', ''black''], ' || t5 || ', ''19:30'', ''21:00'', ''Allmend'', null)->>''r'''), 'kein_coach');
@@ -662,11 +662,11 @@ begin
   perform pg_temp.sag('Black sieht nur Trainings seiner Teams', 2, 'public.overview()->>''total''', '5');
   perform pg_temp.sag('auch direkt keine Karten fremder Teams', 3, '(select count(*) from json_array_elements(private.cards(array[''black''], 60)) x where x->>''teams'' not like ''%white%'')::text', '0'), pg_temp.sag('Black hat eigene', 2, '(select (count(*) > 0)::text from json_array_elements(private.cards(array[''black''], 60)) x where x->>''teams'' not like ''%white%'')', 'true'), pg_temp.sag('direkt: White sieht seine', 3, '(select count(*) from json_array_elements(private.cards(array[''white''], 60)) x where x->>''place'' = ''Allmend'')::text', '3');
   perform pg_temp.sag('Admin sieht es bei White', 5, '(select count(*) from json_array_elements(public.overview_team(''white'', 10)->''trainings'') x where x->>''place'' = ''Allmend'')::text', '3');
-  -- Coach Black allein entscheidet nicht über das gemeinsame Training
-  perform pg_temp.sag('Coach Black: nicht absagen', 1, 'public.decide(' || a || ', ''abgesagt'')', 'nicht_gefunden'), pg_temp.sag('nicht ändern', 1, 'public.change_training(' || a || ', ' || t5 || ', ''19:00'', ''21:00'', ''Allmend'')', 'nicht_gefunden');
-  perform pg_temp.sag('auch nicht mit der neuen Funktion', 1, 'public.change_training_for(' || a || ', array[''black'', ''white''], ' || t5 || ', ''19:00'', ''21:00'', ''Allmend'')', 'nicht_gefunden');
-  perform pg_temp.sag('nicht löschen', 1, 'public.remove_training(' || a || ', false)->>''r''', 'nicht_gefunden'), pg_temp.sag('auf der Karte: kann nicht', 1, '(select x->>''can'' from json_array_elements(public.overview()->''trainings'') x where (x->>''id'')::bigint = ' || a || ') || (select x->>''can'' from json_array_elements(public.overview()->''trainings'') x where (x->>''id'')::bigint = ' || b || ')', 'falsetrue');
-  perform pg_temp.sag('eigenes Training: Teams ändern nur Admins', 1, 'public.change_training_for(' || b || ', array[''black'', ''white''], ' || pg_temp.tag(4) || ', ''19:30'', ''21:00'', ''Halle'')', 'kein_admin');
+  -- Ab Schritt 13 entscheidet auch Coach Black über das gemeinsame Training (die Prüfung der Zeit zeigt, dass das Recht da ist)
+  perform pg_temp.sag('Coach Black: darf', 1, 'public.decide(' || a || ', null)', 'ok'), pg_temp.sag('ändern', 1, 'public.change_training(' || a || ', ' || t5 || ', ''19:00'', ''19:00'', ''Allmend'')', 'zeit');
+  perform pg_temp.sag('auch mit der neuen Funktion', 1, 'public.change_training_for(' || a || ', array[''black'', ''white''], ' || t5 || ', ''19:00'', ''19:00'', ''Allmend'')', 'zeit');
+  perform pg_temp.sag('Mitglied nicht', 2, 'public.remove_training(' || a || ', false)->>''r''', 'kein_coach'), pg_temp.sag('auf der Karte: kann', 1, '(select x->>''can'' from json_array_elements(public.overview()->''trainings'') x where (x->>''id'')::bigint = ' || a || ') || (select x->>''can'' from json_array_elements(public.overview()->''trainings'') x where (x->>''id'')::bigint = ' || b || ')', 'truetrue');
+  perform pg_temp.sag('eigenes Training: Teams ändern darf der Coach', 1, 'public.change_training_for(' || b || ', array[''black'', ''white''], ' || pg_temp.tag(4) || ', ''19:30'', ''19:30'', ''Halle'')', 'zeit');
   perform pg_temp.sag('ohne neue Teams geht es', 1, 'public.change_training_for(' || b || ', array[''black''], ' || pg_temp.tag(4) || ', ''19:00'', ''21:00'', ''Halle'')', 'ok');
   update public.profiles set teams = '{black,white}' where number = 1;
   perform pg_temp.sag('Coach beider Teams darf', 1, 'public.decide(' || a || ', ''zugesagt'')', 'ok');
@@ -757,10 +757,86 @@ begin
   update public.profiles set role = 'globaladmin', blocked_at = now() where number = 8;
   perform pg_temp.sag('ein anderer Globaladmin ist geschützt', 4, 'public.delete_person(' || pg_temp.p(8) || ')', 'globaladmin');
   update public.profiles set role = 'mitglied', blocked_at = null where number = 8;
-  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '12');
+  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '13');
   delete from public.trainings; delete from public.events; delete from private.notices; delete from private.themen; delete from storage.objects; delete from auth.audit_log_entries; delete from auth.refresh_tokens;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
   delete from public.teams where key in (g, 'white');
+end $x$;
+-- Schritt 13: alle Coaches planen Trainings für alle Teams, Archiv und Präsenz für Coaches. 1 Coach Black, 2 Mitglied Black, 3 Weiss, 5 Admin
+do $x$
+declare w text; p1 text; p2 text; p3 text; p4 text; p5 text; pw text; t5 text := pg_temp.tag(5);
+begin
+  delete from public.trainings; delete from public.events;
+  insert into public.teams (key, name, look, created_at) values ('white', 'Team Weiss', 'white', now()) on conflict (key) do nothing;
+  update public.profiles set blocked_at = null where true;
+  update public.profiles set roles = '{coach}', role = 'coach', teams = '{black}', team = 'black', created_at = now() - interval '60 days' where number = 1;
+  update public.profiles set roles = '{}', role = 'mitglied', teams = '{black}', team = 'black', created_at = now() - interval '60 days' where number = 2;
+  update public.profiles set roles = '{}', role = 'mitglied', teams = '{white}', team = 'white' where number = 3;
+  -- Rechte
+  perform pg_temp.gleich('ohne Login: ' || q, pg_temp.als(0, 'select ' || q), 'verboten') from unnest(array['public.team_stats(''black'', current_date)::text', 'public.archive_team(''black'', 3)::text']) q;
+  perform pg_temp.gleich('intern: ' || q, pg_temp.als(2, 'select ' || q), 'verboten') from unnest(array['private.can_train(array[''black''])::text', 'private.own_team(''black'')::text', 'private.archive_ok(''t'', 1)::text']) q;
+  -- Coach Black plant für White, nimmt Black dazu, sagt zu, löscht
+  perform pg_temp.sag('Coach Black erstellt für White', 1, 'public.add_trainings_teams(array[''white''], ' || t5 || ', ''19:30'', ''21:00'', ''Weissplatz'', null)->>''r''', 'ok');
+  w := (select id::text from public.trainings where place = 'Weissplatz');
+  perform pg_temp.sag('Mitglied: kann auf der Karte nicht', 3, '(select x->>''can'' from json_array_elements(public.overview()->''trainings'') x where x->>''place'' = ''Weissplatz'')', 'false');
+  perform pg_temp.sag('sieht es bei White', 1, '(select count(*) from json_array_elements(public.overview_team(''white'', 10)->''trainings'') x where x->>''place'' = ''Weissplatz'')::text', '1');
+  perform pg_temp.sag('darf es auf der Karte', 1, '(select x->>''can'' from json_array_elements(public.overview_team(''white'', 10)->''trainings'') x where x->>''place'' = ''Weissplatz'')', 'true');
+  perform pg_temp.sag('Mitglied Black sieht White nicht', 2, '(select count(*) from json_array_elements(public.overview_team(''white'', 10)->''trainings'') x where x->>''place'' = ''Weissplatz'')::text', '0');
+  perform pg_temp.sag('auch nicht in der Tabelle', 2, '(select count(*) from public.trainings where place = ''Weissplatz'')::text', '0');
+  perform pg_temp.sag('der Coach schon', 1, '(select count(*) from public.trainings where place = ''Weissplatz'')::text', '1');
+  perform pg_temp.sag('White sieht es', 3, '(select count(*) from json_array_elements(public.overview()->''trainings'') x where x->>''place'' = ''Weissplatz'')::text', '1');
+  perform pg_temp.sag('Coach nimmt Black dazu', 1, 'public.change_training_for(' || w || ', array[''black'', ''white''], ' || t5 || ', ''19:30'', ''21:00'', ''Weissplatz'')', 'ok');
+  perform pg_temp.gleich('jetzt beide Teams', (select array_to_string(teams, ',') from public.trainings where id = w::bigint), 'black,white');
+  perform pg_temp.sag('sagt zu', 1, 'public.decide(' || w || ', ''zugesagt'')', 'ok');
+  perform pg_temp.sag('Mitglied nicht', 2, 'public.decide(' || w || ', ''abgesagt'')', 'kein_coach');
+  perform pg_temp.sag('Coach löscht', 1, 'public.remove_training(' || w || ')->>''r''', 'ok');
+  -- Vergangene Trainings: P1 vor 40, P2 vor 20, P3 vor 10, P4 vor 5 Tagen (abgesagt), P5 vor 3 Tagen, PW von White
+  insert into public.trainings (team, starts_at, ends_at, place, decision) values
+    ('black', now() - interval '40 days', now() - interval '40 days' + interval '1 hour', 'P1', null), ('black', now() - interval '20 days', now() - interval '20 days' + interval '1 hour', 'P2', null),
+    ('black', now() - interval '10 days', now() - interval '10 days' + interval '1 hour', 'P3', null), ('black', now() - interval '5 days', now() - interval '5 days' + interval '1 hour', 'P4', 'abgesagt'),
+    ('black', now() - interval '3 days', now() - interval '3 days' + interval '1 hour', 'P5', null), ('white', now() - interval '5 days', now() - interval '5 days' + interval '1 hour', 'PW', null);
+  select id::text into p1 from public.trainings where place = 'P1'; select id::text into p2 from public.trainings where place = 'P2'; select id::text into p3 from public.trainings where place = 'P3';
+  select id::text into p4 from public.trainings where place = 'P4'; select id::text into p5 from public.trainings where place = 'P5'; select id::text into pw from public.trainings where place = 'PW';
+  insert into public.votes (training_id, user_id, coming) values (p1::bigint, '00000000-0000-4000-8000-000000000002', true), (p3::bigint, '00000000-0000-4000-8000-000000000002', true), (pw::bigint, '00000000-0000-4000-8000-000000000003', true);
+  -- Archiv eines Teams
+  perform pg_temp.sag('Coach: Archiv Black, die letzten 3', 1, '(select string_agg(x->>''place'' || ''/'' || (x->>''checked''), '','') from json_array_elements(public.archive_team(''black'', 3)->''items'') x) || '' von '' || (public.archive_team(''black'', 3)->>''total'')', 'P5/false,P4/false,P3/false von 5');
+  perform pg_temp.sag('Coach: White nicht', 1, 'public.archive_team(''white'', 3)::text', null);
+  perform pg_temp.sag('Mitglied: gar nicht', 2, 'public.archive_team(''black'', 3)::text', null);
+  perform pg_temp.sag('Admin: auch White', 5, 'public.archive_team(''white'', 3)->>''total''', '1');
+  perform pg_temp.sag('Coach: Leute von P1', 1, '(select string_agg(p->>''number'' || ''='' || (p->>''there''), '','' order by p->>''number'') from json_array_elements(public.archive_people(''t'', ' || p1 || ')) p where p->>''number'' in (''1'', ''2''))', '1=false,2=true');
+  perform pg_temp.sag('Coach: Leute von White nicht', 1, 'public.archive_people(''t'', ' || pw || ')::text', null);
+  perform pg_temp.sag('Mitglied: nicht speichern', 2, 'public.save_archive(''t'', ' || p1 || ', ''{}'')', 'kein_admin');
+  perform pg_temp.sag('Coach: White nicht speichern', 1, 'public.save_archive(''t'', ' || pw || ', ''{}'')', 'nicht_gefunden');
+  perform pg_temp.sag('Coach: Event nicht', 1, 'public.save_archive(''e'', 1, ''{}'')', 'nicht_gefunden');
+  perform pg_temp.sag('Coach: auch kein Event mit der Nummer eines Trainings', 1, 'public.save_archive(''e'', ' || p1 || ', ''{}'')', 'nicht_gefunden');
+  perform pg_temp.sag('Coach: P1 bestätigen', 1, 'public.save_archive(''t'', ' || p1 || ', array[' || pg_temp.p(2) || ']::uuid[])', 'ok');
+  perform pg_temp.gleich('P1 ausgefüllt, von 1', (select (checked_at is not null) || '/' || right(checked_by::text, 1) from public.trainings where id = p1::bigint), 'true/1');
+  perform pg_temp.sag('Coach: P2, beide da', 1, 'public.save_archive(''t'', ' || p2 || ', array[' || pg_temp.p(1) || ', ' || pg_temp.p(2) || ']::uuid[])', 'ok');
+  perform pg_temp.sag('Coach: P3, niemand', 1, 'public.save_archive(''t'', ' || p3 || ', ''{}'')', 'ok');
+  perform pg_temp.gleich('Zusage von 2 bei P3 weg', (select coming::text from public.votes where training_id = p3::bigint and user_id = '00000000-0000-4000-8000-000000000002'), 'false');
+  perform pg_temp.sag('Admin-Archiv zeigt ausgefüllt', 5, '(select string_agg(x->>''place'' || ''/'' || coalesce(x->>''checked'', ''-''), '','' order by x->>''place'') from json_array_elements(public.archive(10)->''items'') x where x->>''type'' = ''t'')', 'P1/true,P2/true,P3/true,P4/false,P5/false,PW/false');
+  -- Präsenz: nur ausgefüllte, nicht abgesagte Trainings
+  perform pg_temp.sag('Coach: Black seit 60 Tagen', 1, '(select string_agg(p->>''number'' || '':'' || (p->>''there'') || ''/'' || (p->>''total''), '','') from json_array_elements(public.team_stats(''black'', current_date - 60)->''people'') p where p->>''number'' in (''1'',''2''))', '2:2/3,1:1/3');
+  perform pg_temp.sag('offen und ausgefüllt', 1, '(public.team_stats(''black'', current_date - 60)->>''checked'') || ''/'' || (public.team_stats(''black'', current_date - 60)->>''open'')', '3/1');
+  perform pg_temp.sag('seit 15 Tagen', 1, '(select string_agg(p->>''number'' || '':'' || (p->>''there'') || ''/'' || (p->>''total''), '','') from json_array_elements(public.team_stats(''black'', current_date - 15)->''people'') p where p->>''number'' in (''1'',''2''))', '1:0/1,2:0/1');
+  update public.profiles set created_at = now() - interval '15 days' where number = 1;
+  perform pg_temp.sag('ab dem Beitritt, oder ab dem ersten Mal da', 1, '(select string_agg(p->>''number'' || '':'' || (p->>''there'') || ''/'' || (p->>''total''), '','') from json_array_elements(public.team_stats(''black'', current_date - 60)->''people'') p where p->>''number'' in (''1''))', '1:1/2');
+  update public.profiles set created_at = now() - interval '60 days' where number = 1;
+  perform pg_temp.sag('Coach: White nicht', 1, 'public.team_stats(''white'', current_date - 60)::text', null);
+  perform pg_temp.sag('Mitglied: nicht', 2, 'public.team_stats(''black'', current_date - 60)::text', null);
+  perform pg_temp.sag('ohne Zeitraum nicht', 1, 'public.team_stats(''black'', null)::text', null);
+  perform pg_temp.sag('Admin: White', 5, '(select string_agg(p->>''name'' || '':'' || (p->>''there'') || ''/'' || (p->>''total''), '','') from json_array_elements(public.team_stats(''white'', current_date - 60)->''people'') p)', 'Andere:0/0');
+  update public.profiles set blocked_at = now() where number = 2;
+  perform pg_temp.sag('gesperrte nicht', 1, '(select string_agg(p->>''number'' || '':'' || (p->>''there'') || ''/'' || (p->>''total''), '','') from json_array_elements(public.team_stats(''black'', current_date - 60)->''people'') p where p->>''number'' in (''1'',''2''))', '1:1/3');
+  update public.profiles set blocked_at = null where number = 2;
+  perform pg_temp.sag('Coach: White nicht löschen', 1, 'public.remove_past(''t'', ' || pw || ')', 'event_weg');
+  perform pg_temp.sag('Coach: P5 löschen', 1, 'public.remove_past(''t'', ' || p5 || ')', 'ok');
+  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '13');
+  -- Aufräumen wie am Ende von Schritt 12
+  delete from public.trainings;
+  update public.profiles set roles = '{}' where number in (2, 3);
+  update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
+  delete from public.teams where key = 'white';
 end $x$;
 \echo Regeln: alles ok

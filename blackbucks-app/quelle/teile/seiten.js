@@ -50,14 +50,17 @@ function parts(){
   return (vor.length?group('Vorstand',vor.map(p=>person(p,list(amt(p).map(jobName)))).join('')):'')+(ver.length?group('Verantwortliche',ver.join('')):'');
 }
 // Unter «Dein Konto»: Handynummer, WhatsApp ein und aus, Nummer ganz löschen
+const hasRole=m=>m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));
+const waText=on=>!hasRole(S.data.me)?'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann erscheint bei deinem Namen ein WhatsApp-Knopf, damit man dir direkt schreiben kann.':on?'Ein: Bei deinem Namen, bei Kontakt und auf der Startseite, ist ein WhatsApp-Knopf. So kann man dir direkt schreiben.':'Aus: Kein WhatsApp-Knopf bei deinem Namen. Über die App kann dir niemand auf WhatsApp schreiben.';
 function telBox(){
   const m=S.data.me;if(!v10())return '';if(!m.phone)return T('k-notel');
-  const role=m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));
-  return fill(T('k-tel'),{TEL:esc(tel(m.phone)),SUB:!m.wa_on?'Aus: Niemand kann dir über die App auf WhatsApp schreiben.':role?'Wer dich bei den Kontakten oder auf der Startseite sieht, kann dir schreiben.':'Im Moment sieht deine Nummer niemand. Erst mit einer Rolle stehst du bei den Kontakten.'});
+  // Im Profil steht die Nummer schon im Feld darüber, bei Kontakt (ältere Datenbank) steht sie hier
+  const head=S.view==='form'?'':`<span style="font-size:14.5px;font-weight:700;color:#6B6B66">Deine Handynummer</span><span style="margin-top:2px;font-size:19px;font-weight:800">${esc(tel(m.phone))}</span>`;
+  return fill(T('k-tel'),{HEAD:head,SUB:waText(m.wa_on)});
 }
 function bindTel(after){
   const w=byId('k-wa');if(!w)return;w.checked=!!S.data.me.wa_on;
-  w.onchange=async()=>{const on=w.checked;w.disabled=true;try{const r=await rpc('set_whatsapp',{p_on:on});if(r!=='ok'){w.checked=!on;toast(TXT[r]||r);}else toast(on?'WhatsApp ist eingeschaltet.':'WhatsApp ist ausgeschaltet.');}catch(x){w.checked=!on;toast(why(x));}w.disabled=false;await load(true);};
+  w.onchange=async()=>{const on=w.checked;w.disabled=true;try{const r=await rpc('set_whatsapp',{p_on:on});if(r!=='ok'){w.checked=!on;toast(TXT[r]||r);}else{toast(on?'WhatsApp ist eingeschaltet.':'WhatsApp ist ausgeschaltet.');const t=w.closest('label')?.querySelector('small');if(t)t.textContent=waText(on);}}catch(x){w.checked=!on;toast(why(x));}w.disabled=false;await load(true);};
   const box=v=>{byId('k-delbox').hidden=!v;byId('k-del').hidden=v;byId(v?'k-delno':'k-del').focus();};
   byId('k-del').onclick=()=>box(true);byId('k-delno').onclick=()=>box(false);
   byId('k-delyes').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('remove_phone');if(r!=='ok'){toast(TXT[r]||r);b.disabled=false;return;}toast('Deine Handynummer ist gelöscht.');after?.();await load(true);}catch(x){toast(why(x));b.disabled=false;}};
@@ -75,7 +78,7 @@ export const kontakt={
 export function profil(){
   const m=S.data.me,neu=!!S.data.events,f1=first(m),job=m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
   // Dein Konto steht im Profil: Handynummer mit WhatsApp, Tutorial, Datenschutz, Abmelden
-  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:fill(T('p-konto'),{TEL:m.phone&&v10()?telBox():''}),NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Aus: Die Nummer steht nicht in der App. WhatsApp geht weiterhin, dort sieht man sie.':'Deine Nummer sieht im Moment niemand. Erst mit einer Rolle, zum Beispiel als Coach, stehst du bei den Kontakten.'});scrollTo(0,0);
+  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:T('p-konto'),TEL:m.phone&&v10()?telBox():'',NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Knopf geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#show-teil').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt

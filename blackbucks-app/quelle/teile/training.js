@@ -1,5 +1,7 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,v12} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,v12,v13,trainer,num} from './hilfe.js';
+import {archive,bindArchive,loadArchive,resetArchive} from './archiv.js';
+import {paint} from './fotos.js';
 import {late} from './personen.js';
 import {draw,load} from '../app.js';
 
@@ -43,26 +45,63 @@ async function decide(id,what){
   S.ask=null;S.shown='';await load(true);if(!S.shown&&S.view==='app')draw();
 }
 
+// ---- Auswertung für Coaches und Admins: Präsenz des eigenen Teams und Archiv ----
+const tabs=()=>trainer(S.data)&&v13(),aus=()=>tabs()&&S.trTab==='aus';
+const own=()=>(S.data.manages||[]).filter(k=>teams().some(t=>t.key===k));
+const BAR={black:'#000',white:'#fff',verein:'#E4B009',grau:'#7A7A7A',gruen:'#2F4A24'};
+const since=()=>S.stSpan==='saison'?iso(Date.now()).slice(0,4)+'-01-01':plus(iso(Date.now()),-28);
+export async function loadStats(){
+  const k=S.stTeam+'|'+S.stSpan;if(!S.stTeam)return;
+  try{const d=await rpc('team_stats',{p_team:S.stTeam,p_since:since()});if(k!==S.stTeam+'|'+S.stSpan)return;S.stats={key:k,...(d||{checked:0,open:0,people:[]})};}catch(e){if(aus())toast(why(e));return;}
+  if(S.view==='app'&&S.page==='training'&&aus())draw();
+}
+function stats(){
+  const o=own();if(!o.includes(S.stTeam))S.stTeam=o.includes(S.team)?S.team:o[0];
+  if(!S.stTeam)return '<p style="margin:4px 2px;line-height:1.5">Du leitest noch kein Team.</p>';
+  const segT=o.length>1?`<div class="seg" role="group" aria-label="Team">${o.map(k=>`<button type="button" id="st-${esc(k)}" data-st="${esc(k)}" aria-pressed="${k===S.stTeam}">${esc(teamOf(k).name.replace(/^Team /,''))}</button>`).join('')}</div>`:'';
+  const segS=`<div class="seg" role="group" aria-label="Zeitraum"><button type="button" id="span-4w" data-span="4w" aria-pressed="${S.stSpan==='4w'}">Letzte 4 Wochen</button><button type="button" id="span-saison" data-span="saison" aria-pressed="${S.stSpan==='saison'}">Saison</button></div>`;
+  const st=S.stats,k=S.stTeam+'|'+S.stSpan;let body;
+  if(!st||st.key!==k){if(!S.stWait){S.stWait=1;setTimeout(()=>{S.stWait=0;loadStats();});}body='<p style="margin:4px 2px">Wird geladen …</p>';}
+  else{
+    const look=teamOf(S.stTeam).look,col=BAR[look]||BAR.black,edge=look==='white'?'box-shadow:inset 0 0 0 1.5px #000;':'';
+    const n=st.open,hint=n?`${n===1?'1 Training ist':`${n} Trainings sind`} noch nicht bestätigt. Bestätige ${n===1?'es':'sie'} unten im Archiv, dann ${n===1?'zählt es':'zählen sie'} mit.`:st.checked?'':'In diesem Zeitraum ist noch kein Training bestätigt.';
+    const rows=st.people.map(p=>{const pc=p.total?Math.round(p.there*100/p.total):null;
+      return fill(T('st-row'),{NAME:`${esc(p.name)} <span style="font-weight:600;color:#6B6B66">${num(p.number)}</span>`,W:pc??0,COL:col,EDGE:pc?edge:'',PCT:pc==null?'–':pc+' %',LABEL:pc==null?'Noch nichts':pc+' Prozent',
+        TXT:p.total?`${p.there} von ${p.total} ${p.total===1?'Training':'Trainings'} da`:'Noch kein bestätigtes Training',PIC:fill(T('sq68-'+look),{NUM:num(p.number),PIC:p.photo||''})});}).join('');
+    body=(hint?fill(T('st-hint'),{TEXT:hint}):'')+(rows||'<p style="margin:4px 2px">Im Team ist noch niemand.</p>');
+  }
+  return segT+group('Präsenz',segS+body)+group('Archiv',archive());
+}
+function openAus(){S.trTab='aus';S.stats=null;resetArchive(3);S.arAfter=()=>{S.stats=null;loadStats();};draw();}
+
 export const training={
   html(){
     const d=S.data,plusB=manages().length&&'total'in d?T('f-plus'):'',none=!mine(d.me).length&&!boss(d);
-    const seg=boss(d)&&S.team?`<div class="seg" role="group" aria-label="Team">${teams().map(t=>`<button type="button" id="tab-${esc(t.key)}" data-tab="${esc(t.key)}" aria-pressed="${t.key===S.team}">${esc(t.name)}</button>`).join('')}</div>`:'';
+    const top=tabs()?fill(T('tr-seg'),{L:!aus(),A:aus()}):'';
+    if(aus())return head('Training',plusB,'Präsenz und Archiv deiner Teams')+main(top+stats(),24);
+    const seg=trainer(d)&&S.team?`<div class="seg" role="group" aria-label="Team">${teams().map(t=>`<button type="button" id="tab-${esc(t.key)}" data-tab="${esc(t.key)}" aria-pressed="${t.key===S.team}">${esc(t.name)}</button>`).join('')}</div>`:'';
     const cards=d.trainings.length?months(d.trainings,card):`<p style="margin:4px 2px;line-height:1.5">${none?'Du bist noch in keinem Team. Ein Admin teilt dich ein.':`Im Moment ist kein Training geplant.${plusB?' Tippe oben auf das Plus, um eines zu erstellen.':''}`}</p>`;
-    return head('Training',plusB,'An- und abmelden bis 12:00 am Trainingstag')+main(seg+cards+(d.total>d.trainings.length?T('f-more'):''),24);
+    return head('Training',plusB,'An- und abmelden bis 12:00 am Trainingstag')+main(top+seg+cards+(d.total>d.trainings.length?T('f-more'):''),24);
   },
   bind(){
     if($('#plus'))$('#plus').onclick=()=>edit();
+    $$('[data-trtab]').forEach(b=>b.onclick=()=>{const t=b.dataset.trtab;if(t===S.trTab)return;if(t==='aus')openAus();else{S.trTab='list';draw();}byId('seg-'+t)?.focus();});
+    if(aus()){
+      $$('[data-st]').forEach(b=>b.onclick=()=>{if(b.dataset.st===S.stTeam)return;S.stTeam=b.dataset.st;S.stats=null;resetArchive(3);draw();byId('st-'+S.stTeam)?.focus();});
+      $$('[data-span]').forEach(b=>b.onclick=()=>{if(b.dataset.span===S.stSpan)return;S.stSpan=b.dataset.span;draw();byId('span-'+S.stSpan)?.focus();});
+      bindArchive();paint();return;
+    }
     $$('[data-tab]').forEach(b=>b.onclick=()=>b.dataset.tab!==S.team&&pick(b.dataset.tab));
     if($('#more'))$('#more').onclick=e=>{e.currentTarget.disabled=true;S.many+=10;load(true);};
   }};
-// Admins wechseln zwischen den Teams
+// Admins, ab Schritt 13 auch Coaches, wechseln zwischen den Teams
 async function pick(k){const old=S.team,was=S.data;S.team=k;S.open=S.ask=null;S.many=5;S.shown='';await load(true);if(S.data===was){S.team=old;draw();toast(TXT.net);}}
 
 // Formular: ohne t ein neues Training, mit t ein bestehendes ändern
-// Admins kreuzen ab Schritt 12 ein oder mehrere Teams an, auch beim Ändern. Den ganzen Verein gibt es bei Trainings nicht. Coaches sehen das nicht.
+// Admins kreuzen ab Schritt 12 ein oder mehrere Teams an, auch beim Ändern, ab Schritt 13 auch alle Coaches. Den ganzen Verein gibt es bei Trainings nicht.
 export function edit(t){
   const l=S.data.trainings,o=t||l[l.length-1],today=iso(Date.now()),was=t&&iso(t.starts_at),answers=t?t.people.filter(p=>p.coming!=null).length:0,later=t?.later||0,can=manages();
-  const multi=v12()&&boss(S.data),all=teams().map(x=>x.key),cur=t?(t.teams||[t.team]):null;
+  const multi=v12()&&(boss(S.data)||trainer(S.data)),all=teams().map(x=>x.key),cur=t?(t.teams||[t.team]):null;
   S.view='form';hush();
   root.innerHTML=fill(T('t-edit'),{TITLE:t?'Training ändern':'Training erstellen',TEAM:multi?fill(T('w-box'),{ITEMS:all.map(k=>fill(T('w-check'),{KEY:esc(k),LOOK:teamOf(k).look,NAME:esc(teamOf(k).name.replace(/^Team /,''))})).join(''),HINT:T('w-hint3'),NOTE:t&&answers?T('w-note'):''})
     :t||can.length<2?fill(T('e-lock'),{NAME:esc(teamOf(t?t.team||S.data.me.team:can[0]).name)}):pickTeam('Für welches Team?',can,S.team&&can.includes(S.team)?S.team:can[0]),CTA:t?'Speichern':'Veröffentlichen',SUB:later?T('e-sub'):'',REPEAT:t?'':T('e-rep'),DELETE:t?fill(T('e-del'),{ONE:later?'Nur dieses Training':'Endgültig löschen',ALL:later?fill(T('e-all'),{ALLTXT:later===1?'Dieses und das spätere der Serie':`Dieses und die ${later} späteren der Serie`}):''}):''});scrollTo(0,0);

@@ -11,6 +11,7 @@ import {notes,bindNotes} from './mitteilungen.js';
 import {chooser,paint} from './fotos.js';
 import {page,blocks,canEdit} from './bausteine.js';
 import {tutorial} from './tutorial.js';
+import {state as pushState,on as pushOn,off as pushOff,test as pushTest,later as pushLater,leave,v14} from './push.js';
 
 const first=m=>m.first_name||m.name.split(' ')[0];
 // Bogen des Tachos, wie in design/lib.mjs
@@ -24,6 +25,23 @@ const job=(p,keys,team)=>list(keys.filter(k=>p.roles.includes(k)).map(jobName).f
 // Hinweise ganz oben: Zwei-Faktor fehlt noch, Vereinspasswort ist alt
 const hints=()=>{const d=S.data,n=d.me.code_age;return (zf(d)==='einrichten'?fill(T('h-zf'),{TITLE:'Zwei-Faktor einrichten',TEXT:'Ohne geht im Admin nichts mehr. Dauert zwei Minuten.'}):'')+(top(d)&&n>=60?fill(T('h-code'),{TITLE:'Neues Vereinspasswort',TEXT:`Das jetzige gilt seit ${n} Tagen. Zeit für ein neues.`}):'');};
 const today=d=>iso(d)===iso(Date.now());
+// Abmelden: auf diesem Handy kommen danach keine Push-Nachrichten mehr für dieses Konto
+export const logout=async()=>{await leave().catch(()=>{});sb.auth.signOut({scope:'local'});};
+const PUSHTXT={blockiert:'Push-Nachrichten sind für diese App blockiert. Erlaube sie in den Einstellungen des Handys bei «Mitteilungen», dann schalte sie hier ein.',
+  ios:'Auf dem iPhone geht das nur, wenn die App auf dem Home-Bildschirm liegt (ab iOS 16.4). Öffne sie dort und schalte es hier ein.',
+  nicht:'Auf diesem Gerät oder in diesem Browser gehen keine Push-Nachrichten.',warte:'Push-Nachrichten sind noch nicht eingerichtet. Das macht der Globaladmin in Supabase.',
+  abgelehnt:'Ohne deine Erlaubnis gehen keine Push-Nachrichten.'};
+// Im Profil: Push-Nachrichten auf diesem Handy
+async function bindPush(){
+  const on=byId('push-on'),tb=byId('push-test');if(!on)return;tb.hidden=true;
+  const show=st=>{if(!byId('p-push'))return;byId('push-sw').hidden=!['an','aus','blockiert'].includes(st);on.checked=st==='an';on.disabled=st==='blockiert';
+    byId('push-sub').textContent=st==='an'?'Ein: Um 11:00 erinnert dich die App, wenn du dich für ein Training noch nicht angemeldet hast. Dazu kommen Nachrichten zu Events.':'Aus: Keine Push-Nachrichten auf diesem Handy.';
+    const i=byId('push-info');i.textContent=PUSHTXT[st]||'';i.hidden=!i.textContent;tb.hidden=st!=='an';};
+  show(await pushState());
+  on.onchange=async()=>{const want=on.checked;on.disabled=true;let r;try{r=want?await pushOn():await pushOff();}catch(x){r=why(x);}
+    toast(r==='ok'?(want?'Push-Nachrichten sind eingeschaltet.':'Push-Nachrichten sind ausgeschaltet.'):PUSHTXT[r]||TXT[r]||r);show(await pushState());};
+  tb.onclick=async()=>{tb.disabled=true;try{const r=await pushTest();toast(r==='ok'?'Die Testnachricht kommt in etwa einer Minute.':TXT[r]||r);}catch(x){toast(why(x));}tb.disabled=false;};
+}
 export const start={
   html(){
     const d=S.data,t=d.next!==undefined?d.next:d.trainings.find(t=>t.member!==false),my=mine(d.me),ev=(d.events||[]).filter(e=>e.member),g=ev.find(e=>e.kind==='gameday'&&!e.cancelled);
@@ -34,9 +52,11 @@ export const start={
     const tm=p=>my.length>1?p.teams.filter(k=>my.includes(k)):[],near=d.coaches||[];
     const coaches=near.filter(p=>p.roles.includes('coach')).map(p=>person(p,job(p,['coach','spielervertretung'],tm(p)))).join('');
     const reps=near.filter(p=>p.roles.includes('spielervertretung')&&!p.roles.includes('coach')).map(p=>person(p,job(p,['spielervertretung'],tm(p)))).join('');
-    return hero()+main(notes()+hints()+body+(more.length?group('Nächste Events',more.map(event).join('')):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
+    return hero()+main(notes()+hints()+(S.pushAsk?T('h-push'):'')+body+(more.length?group('Nächste Events',more.map(event).join('')):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
-  bind(){$('#me').onclick=profil;if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();}};
+  bind(){$('#me').onclick=profil;if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
+    if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};
+    if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};}};
 
 // Kontakte kommen von selbst aus den Rollen. Coaches und Spielervertretung stehen bei ihrem Team auf der Startseite.
 // Vorstand: alle mit dem Haken Vorstand, darunter ihre Ämter im Vorstand. Verantwortliche: alle anderen Aufgaben, auch eigene Rollen.
@@ -72,13 +92,13 @@ export const kontakt={
   },
   bind(){
     if($('#profil'))$('#profil').onclick=profil;bindCode();bindTel();
-    if($('#tut'))$('#tut').onclick=()=>tutorial('kontakt');if($('#out'))$('#out').onclick=()=>sb.auth.signOut({scope:'local'});
+    if($('#tut'))$('#tut').onclick=()=>tutorial('kontakt');if($('#out'))$('#out').onclick=logout;
   }};
 
 export function profil(){
   const m=S.data.me,neu=!!S.data.events,f1=first(m),job=m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
   // Dein Konto steht im Profil: Handynummer mit WhatsApp, Tutorial, Datenschutz, Abmelden
-  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:T('p-konto'),TEL:m.phone&&v10()?telBox():'',NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Knopf geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'});scrollTo(0,0);
+  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:T('p-konto'),PUSH:v14()?T('p-push'):'',TEL:m.phone&&v10()?telBox():'',NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Knopf geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#show-teil').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
@@ -87,7 +107,7 @@ export function profil(){
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();paint();privacy();
-  $('#tut').onclick=()=>tutorial('kontakt');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});
+  $('#tut').onclick=()=>tutorial('kontakt');$('#out').onclick=logout;bindPush();
   bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{

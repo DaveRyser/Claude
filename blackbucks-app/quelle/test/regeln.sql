@@ -285,7 +285,7 @@ begin
     pg_temp.sag('Rollen noch da', 2, '(select count(*) from json_array_elements(public.overview()->''contacts'') x where x->>''name'' = ''Acht'')::text', '1'), pg_temp.sag('darf wieder antworten', 8, 'public.vote(' || t || ', true)', 'ok'), pg_temp.sag('Admin wieder Admin', 5, 'json_typeof(public.people())', 'array');
   -- Vereinspasswort
   perform pg_temp.sag('zu kurz', 4, 'public.set_club_code('' kurz  '')', 'kurz'), pg_temp.sag('zu lang', 4, 'public.set_club_code(repeat(''x'', 61))', 'lang'), pg_temp.sag('gleich wie bisher', 4, 'public.set_club_code('' nur-fuer-den-test '')', 'gleich');
-  update private.club set set_at = now() - interval '61 days'; perform pg_temp.sag('seit 61 Tagen', 4, 'public.overview()->''me''->>''code_age''', '61'), pg_temp.sag('nur der Globaladmin sieht das', 5, 'public.overview()->''me''->>''code_age''', null);
+  update private.club set set_at = ((private.today() - 61) + time '12:00') at time zone 'Europe/Zurich'; perform pg_temp.sag('seit 61 Tagen', 4, 'public.overview()->''me''->>''code_age''', '61'), pg_temp.sag('nur der Globaladmin sieht das', 5, 'public.overview()->''me''->>''code_age''', null);
   perform pg_temp.sag('neues Passwort', 4, 'public.set_club_code(''  Zebra-Streifen 2027 '')', 'ok'), pg_temp.sag('wieder frisch', 4, 'public.overview()->''me''->>''code_age''', '0');
   delete from private.tries; perform pg_temp.sag('altes gilt nicht mehr', 7, 'public.join_club(''nur-fuer-den-test'', ''Sieben'', 7, ''black'')', 'falsch'), pg_temp.sag('neues gilt', 7, 'public.join_club(''Zebra-Streifen 2027'', ''Sieben'', 7, ''black'')', 'ok');
   delete from public.profiles where number = 7;
@@ -757,7 +757,7 @@ begin
   update public.profiles set role = 'globaladmin', blocked_at = now() where number = 8;
   perform pg_temp.sag('ein anderer Globaladmin ist geschützt', 4, 'public.delete_person(' || pg_temp.p(8) || ')', 'globaladmin');
   update public.profiles set role = 'mitglied', blocked_at = null where number = 8;
-  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '13');
+  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '14');
   delete from public.trainings; delete from public.events; delete from private.notices; delete from private.themen; delete from storage.objects; delete from auth.audit_log_entries; delete from auth.refresh_tokens;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
@@ -832,9 +832,163 @@ begin
   update public.profiles set blocked_at = null where number = 2;
   perform pg_temp.sag('Coach: White nicht löschen', 1, 'public.remove_past(''t'', ' || pw || ')', 'event_weg');
   perform pg_temp.sag('Coach: P5 löschen', 1, 'public.remove_past(''t'', ' || p5 || ')', 'ok');
-  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '13');
+  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '14');
   -- Aufräumen wie am Ende von Schritt 12
   delete from public.trainings;
+  update public.profiles set roles = '{}' where number in (2, 3);
+  update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
+  delete from public.teams where key = 'white';
+end $x$;
+-- Schritt 14: Push-Nachrichten. 1 Coach Black, 2 Mitglied Black, 3 Weiss, 4 Globaladmin, 5 Admin
+create or replace function pg_temp.claim() returns json language sql as $$ select private.push_claim((select cron_key from private.push_config)) $$;
+create or replace function pg_temp.msgs() returns text language sql as $$
+  select coalesce(string_agg(right(s.user_id::text, 1) || ':' || (m->>'tag') || ':' || (m->>'title') || ':' || (m->>'body'), ' | ' order by right(s.user_id::text, 1), m->>'tag', (m->>'sub')::bigint), '-')
+  from json_array_elements(pg_temp.claim()->'messages') m join private.push_subs s on s.id = (m->>'sub')::bigint $$;
+do $x$
+declare t1 text; e1 text; ck text := (select cron_key from private.push_config); j json;
+begin
+  delete from public.trainings; delete from public.events; delete from private.push_subs; delete from private.push_queue; delete from private.push_log;
+  insert into public.teams (key, name, look, created_at) values ('white', 'Team Weiss', 'white', now()) on conflict (key) do nothing;
+  update public.profiles set blocked_at = null where true;
+  update public.profiles set roles = '{coach}', role = 'coach', teams = '{black}', team = 'black', name = 'Coach', first_name = 'Coach' where number = 1;
+  update public.profiles set roles = '{}', role = 'mitglied', teams = '{black}', team = 'black', name = 'Mitglied', first_name = 'Mitglied' where number = 2;
+  update public.profiles set roles = '{}', role = 'mitglied', teams = '{white}', team = 'white' where number = 3;
+  -- 9: Mitglied Black, das sein Handy erst nach 11:00 anmeldet
+  insert into auth.users (id, email) values ('00000000-0000-4000-8000-000000000009', '9@push') on conflict do nothing;
+  insert into public.profiles (id, name, first_name, number, team, teams, role) values ('00000000-0000-4000-8000-000000000009', 'Neun', 'Neun', 9, 'black', '{black}', 'mitglied')
+    on conflict (id) do update set name = 'Neun', first_name = 'Neun', team = 'black', teams = '{black}', role = 'mitglied', roles = '{}', blocked_at = null;
+  -- Rechte
+  perform pg_temp.gleich('ohne Login: ' || q, pg_temp.als(0, 'select ' || q), 'verboten') from unnest(array['public.save_push(''x'', ''y'', ''z'')', 'public.delete_push(''x'')', 'public.push_state(''x'')::text', 'public.push_test()',
+    'public.save_event_push(1, true, now(), ''x'')']) q;
+  perform pg_temp.gleich('intern: ' || q, pg_temp.als(2, 'select ' || q), 'verboten') from unnest(array['private.push_claim(''x'')::text', 'private.push_due()::text', 'private.push_tick()::text', 'private.push_done(''x'', null, null)',
+    'private.push_set_vapid(''x'', ''y'', ''z'')::text', 'private.push_host_ok(''x'')::text', 'private.push_member()::text', 'private.push_now()::text']) q;
+  perform pg_temp.gleich('Tabellen zu: ' || q, pg_temp.als(2, 'select count(*)::text from ' || q), 'verboten') from unnest(array['private.push_subs', 'private.push_config', 'private.push_log', 'private.push_queue']) q;
+  -- Handys anmelden: nur echte Push-Dienste, saubere Schlüssel
+  perform pg_temp.sag('fremde Adresse', 2, 'public.save_push(''https://evil.example/fcm/send/abcdefgh'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'push_ungueltig');
+  perform pg_temp.sag('ohne https', 2, 'public.save_push(''http://fcm.googleapis.com/fcm/send/abcdefgh'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'push_ungueltig');
+  perform pg_temp.sag('Google im Pfad versteckt', 2, 'public.save_push(''https://evil.example/https://fcm.googleapis.com/x'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'push_ungueltig');
+  perform pg_temp.sag('Schlüssel falsch', 2, 'public.save_push(''https://fcm.googleapis.com/fcm/send/geraet1xyz'', ''CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'push_ungueltig');
+  perform pg_temp.sag('auth falsch', 2, 'public.save_push(''https://fcm.googleapis.com/fcm/send/geraet1xyz'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''kurz'')', 'push_ungueltig');
+  perform pg_temp.sag('Google', 2, 'public.save_push(''https://fcm.googleapis.com/fcm/send/geraet1xyz'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'ok');
+  perform pg_temp.sag('Apple', 2, 'public.save_push(''https://web.push.apple.com/QGeraet2xyz'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='', ''aaaaaaaaaaaaaaaaaaaaaa=='')', 'ok');
+  perform pg_temp.sag('Microsoft', 1, 'public.save_push(''https://wns2-par02p.notify.windows.com/w/?token=abc'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'ok');
+  perform pg_temp.sag('Firefox', 4, 'public.save_push(''https://updates.push.services.mozilla.com/wpush/v2/gAAA'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'ok');
+  delete from private.push_subs where user_id = '00000000-0000-4000-8000-000000000004';
+  perform pg_temp.gleich('Gleichheitszeichen weg', (select p256dh || auth from private.push_subs where endpoint = 'https://web.push.apple.com/QGeraet2xyz'), 'BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaaaaa');
+  perform pg_temp.sag('Zustand: hier, ohne Schlüssel', 2, 'public.push_state(''https://fcm.googleapis.com/fcm/send/geraet1xyz'')::text', '{"key" : null, "here" : true, "devices" : 2}');
+  perform pg_temp.sag('Weiss sieht es nicht als seines', 3, '(public.push_state(''https://fcm.googleapis.com/fcm/send/geraet1xyz'')->>''here'')', 'false');
+  for i in 1..11 loop perform pg_temp.als(3, 'select public.save_push(''https://fcm.googleapis.com/fcm/send/weiss' || i || 'xyz'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')'); end loop;
+  perform pg_temp.gleich('höchstens 10 Handys, die neuesten', (select count(*) || '/' || min(endpoint) from private.push_subs where user_id = '00000000-0000-4000-8000-000000000003'), '10/https://fcm.googleapis.com/fcm/send/weiss10xyz');
+  perform pg_temp.sag('fremdes Handy nicht löschen', 3, 'public.delete_push(''https://fcm.googleapis.com/fcm/send/geraet1xyz'')', 'ok');
+  perform pg_temp.gleich('noch da', (select count(*)::text from private.push_subs where endpoint = 'https://fcm.googleapis.com/fcm/send/geraet1xyz'), '1');
+  perform pg_temp.sag('dasselbe Handy, anderes Konto', 3, 'public.save_push(''https://fcm.googleapis.com/fcm/send/geraet1xyz'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'ok');
+  perform pg_temp.gleich('gehört jetzt 3', (select right(user_id::text, 1) from private.push_subs where endpoint = 'https://fcm.googleapis.com/fcm/send/geraet1xyz'), '3');
+  perform pg_temp.sag('3 löscht es', 3, 'public.delete_push(''https://fcm.googleapis.com/fcm/send/geraet1xyz'')', 'ok');
+  perform pg_temp.sag('2 meldet es wieder an', 2, 'public.save_push(''https://fcm.googleapis.com/fcm/send/geraet1xyz'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'ok');
+  delete from private.push_subs where user_id = '00000000-0000-4000-8000-000000000003';
+  update public.profiles set blocked_at = now() where number = 3;
+  perform pg_temp.sag('gesperrt: nicht', 3, 'public.save_push(''https://fcm.googleapis.com/fcm/send/geraet9xyz'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'kein_profil');
+  perform pg_temp.sag('gesperrt: kein Zustand', 3, 'public.push_state(''https://fcm.googleapis.com/fcm/send/geraet9xyz'')::text', null);
+  update public.profiles set blocked_at = null where number = 3;
+  -- Testnachricht
+  perform pg_temp.sag('ohne Handy', 3, 'public.push_test()', 'push_kein_geraet');
+  perform pg_temp.sag('Test', 2, 'public.push_test()', 'ok');
+  perform pg_temp.sag('nur eine pro Minute', 2, 'public.push_test()', 'push_warte');
+  -- Die Funktion «push»: falscher Schlüssel, nichts
+  perform pg_temp.gleich('falscher Schlüssel', private.push_claim('falsch')::text, null);
+  perform pg_temp.gleich('ohne Schlüssel', private.push_claim(null)::text, null);
+  perform pg_temp.gleich('fällig: Schlüssel fehlen noch', private.push_due()::text, 'true');
+  perform pg_temp.gleich('Testnachricht an beide Handys von 2', pg_temp.msgs(), '2:q' || (select id from private.push_queue limit 1) || ':Blackbucks App:Push-Nachrichten sind eingeschaltet. So sieht eine Nachricht aus. | 2:q' || (select id from private.push_queue limit 1) || ':Blackbucks App:Push-Nachrichten sind eingeschaltet. So sieht eine Nachricht aus.');
+  perform pg_temp.gleich('nur einmal', pg_temp.msgs(), '-');
+  insert into private.push_queue (user_id, title, body, created_at) values ('00000000-0000-4000-8000-000000000002', 'Blackbucks App', 'Alt', now() - interval '2 hours');
+  perform pg_temp.gleich('Testnachricht älter als eine Stunde: nicht mehr', pg_temp.msgs(), '-');
+  perform pg_temp.gleich('noch ohne VAPID', (pg_temp.claim()->>'vapid'), null);
+  perform pg_temp.gleich('VAPID: falscher Schlüssel', private.push_set_vapid('falsch', 'BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', '{"d":"x"}')::text, null);
+  perform pg_temp.gleich('VAPID: kaputt', private.push_set_vapid(ck, 'kaputt', '{"d":"x"}')::text, null);
+  perform pg_temp.gleich('VAPID ablegen', private.push_set_vapid(ck, 'BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', '{"d":"geheim"}')->>'pub', 'BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+  perform pg_temp.gleich('ein zweites Mal gilt das erste', private.push_set_vapid(ck, 'BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC', '{"d":"anders"}')->'jwk'->>'d', 'geheim');
+  perform pg_temp.gleich('VAPID beim Abholen', pg_temp.claim()->'vapid'->'jwk'->>'d', 'geheim');
+  perform pg_temp.sag('App sieht nur den öffentlichen Schlüssel', 2, 'public.push_state(''https://fcm.googleapis.com/fcm/send/geraet1xyz'')::text', '{"key" : "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "here" : true, "devices" : 2}');
+  perform pg_temp.gleich('nichts mehr fällig', private.push_due()::text, 'false');
+  perform pg_temp.sag('Weiss mit Handy', 3, 'public.save_push(''https://fcm.googleapis.com/fcm/send/weissxyz1'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'ok');
+  -- Trainings: um 11:00, eine Stunde vor dem Anmeldeschluss, an alle Eingeladenen ohne Antwort (Weiss und 9 ohne Handy nicht)
+  insert into public.trainings (team, starts_at, ends_at, place) values ('black', (private.today() + 3 + time '19:30') at time zone 'Europe/Zurich', (private.today() + 3 + time '21:00') at time zone 'Europe/Zurich', 'Push');
+  t1 := (select id::text from public.trainings where place = 'Push');
+  perform set_config('test.push_now', ((private.today() + 3 + time '10:59') at time zone 'Europe/Zurich')::text, true);
+  perform pg_temp.gleich('10:59: noch nicht', pg_temp.msgs(), '-');
+  perform set_config('test.push_now', ((private.today() + 3 + time '11:00') at time zone 'Europe/Zurich')::text, true);
+  perform pg_temp.gleich('fällig um 11:00', private.push_due()::text, 'true');
+  perform pg_temp.gleich('11:00: Coach und Mitglied, alle Handys', pg_temp.msgs(), '1:t' || t1 || ':Blackbucks App | meld dich an!:Hey Coach, melde dich noch für das Training an! Mir fröiie üs uf di! | 2:t' || t1 || ':Blackbucks App | meld dich an!:Hey Mitglied, melde dich noch für das Training an! Mir fröiie üs uf di! | 2:t' || t1 || ':Blackbucks App | meld dich an!:Hey Mitglied, melde dich noch für das Training an! Mir fröiie üs uf di!');
+  perform pg_temp.gleich('11:05: nicht nochmals', pg_temp.msgs(), '-');
+  perform pg_temp.gleich('nicht mehr fällig', private.push_due()::text, 'false');
+  perform pg_temp.sag('9 meldet um 11:20 ein Handy an', 9, 'public.save_push(''https://fcm.googleapis.com/fcm/send/neunxyz1'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'ok');
+  perform set_config('test.push_now', ((private.today() + 3 + time '11:20') at time zone 'Europe/Zurich')::text, true);
+  perform pg_temp.gleich('später angemeldet: kommt noch', pg_temp.msgs(), '9:t' || t1 || ':Blackbucks App | meld dich an!:Hey Neun, melde dich noch für das Training an! Mir fröiie üs uf di!');
+  delete from private.push_subs where user_id = '00000000-0000-4000-8000-000000000009';
+  delete from private.push_log;
+  perform pg_temp.als(2, 'select public.vote(' || t1 || ', true)');
+  perform set_config('test.push_now', ((private.today() + 3 + time '11:30') at time zone 'Europe/Zurich')::text, true);
+  perform pg_temp.gleich('wer geantwortet hat, nicht', pg_temp.msgs(), '1:t' || t1 || ':Blackbucks App | meld dich an!:Hey Coach, melde dich noch für das Training an! Mir fröiie üs uf di!');
+  perform pg_temp.gleich('Lebensdauer bis zum Schluss', (select count(*)::text from json_array_elements((select pg_temp.claim())->'messages')), '0');
+  delete from private.push_log;
+  perform set_config('test.push_now', ((private.today() + 3 + time '12:00') at time zone 'Europe/Zurich')::text, true);
+  perform pg_temp.gleich('12:00: Anmeldeschluss, nichts mehr', pg_temp.msgs(), '-');
+  perform set_config('test.push_now', ((private.today() + 3 + time '11:59') at time zone 'Europe/Zurich')::text, true);
+  update public.trainings set decision = 'abgesagt' where id = t1::bigint;
+  perform pg_temp.gleich('abgesagt: nichts', pg_temp.msgs(), '-');
+  update public.trainings set decision = null where id = t1::bigint;
+  update public.profiles set blocked_at = now() where number = 1;
+  perform pg_temp.gleich('gesperrt: nichts', pg_temp.msgs(), '-');
+  update public.profiles set blocked_at = null where number = 1;
+  delete from private.push_log;
+  -- Training vor 18:00: Schluss am Vortag um 12:00, Erinnerung am Vortag um 11:00
+  delete from public.trainings;
+  insert into public.trainings (team, starts_at, ends_at, place) values ('black', (private.today() + 3 + time '10:00') at time zone 'Europe/Zurich', (private.today() + 3 + time '12:00') at time zone 'Europe/Zurich', 'Morgen');
+  t1 := (select id::text from public.trainings where place = 'Morgen');
+  perform set_config('test.push_now', ((private.today() + 2 + time '11:10') at time zone 'Europe/Zurich')::text, true);
+  perform pg_temp.gleich('Vortag 11:10', (select count(*)::text from json_array_elements(pg_temp.claim()->'messages')), '3');
+  perform set_config('test.push_now', '', true);
+  delete from public.trainings; delete from private.push_log;
+  -- Events: eine Push-Nachricht, geplant von wem das Event ändern darf
+  insert into public.events (kind, teams, team, title, place, starts_at) values ('event', '{black}', 'black', 'Grillabend', 'Neufeld', now() + interval '5 days'), ('hv', null, null, 'HV', 'Aula', now() + interval '6 days');
+  e1 := (select id::text from public.events where title = 'Grillabend');
+  perform pg_temp.sag('Mitglied nicht', 2, 'public.save_event_push(' || e1 || ', true, now() + interval ''1 day'', ''Hallo'')', 'kein_coach');
+  perform pg_temp.sag('Coach Black: Vereins-HV nicht', 1, 'public.save_event_push(' || (select id from public.events where title = 'HV') || ', true, now() + interval ''1 day'', ''Hallo'')', 'event_weg');
+  perform pg_temp.sag('Text zu kurz', 1, 'public.save_event_push(' || e1 || ', true, now() + interval ''1 day'', '' x '')', 'push_text');
+  perform pg_temp.sag('Text zu lang', 1, 'public.save_event_push(' || e1 || ', true, now() + interval ''1 day'', repeat(''x'', 161))', 'push_text');
+  perform pg_temp.sag('Zeit vorbei', 1, 'public.save_event_push(' || e1 || ', true, now() - interval ''1 hour'', ''Hallo'')', 'push_zeit');
+  perform pg_temp.sag('nach dem Event', 1, 'public.save_event_push(' || e1 || ', true, now() + interval ''7 days'', ''Hallo'')', 'push_spaet');
+  perform pg_temp.sag('Coach plant', 1, 'public.save_event_push(' || e1 || ', true, now() + interval ''1 day'', ''  Bring   Grillgut mit! '')', 'ok');
+  perform pg_temp.gleich('gespeichert, Leerzeichen sauber', (select push_text || '/' || (push_at = date_trunc('minute', push_at)) from public.events where id = e1::bigint), 'Bring Grillgut mit!/true');
+  perform pg_temp.sag('Mitglied sieht den Plan nicht', 2, '(select (x->''push'')::text from json_array_elements(public.overview()->''events'') x where x->>''title'' = ''Grillabend'')', 'null');
+  perform pg_temp.sag('Coach schon', 1, '(select x->''push''->>''text'' from json_array_elements(public.overview()->''events'') x where x->>''title'' = ''Grillabend'')', 'Bring Grillgut mit!');
+  perform pg_temp.gleich('noch nicht fällig', pg_temp.msgs(), '-');
+  perform set_config('test.push_now', (now() + interval '1 day 1 minute')::text, true);
+  perform pg_temp.gleich('fällig: an alle Eingeladenen mit Handy', pg_temp.msgs(), '1:e' || e1 || ':Blackbucks App | Grillabend:Bring Grillgut mit! | 2:e' || e1 || ':Blackbucks App | Grillabend:Bring Grillgut mit! | 2:e' || e1 || ':Blackbucks App | Grillabend:Bring Grillgut mit!');
+  perform pg_temp.gleich('nur einmal', pg_temp.msgs(), '-');
+  perform set_config('test.push_now', '', true);
+  perform pg_temp.gleich('verschickt vermerkt', (select (push_sent_at is not null)::text from public.events where id = e1::bigint), 'true');
+  perform pg_temp.sag('danach nicht mehr änderbar', 1, 'public.save_event_push(' || e1 || ', false, null, null)', 'push_schon');
+  perform pg_temp.sag('Admin: Vereins-HV', 5, 'public.save_event_push(' || (select id from public.events where title = 'HV') || ', true, now() + interval ''2 hours'', ''Kommt alle'')', 'ok');
+  perform pg_temp.sag('und wieder aus', 5, 'public.save_event_push(' || (select id from public.events where title = 'HV') || ', false, null, null)', 'ok');
+  insert into public.events (kind, teams, team, title, place, starts_at) values ('ref', null, null, 'Refkurs', 'Magglingen', now() + interval '8 days');
+  perform pg_temp.sag('Refkurs: keine Push-Nachricht', 5, 'public.save_event_push(' || (select id from public.events where title = 'Refkurs') || ', true, now() + interval ''2 hours'', ''Hallo'')', 'event_weg');
+  perform pg_temp.gleich('aus ist leer', (select coalesce(push_text, '-') || coalesce(push_at::text, '-') from public.events where title = 'HV'), '--');
+  update public.events set push_at = now() - interval '1 minute', push_text = 'Abgesagt' where title = 'HV'; update public.events set cancelled = true where title = 'HV';
+  perform pg_temp.gleich('abgesagtes Event: nichts', pg_temp.msgs(), '-');
+  perform pg_temp.gleich('aber erledigt', (select (push_sent_at is not null)::text from public.events where title = 'HV'), 'true');
+  update public.events set push_at = now() - interval '2 days', push_text = 'Alt', push_sent_at = null, cancelled = false where title = 'HV';
+  perform pg_temp.gleich('zu alt: nichts', pg_temp.msgs(), '-');
+  -- Rückmeldung der Funktion
+  perform pg_temp.gleich('Rückmeldung: falscher Schlüssel', private.push_done('falsch', null, null), 'nein');
+  perform pg_temp.gleich('ok und weg', private.push_done(ck, array[(select id from private.push_subs where endpoint like 'https://web.push.apple.com/%')], array[(select id from private.push_subs where endpoint like 'https://fcm.googleapis.com/fcm/send/geraet1%')]), 'ok');
+  perform pg_temp.gleich('Apple ok, Google weg', (select string_agg(left(endpoint, 24) || '=' || (ok_at is not null), ',' order by endpoint) from private.push_subs where user_id = '00000000-0000-4000-8000-000000000002'), 'https://web.push.apple.c=true');
+  -- Wer gelöscht wird, verliert auch seine Handys und Nachrichten
+  perform pg_temp.gleich('Verknüpfung löscht mit', (select string_agg(conrelid::regclass::text || '=' || confdeltype::text, ',' order by conrelid::regclass::text) from pg_constraint where confrelid = 'public.profiles'::regclass and conrelid::regclass::text like 'private.push%'), 'private.push_log=c,private.push_queue=c,private.push_subs=c');
+  perform pg_temp.sag('Stand 14', 2, 'public.overview()->''me''->>''db''', '14');
+  -- Aufräumen
+  delete from public.events; delete from private.push_subs; delete from private.push_queue; delete from private.push_log;
+  update private.push_config set vapid_public = null, vapid_private = null;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
   delete from public.teams where key = 'white';

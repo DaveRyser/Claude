@@ -4,6 +4,7 @@ import {askCode} from './teile/zweifaktor.js';
 import {show,login,newPw,join} from './teile/anmelden.js';
 import {tutorial,due} from './teile/tutorial.js';
 import {training,bindCards} from './teile/training.js';
+import {register as pushRegister,sync as pushSync,ask as pushAsk} from './teile/push.js';
 import {start,kontakt,info,neu,bindProfil} from './teile/seiten.js';
 import {ordner,loadOrdner} from './teile/ordner.js';
 import {kalender,bindEvents,fetchKurse} from './teile/kalender.js';
@@ -58,7 +59,7 @@ export async function load(quiet){
     if(!d.me){if(S.view!=='t-join')join();return;}
     if(d.me.blocked){if(S.view!=='gesperrt')blocked();return;}
     if(S.view==='gesperrt')return draw(true);
-    if(first)fetchKurse(true);
+    if(first){fetchKurse(true);pushSync();pushAsk().then(a=>{if(a&&!S.pushAsk){S.pushAsk=true;if(S.view==='app'&&S.page==='start')draw();}});}
     if(!quiet&&due())return tutorial();
     if(!quiet&&zf(d)==='code'&&!S.skip&&S.view!=='zf')return askCode();
     if(quiet){
@@ -90,7 +91,7 @@ else{
   for(const k of ['pointerdown','keydown','touchstart','wheel','input'])addEventListener(k,e=>{if(e.isTrusted)touch();},{capture:true,passive:true});
   // Wer mit einem Link aus einer E-Mail kommt, ist gerade erst angekommen
   if(/access_token|refresh_token|[?&](code|token_hash)=/.test(location.hash+location.search))seen();
-  setInterval(check,15000);
+  setInterval(check,15000);pushRegister();
   addEventListener('pagehide',()=>{if(S.session)seen();});
   // die Anzeige bleibt aktuell, auch wenn andere etwas antippen
   setInterval(()=>{if(S.session&&(S.view==='app'||S.view==='gesperrt')&&!document.hidden)load(true);},8000);

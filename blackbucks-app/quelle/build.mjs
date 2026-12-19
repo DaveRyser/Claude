@@ -12,5 +12,7 @@ const out=process.argv[2]||'..',stand=createHash('sha256').update(doc).digest('h
 for(const f of fs.readdirSync(out))if(/^stand-\w+\.txt$/.test(f))fs.unlinkSync(`${out}/${f}`);
 fs.writeFileSync(`${out}/stand-${stand}.txt`,'Daran erkennt die App, ob sie auf dem neuesten Stand ist.\n');
 fs.writeFileSync(out+'/index.html',doc.replace('%%STAND%%',()=>stand));
+// Hintergrund-Teil für Push-Nachrichten, neben der App
+fs.copyFileSync('sw.js',out+'/sw.js');
 // die Bilder für Events liegen neben der App. Für einen Test anderswo kommen sie mit.
 if(fs.realpathSync(out)!==fs.realpathSync('..'))fs.cpSync('../bilder',out+'/bilder',{recursive:true});

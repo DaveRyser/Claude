@@ -11,6 +11,7 @@ MIT10=bool(os.environ.get('MIT10')) # und auf Schritt 9 gleich Schritt 10
 MIT11=bool(os.environ.get('MIT11')) # und auf Schritt 10 gleich Schritt 11
 MIT12=bool(os.environ.get('MIT12')) # und auf Schritt 11 gleich Schritt 12
 MIT13=bool(os.environ.get('MIT13')) # und auf Schritt 12 gleich Schritt 13
+MIT14=bool(os.environ.get('MIT14')) # und auf Schritt 13 gleich Schritt 14
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -22,6 +23,7 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT11 and x=='10-mitteilungen': step('11-pruefung')
         elif MIT12 and x=='11-pruefung': step('12-gemeinsam')
         elif MIT13 and x=='12-gemeinsam': step('13-auswertung')
+        elif MIT14 and x=='13-auswertung': step('14-push')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):

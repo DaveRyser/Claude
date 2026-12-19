@@ -25,7 +25,7 @@ try:
   with sync_playwright() as p:
     b=browser(p); send=lambda g:g.click('form [type=submit]'); drin=lambda g:g.wait_for_selector('#nav:not([hidden])')
     a=phone(b); aal2(a,True); reg(a,'a@x.ch','Dave Test','29'); k=phone(b); reg(k,'k@x.ch','Kim Coach','11'); m=phone(b); reg(m,'m@x.ch','Peter Test','7')
-    sql("update public.profiles set role='globaladmin',roles='{}' where number=29; update public.profiles set role='coach',roles='{coach}' where number=11")
+    sql("update public.profiles set role='globaladmin',roles='{}' where number=29; update public.profiles set role='coach',roles='{coach}',done='{tutcoach}' where number=11")
     sql(f"update private.push_config set test_prefix='http://127.0.0.1:{PP}/'")
     sql("update public.trainings set decision = 'abgesagt' where starts_at < now() + interval '2 days'") # sonst käme zwischen 11 und 12 Uhr eine echte Erinnerung dazu
     for g,dev in ((a,'a'),(k,'k'),(m,'m')): stub(g,dev)

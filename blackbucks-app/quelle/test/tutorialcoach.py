@@ -1,0 +1,46 @@
+# Tutorial für Coaches: Karte «Hey Coach» auf der Startseite, einmal pro Person (gemerkt in der Datenbank), sechs Folien, danach im Profil.
+from gemeinsam import *
+DONE=lambda n:sql(f"select array_to_string(done,',') from public.profiles where number={n}")
+with sync_playwright() as p:
+    b=browser(p); drin=lambda g:g.wait_for_selector('#nav:not([hidden])')
+    a=phone(b); aal2(a,True); reg(a,'a@x.ch','Dave Test','29'); k=phone(b); reg(k,'k@x.ch','Kim Coach','11'); m=phone(b); reg(m,'m@x.ch','Peter Test','7')
+    sql("update public.profiles set role='globaladmin',roles='{}' where number=29")
+    for g in (a,k,m): g.reload(); drin(g); tab(g,'start'); g.wait_for_timeout(600)
+    ok('Mitglied: keine Karte',m.locator('#h-coach').count()==0 and 'Hey Coach' not in main(m))
+    ok('Admin ohne Rolle Coach: keine Karte',a.locator('#h-coach').count()==0)
+    # Kim wird Coach, wie im Admin: die Karte kommt ohne Neuladen
+    sql("update public.profiles set role='coach',roles='{coach}' where number=11"); tick(k); tab(k,'start'); k.wait_for_timeout(400)
+    ok('neuer Coach: Karte zuoberst auf der Startseite',k.locator('#h-coach').count()==1 and 'Hey Coach, schön, dass du da bist' in main(k) and 'Hier ein kurzes Tutorial' in main(k)); snap(k,'tc_karte',True)
+    k.click('#hc-go'); k.wait_for_selector('#tut-go')
+    ok('Begrüssung: sechs Schritte, später im Profil','Hey Coach, schön, dass du da bist' in k.inner_text('#app') and 'sechs Schritte' in k.inner_text('#app') and 'Profil' in k.inner_text('#app')); snap(k,'tc_0')
+    titel,texte=[],[]
+    for i in range(1,7):
+        k.click('#tut-go'); k.wait_for_timeout(300); titel.append(k.inner_text('h1')); texte.append(k.inner_text('#app')); snap(k,f'tc_{i}')
+        ok(f'Folie {i}: Schritt {i} von 6, Bild ohne Knöpfe',k.locator(f'[aria-label="Schritt {i} von 6"]').count()==1 and k.locator('.buehne button,.buehne [id]').count()==0 and k.locator('#nav[inert]').count()==1)
+    ok('Folien der Reihe nach',titel==['Trainings planen','Wer kommt?','Nach 12:00: Findet es statt?','Nach dem Training bestätigen','Die Präsenz lesen','Events und Trainingsordner'],titel)
+    ok('Planen: Plus, Teams, jede Woche','Plus' in texte[0] and 'Jede Woche wiederholen' in texte[0])
+    ok('Wer kommt: mit Erinnerung um 11:00','Wer kommt?' in texte[1] and 'Noch keine Antwort' in texte[1] and 'um 11:00 eine Erinnerung' in texte[1])
+    ok('Entscheiden: wie auf der Karte','Findet statt' in texte[2] and 'Absagen' in texte[2] and 'bis 18:00' in texte[2])
+    ok('Archiv: Auswertung und Bestätigen','Auswertung' in texte[3] and 'So war es, bestätigen' in texte[3])
+    ok('Präsenz: 4 Wochen oder Saison, nur bestätigte','Letzte 4 Wochen' in texte[4] and 'bestätigte Trainings' in texte[4])
+    ok('Kalender: Push-Nachricht und Ordner-Code','Push-Nachricht' in texte[5] and 'Code' in texte[5] and k.inner_text('#tut-go')=='Los gehts')
+    ok('Reiter unten passend',k.locator('#n-kalender[aria-current=page]').count()==1)
+    k.click('#tut-go'); drin(k); k.wait_for_timeout(900)
+    ok('fertig: zurück auf Start, Karte weg, gemerkt',k.locator('#h-coach').count()==0 and k.locator('#nav[inert]').count()==0 and 'tutcoach' in DONE(11).split(','))
+    k.reload(); drin(k); tab(k,'start'); k.wait_for_timeout(600); ok('auch nach dem Neuladen weg',k.locator('#h-coach').count()==0)
+    k2=phone(b); login(k2,'k@x.ch'); k2.wait_for_timeout(900); ok('auf einem zweiten Handy auch',k2.locator('#h-coach').count()==0)
+    # Im Profil: für Coaches und Admins, nicht für Mitglieder
+    tab(k,'kontakt'); k.click('#profil'); k.wait_for_selector('#tut-coach'); t=k.inner_text('#p-konto')
+    ok('Profil: «Tutorial für Coaches» gleich nach dem Tutorial',t.index('Tutorial ansehen')<t.index('Tutorial für Coaches')<t.index('Datenschutz')); k.locator('#tut-coach').scroll_into_view_if_needed(); snap(k,'tc_profil')
+    k.click('#tut-coach'); k.wait_for_selector('#tut-go'); ok('vom Profil aus: wieder die Begrüssung','sechs Schritte' in k.inner_text('#app'))
+    k.click('#tut-weg'); drin(k); k.wait_for_timeout(600); ok('Überspringen: zurück bei Kontakt',k.locator('#n-kontakt[aria-current=page]').count()==1 and k.locator('#profil').count()==1)
+    tab(a,'kontakt'); a.click('#profil'); a.wait_for_selector('#p-konto'); ok('Admin: Link auch da',a.locator('#tut-coach').count()==1); a.click('#close'); drin(a)
+    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#p-konto'); ok('Mitglied: kein Link',m.locator('#tut-coach').count()==0); m.click('#close'); drin(m)
+    # Peter wird Coach und schliesst die Karte mit dem X: auch gemerkt
+    sql("update public.profiles set role='coach',roles='{coach}' where number=7"); tick(m); tab(m,'start'); m.wait_for_timeout(400)
+    ok('Peter ist jetzt Coach: Karte',m.locator('#h-coach').count()==1)
+    m.click('#hc-x'); m.wait_for_timeout(800); ok('X: weg und gemerkt',m.locator('#h-coach').count()==0 and 'tutcoach' in DONE(7).split(','))
+    tick(m); tab(m,'start'); ok('kommt nicht wieder',m.locator('#h-coach').count()==0)
+    # Die Haken der Checkliste «Neu im Team» bleiben, wie sie sind
+    ok('nur der eine Eintrag',DONE(7)=='tutcoach')
+    ok('keine Fehler im Browser',not errs,errs)

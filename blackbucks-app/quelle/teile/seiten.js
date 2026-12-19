@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,list,group,main,head,root,zf,top,jobName,v10,privacy} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,list,group,main,head,root,zf,top,jobName,v10,privacy} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {codeForm} from './global.js';
 import {codeBox,bindCode} from './ordner.js';
@@ -10,7 +10,7 @@ import {person,tel} from './personen.js';
 import {notes,bindNotes} from './mitteilungen.js';
 import {chooser,paint} from './fotos.js';
 import {page,blocks,canEdit} from './bausteine.js';
-import {tutorial} from './tutorial.js';
+import {tutorial,coachNew,coachSeen,coachTutorial} from './tutorial.js';
 import {state as pushState,on as pushOn,off as pushOff,test as pushTest,later as pushLater,leave,v14} from './push.js';
 
 const first=m=>m.first_name||m.name.split(' ')[0];
@@ -52,11 +52,13 @@ export const start={
     const tm=p=>my.length>1?p.teams.filter(k=>my.includes(k)):[],near=d.coaches||[];
     const coaches=near.filter(p=>p.roles.includes('coach')).map(p=>person(p,job(p,['coach','spielervertretung'],tm(p)))).join('');
     const reps=near.filter(p=>p.roles.includes('spielervertretung')&&!p.roles.includes('coach')).map(p=>person(p,job(p,['spielervertretung'],tm(p)))).join('');
-    return hero()+main(notes()+hints()+(S.pushAsk?T('h-push'):'')+body+(more.length?group('Nächste Events',more.map(event).join('')):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
+    return hero()+main(notes()+hints()+(coachNew()?T('h-coach'):S.pushAsk?T('h-push'):'')+body+(more.length?group('Nächste Events',more.map(event).join('')):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
   bind(){$('#me').onclick=profil;if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};
-    if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};}};
+    if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};
+    if($('#hc-go'))$('#hc-go').onclick=()=>coachTutorial('start');
+    if($('#hc-x'))$('#hc-x').onclick=()=>{coachSeen();draw();};}};
 
 // Kontakte kommen von selbst aus den Rollen. Coaches und Spielervertretung stehen bei ihrem Team auf der Startseite.
 // Vorstand: alle mit dem Haken Vorstand, darunter ihre Ämter im Vorstand. Verantwortliche: alle anderen Aufgaben, auch eigene Rollen.
@@ -98,7 +100,7 @@ export const kontakt={
 export function profil(){
   const m=S.data.me,neu=!!S.data.events,f1=first(m),job=m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
   // Dein Konto steht im Profil: Handynummer mit WhatsApp, Tutorial, Datenschutz, Abmelden
-  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:T('p-konto'),PUSH:v14()?T('p-push'):'',TEL:m.phone&&v10()?telBox():'',NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Knopf geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'});scrollTo(0,0);
+  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:fill(T('p-konto'),{TUTC:trainer(S.data)?T('l-tutc'):''}),PUSH:v14()?T('p-push'):'',TEL:m.phone&&v10()?telBox():'',NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Knopf geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#show-teil').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
@@ -107,7 +109,7 @@ export function profil(){
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();paint();privacy();
-  $('#tut').onclick=()=>tutorial('kontakt');$('#out').onclick=logout;bindPush();
+  $('#tut').onclick=()=>tutorial('kontakt');if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial('kontakt');$('#out').onclick=logout;bindPush();
   bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{

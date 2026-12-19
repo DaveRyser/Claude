@@ -17,10 +17,10 @@ with sync_playwright() as p:
     a.click('#c-ok'); a.wait_for_selector('[data-ga]'); ok('zurück im Admin','Heute geändert.' in main(a) and 'Gurten' not in main(a))
     n=phone(b); signup(n,'n@x.ch'); join(n,'Nina Neu','3',c='nur-fuer-den-test'); ok('das alte gilt nicht mehr','stimmt nicht' in msg(n) or 'Vereinspasswort' in msg(n),msg(n)); join(n,'Nina Neu','3',c='Gurten-Aare-12'); skip(n); ok('das neue gilt','Hey Nina' in head(n)); n.close()
     # Erinnerung nach 60 Tagen
-    sql("update private.club set set_at = now() - interval '61 days'"); a.reload(); drin(a); tab(a,'start'); ok('Erinnerung auf der Startseite',a.locator('#h-code').count()==1 and 'seit 61 Tagen' in main(a)); snap(a,'g_erinnerung')
+    sql("update private.club set set_at = ((private.today() - 61) + time '12:00') at time zone 'Europe/Zurich'"); a.reload(); drin(a); tab(a,'start'); ok('Erinnerung auf der Startseite',a.locator('#h-code').count()==1 and 'seit 61 Tagen' in main(a)); snap(a,'g_erinnerung')
     c.reload(); drin(c); tab(c,'start'); ok('nur beim Globaladmin',c.locator('#h-code').count()==0)
     tab(a,'admin'); a.wait_for_selector('[data-ga]'); ok('auch im Admin','Seit 61 Tagen gleich' in main(a)); tab(a,'start'); a.click('#h-code'); ok('führt zum Formular',h1(a)=='Neues Vereinspasswort'); a.click('#close'); drin(a); ok('zurück zum Start','Hey Dave' in head(a))
-    sql("update private.club set set_at = now() - interval '59 days'"); a.reload(); drin(a); ok('vor 60 Tagen keine Erinnerung',a.locator('#h-code').count()==0); tab(a,'admin'); a.wait_for_selector('[data-ga]'); ok('aber der Hinweis im Admin','in 1 Tag' in main(a))
+    sql("update private.club set set_at = ((private.today() - 59) + time '12:00') at time zone 'Europe/Zurich'"); a.reload(); drin(a); ok('vor 60 Tagen keine Erinnerung',a.locator('#h-code').count()==0); tab(a,'admin'); a.wait_for_selector('[data-ga]'); ok('aber der Hinweis im Admin','in 1 Tag' in main(a))
     # eigene Rollen
     a.click('#g-rollen'); a.wait_for_selector('#new-role'); t=main(a); ok('Rollen: noch keine eigenen, die festen mit Erklärung','Noch keine' in t and 'Materialverantwortlich' in t and 'Braucht Zwei-Faktor' in t and a.is_checked('#rcontact')); snap(a,'g_rollen',True)
     nr=lambda n,k=True:(a.fill('#rname',n),a.set_checked('#rcontact',k),a.click('#new-role [type=submit]'),a.wait_for_timeout(600))

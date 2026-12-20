@@ -1,0 +1,93 @@
+// Termine in den eigenen Kalender: einzeln beim geöffneten Training oder Event, oder mehrere auf einmal unter Kalender → Download.
+// Die Kalender-Datei (.ics) entsteht hier auf dem Handy, es geht nichts an einen Server.
+// iPhone: öffnet direkt «Zum Kalender hinzufügen». Android: Google Kalender oder eine Kalender-Datei. Computer: Kalender-Datei.
+import {$$,T,byId,esc,fill,rpc,S,why,toast,DAY,HM,iso,names,sheet} from './hilfe.js';
+import {draw} from '../app.js';
+
+export const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+export const android=()=>/Android/i.test(navigator.userAgent);
+const app=()=>new URL('./',location.href).href;
+
+// ---- ein Termin, wie er in den Kalender kommt ----
+const teamsOf=x=>x.teams||(x.team?[x.team]:[]);
+const kurz=d=>`${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'short'})}, ${HM(d)}`;
+const training=t=>({uid:'t'+t.id,title:`Training ${names(teamsOf(t))}`.trim(),place:t.place,start:t.starts_at,end:t.ends_at,
+  note:`${t.closes_at?`An- und abmelden in der Blackbucks App bis ${kurz(t.closes_at)}.`:'An- und abmelden in der Blackbucks App.'}`,url:app()});
+// Events ohne Zeit (00:00) und solche über mehrere Tage stehen ganztägig im Kalender. Ohne Endzeit gelten 2 Stunden.
+const event=e=>{const timed=HM(e.starts_at)!=='00:00',day=!timed||!!e.last_day;
+  return {uid:'e'+e.id,title:e.title,place:e.place,start:e.starts_at,last:e.last_day,day,
+    note:[day&&timed?`Beginn: ${HM(e.starts_at)}`:'',e.about||'',e.link?`Anmeldung: ${e.link}`:''].filter(Boolean).join('\n'),url:e.link||app()};};
+
+// ---- Kalender-Datei nach RFC 5545 ----
+const p2=n=>String(n).padStart(2,'0');
+const utc=d=>{d=new Date(d);return `${d.getUTCFullYear()}${p2(d.getUTCMonth()+1)}${p2(d.getUTCDate())}T${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}00Z`;};
+const dd=s=>s.replace(/-/g,''),plus1=s=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);};
+const ende=x=>x.end||new Date(new Date(x.start).getTime()+2*36e5);
+const txt=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
+// höchstens 75 Bytes pro Zeile, länger wird umgebrochen
+function fold(l){const enc=new TextEncoder(),out=[];let cur='',n=0;for(const ch of l){const b=enc.encode(ch).length;if(n+b>(out.length?74:75)){out.push(cur);cur='';n=0;}cur+=ch;n+=b;}out.push(cur);return out.join('\r\n ');}
+export function ics(items){
+  const now=utc(Date.now()),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Blackbucks Uni Bern//Blackbucks App//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Blackbucks'];
+  for(const x of items){
+    L.push('BEGIN:VEVENT',`UID:${x.uid}@blackbucks-app`,'DTSTAMP:'+now);
+    if(x.day){const a=iso(x.start);L.push('DTSTART;VALUE=DATE:'+dd(a),'DTEND;VALUE=DATE:'+dd(plus1(x.last||a)));}
+    else L.push('DTSTART:'+utc(x.start),'DTEND:'+utc(ende(x)));
+    L.push('SUMMARY:'+txt(x.title));if(x.place)L.push('LOCATION:'+txt(x.place));if(x.note)L.push('DESCRIPTION:'+txt(x.note));if(x.url)L.push('URL:'+x.url);
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n';
+}
+// Google Kalender (Android): öffnet einen ausgefüllten neuen Termin
+export const google=x=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:x.title,
+  dates:x.day?`${dd(iso(x.start))}/${dd(plus1(x.last||iso(x.start)))}`:`${utc(x.start)}/${utc(ende(x))}`,details:x.note||'',location:x.place||''});
+
+// ---- aufs Handy geben ----
+// iPhone, auch aus der App auf dem Home-Bildschirm: die Datei im selben Fenster öffnen, dann fragt das iPhone «Zum Kalender hinzufügen».
+// Sonst als Datei herunterladen; Android öffnet sie mit der Kalender-App.
+function give(items,name){
+  const t=ics(items),a=document.createElement('a');
+  if(ios()){a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(t);a.target='_self';}
+  else{a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar;charset=utf-8'}));a.download=name+'.ics';setTimeout(()=>URL.revokeObjectURL(a.href),6e4);}
+  document.body.append(a);a.click();a.remove();
+  if(!ios())toast(android()?'Heruntergeladen. Öffne die Datei, dann übernimmt dein Kalender die Termine.':'Die Kalender-Datei ist heruntergeladen.');
+}
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'Termin';
+// ein Termin: beim geöffneten Training oder Event
+function one(x){
+  if(!android())return give([x],slug(x.title));
+  sheet('In meinen Kalender',T('cal-g')+T('cal-f'),b=>{if(b.dataset.k==='google')window.open(google(x),'_blank','noopener');else if(b.dataset.k==='datei')give([x],slug(x.title));});
+}
+const find=k=>{const id=+k.slice(1);if(k[0]==='t'){const t=[...(S.data.trainings||[]),S.data.next].find(t=>t?.id===id);return t&&training(t);}
+  const e=(S.data.events||[]).find(e=>e.id===id)||(S.kurse?.courses||[]).find(c=>c.id===id);return e&&event(e);};
+export function bindCal(){$$('#app [data-ical]').forEach(b=>b.onclick=()=>{const x=find(b.dataset.ical);if(x)one(x);else toast('Diesen Termin gibt es nicht mehr.');});}
+export const calBtn=key=>fill(T('cal-btn'),{KEY:key});
+
+// ---- Kalender → Download: alle kommenden Termine, angewählt. Abwählen, was man nicht will, dann mit einem Knopf ----
+const heute=()=>iso(Date.now());
+function lists(){
+  const tr=(S.dl.trainings||[]).filter(t=>t.member!==false&&t.status!=='abgesagt'&&t.before_start!==false).map(t=>({k:'t'+t.id,x:training(t),
+    a:`Training ${esc(names(teamsOf(t)))}`,b:`${DAY(t.starts_at,{weekday:'short'})} ${DAY(t.starts_at,{day:'numeric'})}. ${DAY(t.starts_at,{month:'short'})}, ${HM(t.starts_at)} bis ${HM(t.ends_at)}, ${esc(t.place)}`}));
+  const ev=(S.data.events||[]).filter(e=>e.member!==false&&!e.cancelled&&(e.last_day||iso(e.starts_at))>=heute()).map(e=>({k:'e'+e.id,x:event(e),a:esc(e.title),b:esc(when(e)+', '+e.place)}));
+  const ku=(S.kurse?.courses||[]).filter(c=>iso(c.starts_at)>=heute()).map(c=>({k:'e'+c.id,x:event(c),a:esc(c.title),b:esc(when(c)+', '+c.place)}));
+  return [['t','Trainings',tr],['e','Events',ev],['k','Refkurse',ku]].filter(g=>g[2].length);
+}
+const when=e=>{const a=e.starts_at,t=HM(a)==='00:00'?'':`, ${HM(a)}`;return e.last_day?`${DAY(a,{day:'numeric'})}. ${DAY(a,{month:'short'})} bis ${DAY(e.last_day+'T12:00Z',{day:'numeric'})}. ${DAY(e.last_day+'T12:00Z',{month:'short'})}${t}`:`${DAY(a,{weekday:'short'})} ${DAY(a,{day:'numeric'})}. ${DAY(a,{month:'short'})}${t}`;};
+export function download(){
+  if(!S.dl?.trainings)return `<p style="margin:0">Wird geladen …</p>`;
+  const gs=lists(),off=S.dl.off,n=gs.reduce((s,g)=>s+g[2].filter(i=>!off.has(i.k)).length,0);
+  if(!gs.length)return fill(T('soon-kalender'),{TEXT:'Im Moment steht nichts an, das du in deinen Kalender übernehmen kannst.'});
+  return T('dl-intro')+(android()?T('dl-android'):'')+gs.map(([g,name,l])=>{const all=l.every(i=>!off.has(i.k));
+    return `<section aria-labelledby="dlh-${g}" style="display:flex;flex-direction:column;gap:8px">${fill(T('dl-head'),{G:g,NAME:name,N:l.length,ALL:all?'Alle abwählen':'Alle anwählen',ON:all?'true':'false'})}${l.map(i=>fill(T('dl-row-'+(off.has(i.k)?0:1)),{K:i.k,A:i.a,B:i.b})).join('')}</section>`;}).join('')
+    +fill(T('dl-save-'+(n?1:0)),{LABEL:n===1?'1 Termin in den Kalender':`${n} Termine in den Kalender`});
+}
+export async function loadDownload(){
+  S.dl??={off:new Set()};if(S.dl.busy)return;S.dl.busy=true;
+  try{const d=await rpc('overview_more',{how_many:60});S.dl.trainings=d?.trainings||[];}catch(e){S.dl.trainings=[];toast(why(e));}
+  S.dl.busy=false;if(S.view==='app'&&S.page==='kalender'&&S.cal==='download')draw();
+}
+export function bindDownload(){
+  if(!S.dl?.trainings)return;
+  $$('#app [data-dl]').forEach(c=>c.onchange=()=>{c.checked?S.dl.off.delete(c.dataset.dl):S.dl.off.add(c.dataset.dl);draw();byId('dl-'+c.dataset.dl)?.focus({preventScroll:true});});
+  $$('#app [data-dlall]').forEach(b=>b.onclick=()=>{const g=lists().find(x=>x[0]===b.dataset.dlall);if(!g)return;const all=g[2].every(i=>!S.dl.off.has(i.k));g[2].forEach(i=>all?S.dl.off.add(i.k):S.dl.off.delete(i.k));draw();byId('dla-'+g[0])?.focus({preventScroll:true});});
+  if(byId('dl-go'))byId('dl-go').onclick=()=>{const l=lists().flatMap(g=>g[2]).filter(i=>!S.dl.off.has(i.k)).map(i=>i.x);if(l.length)give(l,'Blackbucks-Termine');};
+}

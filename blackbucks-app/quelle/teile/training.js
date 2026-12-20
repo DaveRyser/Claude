@@ -1,4 +1,5 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
+import {calBtn} from './ics.js';
 import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,v12,v13,trainer,num} from './hilfe.js';
 import {archive,bindArchive,loadArchive,resetArchive} from './archiv.js';
 import {paint} from './fotos.js';
@@ -17,7 +18,7 @@ export function card(t){
   const m=S.data.me,yes=t.people.filter(p=>p.coming===true),no=t.people.filter(p=>p.coming===false),wait=t.people.filter(p=>p.coming==null),n=yes.length,coach=coachy(m),ts=t.teams||[t.team||m.team];
   const key=ts.find(k=>k===S.team)||ts.find(k=>mine(m).includes(k))||ts[0];
   const st=ST[t.status]||(t.open?'open':n>=10?'on':'wait'),v=t.member===false?'x':st==='off'?2:t.mine===true?1:t.mine===false?0:2,can=coach&&t.before_start&&('can'in t?t.can:manages().includes(key)),form='total'in S.data;
-  const d={ID:t.id,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:S.open===t.id,WHO:S.open===t.id?`<div class="who">${chips(yes,'Dabei')}${chips(no,'Nicht dabei')}${chips(wait,'Noch keine Antwort')}</div>`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
+  const d={ID:t.id,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:S.open===t.id,WHO:S.open===t.id?`<div class="who">${chips(yes,'Dabei')}${chips(no,'Nicht dabei')}${chips(wait,'Noch keine Antwort')}</div>${t.status!=='abgesagt'&&t.before_start!==false?`<div class="cal" style="margin-top:10px">${calBtn('t'+t.id)}</div>`:''}`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
   d.TILE=fill(T('tile-'+teamOf(key).look),d);d.DATE=`${d.DOW} ${d.DAY}. ${d.MON}`;
   const early=t.closes_at&&iso(t.closes_at)!==iso(t.starts_at)&&DAY(t.closes_at,{weekday:'short'});
   d.HINT=v==='x'?`Anmeldung offen bis ${early?early+', 12:00':'12:00 am Trainingstag'}`:v===2?early?`Bist du dabei? Antworte bis ${early}, 12:00`:'Bist du dabei?':early?`Ändern bis ${early}, 12:00`:'Ändern bis 12:00 am Trainingstag';

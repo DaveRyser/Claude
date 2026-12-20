@@ -7,6 +7,7 @@ import {eventForm,courseForm,pageForm,JS} from './formulare.js';
 import {page,blocks,canEdit,editPage} from './bausteine.js';
 import {pic} from './bilder.js';
 import {tidy} from './fotos.js';
+import {calBtn,download,loadDownload,bindDownload} from './ics.js';
 
 // So 21. März, 09:30 oder 10. bis 11. April, 09:00. Steht die Zeit noch nicht fest (00:00), nur das Datum.
 const hm=d=>HM(d)==='00:00'?'':', '+HM(d);
@@ -32,7 +33,9 @@ export function card(e){
   const acts=e.can&&S.eask!==e.id?['ev-edit',e.cancelled?'ev-undo':e.before_start&&'ev-cancel'].filter(Boolean).map(k=>fill(T(k),o)).join(''):'';
   const closes=!sign||e.cancelled||!e.before_start?'':e.open?e.can||!e.member?`Anmelden geht bis ${until(e)}.`:'':'Die Anmeldung ist geschlossen.';
   const txt=[e.about&&`<div class="ev-t">${linked(e.about)}</div>`,closes&&`<p>${closes}</p>`].filter(Boolean).join('')||(sign?'':'<p>Mehr Infos gibt es noch nicht.</p>');
-  const body=open?fill(T('ev-open'),{TEXT:txt,NUMS:sign&&!e.cancelled?`<div>${fill(T('ev-nums'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait})}</div>`:'',ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
+  // In meinen Kalender: solange das Event nicht abgesagt und nicht vorbei ist
+  const cal=!e.cancelled&&(e.last_day||iso(e.starts_at))>=iso(Date.now())?`<div style="margin-top:${sign?8:2}px">${calBtn('e'+e.id)}</div>`:'';
+  const body=open?fill(T('ev-open'),{TEXT:txt,NUMS:sign&&!e.cancelled?`<div>${fill(T('ev-nums'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait})}</div>`:'',CAL:cal,ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
   return fill(T('ev-'+(o.vote?1:0)),{...o,PIC:pic(e,68),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:o.late+body});
 }
 export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:pic(e,104),BODY:o.late&&`<div class="hell">${o.late}</div>`});};
@@ -91,12 +94,13 @@ export const kalender={
     if(!S.data.events)return head('Kalender')+main(boss(S.data)?T('k-alt'):fill(T('soon-kalender'),{TEXT:'Hier stehen bald Gamedays und andere Events.'}));
     const e=S.who&&find(S.who.id);if(e?.signup_until)return people(e);S.who=null;
     if(S.cal==='ref'||S.cal==='js')return S.kurse?.pages?S.cal==='ref'?ref():js():(S.cal==='ref'?back('Refkurse'):back('J+S im Flagfootball','',31))+main('<p style="margin:0">Wird geladen …</p>');
-    return head('Kalender',manages().length?T('k-plus'):'')+main(fill(T('k-seg'),{E:S.cal==='events',K:S.cal==='kurse'})+(S.cal==='events'?events():T('k-picks')));
+    return head('Kalender',manages().length?T('k-plus'):'')+main(fill(T('k-seg'),{E:S.cal==='events',K:S.cal==='kurse',DL:fill(T('k-seg-dl'),{D:S.cal==='download'})})+(S.cal==='events'?events():S.cal==='download'?download():T('k-picks')));
   },
   bind(){
     if(!S.data.events)return;
     if(S.who)fetchPeople(find(S.who.id));
-    $$('#app [data-cal]').forEach(b=>b.onclick=()=>{S.cal=b.dataset.cal;draw(true);if(S.cal!=='events')fetchKurse();byId('seg-'+S.cal)?.focus({preventScroll:true});});
+    $$('#app [data-cal]').forEach(b=>b.onclick=()=>{S.cal=b.dataset.cal;draw(true);if(S.cal!=='events')fetchKurse();if(S.cal==='download')loadDownload();byId('seg-'+S.cal)?.focus({preventScroll:true});});
+    if(S.cal==='download'){if(!S.dl?.trainings)loadDownload();bindDownload();}
     if($('#back'))$('#back').onclick=()=>{const id=S.who?.id;if(id){S.who=null;S.ev=id;}else S.cal='kurse';draw(true);if(id)show(id);};
     if($('#plus'))$('#plus').onclick=()=>sheet('Was möchtest du erstellen?',['training','event',boss(S.data)&&'kurs'].filter(Boolean).map(k=>fill(T('neu-'+k),{SUB:boss(S.data)?'HV, Trainingsweekend, Gameday':'Gameday, Teamessen und mehr'})).join(''),b=>({training,event:eventForm,kurs:courseForm})[b.dataset.neu]());
     $$('#app [data-kurs]').forEach(b=>b.onclick=()=>courseForm(S.kurse.courses.find(c=>c.id===+b.dataset.kurs)));

@@ -5,6 +5,7 @@ import {show,login,newPw,join} from './teile/anmelden.js';
 import {tutorial,due} from './teile/tutorial.js';
 import {training,bindCards} from './teile/training.js';
 import {register as pushRegister,sync as pushSync,ask as pushAsk} from './teile/push.js';
+import {bindCal} from './teile/ics.js';
 import {start,kontakt,info,neu,bindProfil} from './teile/seiten.js';
 import {ordner,loadOrdner} from './teile/ordner.js';
 import {kalender,bindEvents,fetchKurse} from './teile/kalender.js';
@@ -29,7 +30,7 @@ export function draw(top){
   const tabs=tabsOf(S.data);if(!tabs.includes(S.page))S.page='start';
   const y=S.view==='app'&&!top?scrollY:0,f=document.activeElement?.id;
   S.view='app';S.shown=JSON.stringify(S.data);keep(S.page);document.body.classList.remove('dunkel');
-  root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindLate();bindProfil();bindBlocks(open);privacy();paint();
+  root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindCal();bindLate();bindProfil();bindBlocks(open);privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
 export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=null;draw(true);load(true);if(p==='admin'){loadFolk();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}

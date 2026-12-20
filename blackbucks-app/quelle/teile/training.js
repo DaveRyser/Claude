@@ -22,7 +22,7 @@ export function card(t){
   d.TILE=fill(T('tile-'+teamOf(key).look),d);d.DATE=`${d.DOW} ${d.DAY}. ${d.MON}`;
   const early=t.closes_at&&iso(t.closes_at)!==iso(t.starts_at)&&DAY(t.closes_at,{weekday:'short'});
   d.HINT=v==='x'?`Anmeldung offen bis ${early?early+', 12:00':'12:00 am Trainingstag'}`:v===2?early?`Bist du dabei? Antworte bis ${early}, 12:00`:'Bist du dabei?':early?`Ändern bis ${early}, 12:00`:'Ändern bis 12:00 am Trainingstag';
-  // unten an der Karte: wer kommt, und für Coaches die Knöpfe
+  // unten an der Karte: wer kommt, und für Coaches die Buttons
   const sure=can&&S.ask===t.id&&st!=='off',acts=can&&!sure?[st==='off'&&'a-undo',form&&'a-edit',(st==='open'||st==='on')&&'a-cancel'].filter(Boolean):[];
   d.ACTS=acts.map(k=>fill(T(k),d)).join('');
   d.FOOT=[sure?'f-sure':can&&st==='wait'?'f-ask':st!=='off'||coach?'f-who':'',acts.length?'f-row':''].filter(Boolean).map(k=>fill(T(k),d)).join('');

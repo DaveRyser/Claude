@@ -55,6 +55,7 @@ lauf vierzehn 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein 8-sicherh
 lauf tutorialcoach 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein 8-sicherheit 9-ordner 10-mitteilungen 11-pruefung 12-gemeinsam 13-auswertung 14-push
 lauf fuenfzehn 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein 8-sicherheit 9-ordner 10-mitteilungen 11-pruefung 12-gemeinsam 13-auswertung 14-push 15-kontakt
 lauf kalenderdatei 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein 8-sicherheit 9-ordner 10-mitteilungen 11-pruefung 12-gemeinsam 13-auswertung 14-push 15-kontakt 16-kalender
+lauf zwanzig 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein 8-sicherheit 9-ordner 10-mitteilungen 11-pruefung 12-gemeinsam 13-auswertung 14-push 15-kontakt 16-kalender
 # die älteren Tests nochmals, diesmal von Anfang an mit Schritt 7
 if [ -z "$NUR" ]; then
   export MIT7=1

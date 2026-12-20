@@ -1,6 +1,7 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
 import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,list,group,main,head,root,zf,top,jobName,v10,privacy} from './hilfe.js';
 import {setup} from './zweifaktor.js';
+import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
 import {codeBox,bindCode} from './ordner.js';
 import {draw,load} from '../app.js';
@@ -79,7 +80,7 @@ function parts(){
 // Ab Schritt 15 steht ein Globaladmin als Ansprechperson für die App bei Kontakt: für ihn wirken Nummer und WhatsApp wie mit einer Rolle
 const listed=()=>!!S.data.contacts?.some(p=>p.me&&p.global);
 const hasRole=m=>!!m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'))||listed();
-const waText=on=>!hasRole(S.data.me)?'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann erscheint bei deinem Namen ein WhatsApp-Knopf, damit man dir direkt schreiben kann.':on?'Ein: Bei deinem Namen, bei Kontakt und auf der Startseite, ist ein WhatsApp-Knopf. So kann man dir direkt schreiben.':'Aus: Kein WhatsApp-Knopf bei deinem Namen. Über die App kann dir niemand auf WhatsApp schreiben.';
+const waText=on=>!hasRole(S.data.me)?'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann erscheint bei deinem Namen ein WhatsApp-Button, damit man dir direkt schreiben kann.':on?'Ein: Bei deinem Namen, bei Kontakt und auf der Startseite, ist ein WhatsApp-Button. So kann man dir direkt schreiben.':'Aus: Kein WhatsApp-Button bei deinem Namen. Über die App kann dir niemand auf WhatsApp schreiben.';
 function telBox(){
   const m=S.data.me;if(!v10())return '';if(!m.phone)return T('k-notel');
   // Im Profil steht die Nummer schon im Feld darüber, bei Kontakt (ältere Datenbank) steht sie hier
@@ -100,13 +101,13 @@ export const kontakt={
   },
   bind(){
     if($('#profil'))$('#profil').onclick=profil;bindCode();bindTel();
-    if($('#tut'))$('#tut').onclick=()=>tutorial('kontakt');if($('#out'))$('#out').onclick=logout;
+    if($('#tut'))$('#tut').onclick=()=>tutorial('kontakt');if($('#out'))$('#out').onclick=logout;if($('#pw-neu'))$('#pw-neu').onclick=e=>pwReset(e.currentTarget);
   }};
 
 export function profil(){
   const m=S.data.me,neu=!!S.data.events,f1=first(m),job=hasRole(m);if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
   // Dein Konto steht im Profil: Handynummer mit WhatsApp, Tutorial, Datenschutz, Abmelden
-  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:fill(T('p-konto'),{TUTC:trainer(S.data)?T('l-tutc'):''}),PUSH:v14()?T('p-push'):'',TEL:m.phone&&v10()?telBox():'',NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Knopf geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'});scrollTo(0,0);
+  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:fill(T('p-konto'),{TUTC:trainer(S.data)?T('l-tutc'):''}),PUSH:v14()?T('p-push'):'',TEL:m.phone&&v10()?telBox():'',NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#show-teil').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
@@ -115,7 +116,7 @@ export function profil(){
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();paint();privacy();
-  $('#tut').onclick=()=>tutorial('kontakt');if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial('kontakt');$('#out').onclick=logout;bindPush();
+  $('#tut').onclick=()=>tutorial('kontakt');if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial('kontakt');$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindPush();
   bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{

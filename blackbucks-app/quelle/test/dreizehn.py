@@ -61,6 +61,6 @@ with sync_playwright() as p:
     ok('Version 20','Version 20' in m.inner_text('#p-konto')); snap(m,'dz_profil',True)
     m.click('#close'); drin(m)
     tab(k,'kontakt'); k.click('#profil'); k.wait_for_selector('#k-wa',state='attached'); ok('Coach: Ein mit Knopf','Ein: Bei deinem Namen' in k.inner_text('label:has(#k-wa)'))
-    k.locator('label:has(#k-wa)').click(); k.wait_for_timeout(1200); ok('ausgeschaltet: Text passt sofort','Aus: Kein WhatsApp-Knopf' in k.inner_text('label:has(#k-wa)') and sql(f"select wa::text from private.phones where user_id='{kid}'")=='false')
+    k.locator('label:has(#k-wa)').click(); k.wait_for_timeout(1200); ok('ausgeschaltet: Text passt sofort','Aus: Kein WhatsApp-Button' in k.inner_text('label:has(#k-wa)') and sql(f"select wa::text from private.phones where user_id='{kid}'")=='false')
     ok('Datenschutz: Präsenz',k.evaluate("document.querySelector('#tpl-ds')?.innerHTML.includes('Präsenz')") or 'Präsenz' in k.content())
     ok('keine Fehler im Browser',not errs,errs)

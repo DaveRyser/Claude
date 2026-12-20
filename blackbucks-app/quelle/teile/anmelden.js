@@ -1,6 +1,6 @@
 // Anmelden, Konto erstellen, Passwort vergessen, beitreten. Codes kommen per E-Mail und werden hier eingetippt.
-import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,pickTeam,privacy} from './hilfe.js';
-import {bar,load,seen} from '../app.js';
+import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,pickTeam,privacy,sheet} from './hilfe.js';
+import {bar,load,seen,draw} from '../app.js';
 import {verify} from './zweifaktor.js';
 export const DS_STAND='Dezember 2026';
 
@@ -16,6 +16,7 @@ export function login(m='',note=false){
   if(typeof m==='string')byId('email').value=m;
   if(note===true)say('Zur Sicherheit abgemeldet: Die App war 10 Minuten nicht in Gebrauch. Melde dich wieder an.',false);
   $('#to-signup').onclick=signup;$('#to-forgot').onclick=()=>forgot(byId('email').value.trim());
+  $('#anmelde-info').onclick=()=>sheet('So funktioniert die Anmeldung',T('anmelde-info'));
 }
 function signup(){
   // Wer ein Konto erstellt, bestätigt den Datenschutz. Supabase speichert dazu, welche Fassung es war.
@@ -33,9 +34,10 @@ function forgot(m){
   byId('email').value=m;$('#to-login').onclick=()=>login(byId('email').value.trim());
 }
 // Code und neues Passwort. Ohne m ist der Code schon geprüft, weil jemand auf den Link in einer E-Mail getippt hat.
-export function newPw(m,send){
+// Mit zurueck: aus dem Profil, angemeldet. «Zurück» führt dann in die App.
+export function newPw(m,send,zurueck){
   let ok=!m;
-  form('t-neupw',{TEXT:m?`Gibt es ein Konto mit ${esc(m)}, ist der Code unterwegs. Schau auch im Spam nach.`:'Wähle ein neues Passwort für dein Konto.'},async f=>{
+  form('t-neupw',{TEXT:zurueck?`Wir haben dir einen Code an ${esc(m)} geschickt. Schau auch im Spam nach.`:m?`Gibt es ein Konto mit ${esc(m)}, ist der Code unterwegs. Schau auch im Spam nach.`:'Wähle ein neues Passwort für dein Konto.'},async f=>{
     const c=ok?'':digits(f);if(!ok&&!isCode(c))return say(TXT.code);if(f.pw.length<8)return say(TXT.weak);
     S.hold=true;
     try{
@@ -50,6 +52,15 @@ export function newPw(m,send){
   });
   byId('konto').value=m||S.session?.user?.email||'';$('#code-teil').hidden=$('#nochmals').hidden=ok;if(send)again(send);
   $('#to-login').onclick=()=>ok?sb.auth.signOut({scope:'local'}):login(m); // nach dem Abmelden zeigt app.js das Anmelden
+  if(zurueck){$('#to-login').textContent='Zurück';$('#to-login').onclick=zurueck;}
+}
+// Im Profil: ein Code an die eigene E-Mail-Adresse, dann ein neues Passwort
+export async function pwReset(b){
+  const m=S.session?.user?.email;if(!m)return;
+  const send=async()=>must(await sb.auth.resetPasswordForEmail(m));
+  b.disabled=true;
+  try{await send();}catch(e){b.disabled=false;return toast(why(e));}
+  newPw(m,send,()=>draw(true));
 }
 export function join(){
   const keys=teams().map(t=>t.key);

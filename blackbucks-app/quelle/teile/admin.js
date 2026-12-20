@@ -78,7 +78,7 @@ function row(p){
     ROLES:[...allJobs(),...(S.data.jobs||[]).map(j=>[j.key,j.name])].map(([k,l])=>box(k,k==='admin'&&g?'Globaladmin':l,k==='admin'&&g||d.roles.includes(k))).join(''),
     NEU:'new_days'in p?fill(T('neu-'+(d.neu?1:0)),{LOCK:!!locked(p,'neu'),SUB:p.new_days!=null&&d.neu?`Noch ${p.new_days===1?'1 Tag':p.new_days+' Tage'} den Reiter «Neu».`:'Zeigt 60 Tage lang den Reiter «Neu».'}):'',SAVE:S.drafts[p.id]?T('p-save'):''});
 }
-// ankreuzen merkt sich nur die Änderung, gespeichert wird mit dem Knopf
+// ankreuzen merkt sich nur die Änderung, gespeichert wird mit dem Button
 function tick(p,x){
   const no=locked(p,x);if(no)return toast(no);
   const old=now(p),d={teams:[...old.teams],roles:[...old.roles],neu:old.neu},flip=(a,k)=>a.includes(k)?a.filter(y=>y!==k):[...a,k];

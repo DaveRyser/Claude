@@ -88,7 +88,7 @@ const find=k=>{const id=+k.slice(1);if(k[0]==='t'){const t=[...(S.data.trainings
 export function bindCal(){$$('#app [data-ical]').forEach(b=>b.onclick=()=>{const x=find(b.dataset.ical);if(x)one(x);else toast('Diesen Termin gibt es nicht mehr.');});}
 export const calBtn=key=>fill(T('cal-btn'),{KEY:key});
 
-// ---- Kalender → Download: alle kommenden Termine, angewählt. Abwählen, was man nicht will, dann mit einem Knopf ----
+// ---- Kalender → Download: alle kommenden Termine, angewählt. Abwählen, was man nicht will, dann mit einem Button ----
 const heute=()=>iso(Date.now());
 function lists(){
   const tr=(S.dl.trainings||[]).filter(t=>t.member!==false&&t.status!=='abgesagt'&&t.before_start!==false).map(t=>({k:'t'+t.id,x:training(t),

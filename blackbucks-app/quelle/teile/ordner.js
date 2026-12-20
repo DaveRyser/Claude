@@ -20,7 +20,7 @@ const pruef=()=>v11()&&'chef'in(S.ord||{}),chef=()=>!!(pruef()?S.ord.chef:S.ord?
 const am=d=>new Date(d).toLocaleDateString('de-CH',{day:'numeric',month:'long'});
 const here=()=>S.page==='ordner'&&S.view==='app';
 // «Trainingsordner» ist ein langes Wort: die Schrift passt sich der Breite an, auch mit dem Plus daneben
-// mit «New» und Plus daneben: so gross, wie es neben den beiden Knöpfen Platz hat (das Wort ist etwa 9,3 Mal so breit wie die Schrift hoch)
+// mit «New» und Plus daneben: so gross, wie es neben den beiden Buttons Platz hat (das Wort ist etwa 9,3 Mal so breit wie die Schrift hoch)
 const WIDE='min(30px,6.8vw)',WIDE2='min(30px,calc((100vw - 158px) / 9.4))';
 // Zeilen aus einem Textfeld, ohne Nummern oder Striche am Anfang
 const lines=s=>String(s||'').split('\n').map(x=>x.trim().replace(/^(\d{1,2}[.)]|[-•–*])\s*/,'').trim()).filter(Boolean);

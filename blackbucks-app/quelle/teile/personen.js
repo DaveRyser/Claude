@@ -1,4 +1,4 @@
-// Personen als Karten mit Foto und WhatsApp. Der Knopf erscheint, sobald jemand eine Handynummer eingetragen hat.
+// Personen als Karten mit Foto und WhatsApp. Der Button erscheint, sobald jemand eine Handynummer eingetragen hat.
 import {$$,T,esc,fill,S,num,look,sheet} from './hilfe.js';
 import {paint} from './fotos.js';
 

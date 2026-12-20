@@ -40,7 +40,7 @@ export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_creden
 export const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.hidden=!t;m.style.background=bad===false?'#CDEFD4':'#FBE1DE';}};
 export const toast=t=>{const b=$('#toast');b.textContent=t;b.hidden=false;clearTimeout(b.t);b.t=setTimeout(()=>b.hidden=true,3500);};
 export const hush=()=>{$('#toast').hidden=true;};
-// Formular abschicken: Knopf sperren, Fehler anzeigen
+// Formular abschicken: Button sperren, Fehler anzeigen
 export const submit=run=>{$('form').onsubmit=async e=>{e.preventDefault();const b=$('form [type=submit]');say('');b.disabled=true;try{await run(Object.fromEntries(new FormData(e.target)));}catch(x){say(why(x));}finally{b.disabled=false;}};};
 
 // Datum, immer Schweizer Zeit. Kalendertage als 2026-12-22.

@@ -43,7 +43,7 @@ with sync_playwright() as p:
     s,f=datei(m,lambda:m.click(f'[data-ical="t{t1}"]')); e=events(s)
     ok('Datei für den Kalender, sauber aufgebaut',gut(s) and f=='Training-Team-Black.ics' and len(e)==1,(f,s[:300]))
     e=e[0]; ok('Training: Titel, Ort, Zeit wie in der App',e['SUMMARY']=='Training Team Black' and e['LOCATION']=='Sportplatz Neufeld' and e['DTSTART']==Z(f"select starts_at from public.trainings where id={t1}") and e['DTEND']==Z(f"select ends_at from public.trainings where id={t1}") and e['UID']==f't{t1}@blackbucks-app',e)
-    ok('mit Anmeldeschluss und Link zur App','An- und abmelden in der Blackbucks App bis' in e['DESCRIPTION'] and e['URL'].endswith('/blackbucks-app/'))
+    ok('mit Anmeldeschluss, ohne Link (das iPhone zeigte ihn unter «Ort»)','An- und abmelden in der Blackbucks App bis' in e['DESCRIPTION'] and 'URL' not in e and 'URL:' not in s)
     # ---- Events ----
     tab(m,'kalender'); ev=lambda t:sql(f"select id from public.events where title='{t}'")
     def oeffne(t):
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     m.click('#dla-t'); m.wait_for_timeout(200); ok('Trainings alle abgewählt',m.locator('[data-dl^="t"]:checked').count()==0 and '4 Termine in den Kalender' in m.inner_text('#dl-go') and m.inner_text('#dla-t')=='Alle anwählen')
     m.locator(f'label:has([data-dl="e{a}"])').click(); m.wait_for_timeout(200); ok('ein Event abgewählt','3 Termine in den Kalender' in m.inner_text('#dl-go'))
     s,f=datei(m,lambda:m.click('#dl-go')); e=events(s)
-    ok('Datei mit den angewählten Terminen',gut(s) and f=='Blackbucks-Termine.ics' and sorted(x['UID'] for x in e)==sorted([f'e{g}@blackbucks-app',f'e{w}@blackbucks-app',f"e{ev('Refkurs Level 1')}@blackbucks-app"]) and [x['URL'] for x in e if x['SUMMARY']=='Refkurs Level 1']==['https://a.ch/kurs?id=1&b=2'],[x.get('SUMMARY') for x in e])
+    ok('Datei mit den angewählten Terminen',gut(s) and f=='Blackbucks-Termine.ics' and sorted(x['UID'] for x in e)==sorted([f'e{g}@blackbucks-app',f'e{w}@blackbucks-app',f"e{ev('Refkurs Level 1')}@blackbucks-app"]) and [x['DESCRIPTION'] for x in e if x['SUMMARY']=='Refkurs Level 1']==['Anmeldung: https://a.ch/kurs?id=1&b=2'] and 'URL:' not in s,[x.get('SUMMARY') for x in e])
     m.click('#dla-e'); m.wait_for_timeout(150); ok('teilweise angewählt: «Alle anwählen» wählt alle',m.locator('section[aria-labelledby="dlh-e"] [data-dl]:checked').count()==3 and m.inner_text('#dla-e')=='Alle abwählen')
     m.click('#dla-e'); m.click('#dla-k'); m.wait_for_timeout(200); ok('nichts angewählt: Knopf aus',m.is_disabled('#dl-go') and m.locator('[data-dl]:checked').count()==0)
     m.click('#dla-t'); m.wait_for_timeout(200); s,f=datei(m,lambda:m.click('#dl-go')); ok('alle Trainings auf einmal',len(events(s))==tr and gut(s))

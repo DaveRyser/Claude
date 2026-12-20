@@ -10,17 +10,16 @@ import {draw} from '../app.js';
 
 export const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 export const android=()=>/Android/i.test(navigator.userAgent);
-const app=()=>new URL('./',location.href).href;
 
-// ---- ein Termin, wie er in den Kalender kommt ----
+// ---- ein Termin, wie er in den Kalender kommt. Ohne Link: das iPhone zeigte ihn als Karte unter «Ort». Den Link zur Anmeldung eines Kurses gibt es in den Notizen. ----
 const teamsOf=x=>x.teams||(x.team?[x.team]:[]);
 const kurz=d=>`${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'short'})}, ${HM(d)}`;
 const training=t=>({uid:'t'+t.id,title:`Training ${names(teamsOf(t))}`.trim(),place:t.place,start:t.starts_at,end:t.ends_at,
-  note:`${t.closes_at?`An- und abmelden in der Blackbucks App bis ${kurz(t.closes_at)}.`:'An- und abmelden in der Blackbucks App.'}`,url:app()});
+  note:`${t.closes_at?`An- und abmelden in der Blackbucks App bis ${kurz(t.closes_at)}.`:'An- und abmelden in der Blackbucks App.'}`});
 // Events ohne Zeit (00:00) und solche über mehrere Tage stehen ganztägig im Kalender. Ohne Endzeit gelten 2 Stunden.
 const event=e=>{const timed=HM(e.starts_at)!=='00:00',day=!timed||!!e.last_day;
   return {uid:'e'+e.id,title:e.title,place:e.place,start:e.starts_at,last:e.last_day,day,
-    note:[day&&timed?`Beginn: ${HM(e.starts_at)}`:'',e.about||'',e.link?`Anmeldung: ${e.link}`:''].filter(Boolean).join('\n'),url:e.link||app()};};
+    note:[day&&timed?`Beginn: ${HM(e.starts_at)}`:'',e.about||'',e.link?`Anmeldung: ${e.link}`:''].filter(Boolean).join('\n')};};
 
 // ---- Kalender-Datei nach RFC 5545 ----
 const p2=n=>String(n).padStart(2,'0');
@@ -36,7 +35,7 @@ export function ics(items){
     L.push('BEGIN:VEVENT',`UID:${x.uid}@blackbucks-app`,'DTSTAMP:'+now);
     if(x.day){const a=iso(x.start);L.push('DTSTART;VALUE=DATE:'+dd(a),'DTEND;VALUE=DATE:'+dd(plus1(x.last||a)));}
     else L.push('DTSTART:'+utc(x.start),'DTEND:'+utc(ende(x)));
-    L.push('SUMMARY:'+txt(x.title));if(x.place)L.push('LOCATION:'+txt(x.place));if(x.note)L.push('DESCRIPTION:'+txt(x.note));if(x.url)L.push('URL:'+x.url);
+    L.push('SUMMARY:'+txt(x.title));if(x.place)L.push('LOCATION:'+txt(x.place));if(x.note)L.push('DESCRIPTION:'+txt(x.note));
     L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n';

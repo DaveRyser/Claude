@@ -1,5 +1,5 @@
 // Blackbucks App, Funktion «kalender»: das Kalender-Abo. Der Kalender auf dem Handy holt hier mit seinem geheimen Link die Termine,
-// immer wieder von selbst. So bleiben neue, verschobene und abgesagte Termine aktuell.
+// immer wieder von selbst. So bleiben neue, verschobene und abgesagte Termine aktuell. Ab Schritt 18 auch die eigenen Ref-Einsätze.
 // Einrichten: In Supabase links «Edge Functions», dann «Deploy a new function» und «Via Editor».
 // Als Namen «kalender» eingeben, alles hier einfügen und «Deploy function» drücken. Danach bei der Funktion «Verify JWT» ausschalten,
 // denn ein Kalender meldet sich nicht an. Ohne gültigen Link gibt die Funktion nichts heraus. Welche Termine, entscheidet die Datenbank.
@@ -9,7 +9,8 @@ const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 2,
 
 type Training = { id: number; teams: string[]; place: string; starts_at: string; ends_at: string; closes_at: string; cancelled: boolean };
 type Event = { id: number; title: string; place: string; starts_at: string; last_day: string | null; about: string | null; cancelled: boolean };
-type Feed = { teams: Record<string, string>; trainings: Training[]; events: Event[] };
+type Ref = { id: number; title: string; place: string; starts_at: string; ends_at: string; games: { at: string; name: string; pos: number; answer: boolean | null }[] };
+type Feed = { teams: Record<string, string>; trainings: Training[]; events: Event[]; refs?: Ref[] };
 
 // ---- wie in der App (teile/ics.js) ----
 const Z = 'Europe/Zurich';
@@ -56,6 +57,12 @@ export function ics(f: Feed) {
     ev('e' + e.id, e.title, e.place, note, e.cancelled,
       day ? ['DTSTART;VALUE=DATE:' + dd(a), 'DTEND;VALUE=DATE:' + dd(plus1(e.last_day || a))]
         : ['DTSTART:' + utc(e.starts_at), 'DTEND:' + utc(new Date(e.starts_at).getTime() + 2 * 36e5)]);
+  }
+  // Ref-Einsätze (ab Schritt 18): ein Termin pro Einsatz, vom ersten bis eine Stunde nach dem letzten eigenen Spiel. Abgesagte Plätze fehlen schon.
+  const POS = ['Head Ref', 'Down Judge', 'Line Judge', 'Field Judge'];
+  for (const r of f.refs || []) {
+    const note = [...r.games.map((g) => `${g.at} ${POS[g.pos - 1] || 'Ref'}${g.name ? ` (${g.name})` : ''}${g.answer === true ? ', zugesagt' : ''}`), 'Zu- oder absagen in der Blackbucks App.'].join('\n');
+    ev('r' + r.id, r.title ? `Ref-Einsatz: ${r.title}` : 'Ref-Einsatz', r.place, note, false, ['DTSTART:' + utc(r.starts_at), 'DTEND:' + utc(r.ends_at)]);
   }
   L.push('END:VCALENDAR');
   return L.map(fold).join('\r\n') + '\r\n';

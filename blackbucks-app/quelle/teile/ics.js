@@ -21,6 +21,13 @@ const event=e=>{const timed=HM(e.starts_at)!=='00:00',day=!timed||!!e.last_day;
   return {uid:'e'+e.id,title:e.title,place:e.place,start:e.starts_at,last:e.last_day,day,
     note:[day&&timed?`Beginn: ${HM(e.starts_at)}`:'',e.about||'',e.link?`Anmeldung: ${e.link}`:''].filter(Boolean).join('\n')};};
 
+// Ref-Einsätze (ab Schritt 18): ein Termin pro Einsatz, vom ersten bis eine Stunde nach dem letzten eigenen Spiel. Abgesagte Plätze zählen nicht.
+const POS=['Head Ref','Down Judge','Line Judge','Field Judge'];
+const refEigene=r=>r.games.flatMap(g=>g.slots.map((s,i)=>s?.mine&&s.answer!==false?{g,p:i}:null).filter(Boolean));
+const refTermin=r=>{const l=refEigene(r);if(!l.length||!l[0].g.starts_at)return null;
+  return {uid:'r'+r.id,title:r.title?`Ref-Einsatz: ${r.title}`:'Ref-Einsatz',place:r.place,start:l[0].g.starts_at,end:new Date(new Date(l[l.length-1].g.starts_at).getTime()+36e5),
+    note:[...l.map(({g,p})=>`${g.at} ${POS[p]}${g.name?` (${g.name})`:''}`),'Zu- oder absagen in der Blackbucks App.'].join('\n')};};
+
 // ---- Kalender-Datei nach RFC 5545 ----
 const p2=n=>String(n).padStart(2,'0');
 const utc=d=>{d=new Date(d);return `${d.getUTCFullYear()}${p2(d.getUTCMonth()+1)}${p2(d.getUTCDate())}T${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}00Z`;};
@@ -84,6 +91,7 @@ function one(x){
   sheet('In meinen Kalender',T('cal-g')+T('cal-f'),b=>{if(b.dataset.k==='google')window.open(google(x),'_blank','noopener');else if(b.dataset.k==='datei')give([x],slug(x.title));});
 }
 const find=k=>{const id=+k.slice(1);if(k[0]==='t'){const t=[...(S.data.trainings||[]),S.data.next].find(t=>t?.id===id);return t&&training(t);}
+  if(k[0]==='r'){const r=(S.data.refs||[]).find(r=>r.id===id);return r&&refTermin(r);}
   const e=(S.data.events||[]).find(e=>e.id===id)||(S.kurse?.courses||[]).find(c=>c.id===id);return e&&event(e);};
 export function bindCal(){$$('#app [data-ical]').forEach(b=>b.onclick=()=>{const x=find(b.dataset.ical);if(x)one(x);else toast('Diesen Termin gibt es nicht mehr.');});}
 export const calBtn=key=>fill(T('cal-btn'),{KEY:key});
@@ -115,7 +123,9 @@ function lists(){
     a:`Training ${esc(names(teamsOf(t)))}`,b:`${DAY(t.starts_at,{weekday:'short'})} ${DAY(t.starts_at,{day:'numeric'})}. ${DAY(t.starts_at,{month:'short'})}, ${HM(t.starts_at)} bis ${HM(t.ends_at)}, ${esc(t.place)}`}));
   const ev=(S.data.events||[]).filter(e=>e.member!==false&&!e.cancelled&&(e.last_day||iso(e.starts_at))>=heute()).map(e=>({k:'e'+e.id,x:event(e),a:esc(e.title),b:esc(when(e)+', '+e.place)}));
   const ku=(S.kurse?.courses||[]).filter(c=>iso(c.starts_at)>=heute()).map(c=>({k:'e'+c.id,x:event(c),a:esc(c.title),b:esc(when(c)+', '+c.place)}));
-  return [['t','Trainings',tr],['e','Events',ev],['k','Refkurse',ku]].filter(g=>g[2].length);
+  const rf=(S.data.refs||[]).map(r=>[r,refTermin(r)]).filter(x=>x[1]).map(([r,x])=>({k:'r'+r.id,x,a:esc(x.title),
+    b:`${DAY(x.start,{weekday:'short'})} ${DAY(x.start,{day:'numeric'})}. ${DAY(x.start,{month:'short'})}, ab ${HM(x.start)}${r.place?', '+esc(r.place):''}`}));
+  return [['t','Trainings',tr],['e','Events',ev],['r','Ref-Einsätze',rf],['k','Refkurse',ku]].filter(g=>g[2].length);
 }
 const when=e=>{const a=e.starts_at,t=HM(a)==='00:00'?'':`, ${HM(a)}`;return e.last_day?`${DAY(a,{day:'numeric'})}. ${DAY(a,{month:'short'})} bis ${DAY(e.last_day+'T12:00Z',{day:'numeric'})}. ${DAY(e.last_day+'T12:00Z',{month:'short'})}${t}`:`${DAY(a,{weekday:'short'})} ${DAY(a,{day:'numeric'})}. ${DAY(a,{month:'short'})}${t}`;};
 export function download(){

@@ -1,6 +1,7 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
 import {calBtn} from './ics.js';
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,v12,v13,trainer,num} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,v12,v13,v18,trainer,num} from './hilfe.js';
+import {refList} from './ref.js';
 import {archive,bindArchive,loadArchive,resetArchive} from './archiv.js';
 import {paint} from './fotos.js';
 import {late} from './personen.js';
@@ -47,7 +48,7 @@ async function decide(id,what){
 }
 
 // ---- Auswertung für Coaches und Admins: Präsenz des eigenen Teams und Archiv ----
-const tabs=()=>trainer(S.data)&&v13(),aus=()=>tabs()&&S.trTab==='aus';
+const tabs=()=>trainer(S.data)&&v13(),aus=()=>tabs()&&S.trTab==='aus',rfT=()=>tabs()&&v18()&&S.trTab==='ref';
 const own=()=>(S.data.manages||[]).filter(k=>teams().some(t=>t.key===k));
 const BAR={black:'#000',white:'#fff',verein:'#E4B009',grau:'#7A7A7A',gruen:'#2F4A24'};
 const since=()=>S.stSpan==='saison'?iso(Date.now()).slice(0,4)+'-01-01':plus(iso(Date.now()),-28);
@@ -78,15 +79,17 @@ function openAus(){S.trTab='aus';S.stats=null;resetArchive(3);S.arAfter=()=>{S.s
 export const training={
   html(){
     const d=S.data,plusB=manages().length&&'total'in d?T('f-plus'):'',none=!mine(d.me).length&&!boss(d);
-    const top=tabs()?fill(T('tr-seg'),{L:!aus(),A:aus()}):'';
+    const top=tabs()?v18()?fill(T('tr-seg3'),{L:!aus()&&!rfT(),A:aus(),R:rfT()}):fill(T('tr-seg'),{L:!aus(),A:aus()}):'';
     if(aus())return head('Training',plusB,'Präsenz und Archiv deiner Teams')+main(top+stats(),24);
     const seg=trainer(d)&&S.team?`<div class="seg" role="group" aria-label="Team">${teams().map(t=>`<button type="button" id="tab-${esc(t.key)}" data-tab="${esc(t.key)}" aria-pressed="${t.key===S.team}">${esc(t.name)}</button>`).join('')}</div>`:'';
+    // Ref-Einsätze des Teams, das oben gewählt ist
+    if(rfT())return head('Training','','Wer von deinem Team pfeift wann?')+main(top+seg+refList(S.team||mine(d.me)[0]),24);
     const cards=d.trainings.length?months(d.trainings,card):`<p style="margin:4px 2px;line-height:1.5">${none?'Du bist noch in keinem Team. Ein Admin teilt dich ein.':`Im Moment ist kein Training geplant.${plusB?' Tippe oben auf das Plus, um eines zu erstellen.':''}`}</p>`;
     return head('Training',plusB,'An- und abmelden bis 12:00 am Trainingstag')+main(top+seg+cards+(d.total>d.trainings.length?T('f-more'):''),24);
   },
   bind(){
     if($('#plus'))$('#plus').onclick=()=>edit();
-    $$('[data-trtab]').forEach(b=>b.onclick=()=>{const t=b.dataset.trtab;if(t===S.trTab)return;if(t==='aus')openAus();else{S.trTab='list';draw();}byId('seg-'+t)?.focus();});
+    $$('[data-trtab]').forEach(b=>b.onclick=()=>{const t=b.dataset.trtab;if(t===S.trTab)return;if(t==='aus')openAus();else{S.trTab=t==='ref'?'ref':'list';draw();}byId('seg-'+t)?.focus();});
     if(aus()){
       $$('[data-st]').forEach(b=>b.onclick=()=>{if(b.dataset.st===S.stTeam)return;S.stTeam=b.dataset.st;S.stats=null;resetArchive(3);draw();byId('st-'+S.stTeam)?.focus();});
       $$('[data-span]').forEach(b=>b.onclick=()=>{if(b.dataset.span===S.stSpan)return;S.stSpan=b.dataset.span;draw();byId('span-'+S.stSpan)?.focus();});

@@ -14,15 +14,18 @@ import {bindLate} from './teile/personen.js';
 import {paint,forget} from './teile/fotos.js';
 import {admin,loadFolk} from './teile/admin.js';
 import {loadNotes} from './teile/mitteilungen.js';
+import {refapp,refBis} from './teile/refapp.js';
+import {bindRef} from './teile/ref.js';
 
 // ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin ----------------
-const PAGES={start,training,kalender,ordner,info,kontakt,neu,admin},nav=$('#nav');
+const PAGES={start,training,kalender,ref:refapp,ordner,info,kontakt,neu,admin},nav=$('#nav');
 // Ordner: ab Schritt 9 für alle mit Zugang, davor nur der leere Platz für Coaches
-export const tabsOf=d=>['start','training','kalender',('ordner'in d.me?d.me.ordner:coachy(d.me))&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)&&'admin'].filter(Boolean);
+// Ref: die Ref-App für alle, sie braucht keine Datenbank
+export const tabsOf=d=>['start','training','kalender','ref',('ordner'in d.me?d.me.ordner:coachy(d.me))&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)&&'admin'].filter(Boolean);
 const keep=p=>{try{p?sessionStorage.setItem('bb-reiter',p):sessionStorage.removeItem('bb-reiter');}catch(e){}};
 export function bar(tabs){
   const on=tabs&&tabs.join();document.body.classList.toggle('tabs',!!tabs);nav.hidden=!tabs;if(!tabs)return nav.dataset.on='';
-  if(nav.dataset.on!==on){nav.dataset.on=on;nav.className=tabs.length>7?'eng acht':tabs.length>6?'eng':'';nav.innerHTML=tabs.map(k=>T('n-'+k)).join('');nav.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));}
+  if(nav.dataset.on!==on){nav.dataset.on=on;nav.className=tabs.length>8?'eng acht neun':tabs.length>7?'eng acht':tabs.length>6?'eng':'';nav.innerHTML=tabs.map(k=>T('n-'+k)).join('');nav.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));}
   nav.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===S.page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 }
 // den offenen Reiter zeichnen; top: wieder oben anfangen
@@ -30,10 +33,10 @@ export function draw(top){
   const tabs=tabsOf(S.data);if(!tabs.includes(S.page))S.page='start';
   const y=S.view==='app'&&!top?scrollY:0,f=document.activeElement?.id;
   S.view='app';S.shown=JSON.stringify(S.data);keep(S.page);document.body.classList.remove('dunkel');
-  root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindCal();bindLate();bindProfil();bindBlocks(open);privacy();paint();
+  root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindRef();bindCal();bindLate();bindProfil();bindBlocks(open);privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
-export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=null;draw(true);load(true);if(p==='admin'){loadFolk();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
+export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=null;draw(true);load(true);if(p==='admin'){loadFolk();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&tabsOf(S.data).includes(k))go(k);}
 
@@ -77,7 +80,8 @@ export async function load(quiet){
 const IDLE=CONFIG.idle||10*6e4,LAST='bb-zuletzt';let mem=0,ending=false;
 export const seen=()=>{mem=Date.now();try{localStorage.setItem(LAST,String(mem));}catch(e){}};
 // gilt, was gespeichert ist. Nur ohne Speicher im Browser zählt, was die offene Seite selbst weiss.
-const stamp=()=>{let t=null;try{t=localStorage.getItem(LAST);}catch(e){}return t!=null?+t||0:mem;},idle=()=>Date.now()-stamp()>IDLE;
+// Läuft die Uhr der Ref-App, zählt das als Benutzung, bis 10 Minuten nach dem Ende der Halbzeit (teile/refapp.js)
+const stamp=()=>{let t=null;try{t=localStorage.getItem(LAST);}catch(e){}return t!=null?+t||0:mem;},idle=()=>Date.now()-Math.max(stamp(),refBis())>IDLE;
 const touch=()=>{if(Date.now()-stamp()>1e4)seen();};
 async function expire(){
   if(ending||!S.session)return;ending=true;S.idleOut=S.session.user?.email||'';
@@ -101,7 +105,7 @@ else{
   const fresh=async first=>{
     try{
       const r=await fetch(`stand-${document.documentElement.dataset.stand}.txt`,{method:'HEAD',cache:'no-store'});
-      const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value);
+      const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value)||refBis()>Date.now();
       if(r.status!==404||busy||!(S.view==='app'||first))return;
       if(Date.now()-(+sessionStorage.getItem('bb-neu')||0)<6e4)return;
       sessionStorage.setItem('bb-neu',Date.now());await fetch(location.href,{cache:'reload'});location.reload();

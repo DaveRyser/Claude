@@ -49,5 +49,20 @@ try:
     ok('nur lesen, HEAD und OPTIONS gehen',hol(f'/kalender/{a}.ics','POST')[0]==405 and hol(f'/kalender/{a}.ics','HEAD')[0]==200 and hol(f'/kalender/{a}.ics','OPTIONS')[0]==204)
     n=link(A,True); ok('neuer Link: der alte geht nicht mehr, der neue schon',n!=a and hol(f'/kalender/{a}.ics')[0]==404 and hol(f'/kalender/{n}.ics')[0]==200)
     ok('auch ohne «/kalender» im Pfad (wie bei Supabase)',hol(f'/{n}.ics')[0]==200)
+    # ab Schritt 18: die eigenen Ref-Einsätze, ohne abgesagte Plätze, ohne Namen anderer
+    if sql("select to_regprocedure('public.ref_save(bigint,text,date,text,text,jsonb)') is not null")=='t':
+        sql(f"""update public.profiles set blocked_at = null where id = '{C}';
+          with r as (insert into private.ref_einsaetze (team, day, title, place) values ('black', current_date + 4, 'Turnier; Zürich', 'Halle, Nord') returning id),
+            g as (insert into private.ref_spiele (einsatz_id, at, name) select id, x.at, x.n from r, (values (time '10:00', 'Seagulls – Lions'), (time '13:30', ''), (time '16:00', 'Final')) x(at, n) returning id, at)
+          insert into private.ref_slots (spiel_id, pos, user_id, answer) select g.id, x.pos, x.u::uuid, x.a from g join (values (time '10:00', 1, '{A}', true), (time '10:00', 2, '{C}', null),
+            (time '13:30', 3, '{A}', null), (time '16:00', 4, '{A}', false)) x(at, pos, u, a) on x.at = g.at;
+          with r as (insert into private.ref_einsaetze (team, day, title) values ('black', current_date + 6, '') returning id), g as (insert into private.ref_spiele (einsatz_id, at) select id, '09:00' from r returning id)
+          insert into private.ref_slots (spiel_id, pos, user_id) select id, 1, '{C}' from g;""")
+        st,h,s=hol(f'/kalender/{n}.ics'); e=events(s); r=[x for x in e if x['UID'].startswith('r')]
+        z=lambda q:sql(f"select to_char((((current_date + 4) + time '{q}') at time zone 'Europe/Zurich') at time zone 'UTC','YYYYMMDD\"T\"HH24MI\"00Z\"')")
+        ok('Abo: der eigene Ref-Einsatz, vom ersten bis eine Stunde nach dem letzten eigenen Spiel',len(r)==1 and r[0]['SUMMARY']=='Ref-Einsatz: Turnier\\; Zürich' and r[0]['LOCATION']=='Halle\\, Nord'
+           and r[0]['DTSTART']==z('10:00') and r[0]['DTEND']==z('14:30') and r[0]['STATUS']=='CONFIRMED',r)
+        ok('Abo: Positionen, Zusage, ohne das abgesagte Spiel, ohne Namen',r[0]['DESCRIPTION']=='10:00 Head Ref (Seagulls – Lions)\\, zugesagt\\n13:30 Line Judge\\nZu- oder absagen in der Blackbucks App.' and 'Cleo' not in s,r[0]['DESCRIPTION'])
+        ok('Abo: Einsätze anderer fehlen',len(r)==1)
 finally:
     deno.send_signal(signal.SIGTERM)

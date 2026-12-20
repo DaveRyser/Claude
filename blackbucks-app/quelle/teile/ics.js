@@ -88,6 +88,26 @@ const find=k=>{const id=+k.slice(1);if(k[0]==='t'){const t=[...(S.data.trainings
 export function bindCal(){$$('#app [data-ical]').forEach(b=>b.onclick=()=>{const x=find(b.dataset.ical);if(x)one(x);else toast('Diesen Termin gibt es nicht mehr.');});}
 export const calBtn=key=>fill(T('cal-btn'),{KEY:key});
 
+// ---- Kalender-Abo (ab Schritt 17): ein geheimer Link pro Person. Die Funktion «kalender» gibt dazu die Termine heraus. ----
+// iPhone: webcal-Link, das iPhone fragt «Abonnieren?». Sonst: Google Kalender im Browser, oder den Link kopieren.
+export const v17=()=>(S.data?.me?.db||0)>=17;
+let aboLauf=0;
+async function abo(neu){
+  const n=++aboLauf;sheet('Kalender abonnieren',T('abo-0'),b=>{if(b.dataset.k==='nochmals')abo(neu);});
+  let t=null;try{t=await rpc('abo_link',{p_neu:!!neu});}catch(e){}
+  if(n!==aboLauf||!byId('abo-row'))return;
+  if(!t||!/^[0-9a-f]{64}$/.test(t)){byId('abo-row').outerHTML=T('abo-err');return;}
+  const https=`${CONFIG.url}/functions/v1/kalender/${t}.ics`,webcal=https.replace(/^https?:/,'webcal:');
+  const body=(ios()?fill(T('abo-apple'),{WEBCAL:esc(webcal)}):fill(T('abo-google'),{GOOGLE:esc('https://calendar.google.com/calendar/r?cid='+encodeURIComponent(webcal))}))
+    +fill(T('abo-copy'),{SUB:ios()?'Für andere Kalender-Apps':'Für Samsung Kalender und andere Kalender-Apps'})
+    +fill(T('abo-foot'),{HINT:android()?'Die App Google Kalender kann selbst nicht abonnieren. Tippe auf «Google Kalender», oder füge den Link am Computer bei calendar.google.com unter «Andere Kalender», «Per URL» ein. ':''});
+  sheet(neu?'Neuer Link ist bereit':'Kalender abonnieren',body,async b=>{
+    if(b.dataset.k==='kopieren'){try{await navigator.clipboard.writeText(https);toast('Link kopiert.');}catch(e){toast('Kopieren ging nicht.');}}
+  });
+  const a=byId('abo-link');if(a)a.onclick=e=>{e.stopPropagation();setTimeout(()=>{if(byId('abo-link')===a)shut();},700);};
+  byId('abo-neu').onclick=e=>{e.stopPropagation();sheet('Neuen Link machen',T('abo-neu-ok'),b=>{if(b.dataset.k==='neu')abo(true);});};
+}
+
 // ---- Kalender → Download: alle kommenden Termine, angewählt. Abwählen, was man nicht will, dann mit einem Button ----
 const heute=()=>iso(Date.now());
 function lists(){
@@ -101,8 +121,8 @@ const when=e=>{const a=e.starts_at,t=HM(a)==='00:00'?'':`, ${HM(a)}`;return e.la
 export function download(){
   if(!S.dl?.trainings)return `<p style="margin:0">Wird geladen …</p>`;
   const gs=lists(),off=S.dl.off,n=gs.reduce((s,g)=>s+g[2].filter(i=>!off.has(i.k)).length,0);
-  if(!gs.length)return fill(T('soon-kalender'),{TEXT:'Im Moment steht nichts an, das du in deinen Kalender übernehmen kannst.'});
-  return T('dl-intro')+(android()?T('dl-android'):ios()?T('dl-ios'):'')+gs.map(([g,name,l])=>{const all=l.every(i=>!off.has(i.k));
+  if(!gs.length)return (v17()?T('dl-abo'):'')+fill(T('soon-kalender'),{TEXT:'Im Moment steht nichts an, das du in deinen Kalender übernehmen kannst.'});
+  return (v17()?T('dl-abo'):'')+T('dl-intro')+(android()?T('dl-android'):ios()?T('dl-ios'):'')+gs.map(([g,name,l])=>{const all=l.every(i=>!off.has(i.k));
     return `<section aria-labelledby="dlh-${g}" style="display:flex;flex-direction:column;gap:8px">${fill(T('dl-head'),{G:g,NAME:name,N:l.length,ALL:all?'Alle abwählen':'Alle anwählen',ON:all?'true':'false'})}${l.map(i=>fill(T('dl-row-'+(off.has(i.k)?0:1)),{K:i.k,A:i.a,B:i.b})).join('')}</section>`;}).join('')
     +fill(T('dl-save-'+(n?1:0)),{LABEL:n===1?'1 Termin in den Kalender':`${n} Termine in den Kalender`});
 }
@@ -113,6 +133,7 @@ export async function loadDownload(){
 }
 export function bindDownload(){
   if(!S.dl?.trainings)return;
+  if(byId('abo-go'))byId('abo-go').onclick=()=>abo(false);
   $$('#app [data-dl]').forEach(c=>c.onchange=()=>{c.checked?S.dl.off.delete(c.dataset.dl):S.dl.off.add(c.dataset.dl);draw();byId('dl-'+c.dataset.dl)?.focus({preventScroll:true});});
   $$('#app [data-dlall]').forEach(b=>b.onclick=()=>{const g=lists().find(x=>x[0]===b.dataset.dlall);if(!g)return;const all=g[2].every(i=>!S.dl.off.has(i.k));g[2].forEach(i=>all?S.dl.off.add(i.k):S.dl.off.delete(i.k));draw();byId('dla-'+g[0])?.focus({preventScroll:true});});
   if(byId('dl-go'))byId('dl-go').onclick=()=>{const l=lists().flatMap(g=>g[2]).filter(i=>!S.dl.off.has(i.k)).map(i=>i.x);if(!l.length)return;if(ios())apple(l);else give(l,'Blackbucks-Termine');};

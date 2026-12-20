@@ -757,7 +757,7 @@ begin
   update public.profiles set role = 'globaladmin', blocked_at = now() where number = 8;
   perform pg_temp.sag('ein anderer Globaladmin ist geschützt', 4, 'public.delete_person(' || pg_temp.p(8) || ')', 'globaladmin');
   update public.profiles set role = 'mitglied', blocked_at = null where number = 8;
-  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '16');
+  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '17');
   delete from public.trainings; delete from public.events; delete from private.notices; delete from private.themen; delete from storage.objects; delete from auth.audit_log_entries; delete from auth.refresh_tokens;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
@@ -832,7 +832,7 @@ begin
   update public.profiles set blocked_at = null where number = 2;
   perform pg_temp.sag('Coach: White nicht löschen', 1, 'public.remove_past(''t'', ' || pw || ')', 'event_weg');
   perform pg_temp.sag('Coach: P5 löschen', 1, 'public.remove_past(''t'', ' || p5 || ')', 'ok');
-  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '16');
+  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '17');
   -- Aufräumen wie am Ende von Schritt 12
   delete from public.trainings;
   update public.profiles set roles = '{}' where number in (2, 3);
@@ -985,7 +985,7 @@ begin
   perform pg_temp.gleich('Apple ok, Google weg', (select string_agg(left(endpoint, 24) || '=' || (ok_at is not null), ',' order by endpoint) from private.push_subs where user_id = '00000000-0000-4000-8000-000000000002'), 'https://web.push.apple.c=true');
   -- Wer gelöscht wird, verliert auch seine Handys und Nachrichten
   perform pg_temp.gleich('Verknüpfung löscht mit', (select string_agg(conrelid::regclass::text || '=' || confdeltype::text, ',' order by conrelid::regclass::text) from pg_constraint where confrelid = 'public.profiles'::regclass and conrelid::regclass::text like 'private.push%'), 'private.push_log=c,private.push_queue=c,private.push_subs=c');
-  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '16');
+  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '17');
   -- Aufräumen
   delete from public.events; delete from private.push_subs; delete from private.push_queue; delete from private.push_log;
   update private.push_config set vapid_public = null, vapid_private = null;
@@ -1052,5 +1052,47 @@ begin
   perform pg_temp.gleich('gesperrt: legt nichts ab', pg_temp.kal(2, a || '/0e5f2c1a-7b3d-4c8e-13.ics'), 'verboten');
   update public.profiles set blocked_at = null where number = 2;
   delete from storage.objects where bucket_id = 'kalender';
+end $x$;
+-- Schritt 17: Kalender-Abo. Ein geheimer Link pro Person, die Termine dazu nur über private.abo_feed (für die Funktion «kalender»).
+create or replace function pg_temp.feed(t text) returns text language sql as $$
+  select coalesce((select string_agg(x->>'place', ',' order by x->>'place') from json_array_elements(private.abo_feed(t)->'trainings') x), '-') || ' / '
+      || coalesce((select string_agg(x->>'title', ',' order by x->>'title') from json_array_elements(private.abo_feed(t)->'events') x), '-') $$;
+do $x$
+declare t2 text; t3 text; neu text;
+begin
+  update public.profiles set blocked_at = null, teams = '{black}', team = 'black' where number = 2;
+  delete from public.trainings where place like 'Abo-%'; delete from public.events where title like 'Abo-%';
+  insert into public.teams (key, name) values ('abo', 'Team Abo') on conflict do nothing;
+  update public.profiles set teams = '{abo}', team = 'abo' where number = 3;
+  insert into public.trainings (team, teams, starts_at, ends_at, place) values ('black', '{black}', now() + interval '3 days', now() + interval '3 days 2 hours', 'Abo-Black'),
+    ('abo', '{abo}', now() + interval '3 days', now() + interval '3 days 2 hours', 'Abo-Andere'), ('black', '{black,abo}', now() + interval '4 days', now() + interval '4 days 2 hours', 'Abo-Beide'),
+    ('black', '{black}', now() - interval '90 days', now() - interval '89 days', 'Abo-Alt');
+  insert into public.events (kind, teams, team, title, place, starts_at) values ('event', null, null, 'Abo-Verein', 'Bern', now() + interval '5 days'),
+    ('event', '{black}', 'black', 'Abo-Black-Event', 'Bern', now() + interval '6 days'), ('event', '{abo}', 'abo', 'Abo-Andere-Event', 'Bern', now() + interval '6 days'),
+    ('ref', null, null, 'Abo-Refkurs', 'Olten', now() + interval '7 days');
+  t2 := pg_temp.als(2, 'select public.abo_link()');
+  perform pg_temp.gleich('Link: 64 Zeichen, zufällig', (t2 ~ '^[0-9a-f]{64}$')::text, 'true');
+  perform pg_temp.gleich('beim zweiten Mal derselbe', pg_temp.als(2, 'select public.abo_link()'), t2);
+  t3 := pg_temp.als(3, 'select public.abo_link()');
+  perform pg_temp.gleich('jede Person ihren eigenen', (t3 <> t2)::text, 'true');
+  perform pg_temp.gleich('ohne Login kein Link', pg_temp.als(0, 'select public.abo_link()'), 'verboten');
+  perform pg_temp.gleich('Termine von Black: eigene Trainings, Events von Black und Verein, keine Refkurse, nichts Altes', pg_temp.feed(t2), 'Abo-Beide,Abo-Black / Abo-Black-Event,Abo-Verein');
+  perform pg_temp.gleich('Termine vom anderen Team', pg_temp.feed(t3), 'Abo-Andere,Abo-Beide / Abo-Andere-Event,Abo-Verein');
+  update public.trainings set decision = 'abgesagt' where place = 'Abo-Black';
+  perform pg_temp.gleich('abgesagt: bleibt drin, als abgesagt', (select string_agg(x->>'cancelled', ',' order by x->>'place') from json_array_elements(private.abo_feed(t2)->'trainings') x), 'false,true');
+  perform pg_temp.gleich('falscher Link: nichts', coalesce(private.abo_feed(repeat('0', 64))::text, 'nichts'), 'nichts');
+  perform pg_temp.gleich('kein Link: nichts', coalesce(private.abo_feed('')::text, 'nichts') || coalesce(private.abo_feed(null)::text, 'nichts'), 'nichtsnichts');
+  perform pg_temp.gleich('die Termine gibt es nicht über die App', pg_temp.als(2, 'select private.abo_feed(' || quote_literal(t2) || ')::text'), 'verboten');
+  perform pg_temp.gleich('ohne Login auch nicht', pg_temp.als(0, 'select private.abo_feed(' || quote_literal(t2) || ')::text'), 'verboten');
+  perform pg_temp.gleich('die Links liest niemand direkt', pg_temp.als(2, 'select count(*)::text from private.abos'), 'verboten');
+  perform pg_temp.gleich('keine Namen im Abo', (private.abo_feed(t2)::text like '%Mitglied%' or private.abo_feed(t2)::text like '%Andere%Andere%Andere%Andere%')::text, 'false');
+  update public.profiles set blocked_at = now() where number = 2;
+  perform pg_temp.gleich('gesperrt: nichts mehr', coalesce(private.abo_feed(t2)::text, 'nichts'), 'nichts');
+  perform pg_temp.gleich('gesperrt: kein Link', coalesce(pg_temp.als(2, 'select public.abo_link()'), 'nichts'), 'nichts');
+  update public.profiles set blocked_at = null where number = 2;
+  neu := pg_temp.als(2, 'select public.abo_link(true)');
+  perform pg_temp.gleich('neuer Link: anders, der alte geht nicht mehr', ((neu <> t2) and private.abo_feed(t2) is null and private.abo_feed(neu) is not null)::text, 'true');
+  delete from public.trainings where place like 'Abo-%'; delete from public.events where title like 'Abo-%';
+  update public.profiles set teams = '{black}', team = 'black' where number = 3; delete from public.teams where key = 'abo';
 end $x$;
 \echo Regeln: alles ok

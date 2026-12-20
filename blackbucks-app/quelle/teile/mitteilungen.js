@@ -6,8 +6,13 @@ import {draw,load} from '../app.js';
 const when=d=>`${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long'})}`,day=s=>when(s+'T12:00Z');
 
 // ---- Startseite ----
-export const notes=()=>(S.data.notices||[]).map(n=>fill(T('m-card'),{ID:n.id,TITLE:esc(n.title),WHEN:when(n.at),TEXT:n.text?fill(T('m-text'),{TEXT:linked(n.text)}):''})).join('');
+const card=n=>fill(T('m-card'),{ID:n.id,TITLE:esc(n.title),WHEN:when(n.at),TEXT:n.text?fill(T('m-text'),{TEXT:linked(n.text)}):''});
+// Ab zwei Mitteilungen ein Stapel: die neueste ganz, die anderen schauen unten hervor. Antippen zeigt alle, «Weniger anzeigen» stapelt wieder.
+export const notes=()=>{const l=S.data.notices||[],n=l.length-1;if(n<1)return l.map(card).join('');
+  return S.noteOpen?fill(T('m-all'),{CARDS:l.map(card).join('')}):fill(T('m-stack'),{TOP:card(l[0]),N:l.length,DEEP:n>1?T('m-peek'):'',MORE:`${n} weitere ${n===1?'Mitteilung':'Mitteilungen'}`});};
 export function bindNotes(){
+  if(byId('m-alle'))byId('m-alle').onclick=()=>{S.noteOpen=true;draw();byId('m-weniger')?.focus({preventScroll:true});};
+  if(byId('m-weniger'))byId('m-weniger').onclick=()=>{S.noteOpen=false;draw();byId('m-alle')?.focus({preventScroll:true});};
   $$('#app [data-note]').forEach(b=>b.onclick=async()=>{
     const id=+b.dataset.note,l=S.data.notices||[],i=l.findIndex(n=>n.id===id);
     S.data.notices=l.filter(n=>n.id!==id);draw();

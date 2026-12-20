@@ -18,7 +18,7 @@ const first=m=>m.first_name||m.name.split(' ')[0];
 const arc=(r,a0,a1)=>{const p=a=>[195+r*Math.cos((a-90)*Math.PI/180),296+r*Math.sin((a-90)*Math.PI/180)].map(n=>+n.toFixed(2)),[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`;};
 const hero=()=>{
   const m=S.data.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,d=r=>pct?arc(r,-135,-135+270*pct/100):'M0 0',count=s.total?`${s.mine} von ${s.total} ${s.total===1?'Training':'Trainings'}`:'Noch kein Training vorbei';
-  return fill(T(coachy(m)?'hero-k':'hero-m'),{NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:ROLE[m.role],A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:esc(names(mine(m)))});
+  return fill(T(coachy(m)?'hero-k':'hero-m'),{NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:ROLE[m.role],A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m)))});
 };
 // Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht
 const job=(p,keys,team)=>list(keys.filter(k=>p.roles.includes(k)).map(jobName).filter(Boolean))+(team.length?`, ${names(team)}`:'');
@@ -32,6 +32,9 @@ const PUSHTXT={blockiert:'Push-Nachrichten sind für diese App blockiert. Erlaub
   nicht:'Auf diesem Gerät oder in diesem Browser gehen keine Push-Nachrichten.',warte:'Push-Nachrichten sind noch nicht eingerichtet. Das macht der Globaladmin in Supabase.',
   abgelehnt:'Ohne deine Erlaubnis gehen keine Push-Nachrichten.'};
 // Im Profil: Push-Nachrichten auf diesem Handy
+// Schalter, die sofort speichern (Push, WhatsApp): gesperrt, solange gespeichert wird, und danach noch kurz.
+// So schaltet ein doppeltes Tippen nicht gleich wieder zurück.
+const PAUSE=1500,pause=el=>{el.disabled=true;setTimeout(()=>{el.disabled=false;},PAUSE);};
 async function bindPush(){
   const on=byId('push-on'),tb=byId('push-test');if(!on)return;tb.hidden=true;
   const show=st=>{if(!byId('p-push'))return;byId('push-sw').hidden=!['an','aus','blockiert'].includes(st);on.checked=st==='an';on.disabled=st==='blockiert';
@@ -39,7 +42,7 @@ async function bindPush(){
     const i=byId('push-info');i.textContent=PUSHTXT[st]||'';i.hidden=!i.textContent;tb.hidden=st!=='an';};
   show(await pushState());
   on.onchange=async()=>{const want=on.checked;on.disabled=true;let r;try{r=want?await pushOn():await pushOff();}catch(x){r=why(x);}
-    toast(r==='ok'?(want?'Push-Nachrichten sind eingeschaltet.':'Push-Nachrichten sind ausgeschaltet.'):PUSHTXT[r]||TXT[r]||r);show(await pushState());};
+    toast(r==='ok'?(want?'Push-Nachrichten sind eingeschaltet.':'Push-Nachrichten sind ausgeschaltet.'):PUSHTXT[r]||TXT[r]||r);const st=await pushState();show(st);if(st!=='blockiert')pause(on);};
   tb.onclick=async()=>{tb.disabled=true;try{const r=await pushTest();toast(r==='ok'?'Die Testnachricht kommt in etwa einer Minute.':TXT[r]||r);}catch(x){toast(why(x));}tb.disabled=false;};
 }
 export const start={
@@ -63,16 +66,19 @@ export const start={
 // Kontakte kommen von selbst aus den Rollen. Coaches und Spielervertretung stehen bei ihrem Team auf der Startseite.
 // Vorstand: alle mit dem Haken Vorstand, darunter ihre Ämter im Vorstand. Verantwortliche: alle anderen Aufgaben, auch eigene Rollen.
 // Wer beides hat, steht in beiden Gruppen. Ein Amt ohne den Haken Vorstand zählt bei den Verantwortlichen.
-const AMT=['praesidium','co_praesidium','finanzen','sport'],JOB=['material','hudl','js','admin'];
+// Admins stehen nicht bei Kontakt. Ab Schritt 15 schickt die Datenbank einen Globaladmin mit (global), als Ansprechperson für die App.
+const AMT=['praesidium','co_praesidium','finanzen','sport'],JOB=['material','hudl','js'],GA='globaladmin';
 const own=(p,keys)=>keys.filter(k=>p.roles.includes(k)),order=(l,of,keys)=>l.map((p,i)=>[p,i,keys.indexOf(of(p)[0])+1||99]).sort((a,b)=>a[2]-b[2]||a[1]-b[1]).map(x=>x[0]);
 function parts(){
   const l=S.data.contacts||[],keys=[...AMT,...JOB,...(S.data.jobs||[]).filter(j=>j.contact).map(j=>j.key)];
-  const amt=p=>own(p,AMT),jobs=p=>own(p,keys).filter(k=>!AMT.includes(k)||!p.roles.includes('vorstand'));
-  const vor=order(l.filter(p=>p.roles.includes('vorstand')),amt,AMT),ver=order(l.filter(p=>jobs(p).length),jobs,keys).map(p=>person(p,list(jobs(p).map(jobName))));
+  const amt=p=>own(p,AMT),jobs=p=>[...own(p,keys).filter(k=>!AMT.includes(k)||!p.roles.includes('vorstand')),...p.global?[GA]:[]],name=k=>k===GA?'Globaladmin (App)':jobName(k);
+  const vor=order(l.filter(p=>p.roles.includes('vorstand')),amt,AMT),ver=order(l.filter(p=>jobs(p).length),jobs,[...keys,GA]).map(p=>person(p,list(jobs(p).map(name))));
   return (vor.length?group('Vorstand',vor.map(p=>person(p,list(amt(p).map(jobName)))).join('')):'')+(ver.length?group('Verantwortliche',ver.join('')):'');
 }
 // Unter «Dein Konto»: Handynummer, WhatsApp ein und aus, Nummer ganz löschen
-const hasRole=m=>m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));
+// Ab Schritt 15 steht ein Globaladmin als Ansprechperson für die App bei Kontakt: für ihn wirken Nummer und WhatsApp wie mit einer Rolle
+const listed=()=>!!S.data.contacts?.some(p=>p.me&&p.global);
+const hasRole=m=>!!m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'))||listed();
 const waText=on=>!hasRole(S.data.me)?'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann erscheint bei deinem Namen ein WhatsApp-Knopf, damit man dir direkt schreiben kann.':on?'Ein: Bei deinem Namen, bei Kontakt und auf der Startseite, ist ein WhatsApp-Knopf. So kann man dir direkt schreiben.':'Aus: Kein WhatsApp-Knopf bei deinem Namen. Über die App kann dir niemand auf WhatsApp schreiben.';
 function telBox(){
   const m=S.data.me;if(!v10())return '';if(!m.phone)return T('k-notel');
@@ -82,7 +88,7 @@ function telBox(){
 }
 function bindTel(after){
   const w=byId('k-wa');if(!w)return;w.checked=!!S.data.me.wa_on;
-  w.onchange=async()=>{const on=w.checked;w.disabled=true;try{const r=await rpc('set_whatsapp',{p_on:on});if(r!=='ok'){w.checked=!on;toast(TXT[r]||r);}else{toast(on?'WhatsApp ist eingeschaltet.':'WhatsApp ist ausgeschaltet.');const t=w.closest('label')?.querySelector('small');if(t)t.textContent=waText(on);}}catch(x){w.checked=!on;toast(why(x));}w.disabled=false;await load(true);};
+  w.onchange=async()=>{const on=w.checked;w.disabled=true;try{const r=await rpc('set_whatsapp',{p_on:on});if(r!=='ok'){w.checked=!on;toast(TXT[r]||r);}else{toast(on?'WhatsApp ist eingeschaltet.':'WhatsApp ist ausgeschaltet.');const t=w.closest('label')?.querySelector('small');if(t)t.textContent=waText(on);}}catch(x){w.checked=!on;toast(why(x));}pause(w);await load(true);};
   const box=v=>{byId('k-delbox').hidden=!v;byId('k-del').hidden=v;byId(v?'k-delno':'k-del').focus();};
   byId('k-del').onclick=()=>box(true);byId('k-delno').onclick=()=>box(false);
   byId('k-delyes').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('remove_phone');if(r!=='ok'){toast(TXT[r]||r);b.disabled=false;return;}toast('Deine Handynummer ist gelöscht.');after?.();await load(true);}catch(x){toast(why(x));b.disabled=false;}};
@@ -98,7 +104,7 @@ export const kontakt={
   }};
 
 export function profil(){
-  const m=S.data.me,neu=!!S.data.events,f1=first(m),job=m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'));if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
+  const m=S.data.me,neu=!!S.data.events,f1=first(m),job=hasRole(m);if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
   // Dein Konto steht im Profil: Handynummer mit WhatsApp, Tutorial, Datenschutz, Abmelden
   S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:fill(T('p-konto'),{TUTC:trainer(S.data)?T('l-tutc'):''}),PUSH:v14()?T('p-push'):'',TEL:m.phone&&v10()?telBox():'',NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Knopf geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;

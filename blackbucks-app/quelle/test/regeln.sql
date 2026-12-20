@@ -85,7 +85,7 @@ begin
   perform pg_temp.gleich('Ämtli geben keine Rechte', pg_temp.sp(5, 2, '{black,' || g || '}', '{vorstand,finanzen,spielervertretung}', true), 'ok'); perform pg_temp.gleich('Stufe', (select role || roles::text || in_contacts from public.profiles where number = 2), 'mitglied{finanzen,spielervertretung,vorstand}true'), pg_temp.gleich('darf nichts', pg_temp.als(2, 'select public.add_trainings_for(''black'', ' || tag || ', ''20:00'', ''21:00'', ''X'')->>''r'''), 'kein_coach');
   perform pg_temp.gleich('Training für neues Team', pg_temp.als(5, 'select public.add_trainings_for(' || quote_literal(g) || ', ' || tag || ', ''20:00'', ''21:00'', ''Gold'')->>''r'''), 'ok'); perform pg_temp.gleich('sieht es', pg_temp.als(2, 'select count(*) from public.trainings where place = ''Gold'''), '1'), pg_temp.gleich('sieht es nicht', pg_temp.als(3, 'select count(*) from public.trainings where place = ''Gold'''), '0');
   perform pg_temp.gleich('antwortet', pg_temp.als(2, 'select public.vote((select id from public.trainings where place = ''Gold''), true)'), 'ok');
-  perform pg_temp.gleich('Kontakte im ganzen Verein', pg_temp.als(3, 'select (select string_agg(x->>''name'' || (select string_agg(k, '','' order by k) from json_object_keys(x) k), '';'') from json_array_elements(public.overview()->''contacts'') x)'), (select string_agg(wer || 'look,me,name,number,photo,roles,teams,tel,wa', ';') from unnest(array['Admin', 'Mitglied']) wer)), pg_temp.gleich('mehr aber nicht', pg_temp.als(3, 'select count(*) from public.profiles where number = 2'), '0');
+  perform pg_temp.gleich('Kontakte im ganzen Verein', pg_temp.als(3, 'select (select string_agg(x->>''name'' || (select string_agg(k, '','' order by k) from json_object_keys(x) k), '';'') from json_array_elements(public.overview()->''contacts'') x)'), (select string_agg(wer || 'global,look,me,name,number,photo,roles,teams,tel,wa', ';') from unnest(array['Global', 'Mitglied']) wer)), pg_temp.gleich('mehr aber nicht', pg_temp.als(3, 'select count(*) from public.profiles where number = 2'), '0');
   perform pg_temp.gleich('Spielervertretung bei den Coaches', pg_temp.als(1, 'select (select string_agg(x->>''name'', '','') from json_array_elements(public.overview()->''coaches'') x)'), 'Coach,Global,Mitglied');
   perform pg_temp.gleich('Rolle Globaladmin', pg_temp.sp(5, 2, '{black}', '{globaladmin}'), 'rolle_unbekannt'), pg_temp.gleich('erfundenes Team', pg_temp.sp(5, 2, '{xyz}', '{}'), 'team_weg'), pg_temp.gleich('Admin ändert Globaladmin', pg_temp.sp(5, 4, '{black}', '{}'), 'globaladmin'), pg_temp.gleich('nimmt sich selbst Admin', pg_temp.sp(5, 5, '{white}', '{}'), 'selbst');
   -- nur noch im neuen Team, dann wird es gelöscht
@@ -163,8 +163,8 @@ begin
   select string_agg(quote_literal(photo), ',') into ids from public.profiles where photo is not null; perform pg_temp.sag('Fotos für ' || i, i, 'json_array_length(public.photos(array[' || ids || ']::uuid[]))', soll) from (values (3, '2'), (6, '2'), (7, '0')) x(i, soll);
   perform pg_temp.sag('neues Foto', 1, 'public.save_me(''Cora'', ''Coach'', 1, '''', true, ' || quote_literal('/9j/' || repeat('B', 400)) || ')', 'ok'); perform pg_temp.gleich('nur eines pro Person, Nummer gelöscht', (select count(*) from private.photos where owner::text like '%01') || '/' || (select count(*) from private.phones where user_id::text like '%01'), '1/0');
   perform pg_temp.sag('alte Funktion fürs Profil läuft weiter', 1, 'public.update_me(''Cornelia Coach'', 1)', 'ok'); perform pg_temp.sag('Vorname passt nicht mehr und fällt weg', 1, 'coalesce(public.overview()->''me''->>''first_name'', ''-'')', '-');
-  -- Kontakte: jede Rolle, nur Globaladmin nicht
-  update public.profiles set roles = '{admin}' where role = 'globaladmin'; update public.profiles set roles = '{}' where id::text like '%02'; perform pg_temp.sag('Globaladmin allein steht nicht dort, Admin schon', 6, '(select string_agg(x->>''name'', '','') from json_array_elements(public.overview()->''contacts'') x)', 'Admin');
+  -- Kontakte: jede Rolle, Admins nicht. Ab Schritt 15 steht ein Globaladmin als Ansprechperson für die App da
+  update public.profiles set roles = '{admin}' where role = 'globaladmin'; update public.profiles set roles = '{}' where id::text like '%02'; perform pg_temp.sag('Admin allein steht nicht dort, der Globaladmin schon', 6, '(select string_agg(x->>''name'', '','') from json_array_elements(public.overview()->''contacts'') x)', 'Global');
   update public.profiles set roles = '{admin,finanzen}' where role = 'globaladmin'; perform pg_temp.sag('mit einer weiteren Rolle schon, ohne «Admin»', 6, '(select (x->''roles'')::text from json_array_elements(public.overview()->''contacts'') x where x->>''name'' = ''Global'')', '["finanzen"]');
   -- Kurse
   for n in 0..2 loop perform pg_temp.sag('Kurs als ' || n, n, 'public.save_course(null, ''Refkurs'', ''Olten'', ' || pg_temp.tag(5) || ', ''09:00'', ''https://a.ch'')', case n when 0 then 'verboten' else 'kein_admin' end); end loop; perform pg_temp.sag('Seite als Coach', 1, 'public.save_page(''ref'', ''{}'')', 'kein_admin');
@@ -507,10 +507,10 @@ begin
     pg_temp.sag('auch nicht im Profil', 2, 'coalesce(public.overview()->''me''->>''phone'', ''-'')', '-'), pg_temp.sag('nochmals löschen geht', 2, 'public.remove_phone()', 'ok');
   -- Kontakte: Spielervertretung und Coaches nur auf der Startseite
   update public.profiles set roles = '{spielervertretung}', teams = '{black}', team = 'black' where number = 8; update public.profiles set roles = '{coach,material}' where number = 1;
-  perform pg_temp.sag('Kontakte', 2, '(select string_agg(x->>''number'', '','' order by x->>''number'') from json_array_elements(public.overview()->''contacts'') x)', '1,2,5');
+  perform pg_temp.sag('Kontakte (ab Schritt 15 der Globaladmin statt der Admins)', 2, '(select string_agg(x->>''number'', '','' order by x->>''number'') from json_array_elements(public.overview()->''contacts'') x)', '1,2,4');
   perform pg_temp.sag('Startseite: Coach und Spielervertretung', 2, '(select string_agg(x->>''number'', '','' order by x->>''number'') from json_array_elements(public.overview()->''coaches'') x)', '1,8');
   update public.profiles set roles = '{coach}' where number = 1;
-  perform pg_temp.sag('Coach allein nicht', 2, '(select string_agg(x->>''number'', '','' order by x->>''number'') from json_array_elements(public.overview()->''contacts'') x)', '2,5');
+  perform pg_temp.sag('Coach allein nicht', 2, '(select string_agg(x->>''number'', '','' order by x->>''number'') from json_array_elements(public.overview()->''contacts'') x)', '2,4');
   -- Mitteilungen
   perform pg_temp.sag('Mitglied schreibt keine', 2, 'public.save_notice(''Hallo'', '''', null)->>''r''', 'kein_admin'), pg_temp.gleich('Admin ohne Code auch nicht', pg_temp.ohne_code(5, 'public.save_notice(''Hallo'', '''', null)->>''r'''), 'kein_admin'),
     pg_temp.sag('Coach auch nicht', 1, 'public.save_notice(''Hallo'', '''', null)->>''r''', 'kein_admin');
@@ -650,7 +650,7 @@ begin
   perform pg_temp.sag('gleiche Zeit: White hat schon', 5, 'public.add_trainings_teams(array[''white''], ' || t5 || ', ''19:30'', ''22:00'', ''Halle'', null)->>''r''', 'schon_da');
   perform pg_temp.sag('auch mit der alten Funktion', 5, 'public.add_trainings_for(''white'', ' || t5 || ', ''19:30'', ''21:00'', ''Halle'', null)->>''r''', 'schon_da');
   perform pg_temp.sag('alte Funktion für ein Team geht weiter', 1, 'public.add_trainings_for(''black'', ' || pg_temp.tag(6) || ', ''19:30'', ''21:00'', ''Halle'', null)::text', '{"r" : "ok", "n" : 1}');
-  perform pg_temp.gleich('mit Team in teams', (select array_to_string(teams, ',') from public.trainings where starts_at::date = (current_date + 6) and place = 'Halle' limit 1), 'black');
+  perform pg_temp.gleich('mit Team in teams', (select array_to_string(teams, ',') from public.trainings where (starts_at at time zone 'Europe/Zurich')::date = private.today() + 6 and place = 'Halle' limit 1), 'black');
   a := (select id::text from public.trainings where place = 'Allmend' order by starts_at limit 1);
   b := (select id::text from public.trainings where place = 'Halle' order by starts_at limit 1);
   -- Sehen und antworten: beide Teams, mit allen auf der Liste
@@ -757,7 +757,7 @@ begin
   update public.profiles set role = 'globaladmin', blocked_at = now() where number = 8;
   perform pg_temp.sag('ein anderer Globaladmin ist geschützt', 4, 'public.delete_person(' || pg_temp.p(8) || ')', 'globaladmin');
   update public.profiles set role = 'mitglied', blocked_at = null where number = 8;
-  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '14');
+  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '15');
   delete from public.trainings; delete from public.events; delete from private.notices; delete from private.themen; delete from storage.objects; delete from auth.audit_log_entries; delete from auth.refresh_tokens;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
@@ -832,7 +832,7 @@ begin
   update public.profiles set blocked_at = null where number = 2;
   perform pg_temp.sag('Coach: White nicht löschen', 1, 'public.remove_past(''t'', ' || pw || ')', 'event_weg');
   perform pg_temp.sag('Coach: P5 löschen', 1, 'public.remove_past(''t'', ' || p5 || ')', 'ok');
-  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '14');
+  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '15');
   -- Aufräumen wie am Ende von Schritt 12
   delete from public.trainings;
   update public.profiles set roles = '{}' where number in (2, 3);
@@ -898,7 +898,7 @@ begin
   perform pg_temp.gleich('falscher Schlüssel', private.push_claim('falsch')::text, null);
   perform pg_temp.gleich('ohne Schlüssel', private.push_claim(null)::text, null);
   perform pg_temp.gleich('fällig: Schlüssel fehlen noch', private.push_due()::text, 'true');
-  perform pg_temp.gleich('Testnachricht an beide Handys von 2', pg_temp.msgs(), '2:q' || (select id from private.push_queue limit 1) || ':Blackbucks App:Push-Nachrichten sind eingeschaltet. So sieht eine Nachricht aus. | 2:q' || (select id from private.push_queue limit 1) || ':Blackbucks App:Push-Nachrichten sind eingeschaltet. So sieht eine Nachricht aus.');
+  perform pg_temp.gleich('Testnachricht an beide Handys von 2', pg_temp.msgs(), '2:q' || (select id from private.push_queue limit 1) || ':Push-Nachrichten sind eingeschaltet:So sieht eine Nachricht aus. | 2:q' || (select id from private.push_queue limit 1) || ':Push-Nachrichten sind eingeschaltet:So sieht eine Nachricht aus.');
   perform pg_temp.gleich('nur einmal', pg_temp.msgs(), '-');
   insert into private.push_queue (user_id, title, body, created_at) values ('00000000-0000-4000-8000-000000000002', 'Blackbucks App', 'Alt', now() - interval '2 hours');
   perform pg_temp.gleich('Testnachricht älter als eine Stunde: nicht mehr', pg_temp.msgs(), '-');
@@ -918,17 +918,17 @@ begin
   perform pg_temp.gleich('10:59: noch nicht', pg_temp.msgs(), '-');
   perform set_config('test.push_now', ((private.today() + 3 + time '11:00') at time zone 'Europe/Zurich')::text, true);
   perform pg_temp.gleich('fällig um 11:00', private.push_due()::text, 'true');
-  perform pg_temp.gleich('11:00: Coach und Mitglied, alle Handys', pg_temp.msgs(), '1:t' || t1 || ':Blackbucks App | meld dich an!:Hey Coach, melde dich noch für das Training an! Mir fröiie üs uf di! | 2:t' || t1 || ':Blackbucks App | meld dich an!:Hey Mitglied, melde dich noch für das Training an! Mir fröiie üs uf di! | 2:t' || t1 || ':Blackbucks App | meld dich an!:Hey Mitglied, melde dich noch für das Training an! Mir fröiie üs uf di!');
+  perform pg_temp.gleich('11:00: Coach und Mitglied, alle Handys', pg_temp.msgs(), '1:t' || t1 || ':Meld dich an!:Hey Coach, melde dich noch für das Training an! Mir fröiie üs uf di! | 2:t' || t1 || ':Meld dich an!:Hey Mitglied, melde dich noch für das Training an! Mir fröiie üs uf di! | 2:t' || t1 || ':Meld dich an!:Hey Mitglied, melde dich noch für das Training an! Mir fröiie üs uf di!');
   perform pg_temp.gleich('11:05: nicht nochmals', pg_temp.msgs(), '-');
   perform pg_temp.gleich('nicht mehr fällig', private.push_due()::text, 'false');
   perform pg_temp.sag('9 meldet um 11:20 ein Handy an', 9, 'public.save_push(''https://fcm.googleapis.com/fcm/send/neunxyz1'', ''BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'', ''aaaaaaaaaaaaaaaaaaaaaa'')', 'ok');
   perform set_config('test.push_now', ((private.today() + 3 + time '11:20') at time zone 'Europe/Zurich')::text, true);
-  perform pg_temp.gleich('später angemeldet: kommt noch', pg_temp.msgs(), '9:t' || t1 || ':Blackbucks App | meld dich an!:Hey Neun, melde dich noch für das Training an! Mir fröiie üs uf di!');
+  perform pg_temp.gleich('später angemeldet: kommt noch', pg_temp.msgs(), '9:t' || t1 || ':Meld dich an!:Hey Neun, melde dich noch für das Training an! Mir fröiie üs uf di!');
   delete from private.push_subs where user_id = '00000000-0000-4000-8000-000000000009';
   delete from private.push_log;
   perform pg_temp.als(2, 'select public.vote(' || t1 || ', true)');
   perform set_config('test.push_now', ((private.today() + 3 + time '11:30') at time zone 'Europe/Zurich')::text, true);
-  perform pg_temp.gleich('wer geantwortet hat, nicht', pg_temp.msgs(), '1:t' || t1 || ':Blackbucks App | meld dich an!:Hey Coach, melde dich noch für das Training an! Mir fröiie üs uf di!');
+  perform pg_temp.gleich('wer geantwortet hat, nicht', pg_temp.msgs(), '1:t' || t1 || ':Meld dich an!:Hey Coach, melde dich noch für das Training an! Mir fröiie üs uf di!');
   perform pg_temp.gleich('Lebensdauer bis zum Schluss', (select count(*)::text from json_array_elements((select pg_temp.claim())->'messages')), '0');
   delete from private.push_log;
   perform set_config('test.push_now', ((private.today() + 3 + time '12:00') at time zone 'Europe/Zurich')::text, true);
@@ -964,7 +964,7 @@ begin
   perform pg_temp.sag('Coach schon', 1, '(select x->''push''->>''text'' from json_array_elements(public.overview()->''events'') x where x->>''title'' = ''Grillabend'')', 'Bring Grillgut mit!');
   perform pg_temp.gleich('noch nicht fällig', pg_temp.msgs(), '-');
   perform set_config('test.push_now', (now() + interval '1 day 1 minute')::text, true);
-  perform pg_temp.gleich('fällig: an alle Eingeladenen mit Handy', pg_temp.msgs(), '1:e' || e1 || ':Blackbucks App | Grillabend:Bring Grillgut mit! | 2:e' || e1 || ':Blackbucks App | Grillabend:Bring Grillgut mit! | 2:e' || e1 || ':Blackbucks App | Grillabend:Bring Grillgut mit!');
+  perform pg_temp.gleich('fällig: an alle Eingeladenen mit Handy', pg_temp.msgs(), '1:e' || e1 || ':Grillabend:Bring Grillgut mit! | 2:e' || e1 || ':Grillabend:Bring Grillgut mit! | 2:e' || e1 || ':Grillabend:Bring Grillgut mit!');
   perform pg_temp.gleich('nur einmal', pg_temp.msgs(), '-');
   perform set_config('test.push_now', '', true);
   perform pg_temp.gleich('verschickt vermerkt', (select (push_sent_at is not null)::text from public.events where id = e1::bigint), 'true');
@@ -985,12 +985,32 @@ begin
   perform pg_temp.gleich('Apple ok, Google weg', (select string_agg(left(endpoint, 24) || '=' || (ok_at is not null), ',' order by endpoint) from private.push_subs where user_id = '00000000-0000-4000-8000-000000000002'), 'https://web.push.apple.c=true');
   -- Wer gelöscht wird, verliert auch seine Handys und Nachrichten
   perform pg_temp.gleich('Verknüpfung löscht mit', (select string_agg(conrelid::regclass::text || '=' || confdeltype::text, ',' order by conrelid::regclass::text) from pg_constraint where confrelid = 'public.profiles'::regclass and conrelid::regclass::text like 'private.push%'), 'private.push_log=c,private.push_queue=c,private.push_subs=c');
-  perform pg_temp.sag('Stand 14', 2, 'public.overview()->''me''->>''db''', '14');
+  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '15');
   -- Aufräumen
   delete from public.events; delete from private.push_subs; delete from private.push_queue; delete from private.push_log;
   update private.push_config set vapid_public = null, vapid_private = null;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
   delete from public.teams where key = 'white';
+end $x$;
+-- Schritt 15: Bei Kontakt keine Admins mehr, dafür ein Globaladmin (der mit dem ältesten Konto)
+create or replace function pg_temp.kontakte() returns text language sql as $$
+  select coalesce(pg_temp.als(2, 'select string_agg((x->>''number'') || case when (x->>''global'')::boolean then ''=global'' else '''' end, '','' order by (x->>''number'')::int) from json_array_elements(public.overview()->''contacts'') x where (x->>''number'')::int in (4, 5, 9)'), '-') $$;
+do $x$
+begin
+  update public.profiles set blocked_at = null where number in (4, 5, 9);
+  update public.profiles set role = 'globaladmin', roles = '{}', created_at = now() - interval '300 days' where number = 4;
+  update public.profiles set role = 'admin', roles = '{admin}', created_at = now() - interval '400 days' where number = 5;
+  update public.profiles set role = 'globaladmin', roles = '{}', created_at = now() - interval '10 days' where number = 9;
+  perform pg_temp.gleich('Kontakt: ein Globaladmin, kein Admin', pg_temp.kontakte(), '4=global');
+  update public.profiles set roles = '{admin,material}' where number = 5;
+  perform pg_temp.gleich('Admin mit Amt: wegen des Amts da', pg_temp.kontakte(), '4=global,5');
+  update public.profiles set blocked_at = now() where number = 4;
+  perform pg_temp.gleich('erster Globaladmin gesperrt: der nächste', pg_temp.kontakte(), '5,9=global');
+  update public.profiles set blocked_at = null where number = 4;
+  update public.profiles set roles = '{praesidium,vorstand}' where number = 9;
+  perform pg_temp.gleich('zweiter Globaladmin mit Amt: da, aber nicht als Globaladmin', pg_temp.kontakte(), '4=global,5,9');
+  update public.profiles set roles = '{}' where number in (5, 9);
+  update public.profiles set role = 'mitglied' where number = 9;
 end $x$;
 \echo Regeln: alles ok

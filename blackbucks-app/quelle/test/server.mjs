@@ -41,19 +41,25 @@ http.createServer(async(q,r)=>{const parts=[];for await(const c of q)parts.push(
      r.writeHead(200,{'content-type':typ,'accept-ranges':'bytes','content-length':size,'access-control-allow-origin':'*'});return fs.createReadStream(f).pipe(r);}
    if(m&&q.method==='POST'){const [, bk,n]=m,name=decodeURIComponent(n),j=b?JSON.parse(b):{};
      const ok=await als(T,c=>c.query('select 1 from storage.objects where bucket_id=$1 and name=$2',[bk,name]));if(!ok.rowCount)return err(400,'not_found','Object not found');
-     const exp=Math.floor(Date.now()/1000)+(+j.expiresIn||60);return send(200,{signedURL:`/object/sign/${bk}/${encodeURIComponent(name)}?token=${sign(bk+'/'+name,exp)}`});}
+     const exp=Math.floor(Date.now()/1000)+(+j.expiresIn||60);return send(200,{signedURL:`/object/sign/${bk}/${name}?token=${sign(bk+'/'+name,exp)}`});}
+   // Inhalt eines Ordners wie bei Supabase: nur, was die Person sehen darf, Namen ohne den Ordner davor
+   m=P.match(/^\/storage\/v1\/object\/list\/([\w-]+)$/);
+   if(m&&q.method==='POST'){const j=b?JSON.parse(b):{};let pre=String(j.prefix||'');if(pre&&!pre.endsWith('/'))pre+='/';
+     const x=await als(T,c=>c.query("select id,name,metadata,created_at,updated_at,last_accessed_at from storage.objects where bucket_id=$1 and starts_with(name,$2) order by name limit $3 offset $4",[m[1],pre,+j.limit||100,+j.offset||0]));
+     return send(200,x.rows.filter(o=>!o.name.slice(pre.length).includes('/')).map(o=>({...o,name:o.name.slice(pre.length)})));}
    m=P.match(/^\/storage\/v1\/object\/([\w-]+)$/);
    if(m&&q.method==='DELETE'){const j=b?JSON.parse(b):{},l=Array.isArray(j.prefixes)?j.prefixes:[];
      const x=await als(T,c=>c.query('delete from storage.objects where bucket_id=$1 and name = any($2::text[]) returning name,id',[m[1],l]));
      for(const o of x.rows)fs.rmSync(STORE+'/'+m[1]+'/'+o.name,{force:true});return send(200,x.rows.map(o=>({name:o.name,id:o.id,bucket_id:m[1]})));}
    m=P.match(/^\/storage\/v1\/object\/([\w-]+)\/(.+)$/);
    if(m&&q.method==='POST'){const [, bk,n]=m,name=decodeURIComponent(n),typ=(q.headers['content-type']||'').split(';')[0];
+     if(name.split('/').some(x=>x===''||x==='.'||x==='..'))return err(400,'InvalidKey','Invalid key');
      const k=(await db.query('select file_size_limit as l, allowed_mime_types as a from storage.buckets where id=$1',[bk])).rows[0];if(!k)return err(400,'Bucket not found','Bucket not found');
      if(k.l&&raw.length>+k.l)return err(413,'Payload too large','The object exceeded the maximum allowed size');
      if(k.a&&!k.a.includes(typ))return err(415,'invalid_mime_type',`mime type ${typ} is not supported`);
      try{await als(T,c=>c.query('insert into storage.objects(bucket_id,name,owner,metadata) values($1,$2,$3,$4)',[bk,name,me||null,{mimetype:typ,size:raw.length}]));}
      catch(e){return e.code==='23505'?err(409,'Duplicate','The resource already exists'):err(403,'Unauthorized','new row violates row-level security policy');}
-     fs.mkdirSync(STORE+'/'+bk,{recursive:true});fs.writeFileSync(STORE+'/'+bk+'/'+name,raw);return send(200,{Id:uid(),Key:bk+'/'+name});}
+     const ziel=STORE+'/'+bk+'/'+name;fs.mkdirSync(ziel.replace(/\/[^/]*$/,''),{recursive:true});fs.writeFileSync(ziel,raw);return send(200,{Id:uid(),Key:bk+'/'+name});}
    return err(404,'not_found','unbekannt '+P);}
  const j=b?JSON.parse(b):{};
  // Login-Funktionen prüfen, ob es das Gerät noch gibt. Die Datenbank prüft nur den Ausweis, wie bei Supabase.

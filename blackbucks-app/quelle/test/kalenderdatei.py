@@ -1,7 +1,9 @@
 # Termine in den eigenen Kalender: einzeln beim geöffneten Training oder Event, mehrere unter Kalender → Download.
-# Computer: Datei. iPhone: öffnet die Datei im selben Fenster (dann fragt das iPhone «Zum Kalender hinzufügen»). Android: Google Kalender oder Datei.
+# Computer: Datei. Android: Google Kalender oder Datei.
+# iPhone (ab Schritt 16): «Apple Kalender». Die App legt die Datei in den eigenen Ordner im Speicher «kalender» und zeigt einen Link, der 10 Minuten gilt.
 from gemeinsam import *
-import re,urllib.parse
+import re,time,urllib.parse,urllib.request,urllib.error
+nah=urllib.request.build_opener(urllib.request.ProxyHandler({})) # direkt zum Test-Server, ohne Proxy
 def lines(s): return re.sub(r'\r\n ','',s).split('\r\n')
 def events(s):
     out=[];cur=None
@@ -20,8 +22,6 @@ IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15
 ANDROID='Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 def handy(b,ua):
     c=b.new_context(viewport={'width':390,'height':844},has_touch=True,device_scale_factor=2,locale='de-CH',timezone_id='Europe/Zurich',user_agent=ua,accept_downloads=True)
-    # Links mit data: merken statt öffnen, damit die Seite bleibt (das iPhone zeigt dafür «Zum Kalender hinzufügen»)
-    c.add_init_script("""(()=>{const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.href.startsWith('data:')){window.__cal={href:this.href,target:this.target,download:this.download};return;}return o.call(this);};})();""")
     c.route('https://calendar.google.com/**',lambda r:r.fulfill(status=200,body='ok'))
     g=c.new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.goto(B+'blackbucks-app/'); return g
 with sync_playwright() as p:
@@ -68,12 +68,45 @@ with sync_playwright() as p:
     m.click('#dla-e'); m.wait_for_timeout(150); ok('teilweise angewählt: «Alle anwählen» wählt alle',m.locator('section[aria-labelledby="dlh-e"] [data-dl]:checked').count()==3 and m.inner_text('#dla-e')=='Alle abwählen')
     m.click('#dla-e'); m.click('#dla-k'); m.wait_for_timeout(200); ok('nichts angewählt: Knopf aus',m.is_disabled('#dl-go') and m.locator('[data-dl]:checked').count()==0)
     m.click('#dla-t'); m.wait_for_timeout(200); s,f=datei(m,lambda:m.click('#dl-go')); ok('alle Trainings auf einmal',len(events(s))==tr and gut(s))
-    # ---- iPhone: im selben Fenster öffnen, keine Datei ----
-    i_=handy(b,IOS); login(i_,'m@x.ch'); tab(i_,'kalender'); i_.locator(f'[data-ev="{g}"]').first.click(); i_.wait_for_timeout(250); i_.click(f'[data-ical="e{g}"]'); i_.wait_for_timeout(300)
-    c=i_.evaluate('window.__cal'); s=urllib.parse.unquote(c['href'].split(',',1)[1]) if c else ''
-    ok('iPhone: öffnet die Kalender-Datei direkt, im selben Fenster',bool(c) and c['href'].startswith('data:text/calendar;charset=utf-8,') and c['target']=='_self' and not c['download'] and events(s)[0]['SUMMARY']=='Gameday Bern' and gut(s),c and c['href'][:80])
-    i_.click('#seg-download'); i_.wait_for_selector('#dl-go'); i_.click('#dl-go'); i_.wait_for_timeout(300); c=i_.evaluate('window.__cal'); s=urllib.parse.unquote(c['href'].split(',',1)[1])
-    ok('iPhone: alle Termine in einer Datei',len(events(s))==n0 and 'Samsung' not in main(i_))
+    # ---- iPhone: «Apple Kalender». Erst wird die Datei bereitgelegt, dann ist die Zeile ein Link auf die eigene Datei ----
+    me=sql("select id from auth.users where email='m@x.ch'"); ordner=lambda:sql(f"select string_agg(name, ',' order by name) from storage.objects where bucket_id='kalender' and name like '{me}/%'") or ''
+    def holen(href):
+        r=nah.open(href,timeout=10); return r.headers.get('content-type'),r.read().decode('utf-8')
+    i_=handy(b,IOS); login(i_,'m@x.ch'); tab(i_,'kalender'); i_.locator(f'[data-ev="{g}"]').first.click(); i_.wait_for_timeout(250)
+    def langsam(r): time.sleep(0.8); r.continue_()
+    i_.route('**/storage/v1/object/kalender/**',langsam); i_.click(f'[data-ical="e{g}"]'); i_.wait_for_selector('#sheet')
+    ok('iPhone: zuerst «Wird vorbereitet …», noch kein Link',i_.locator('button#cal-apple:disabled').count()==1 and 'Wird vorbereitet' in i_.inner_text('#sheet') and i_.locator('a#cal-apple').count()==0)
+    i_.wait_for_selector('a#cal-apple'); i_.unroute('**/storage/v1/object/kalender/**'); t=i_.inner_text('#sheet'); href=i_.get_attribute('a#cal-apple','href'); snap(i_,'kd_ios_sheet')
+    ok('iPhone: nur «Apple Kalender», kein Google, keine Datei',all(x in t for x in ['In meinen Kalender','Apple Kalender','Öffnet den Termin in deinem Kalender']) and 'Google' not in t and 'Kalender-Datei' not in t,t)
+    q=urllib.parse.parse_qs(urllib.parse.urlparse(href).query); exp=int(q['token'][0].split('.')[0])
+    ok('Link auf die eigene Datei im Speicher, gilt 10 Minuten',href.startswith(f'{B}storage/v1/object/sign/kalender/{me}/') and href.endswith('.ics?token='+q['token'][0]) and abs(exp-time.time()-600)<30 and i_.get_attribute('a#cal-apple','target') is None,href)
+    typ,s=holen(href); e=events(s)
+    ok('die Datei: Kalender-Typ, sauber aufgebaut, der Termin',typ=='text/calendar' and gut(s) and len(e)==1 and e[0]['SUMMARY']=='Gameday Bern' and e[0]['UID']==f'e{g}@blackbucks-app',(typ,s[:200]))
+    eins=ordner(); ok('genau eine Datei im eigenen Ordner',eins.count(',')==0 and eins.startswith(me+'/') and eins.endswith('.ics'),eins)
+    i_.route('**/storage/v1/object/sign/**',lambda r:r.fulfill(status=204,body='')); i_.click('a#cal-apple'); i_.wait_for_timeout(1000)
+    ok('Tipp auf «Apple Kalender»: das Fenster in der App schliesst sich',i_.locator('#sheet').count()==0 and 'Kalender' in i_.inner_text('h1'))
+    i_.unroute('**/storage/v1/object/sign/**')
+    # ging es nicht: nochmals versuchen
+    i_.route('**/storage/v1/object/kalender/**',lambda r:r.fulfill(status=500,body='{"statusCode":"500","error":"x","message":"x"}',headers={'content-type':'application/json'}))
+    i_.click(f'[data-ical="e{g}"]'); i_.wait_for_selector('#sheet [data-k="nochmals"]')
+    ok('iPhone: ging es nicht, steht es da, mit nochmals versuchen','Das ging nicht' in i_.inner_text('#sheet') and i_.locator('a#cal-apple').count()==0)
+    i_.unroute('**/storage/v1/object/kalender/**'); i_.click('#sheet [data-k="nochmals"]'); i_.wait_for_selector('a#cal-apple'); ok('nochmals: jetzt klappt es',i_.locator('#sheet').count()==1)
+    href1=i_.get_attribute('a#cal-apple','href'); i_.click('#sheet [data-close]')
+    # mehrere unter Download
+    i_.click('#seg-download'); i_.wait_for_selector('#dl-go'); ok('iPhone: Hinweis «Alle hinzufügen», nichts zu Samsung','Alle hinzufügen' in main(i_) and 'Samsung' not in main(i_)); snap(i_,'kd_ios_download')
+    box=i_.locator('.dlbar').bounding_box(); nav=i_.locator('#nav').bounding_box()
+    ok('Knopf unten: auf weissem Grund über die ganze Breite, direkt über den Reitern',i_.evaluate("getComputedStyle(document.querySelector('.dlbar')).backgroundColor")=='rgb(255, 255, 255)' and box['x']<=0.5 and abs(box['width']-390)<1 and abs(box['y']+box['height']-nav['y'])<1.5,(box,nav))
+    i_.click('#dl-go'); i_.wait_for_selector('a#cal-apple'); href=i_.get_attribute('a#cal-apple','href'); typ,s=holen(href)
+    ok('iPhone: alle Termine in einer Datei',f'Öffnet die {n0} Termine in deinem Kalender' in i_.inner_text('#sheet') and len(events(s))==n0 and gut(s),(n0,len(events(s))))
+    neu1=ordner(); ok('die alte Datei ist weg, nur die neue liegt im Ordner',neu1.count(',')==0 and neu1 in href and neu1!=eins,neu1)
+    try: nah.open(href1,timeout=10); alt='noch da'
+    except urllib.error.HTTPError as x: alt=x.code
+    ok('der alte Link geht nicht mehr',alt in (400,404),alt)
+    i_.click('#sheet [data-close]')
+    # vor Schritt 16 gibt es den Speicher nicht: ein Hinweis statt eines Fehlers
+    step('15-kontakt',nur=True); i_.reload(); drin(i_); tab(i_,'kalender'); i_.click('#seg-download'); i_.wait_for_selector('#dl-go'); i_.click('#dl-go'); i_.wait_for_selector('#sheet')
+    ok('vor Schritt 16: Hinweis, kein Link','Schritt 16' in i_.inner_text('#sheet') and i_.locator('#cal-apple').count()==0)
+    step('16-kalender',nur=True); i_.click('#sheet [data-close]')
     # ---- Android: Google Kalender oder Datei ----
     d=handy(b,ANDROID); login(d,'m@x.ch'); tab(d,'kalender'); d.locator(f'[data-ev="{g}"]').first.click(); d.wait_for_timeout(250); d.click(f'[data-ical="e{g}"]'); d.wait_for_selector('#sheet')
     ok('Android: Auswahl Google Kalender oder Datei','Google Kalender' in d.inner_text('#sheet') and 'Kalender-Datei' in d.inner_text('#sheet')); snap(d,'kd_android')
@@ -84,5 +117,5 @@ with sync_playwright() as p:
     s,f=datei(d,lambda:d.click('#sheet [data-k="datei"]')); ok('Android: Datei',events(s)[0]['SUMMARY']=='Gameday Bern' and 'Öffne die Datei' in toast(d))
     d.click('#seg-download'); d.wait_for_selector('#dl-go'); ok('Android: Hinweis zu Samsung und Google beim Download','Samsung Kalender' in main(d) and 'calendar.google.com' in main(d))
     tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('[data-ds]'); m.click('[data-ds]'); m.wait_for_selector('#sheet')
-    ok('Datenschutz nennt den Kalender','In den Kalender:' in m.inner_text('#sheet') and 'an Google' in m.inner_text('#sheet'))
+    ok('Datenschutz nennt den Kalender, auch den Ordner für das iPhone','In den Kalender:' in m.inner_text('#sheet') and 'an Google' in m.inner_text('#sheet') and 'eigenen Ordner bei Supabase' in m.inner_text('#sheet') and '10 Minuten' in m.inner_text('#sheet'))
     ok('keine Fehler im Browser',not errs,errs)

@@ -1,7 +1,11 @@
 // Termine in den eigenen Kalender: einzeln beim geöffneten Training oder Event, oder mehrere auf einmal unter Kalender → Download.
-// Die Kalender-Datei (.ics) entsteht hier auf dem Handy, es geht nichts an einen Server.
-// iPhone: öffnet direkt «Zum Kalender hinzufügen». Android: Google Kalender oder eine Kalender-Datei. Computer: Kalender-Datei.
-import {$$,T,byId,esc,fill,rpc,S,why,toast,DAY,HM,iso,names,sheet} from './hilfe.js';
+// Die Kalender-Datei (.ics) entsteht hier auf dem Handy.
+// iPhone: Eine Datei direkt aus der App übernimmt das iPhone nicht, nur eine aus dem Internet. Darum legt die App die Datei kurz in den
+//   eigenen Ordner im Speicher «kalender» (ab Schritt 16) und zeigt «Apple Kalender» als Link, der 10 Minuten gilt. Ein Link auf eine
+//   andere Adresse öffnet das iPhone aus der App auf dem Home-Bildschirm in einem Safari-Fenster über der App. Dort zeigt es die Termine
+//   mit «Alle hinzufügen», danach geht es mit «Fertig» zurück in die App. Beim nächsten Mal löscht die App die alte Datei.
+// Android: Google Kalender oder eine Kalender-Datei. Computer: Kalender-Datei. Diese beiden gehen über keinen Server.
+import {$$,T,byId,esc,fill,rpc,sb,S,why,toast,DAY,HM,iso,names,sheet,shut} from './hilfe.js';
 import {draw} from '../app.js';
 
 export const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -42,18 +46,41 @@ export const google=x=>'https://calendar.google.com/calendar/render?'+new URLSea
   dates:x.day?`${dd(iso(x.start))}/${dd(plus1(x.last||iso(x.start)))}`:`${utc(x.start)}/${utc(ende(x))}`,details:x.note||'',location:x.place||''});
 
 // ---- aufs Handy geben ----
-// iPhone, auch aus der App auf dem Home-Bildschirm: die Datei im selben Fenster öffnen, dann fragt das iPhone «Zum Kalender hinzufügen».
-// Sonst als Datei herunterladen; Android öffnet sie mit der Kalender-App.
+// Android und Computer: als Datei herunterladen. Android öffnet sie mit der Kalender-App.
 function give(items,name){
-  const t=ics(items),a=document.createElement('a');
-  if(ios()){a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(t);a.target='_self';}
-  else{a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar;charset=utf-8'}));a.download=name+'.ics';setTimeout(()=>URL.revokeObjectURL(a.href),6e4);}
-  document.body.append(a);a.click();a.remove();
-  if(!ios())toast(android()?'Heruntergeladen. Öffne die Datei, dann übernimmt dein Kalender die Termine.':'Die Kalender-Datei ist heruntergeladen.');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(items)],{type:'text/calendar;charset=utf-8'}));a.download=name+'.ics';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+  toast(android()?'Heruntergeladen. Öffne die Datei, dann übernimmt dein Kalender die Termine.':'Die Kalender-Datei ist heruntergeladen.');
+}
+// iPhone: die Datei in den eigenen Ordner legen und einen Link holen, der 10 Minuten gilt. Ältere Dateien kommen vorher weg.
+export const v16=()=>(S.data?.me?.db||0)>=16;
+const KAL='kalender',MIN10=600;
+const rnd=()=>crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function ablegen(items){
+  const me=S.session?.user?.id;if(!me)throw new Error('ohne Anmeldung');
+  const box=sb.storage.from(KAL);
+  try{const {data}=await box.list(me,{limit:100});const alt=(data||[]).filter(f=>f.id).map(f=>me+'/'+f.name);if(alt.length)await box.remove(alt);}catch(e){}
+  const name=`${me}/${rnd()}.ics`,up=await box.upload(name,new TextEncoder().encode(ics(items)),{contentType:'text/calendar',cacheControl:'0',upsert:false});
+  if(up.error)throw up.error;
+  const {data,error}=await box.createSignedUrl(name,MIN10);if(error)throw error;
+  return data.signedUrl;
+}
+// iPhone: Auswahl «Apple Kalender». Zuerst «Wird vorbereitet …», dann ein Link. Der Tipp darauf öffnet die Termine, das Fenster hier schliesst sich.
+let lauf=0;
+function apple(items){
+  if(!v16())return sheet('In meinen Kalender',T('cal-a-db'));
+  const n=++lauf,sub=items.length>1?`Öffnet die ${items.length} Termine in deinem Kalender`:'Öffnet den Termin in deinem Kalender';
+  sheet('In meinen Kalender',T('cal-a-0'),b=>{if(b.dataset.k==='nochmals')apple(items);});
+  const setze=h=>{const r=byId('cal-apple');if(!r||n!==lauf)return null;const fokus=document.activeElement===r||document.activeElement?.dataset.close;r.outerHTML=h;const neu=byId('cal-apple');if(fokus)neu.focus({preventScroll:true});return neu;};
+  ablegen(items).then(url=>{const a=setze(fill(T('cal-a-1'),{HREF:esc(url),SUB:sub})),t0=Date.now();
+      // nach 9 Minuten wäre der Link bald abgelaufen: dann eine neue Datei bereitlegen
+      if(a)a.onclick=e=>{e.stopPropagation();if(Date.now()-t0>54e4){e.preventDefault();return apple(items);}setTimeout(()=>{if(byId('cal-apple')===a)shut();},700);};})
+    .catch(()=>setze(T('cal-a-2')));
 }
 const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'Termin';
 // ein Termin: beim geöffneten Training oder Event
 function one(x){
+  if(ios())return apple([x]);
   if(!android())return give([x],slug(x.title));
   sheet('In meinen Kalender',T('cal-g')+T('cal-f'),b=>{if(b.dataset.k==='google')window.open(google(x),'_blank','noopener');else if(b.dataset.k==='datei')give([x],slug(x.title));});
 }
@@ -76,7 +103,7 @@ export function download(){
   if(!S.dl?.trainings)return `<p style="margin:0">Wird geladen …</p>`;
   const gs=lists(),off=S.dl.off,n=gs.reduce((s,g)=>s+g[2].filter(i=>!off.has(i.k)).length,0);
   if(!gs.length)return fill(T('soon-kalender'),{TEXT:'Im Moment steht nichts an, das du in deinen Kalender übernehmen kannst.'});
-  return T('dl-intro')+(android()?T('dl-android'):'')+gs.map(([g,name,l])=>{const all=l.every(i=>!off.has(i.k));
+  return T('dl-intro')+(android()?T('dl-android'):ios()?T('dl-ios'):'')+gs.map(([g,name,l])=>{const all=l.every(i=>!off.has(i.k));
     return `<section aria-labelledby="dlh-${g}" style="display:flex;flex-direction:column;gap:8px">${fill(T('dl-head'),{G:g,NAME:name,N:l.length,ALL:all?'Alle abwählen':'Alle anwählen',ON:all?'true':'false'})}${l.map(i=>fill(T('dl-row-'+(off.has(i.k)?0:1)),{K:i.k,A:i.a,B:i.b})).join('')}</section>`;}).join('')
     +fill(T('dl-save-'+(n?1:0)),{LABEL:n===1?'1 Termin in den Kalender':`${n} Termine in den Kalender`});
 }
@@ -89,5 +116,5 @@ export function bindDownload(){
   if(!S.dl?.trainings)return;
   $$('#app [data-dl]').forEach(c=>c.onchange=()=>{c.checked?S.dl.off.delete(c.dataset.dl):S.dl.off.add(c.dataset.dl);draw();byId('dl-'+c.dataset.dl)?.focus({preventScroll:true});});
   $$('#app [data-dlall]').forEach(b=>b.onclick=()=>{const g=lists().find(x=>x[0]===b.dataset.dlall);if(!g)return;const all=g[2].every(i=>!S.dl.off.has(i.k));g[2].forEach(i=>all?S.dl.off.add(i.k):S.dl.off.delete(i.k));draw();byId('dla-'+g[0])?.focus({preventScroll:true});});
-  if(byId('dl-go'))byId('dl-go').onclick=()=>{const l=lists().flatMap(g=>g[2]).filter(i=>!S.dl.off.has(i.k)).map(i=>i.x);if(l.length)give(l,'Blackbucks-Termine');};
+  if(byId('dl-go'))byId('dl-go').onclick=()=>{const l=lists().flatMap(g=>g[2]).filter(i=>!S.dl.off.has(i.k)).map(i=>i.x);if(!l.length)return;if(ios())apple(l);else give(l,'Blackbucks-Termine');};
 }

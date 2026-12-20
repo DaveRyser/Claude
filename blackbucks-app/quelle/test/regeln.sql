@@ -757,7 +757,7 @@ begin
   update public.profiles set role = 'globaladmin', blocked_at = now() where number = 8;
   perform pg_temp.sag('ein anderer Globaladmin ist geschützt', 4, 'public.delete_person(' || pg_temp.p(8) || ')', 'globaladmin');
   update public.profiles set role = 'mitglied', blocked_at = null where number = 8;
-  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '15');
+  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '16');
   delete from public.trainings; delete from public.events; delete from private.notices; delete from private.themen; delete from storage.objects; delete from auth.audit_log_entries; delete from auth.refresh_tokens;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
@@ -832,7 +832,7 @@ begin
   update public.profiles set blocked_at = null where number = 2;
   perform pg_temp.sag('Coach: White nicht löschen', 1, 'public.remove_past(''t'', ' || pw || ')', 'event_weg');
   perform pg_temp.sag('Coach: P5 löschen', 1, 'public.remove_past(''t'', ' || p5 || ')', 'ok');
-  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '15');
+  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '16');
   -- Aufräumen wie am Ende von Schritt 12
   delete from public.trainings;
   update public.profiles set roles = '{}' where number in (2, 3);
@@ -985,7 +985,7 @@ begin
   perform pg_temp.gleich('Apple ok, Google weg', (select string_agg(left(endpoint, 24) || '=' || (ok_at is not null), ',' order by endpoint) from private.push_subs where user_id = '00000000-0000-4000-8000-000000000002'), 'https://web.push.apple.c=true');
   -- Wer gelöscht wird, verliert auch seine Handys und Nachrichten
   perform pg_temp.gleich('Verknüpfung löscht mit', (select string_agg(conrelid::regclass::text || '=' || confdeltype::text, ',' order by conrelid::regclass::text) from pg_constraint where confrelid = 'public.profiles'::regclass and conrelid::regclass::text like 'private.push%'), 'private.push_log=c,private.push_queue=c,private.push_subs=c');
-  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '15');
+  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '16');
   -- Aufräumen
   delete from public.events; delete from private.push_subs; delete from private.push_queue; delete from private.push_log;
   update private.push_config set vapid_public = null, vapid_private = null;
@@ -1012,5 +1012,45 @@ begin
   perform pg_temp.gleich('zweiter Globaladmin mit Amt: da, aber nicht als Globaladmin', pg_temp.kontakte(), '4=global,5,9');
   update public.profiles set roles = '{}' where number in (5, 9);
   update public.profiles set role = 'mitglied' where number = 9;
+end $x$;
+-- Schritt 16: Speicher «kalender» für das iPhone. Jede Person nur im eigenen Ordner, nur .ics, höchstens 10 Dateien.
+create or replace function pg_temp.kal(n int, datei text) returns text language sql as $$
+  select pg_temp.als(n, 'with x as (insert into storage.objects (bucket_id, name) values (''kalender'', ' || quote_literal(datei) || ') returning 1) select count(*)::text from x') $$;
+do $x$
+declare a text := '00000000-0000-4000-8000-000000000002'; b text := '00000000-0000-4000-8000-000000000003';
+begin
+  update public.profiles set blocked_at = null where number in (2, 3);
+  delete from storage.objects where bucket_id = 'kalender';
+  perform pg_temp.gleich('Speicher kalender: privat, nur Kalender-Dateien, 256 KB', (select public::text || ' ' || array_to_string(allowed_mime_types, ',') || ' ' || file_size_limit from storage.buckets where id = 'kalender'), 'false text/calendar 262144');
+  perform pg_temp.gleich('legt im eigenen Ordner ab', pg_temp.kal(2, a || '/0e5f2c1a-7b3d-4c8e-9f10-2a3b4c5d6e7f.ics'), '1');
+  perform pg_temp.gleich('nicht im Ordner einer anderen Person', pg_temp.kal(2, b || '/0e5f2c1a-7b3d-4c8e-9f10-2a3b4c5d6e70.ics'), 'verboten');
+  perform pg_temp.gleich('nicht ohne Ordner', pg_temp.kal(2, '0e5f2c1a-7b3d-4c8e.ics'), 'verboten');
+  perform pg_temp.gleich('nur .ics', pg_temp.kal(2, a || '/0e5f2c1a-7b3d-4c8e.html'), 'verboten');
+  perform pg_temp.gleich('nicht tiefer', pg_temp.kal(2, a || '/x/0e5f2c1a-7b3d-4c8e.ics'), 'verboten');
+  perform pg_temp.gleich('ohne Login nicht', pg_temp.kal(0, a || '/0e5f2c1a-7b3d-4c8f.ics'), 'verboten');
+  perform pg_temp.gleich('andere sieht die Datei nicht', pg_temp.als(3, 'select count(*)::text from storage.objects where bucket_id = ''kalender'''), '0');
+  perform pg_temp.gleich('auch der Globaladmin nicht', pg_temp.als(4, 'select count(*)::text from storage.objects where bucket_id = ''kalender'''), '0');
+  perform pg_temp.gleich('ohne Login nichts zu sehen', pg_temp.als(0, 'select count(*)::text from storage.objects where bucket_id = ''kalender'''), '0');
+  perform pg_temp.gleich('selbst sieht sie', pg_temp.als(2, 'select count(*)::text from storage.objects where bucket_id = ''kalender'''), '1');
+  perform pg_temp.gleich('andere löscht sie nicht', pg_temp.als(3, 'with x as (delete from storage.objects where bucket_id = ''kalender'' returning 1) select count(*)::text from x'), '0');
+  -- auch dann nicht, wenn sie die Datei sehen könnte: das Löschen prüft den Ordner selbst (danach wird alles zurückgenommen)
+  begin
+    alter policy "Kalender ansehen" on storage.objects using (bucket_id = 'kalender');
+    perform pg_temp.gleich('andere sähe sie jetzt', pg_temp.als(3, 'select count(*)::text from storage.objects where bucket_id = ''kalender'''), '1');
+    perform pg_temp.gleich('andere löscht sie trotzdem nicht', pg_temp.als(3, 'with x as (delete from storage.objects where bucket_id = ''kalender'' returning 1) select count(*)::text from x'), '0');
+    raise exception using errcode = 'BB001', message = 'zurücknehmen';
+  exception when sqlstate 'BB001' then null;
+  end;
+  perform pg_temp.gleich('wieder wie vorher: andere sieht sie nicht', pg_temp.als(3, 'select count(*)::text from storage.objects where bucket_id = ''kalender'''), '0');
+  perform pg_temp.gleich('keine Kalender-Datei im Speicher der Videos', pg_temp.als(2, 'with x as (insert into storage.objects (bucket_id, name) values (''ordner'', ' || quote_literal(a || '/0e5f2c1a-7b3d-4c8e.ics') || ') returning 1) select count(*)::text from x'), 'verboten');
+  for i in 2..10 loop perform pg_temp.gleich('Datei ' || i, pg_temp.kal(2, a || '/0e5f2c1a-7b3d-4c8e-' || i || '.ics'), '1'); end loop;
+  perform pg_temp.gleich('höchstens 10 pro Person', pg_temp.kal(2, a || '/0e5f2c1a-7b3d-4c8e-11.ics'), 'verboten');
+  perform pg_temp.gleich('die andere Person hat trotzdem Platz', pg_temp.kal(3, b || '/0e5f2c1a-7b3d-4c8e-1.ics'), '1');
+  perform pg_temp.gleich('löscht die eigenen', pg_temp.als(2, 'with x as (delete from storage.objects where bucket_id = ''kalender'' returning 1) select count(*)::text from x'), '10');
+  perform pg_temp.gleich('danach wieder Platz', pg_temp.kal(2, a || '/0e5f2c1a-7b3d-4c8e-12.ics'), '1');
+  update public.profiles set blocked_at = now() where number = 2;
+  perform pg_temp.gleich('gesperrt: legt nichts ab', pg_temp.kal(2, a || '/0e5f2c1a-7b3d-4c8e-13.ics'), 'verboten');
+  update public.profiles set blocked_at = null where number = 2;
+  delete from storage.objects where bucket_id = 'kalender';
 end $x$;
 \echo Regeln: alles ok

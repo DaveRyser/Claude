@@ -2,7 +2,7 @@
 import {$,$$,T,byId,ready,sb,rpc,S,reset,why,say,root,teams,mine,boss,rank,zf,coachy,privacy,trainer} from './teile/hilfe.js';
 import {askCode} from './teile/zweifaktor.js';
 import {show,login,newPw,join} from './teile/anmelden.js';
-import {tutorial,due} from './teile/tutorial.js';
+import {tutorial,due,refNeu,refTutorial} from './teile/tutorial.js';
 import {training,bindCards} from './teile/training.js';
 import {register as pushRegister,sync as pushSync,ask as pushAsk} from './teile/push.js';
 import {bindCal} from './teile/ics.js';
@@ -36,7 +36,7 @@ export function draw(top){
   root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindRef();bindCal();bindLate();bindProfil();bindBlocks(open);privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
-export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=null;draw(true);load(true);if(p==='admin'){loadFolk();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
+export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=null;if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&tabsOf(S.data).includes(k))go(k);}
 

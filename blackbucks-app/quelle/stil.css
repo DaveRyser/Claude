@@ -132,3 +132,16 @@ body.tabs #toast{bottom:calc(var(--nav) + 14px)}
 #nav.neun button{font-size:10.5px;font-stretch:80%;gap:7px}#nav.neun [aria-current]::before{width:34px;margin-left:-17px}@media(max-width:389px){#nav.neun button{font-size:10px;font-stretch:75%}}
 .seg3 button{font-size:15px;padding:6px 4px}
 @media(max-width:359px){.ra .ra-tabs button{font-size:11px}}
+.rf-liga{color:#5A5A54;font-weight:700}
+/* Ref-App ab Version 23: Home und Away, Wahl untereinander, Fenster für Nummer und Name, Stats pro Person, Bilder im Tutorial */
+.ra-tm .ra-tn{display:flex;flex-direction:column;gap:1px;min-width:0;overflow:hidden;font-size:inherit}.ra-tn span{display:block}.ra-tm .ra-tn small{font-size:10.5px;font-weight:800;line-height:1.1;color:#B9B9B0}.ra-tb .ra-tn{align-items:flex-end;text-align:right}
+.ra-col{grid-auto-flow:row}.ra .ra-col button{min-height:50px;font-size:16.5px}
+.ra-form{display:flex;flex-direction:column;gap:16px}.ra-fs{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:8px}.ra-fs legend{padding:0 0 8px;font-size:16.5px;font-weight:850}
+.ra-hn{margin:0;font-size:14.5px;line-height:1.4;color:#5A5A54}.ra-err{margin:0;padding:10px 12px;border-radius:12px;background:#FBE1DE;color:#000;font-size:15.5px;font-weight:700;line-height:1.4}
+.ra-pl .ra-p span+span{margin-top:-1px}
+.ra.ra-bild{min-height:0;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;text-align:left}
+.ra-bild .ra-seg>span{min-height:40px;padding:4px 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:800;line-height:1.15}.ra-bild .ra-seg>.on{background:#E4B009;color:#000}
+.ra-bild .ra-go,.ra-bild .ra-td{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ra-bild .ra-go{min-height:50px;font-size:18px}.ra-bild .ra-big{font-size:64px}
+.ra-bild .ra-bh{font-size:15px;font-weight:850}.ra-bild .ra-il{font-size:13px;font-weight:700;color:#D4D4CE}.ra-bild .ra-iv{display:flex;align-items:center;min-height:42px;padding:0 12px;border:2px solid #3A3A34;border-radius:12px;background:#000;font-size:15px;font-weight:600}
+.ra-wb{background:#fff;color:#000;border-radius:18px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 24px rgba(0,0,0,.28);text-align:left}.ra-wb h3{margin:0 0 2px;font-size:18px;font-weight:900;font-stretch:108%}.ra-wb .ra-wl{font-size:14px;font-weight:850}
+.ra-wr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}.ra-wr span{display:flex;align-items:center;min-height:38px;padding:0 10px;border:2px solid #000;border-radius:10px;font-size:15px;font-weight:600}.ra-wb .ra-sk{min-height:44px;padding:6px 12px;font-size:16px;display:flex;align-items:center;justify-content:center;margin-top:4px}

@@ -56,7 +56,7 @@ with sync_playwright() as p:
     tick(w); ok('White sieht es nicht mehr',w.locator(f'#v{t_}-1').count()==0)
     # ---- Kontakt und Profil: «Dein Konto» steht im Profil ----
     tab(m,'kontakt'); ok('Kontakt: Personen, kein «Dein Konto»','Dein Konto' not in main(m) and m.locator('#out').count()==0 and m.locator('#profil').count()==1)
-    m.click('#profil'); m.wait_for_selector('#p-konto'); t=m.inner_text('#p-konto'); ok('Profil: Dein Konto mit Tutorial, Datenschutz, Abmelden, Version',all(x in t for x in ('Dein Konto','Tutorial ansehen','Datenschutz','Abmelden','Version 22'))); snap(m,'zw_profil',True)
+    m.click('#profil'); m.wait_for_selector('#p-konto'); t=m.inner_text('#p-konto'); ok('Profil: Dein Konto mit Tutorial, Datenschutz, Abmelden, Version',all(x in t for x in ('Dein Konto','Tutorial ansehen','Datenschutz','Abmelden','Version 23'))); snap(m,'zw_profil',True)
     m.click('[data-ds]'); ok('Datenschutz öffnet sich',m.locator('#sheet').count()==1 and '10 Minuten' in m.inner_text('#sheet')); m.keyboard.press('Escape'); m.click('#close'); drin(m)
     # ---- Abmelden nach der Zeit ohne Benutzung ----
     alt=lambda g,mi:g.evaluate(f"localStorage.setItem('bb-zuletzt',String(Date.now()-{mi}*60000))")

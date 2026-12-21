@@ -78,7 +78,9 @@ with sync_playwright() as p:
     tab(m,'kalender'); m.click('#seg-download'); m.wait_for_timeout(1200)
     ok('Download: Gruppe Ref-Einsätze',m.locator('#dlh-r').count()==1 and 'Ref-Einsatz: Turnier Zürich' in main(m),main(m)[:400])
     # «Ref-App öffnen» geht zum Reiter Ref
-    tab(m,'start'); m.click(f'#rf{rid}'); m.wait_for_timeout(300); m.click('[data-rapp]'); m.wait_for_timeout(300); ok('Ref-App öffnen',m.locator('#rt-uhr').count()==1 and m.get_attribute('#n-ref','aria-current')=='page')
+    tab(m,'start'); m.click(f'#rf{rid}'); m.wait_for_timeout(300); m.click('[data-rapp]'); m.wait_for_timeout(300)
+    ok('Ref-App öffnen: beim ersten Mal zuerst das Tutorial',m.inner_text('h1')=='Die Ref-App' and m.get_attribute('#n-ref','aria-current')=='page')
+    m.click('#tut-weg'); m.wait_for_timeout(300); ok('dann die Ref-App',m.locator('#rt-uhr').count()==1)
     # ---- Coach: Stand in Liste und Formular ----
     tick(c); ok('Liste: 4 offen (eine Absage zählt als offen)','4 Positionen offen' in c.inner_text('[data-re]'),c.inner_text('[data-re]'))
     c.click(f'#re{rid}'); c.wait_for_selector('#rf-games'); c.wait_for_timeout(200)

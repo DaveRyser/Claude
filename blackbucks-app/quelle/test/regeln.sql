@@ -757,7 +757,7 @@ begin
   update public.profiles set role = 'globaladmin', blocked_at = now() where number = 8;
   perform pg_temp.sag('ein anderer Globaladmin ist geschützt', 4, 'public.delete_person(' || pg_temp.p(8) || ')', 'globaladmin');
   update public.profiles set role = 'mitglied', blocked_at = null where number = 8;
-  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '18');
+  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '19');
   delete from public.trainings; delete from public.events; delete from private.notices; delete from private.themen; delete from storage.objects; delete from auth.audit_log_entries; delete from auth.refresh_tokens;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
@@ -832,7 +832,7 @@ begin
   update public.profiles set blocked_at = null where number = 2;
   perform pg_temp.sag('Coach: White nicht löschen', 1, 'public.remove_past(''t'', ' || pw || ')', 'event_weg');
   perform pg_temp.sag('Coach: P5 löschen', 1, 'public.remove_past(''t'', ' || p5 || ')', 'ok');
-  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '18');
+  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '19');
   -- Aufräumen wie am Ende von Schritt 12
   delete from public.trainings;
   update public.profiles set roles = '{}' where number in (2, 3);
@@ -985,7 +985,7 @@ begin
   perform pg_temp.gleich('Apple ok, Google weg', (select string_agg(left(endpoint, 24) || '=' || (ok_at is not null), ',' order by endpoint) from private.push_subs where user_id = '00000000-0000-4000-8000-000000000002'), 'https://web.push.apple.c=true');
   -- Wer gelöscht wird, verliert auch seine Handys und Nachrichten
   perform pg_temp.gleich('Verknüpfung löscht mit', (select string_agg(conrelid::regclass::text || '=' || confdeltype::text, ',' order by conrelid::regclass::text) from pg_constraint where confrelid = 'public.profiles'::regclass and conrelid::regclass::text like 'private.push%'), 'private.push_log=c,private.push_queue=c,private.push_subs=c');
-  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '18');
+  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '19');
   -- Aufräumen
   delete from public.events; delete from private.push_subs; delete from private.push_queue; delete from private.push_log;
   update private.push_config set vapid_public = null, vapid_private = null;
@@ -1125,7 +1125,7 @@ begin
   update public.profiles set teams = '{black}', team = 'black' where number = 4;
   insert into private.push_subs (user_id, endpoint, p256dh, auth) select pg_temp.u(i)::uuid, 'https://fcm.googleapis.com/fcm/send/ref' || i, 'B' || repeat('A', 86), repeat('a', 22)
     from unnest(array[1, 2, 6, 7]) i;
-  perform pg_temp.gleich('Stand der Datenbank', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '18');
+  perform pg_temp.gleich('Stand der Datenbank', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '19');
   -- Rechte: ohne Login nichts, Mitglieder planen nicht, interne Teile zu
   perform pg_temp.sag('ohne Login: ' || q, 0, q, 'verboten') from unnest(array['public.ref_save(null, ''black'', current_date, '''', '''', ''[]'')::text', 'public.ref_remove(1)',
     'public.ref_answer(1, 1, true)', 'public.ref_leute(''black'')::text', 'private.refs_json(null)::text']) q;
@@ -1255,6 +1255,92 @@ begin
   -- aufräumen
   delete from private.ref_einsaetze; delete from private.push_queue; delete from private.push_subs; delete from private.abos;
   update public.profiles set blocked_at = null, teams = '{black}', team = 'black' where number in (3, 8, 9);
+  update public.profiles set blocked_at = null where number = 5;
+end $x$;
+-- Schritt 19: Junioren und Liga, Auswertung der Ref-Einsätze im Archiv. 1 Coach Black, 2 / 6 / 7 Mitglieder Black, 3 Coach von Refx, 4 Globaladmin
+do $x$
+declare e1 bigint; e2 bigint; e3 bigint; g1 bigint; g2 bigint; j json; s json;
+begin
+  delete from private.push_queue; delete from private.ref_einsaetze;
+  insert into public.teams (key, name, look, created_at) values ('refx', 'Team Refx', 'verein', now()) on conflict (key) do nothing;
+  insert into auth.users (id, email) select pg_temp.u(i)::uuid, i || '@ref' from unnest(array[6, 7]) i on conflict do nothing;
+  insert into public.profiles (id, name, first_name, number, team, teams, role, roles) select pg_temp.u(i)::uuid, n, n, i, 'black', '{black}', 'mitglied', '{}'
+    from (values (6, 'Sechs'), (7, 'Sieben')) v(i, n)
+    on conflict (id) do update set name = excluded.name, first_name = excluded.first_name, team = 'black', teams = '{black}', role = 'mitglied', roles = '{}', blocked_at = null;
+  update public.profiles set role = 'coach', roles = '{coach}', teams = '{black}', team = 'black', name = 'Coach', blocked_at = null where number = 1;
+  update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', name = 'Mitglied', blocked_at = null where number = 2;
+  update public.profiles set role = 'coach', roles = '{coach}', teams = '{refx}', team = 'refx', name = 'Andere', blocked_at = null where number = 3;
+  update public.profiles set role = 'globaladmin', blocked_at = null, name = 'Global', teams = '{black}', team = 'black' where number = 4;
+  update public.profiles set blocked_at = now() where number in (5, 8, 9);
+  perform pg_temp.gleich('Stand 19', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '19');
+  perform pg_temp.sag('intern: ' || q, 2, q, 'verboten') from unnest(array['private.ref_frei(''liga'', 1)::text', 'private.ref_vorbei(1)::text']) q;
+  perform pg_temp.gleich('Tabelle zu', pg_temp.als(2, 'select count(*)::text from private.ref_da'), 'verboten');
+  -- ---- Art eines Spiels ----
+  perform pg_temp.gleich('unbekannte Art', pg_temp.save(1, null, 'black', 5, '', '', '[{"at": "10:00", "art": "xyz", "slots": [null, null, null, null]}]'), 'ref_art');
+  perform pg_temp.gleich('Junioren: kein Line Judge', pg_temp.save(1, null, 'black', 5, '', '', '[{"at": "10:00", "art": "junioren", "slots": [null, null, "' || pg_temp.u(2) || '", null]}]'), 'ref_art');
+  perform pg_temp.gleich('Liga: kein eigener Head Ref', pg_temp.save(1, null, 'black', 5, '', '', '[{"at": "10:00", "art": "liga", "slots": ["' || pg_temp.u(2) || '", null, null, null]}]'), 'ref_art');
+  perform pg_temp.gleich('Junioren und Liga richtig', pg_temp.save(1, null, 'black', 5, 'Mix', '', '[{"at": "10:00", "art": "junioren", "slots": ["' || pg_temp.u(2) || '", "' || pg_temp.u(6) || '", null, "' || pg_temp.u(7) || '"]}, {"at": "12:00", "art": "liga", "slots": [null, "' || pg_temp.u(2) || '", "' || pg_temp.u(6) || '", null]}, {"at": "14:00", "slots": [null, null, null, null]}]'), 'ok');
+  e1 := (select id from private.ref_einsaetze where title = 'Mix');
+  perform pg_temp.gleich('Art gespeichert und sichtbar, ohne Angabe normal', (select string_agg(g ->> 'art', ',') from json_array_elements(pg_temp.refs(2) -> 0 -> 'games') g), 'junioren,liga,normal');
+  g1 := (select id from private.ref_spiele where einsatz_id = e1 and at = '14:00');
+  delete from private.push_queue;
+  insert into private.push_subs (user_id, endpoint, p256dh, auth) values (pg_temp.u(7)::uuid, 'https://fcm.googleapis.com/fcm/send/ref19', 'B' || repeat('A', 86), repeat('a', 22)) on conflict do nothing;
+  -- aus normal wird Liga: der Head Ref fällt weg
+  perform pg_temp.gleich('normal mit Head Ref', pg_temp.save(1, e1, 'black', 5, 'Mix', '', '[{"id": ' || (select id from private.ref_spiele where einsatz_id = e1 and at = '10:00') || ', "at": "10:00", "art": "junioren", "slots": ["' || pg_temp.u(2) || '", "' || pg_temp.u(6) || '", null, null]}, {"id": ' || (select id from private.ref_spiele where einsatz_id = e1 and at = '12:00') || ', "at": "12:00", "art": "liga", "slots": [null, "' || pg_temp.u(2) || '", "' || pg_temp.u(6) || '", null]}, {"id": ' || g1 || ', "at": "14:00", "art": "normal", "slots": ["' || pg_temp.u(7) || '", null, null, null]}]'), 'ok');
+  perform pg_temp.gleich('nun Liga', pg_temp.save(1, e1, 'black', 5, 'Mix', '', '[{"id": ' || (select id from private.ref_spiele where einsatz_id = e1 and at = '10:00') || ', "at": "10:00", "art": "junioren", "slots": ["' || pg_temp.u(2) || '", "' || pg_temp.u(6) || '", null, null]}, {"id": ' || (select id from private.ref_spiele where einsatz_id = e1 and at = '12:00') || ', "at": "12:00", "art": "liga", "slots": [null, "' || pg_temp.u(2) || '", "' || pg_temp.u(6) || '", null]}, {"id": ' || g1 || ', "at": "14:00", "art": "liga", "slots": [null, null, null, null]}]'), 'ok');
+  perform pg_temp.gleich('Head Ref weg, Push an ihn', (select count(*)::text from private.ref_slots where spiel_id = g1) || ' ' || (select art from private.ref_spiele where id = g1) || ' ' || pg_temp.pq(),
+    '0 liga 7:Ref-Einsatz: Mix:Du pfeifst am ' || private.ref_tag(private.today() + 5) || ': Head Ref 14:00. Sag bitte in der App zu oder ab. | 7:Ref-Einsatz: Mix:Du bist am ' || private.ref_tag(private.today() + 5) || ' nicht mehr eingeteilt. Du musst nicht pfeifen.');
+  -- die App vor Version 23 schickt keine Art: bestehende Spiele behalten ihre, neue sind normal
+  perform pg_temp.gleich('alte App ändert', pg_temp.save(1, e1, 'black', 5, 'Mix', 'Halle', '[{"id": ' || g1 || ', "at": "14:30", "slots": [null, null, null, null]}, {"at": "16:00", "slots": [null, null, null, null]}]'), 'ok');
+  perform pg_temp.gleich('alte App: Art bleibt, neues Spiel normal', (select string_agg(art, ',' order by at) from private.ref_spiele where einsatz_id = e1), 'liga,normal');
+  perform pg_temp.gleich('alte App: Head Ref bei Liga geht nicht', pg_temp.save(1, e1, 'black', 5, 'Mix', '', '[{"id": ' || g1 || ', "at": "14:30", "slots": ["' || pg_temp.u(2) || '", null, null, null]}]'), 'ref_art');
+  -- ---- Archiv: erst eine Stunde nach dem letzten Spiel ----
+  insert into private.ref_einsaetze (team, day, title, place) values ('black', private.today() - 3, 'Vorbei', 'Halle') returning id into e2;
+  insert into private.ref_spiele (einsatz_id, at) values (e2, '10:00') returning id into g2;
+  insert into private.ref_slots (spiel_id, pos, user_id, answer) values (g2, 1, pg_temp.u(2)::uuid, true), (g2, 2, pg_temp.u(6)::uuid, false), (g2, 3, pg_temp.u(7)::uuid, null);
+  insert into private.ref_einsaetze (team, day, title) values ('black', private.today(), 'Heute spät') returning id into e3;
+  insert into private.ref_spiele (einsatz_id, at) values (e3, '23:59');
+  j := pg_temp.als(1, 'select public.archive_team(''black'', 50)::text')::json;
+  s := (select x from json_array_elements(j -> 'items') x where x ->> 'type' = 'r');
+  perform pg_temp.gleich('im Archiv: der vergangene, nicht bestätigt, zwei eingeteilt ohne Absage', (s ->> 'title') || ' ' || (s ->> 'checked') || ' ' || (s ->> 'yes') || ' ' ||
+    (select count(*) from json_array_elements(j -> 'items') x where x ->> 'type' = 'r'), 'Ref-Einsatz: Vorbei false 2 1');
+  perform pg_temp.gleich('wer dabei war: Vorschlag aus der Einteilung', (select string_agg((x ->> 'name') || ':' || (x ->> 'there'), ',' order by x ->> 'name')
+    from json_array_elements(pg_temp.als(1, format('select public.archive_people(''r'', %s)::text', e2))::json) x), 'Coach:false,Global:false,Mitglied:true,Sechs:false,Sieben:true');
+  perform pg_temp.sag('Mitglied sieht das nicht', 2, format('coalesce(public.archive_people(''r'', %s)::text, ''nichts'')', e2), 'nichts');
+  perform pg_temp.sag('Coach eines anderen Teams auch nicht', 3, format('coalesce(public.archive_people(''r'', %s)::text, ''nichts'')', e2), 'nichts');
+  perform pg_temp.sag('anderes Team: kein Bestätigen', 3, format('public.save_archive(''r'', %s, array[%s]::uuid[])', e2, pg_temp.p(2)), 'nicht_gefunden');
+  perform pg_temp.sag('Mitglied bestätigt nicht', 2, format('public.save_archive(''r'', %s, array[%s]::uuid[])', e2, pg_temp.p(2)), 'kein_admin');
+  perform pg_temp.sag('noch nicht vorbei: nicht bestätigen', 1, format('public.save_archive(''r'', %s, array[%s]::uuid[])', e3, pg_temp.p(2)), 'ref_weg');
+  s := pg_temp.als(1, 'select public.team_stats(''black'', current_date - 30)::text')::json;
+  perform pg_temp.gleich('Präsenz: einer offen, noch niemand gezählt', (s ->> 'ref_open') || ' ' || (select sum((x ->> 'refs')::int) from json_array_elements(s -> 'people') x), '1 0');
+  perform pg_temp.sag('Coach bestätigt: Mitglied und Sechs', 1, format('public.save_archive(''r'', %s, array[%s, %s]::uuid[])', e2, pg_temp.p(2), pg_temp.p(6)), 'ok');
+  perform pg_temp.gleich('gespeichert', (select string_agg(right(user_id::text, 1), ',' order by user_id) from private.ref_da where einsatz_id = e2) || ' ' || (select (checked_at is not null)::text from private.ref_einsaetze where id = e2), '2,6 true');
+  perform pg_temp.gleich('danach: wie bestätigt', (select string_agg((x ->> 'name') || ':' || (x ->> 'there'), ',' order by x ->> 'name')
+    from json_array_elements(pg_temp.als(1, format('select public.archive_people(''r'', %s)::text', e2))::json) x), 'Coach:false,Global:false,Mitglied:true,Sechs:true,Sieben:false');
+  s := pg_temp.als(1, 'select public.team_stats(''black'', current_date - 30)::text')::json;
+  perform pg_temp.gleich('Präsenz: Ref-Einsätze pro Person', (s ->> 'ref_open') || ' ' || (select string_agg((x ->> 'name') || ':' || (x ->> 'refs'), ',' order by x ->> 'name') from json_array_elements(s -> 'people') x),
+    '0 Coach:0,Global:0,Mitglied:1,Sechs:1,Sieben:0');
+  perform pg_temp.gleich('älter als der Zeitraum: zählt nicht', (select string_agg(x ->> 'refs', ',') from json_array_elements(pg_temp.als(1, 'select public.team_stats(''black'', current_date - 1)::text')::json -> 'people') x where x ->> 'name' = 'Mitglied'), '0');
+  perform pg_temp.gleich('Admin bestätigt auch', pg_temp.als(4, format('select public.save_archive(''r'', %s, array[%s]::uuid[])', e2, pg_temp.p(2))), 'ok');
+  perform pg_temp.gleich('nochmals bestätigt: nur noch Mitglied', (select string_agg(right(user_id::text, 1), ',') from private.ref_da where einsatz_id = e2), '2');
+  perform pg_temp.sag('fremde Person zählt nicht', 1, format('public.save_archive(''r'', %s, array[%s, %s]::uuid[])', e2, pg_temp.p(2), pg_temp.p(3)), 'ok');
+  perform pg_temp.gleich('nur wer im Team ist oder eingeteilt war', (select string_agg(right(user_id::text, 1), ',') from private.ref_da where einsatz_id = e2), '2');
+  update public.profiles set teams = '{refx}', team = 'refx' where id = pg_temp.u(7)::uuid;
+  perform pg_temp.sag('eingeteilt, inzwischen in einem anderen Team: zählt', 1, format('public.save_archive(''r'', %s, array[%s, %s]::uuid[])', e2, pg_temp.p(2), pg_temp.p(7)), 'ok');
+  perform pg_temp.gleich('beide gespeichert', (select string_agg(right(user_id::text, 1), ',' order by user_id) from private.ref_da where einsatz_id = e2), '2,7');
+  update public.profiles set teams = '{black}', team = 'black' where id = pg_temp.u(7)::uuid;
+  -- löschen im Archiv
+  perform pg_temp.sag('Mitglied löscht nicht', 2, format('public.remove_past(''r'', %s)', e2), 'kein_admin');
+  perform pg_temp.sag('anderer Coach löscht nicht', 3, format('public.remove_past(''r'', %s)', e2), 'event_weg');
+  perform pg_temp.sag('heute noch nicht vorbei: bleibt', 1, format('public.remove_past(''r'', %s)', e3), 'event_weg');
+  perform pg_temp.sag('Coach löscht', 1, format('public.remove_past(''r'', %s)', e2), 'ok');
+  perform pg_temp.gleich('weg, mit Bestätigung', (select count(*)::text from private.ref_einsaetze where id = e2) || (select count(*)::text from private.ref_da where einsatz_id = e2), '00');
+  -- aufräumen: nach zwei Jahren weg, vorher nicht
+  insert into private.ref_einsaetze (team, day, title) values ('black', private.today() - 800, 'Uralt'), ('black', private.today() - 100, 'Letzte Saison');
+  perform pg_temp.gleich('speichern', pg_temp.save(1, null, 'black', 5, '', '', '[' || pg_temp.sp('09:00', '', 0, 0, 0, 0) || ']'), 'ok');
+  perform pg_temp.gleich('räumt auf: nach zwei Jahren weg', (select string_agg(title, ',' order by title) from private.ref_einsaetze where day < private.today()), 'Letzte Saison');
+  delete from private.ref_einsaetze; delete from private.push_queue; delete from private.push_subs;
+  update public.profiles set blocked_at = null, teams = '{black}', team = 'black', role = 'mitglied', roles = '{}' where number in (3, 8, 9);
   update public.profiles set blocked_at = null where number = 5;
 end $x$;
 \echo Regeln: alles ok

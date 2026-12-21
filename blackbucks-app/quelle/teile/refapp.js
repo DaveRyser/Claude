@@ -1,14 +1,22 @@
 // Ref-App: eigener Reiter für alle. Münzwurf, Uhr mit Halbzeiten und Timeouts, Punkte, Stats, Fouls und Einstellungen.
 // Alles bleibt auf diesem Handy (localStorage), nichts geht an die Datenbank. Die Uhr rechnet mit der Uhrzeit, nicht mit Ticks:
 // Sie stimmt auch, wenn das Handy kurz gesperrt war oder die App neu geladen hat.
-import {$$,T,byId,esc,S,toast,sheet,DAY} from './hilfe.js';
+import {$$,T,byId,esc,S,toast,sheet,shut,DAY} from './hilfe.js';
 import {draw} from '../app.js';
+import {refTutorial} from './tutorial.js';
 
 const KEY='bb-ref',MAXT=99*6e4+59e3;
 const DEF={a:'Team A',b:'Team B',min:20,halves:2,warn:2,tos:2,toLen:60,sound:true};
-const neu=(set=DEF,players={a:[],b:[]},fouls=[])=>({v:1,set:{...set},half:1,left:set.min*6e4,run:false,t0:0,warned:false,tor:null,log:[],players,fouls,
+const neu=(set=DEF,fouls=[])=>({v:1,set:{...set},half:1,left:set.min*6e4,run:false,t0:0,warned:false,tor:null,log:[],fouls,
   coin:{call:'a',say:'kopf',res:null,win:null,choice:null},tab:'uhr',stT:'a',fc:'10',q:''});
-function lesen(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===1&&x.set)return {...neu(),...x,set:{...DEF,...x.set},players:{a:[],b:[],...x.players}};}catch(e){}return neu();}
+function lesen(){
+  try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===1&&x.set){
+    const s={...neu(),...x,set:{...DEF,...x.set}},pl=x.players||{};
+    // Bis Version 22 gab es eine Spielerliste. Nummer und Name stehen jetzt direkt im Eintrag.
+    for(const e of s.log)if('p' in e){const p=e.p!=null&&(pl[e.team]||[]).find(y=>y.id===e.p);if(p){if(p.nr&&!e.nr)e.nr=String(p.nr);if(p.name&&!e.nm)e.nm=p.name;}delete e.p;}
+    delete s.players;return s;}}catch(e){}
+  return neu();
+}
 let st=lesen();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 const zeigt=()=>S.page==='ref'&&S.view==='app';
@@ -89,19 +97,58 @@ const ART={td:['Touchdown',6],xp1:['Extrapunkt 1',1],xp2:['Extrapunkt 2',2],saf:
 const punkte=t=>st.log.reduce((s,e)=>s+(e.team===t?(ART[e.k]?.[1]||0):0),0);
 const toUsed=t=>st.log.filter(e=>e.k==='to'&&e.team===t&&e.half===st.half).length;
 const name=t=>st.set[t]||(t==='a'?'Team A':'Team B');
-const wer=(t,id)=>{const p=id&&st.players[t].find(x=>x.id===id);return p?`${p.nr?'#'+p.nr+' ':''}${p.name}`.trim():'';};
+const HA={a:'Home',b:'Away'};
+const pers=(nr,nm)=>[nr?'#'+nr:'',nm||''].filter(Boolean).join(' ');
 function eintrag(k,t,x={}){st.log.push({id:Date.now()+Math.random(),k,team:t,half:st.half,uhr:mmss(rest()),...x});save();}
 function text(e){
-  const p=wer(e.team,e.p),pts=ART[e.k]?.[1];
-  if(e.k==='foul')return `Foul gegen ${name(e.team)}: ${e.txt}${e.yds?` (${e.yds})`:''}`;
+  const pts=ART[e.k]?.[1],p=pers(e.nr,e.nm),q=pers(e.qnr,e.qnm);
+  if(e.k==='foul')return `Foul gegen ${name(e.team)}: ${e.txt}${e.yds?` (${e.yds})`:''}${p?`, begangen von ${p}`:''}`;
   if(e.k==='coin')return `Münzwurf: ${e.txt==='zahl'?'Zahl':'Kopf'}, ${name(e.team)} gewinnt${e.choice?`, wählt ${WAHL[e.choice]}`:''}`;
-  return `${ART[e.k]?.[0]||e.k} ${name(e.team)}${p?`, ${p}`:''}${pts?` (+${pts})`:''}`;
+  return `${ART[e.k]?.[0]||e.k} ${name(e.team)}${pts?` (+${pts})`:''}${p||q?':':''}${p?' '+p:''}${q?`${p?',':''} geworfen von ${q}`:''}`;
 }
+// Nummer und Name aus dem Formular, aufgeräumt. Leer ist erlaubt: dann zählt es nur für das Team.
+function person(f,pre){
+  const nr=(f.querySelector(`#${pre}nr`)?.value||'').replace(/\D/g,'').slice(0,3),nm=(f.querySelector(`#${pre}nm`)?.value||'').replace(/\s+/g,' ').trim().slice(0,40);
+  return {...(nr?{nr}:{}),...(nm?{nm}:{})};
+}
+// Wer diese Nummer im Team hat, steht vielleicht schon im Protokoll
+function kennt(t,nr){
+  if(!t||!nr)return '';
+  for(let i=st.log.length-1;i>=0;i--){const e=st.log[i];if(e.team!==t)continue;if(e.nr===nr&&e.nm)return e.nm;if(e.qnr===nr&&e.qnm)return e.qnm;}
+  return '';
+}
+const personFelder=(pre,legende,mehr='')=>`<fieldset class="ra-fs"><legend>${esc(legende)}</legend><div class="ra-g2s">${feld('Nummer',pre+'nr','text','','inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"')}${feld('Name',pre+'nm','text','','maxlength="40" autocomplete="off" autocapitalize="words"')}</div>${mehr}</fieldset>`;
+// Tippt man eine bekannte Nummer, steht der Name gleich da. Was man selbst schreibt, bleibt.
+function vorschlag(f,pre,team){
+  const nr=f.querySelector(`#${pre}nr`),nm=f.querySelector(`#${pre}nm`);if(!nr||!nm)return;
+  nr.addEventListener('input',()=>{const v=nr.value.replace(/\D/g,'').slice(0,3);if(v!==nr.value)nr.value=v;
+    if(nm.value&&nm.dataset.auto!=='1')return;const n=kennt(team(),v);nm.value=n;nm.dataset.auto=n?'1':'';});
+  nm.addEventListener('input',()=>{nm.dataset.auto='';});
+}
+// Kleines Formular im Fenster. Enter springt ins nächste Feld, im letzten speichert es. speichern() gibt einen Fehlertext zurück oder nichts.
+function formular(titel,inhalt,ok,speichern,fokus=true){
+  const von=document.activeElement?.id;
+  sheet(esc(titel),`<form class="ra-form" novalidate>${inhalt}<p class="ra-err" role="alert" hidden></p><button type="submit" class="ra-sk ra-sk-gold">${esc(ok)}</button></form>`);
+  const f=byId('sheet')?.querySelector('form');if(!f)return null;
+  const z=[...f.querySelectorAll('input:not([type=radio])')];
+  z.forEach((x,i)=>{x.enterKeyHint=i<z.length-1?'next':'done';x.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&i<z.length-1){e.preventDefault();z[i+1].focus();}});});
+  f.onsubmit=e=>{e.preventDefault();const err=speichern(f),m=f.querySelector('.ra-err');
+    if(err){m.textContent=err;m.hidden=false;return;}
+    shut();neuZeichnen();if(von)byId(von)?.focus({preventScroll:true});};
+  if(fokus)z[0]?.focus();
+  return f;
+}
+// Stat bei der Uhr: gleich ein Fenster für Nummer und Name. Bei Touchdown und XP auch, wer geworfen hat.
+const FRAGE={td:'Wer hat gepunktet?',xp1:'Wer hat gepunktet?',xp2:'Wer hat gepunktet?',saf:'Wer hat die Safety gemacht?',int:'Wer hat den Ball abgefangen?',flag:'Wer hat die Flagge gezogen?',sack:'Wer hat den Sack gemacht?'};
+const PASS=['td','xp1','xp2'];
 function aktion(k,t){
-  const pl=st.players[t],fertig=p=>{eintrag(k,t,{p:p||null});toast(`${text(st.log[st.log.length-1])}.`);neuZeichnen();};
-  if(!pl.length)return fertig(null);
-  sheet(esc(`${ART[k][0]} ${name(t)}: Wer?`),pl.map(p=>knopf(`${p.nr?'#'+p.nr+' ':''}${p.name}`,'p'+p.id,'line')).join('')+knopf('Team (ohne Spieler)','team','line'),b=>{
-    const k2=b.dataset.k;if(!k2)return;fertig(k2==='team'?null:+k2.slice(1));});
+  if(!FRAGE[k])return;
+  const zeit=mmss(rest()),hz=st.half,pass=PASS.includes(k);
+  const f=formular(`${ART[k][0]} ${name(t)}`,personFelder('ra-s',FRAGE[k])+(pass?personFelder('ra-q','Geworfen von','<p class="ra-hn">Leer lassen, wenn es ein Lauf war.</p>'):''),'Speichern',f=>{
+    const a=person(f,'ra-s'),q=person(f,'ra-q');
+    eintrag(k,t,{uhr:zeit,half:hz,...a,...(q.nr?{qnr:q.nr}:{}),...(q.nm?{qnm:q.nm}:{})});toast(`${text(st.log[st.log.length-1])}.`);
+  });
+  if(f){vorschlag(f,'ra-s',()=>t);vorschlag(f,'ra-q',()=>t);}
 }
 function timeout(t){
   if(toUsed(t)>=st.set.tos)return toast('Keine Timeouts mehr in dieser Halbzeit.');
@@ -160,11 +207,20 @@ function foulListe(){
     h+=`<button type="button" class="ra-foul" data-foul="${esc(f.id)}"><span><b>${esc(f.en)}</b><small>${esc(f.de)}</small></span><em><b>${esc(f.yds)}</b><small>${esc([f.spot,f.sig!==''&&f.sig!=null?'Signal '+f.sig:''].filter(Boolean).join(' · '))}</small></em></button>`;}
   return h;
 }
+// Foul: zuerst das Team, gegen das es geht, dann wer es begangen hat
 function foul(id){
   const f=alle().find(x=>x.id===id);if(!f)return;
-  sheet(esc(f.en),`<p class="ra-st">${esc(f.de)}<br><b>${esc(f.yds)}</b>${f.spot?` · ${esc(f.spot)}`:''}${f.sig!==''&&f.sig!=null?` · Signal ${esc(f.sig)}`:''}</p>${knopf(`Foul gegen ${name('a')}`,'a','black')}${knopf(`Foul gegen ${name('b')}`,'b','gold')}${f.eigen?knopf('Eigenes Foul löschen','weg','rot'):''}`,b=>{
-    const k=b.dataset.k;if(k==='a'||k==='b'){eintrag('foul',k,{txt:f.en,yds:f.yds});toast(`Foul gegen ${name(k)} notiert.`);neuZeichnen();}
-    else if(k==='weg'){st.fouls=st.fouls.filter(x=>x.id!==f.id);save();neuZeichnen();toast('Eigenes Foul gelöscht.');}});
+  const zeit=mmss(rest()),hz=st.half,gegen=g=>g.querySelector('[name=ra-ft]:checked')?.value;
+  const teams=`<fieldset class="ra-fs"><legend>Foul gegen</legend><div class="seg">${['a','b'].map(t=>`<label><input type="radio" name="ra-ft" id="ra-ft-${t}" value="${t}"><span>${esc(name(t))}</span></label>`).join('')}</div></fieldset>`;
+  const g=formular(f.en,`<p class="ra-st">${esc(f.de)}<br><b>${esc(f.yds)}</b>${f.spot?` · ${esc(f.spot)}`:''}${f.sig!==''&&f.sig!=null?` · Signal ${esc(f.sig)}`:''}</p>${teams}${personFelder('ra-f','Wer hat das Foul begangen?')}`,'Foul notieren',g=>{
+    const t=gegen(g);if(t!=='a'&&t!=='b')return 'Wähl zuerst das Team, gegen das das Foul geht.';
+    eintrag('foul',t,{uhr:zeit,half:hz,txt:f.en,yds:f.yds,...person(g,'ra-f')});toast(`${text(st.log[st.log.length-1])}.`);
+  },false);
+  if(!g)return;
+  vorschlag(g,'ra-f',()=>gegen(g));
+  g.querySelectorAll('[name=ra-ft]').forEach(r=>r.onchange=()=>{g.querySelector('.ra-err').hidden=true;g.querySelector('#ra-fnr').dispatchEvent(new Event('input'));});
+  if(f.eigen){g.insertAdjacentHTML('beforeend',knopf('Eigenes Foul löschen','weg','rot'));
+    g.querySelector('[data-k=weg]').onclick=()=>{shut();st.fouls=st.fouls.filter(x=>x.id!==f.id);save();neuZeichnen();toast('Eigenes Foul gelöscht.');};}
 }
 function eigenesFoul(){
   sheet('Eigenes Foul',`${feld('Name (Englisch)','ra-fen','text','','maxlength="80" autocomplete="off"')}${feld('Deutsch (freiwillig)','ra-fde','text','','maxlength="80" autocomplete="off"')}
@@ -177,37 +233,30 @@ function eigenesFoul(){
   byId('ra-fen')?.focus();
 }
 
-// ---- Stats: pro Spieler, und das Team ohne Spieler ----
-const ZAEHL=[['td','TD'],['xp1','XP 1'],['xp2','XP 2'],['saf','Safety'],['int','INT'],['flag','Flag Pull'],['sack','Sack']];
-function statText(t,id){
-  const l=st.log.filter(e=>e.team===t&&(e.p||null)===(id||null));
-  const s=ZAEHL.map(([k,n])=>[n,l.filter(e=>e.k===k).length]).filter(x=>x[1]).map(([n,c])=>`${c} ${n}`);
-  const pts=l.reduce((a,e)=>a+(ART[e.k]?.[1]||0),0);
-  return s.length?s.join(' · ')+(pts?`, ${pts} Punkte`:''):'Noch keine Stats';
+// ---- Stats: pro Person, direkt aus dem Protokoll. Gleiche Nummer ist die gleiche Person, ohne Nummer zählt der Name. ----
+const ZAEHL=[['td','TD'],['xp1','XP 1'],['xp2','XP 2'],['saf','Safety'],['int','INT'],['flag','Flag Pull'],['sack','Sack']],KURZ=Object.fromEntries(ZAEHL);
+function leute(t){
+  const m=new Map(),ohne={c:{},w:{},f:0,pts:0,n:0};
+  const zu=(nr,nm)=>{const k=nr?'#'+nr:nm?'n:'+klein(nm):'';if(!k)return ohne;let p=m.get(k);if(!p)m.set(k,p={nr:nr||'',nm:'',c:{},w:{},f:0,pts:0,n:0});if(nm)p.nm=nm;return p;};
+  for(const e of st.log){
+    if(e.team!==t)continue;
+    if(KURZ[e.k]){const p=zu(e.nr,e.nm);p.c[e.k]=(p.c[e.k]||0)+1;p.pts+=ART[e.k][1];p.n++;}
+    else if(e.k==='foul'){const p=zu(e.nr,e.nm);p.f++;p.n++;}
+    if(PASS.includes(e.k)&&(e.qnr||e.qnm)){const p=zu(e.qnr,e.qnm);p.w[e.k]=(p.w[e.k]||0)+1;p.n++;}
+  }
+  const l=[...m.values()].sort((x,y)=>y.pts-x.pts||y.n-x.n||(+x.nr||999)-(+y.nr||999)||klein(x.nm).localeCompare(klein(y.nm)));
+  return {l,ohne:ohne.n?ohne:null};
 }
-function spieler(t){
-  sheet(esc(`Spieler ${name(t)}`),`<div class="ra-g2s">${feld('Nummer','ra-pnr','text','','inputmode="numeric" maxlength="3" autocomplete="off"')}${feld('Name','ra-pname','text','','maxlength="40" autocomplete="off"')}</div>${knopf('Hinzufügen','ok','gold')}`,b=>{
-    if(b.dataset.k!=='ok')return;const s=b.closest('.sheet'),nr=s.querySelector('#ra-pnr').value.replace(/\D/g,'').slice(0,3),nm=s.querySelector('#ra-pname').value.trim().slice(0,40);
-    if(!nr&&!nm)return toast('Gib eine Nummer oder einen Namen ein.');
-    st.players[t].push({id:Date.now(),nr,name:nm});save();neuZeichnen();toast('Spieler hinzugefügt.');});
-  byId('ra-pnr')?.focus();
-}
-function kader(t){
-  sheet(esc(`Kaderliste ${name(t)}`),`<div class="ra-sin"><label for="ra-kl">Eine Person pro Zeile, zuerst die Nummer</label><textarea id="ra-kl" rows="8" placeholder="7 Lea Muster&#10;12 Nico Beispiel"></textarea></div>${knopf('Übernehmen','ok','gold')}`,b=>{
-    if(b.dataset.k!=='ok')return;const l=b.closest('.sheet').querySelector('#ra-kl').value.split(/\r?\n/).map(z=>/^\s*#?(\d{1,3})?[\s,.;:-]*(.*?)\s*$/.exec(z)).filter(m=>m&&(m[1]||m[2]));
-    l.forEach((m,i)=>st.players[t].push({id:Date.now()+i,nr:m[1]||'',name:(m[2]||'').slice(0,40)}));save();neuZeichnen();toast(l.length===1?'1 Spieler übernommen.':`${l.length} Spieler übernommen.`);});
-  byId('ra-kl')?.focus();
-}
-function einSpieler(t,id){
-  const p=st.players[t].find(x=>x.id===id);if(!p)return;
-  sheet(esc(wer(t,id)||'Spieler'),`<p class="ra-st">${esc(statText(t,id))}</p>${knopf('Spieler löschen','weg','rot')}`,b=>{
-    if(b.dataset.k!=='weg')return;st.players[t]=st.players[t].filter(x=>x.id!==id);save();neuZeichnen();toast('Spieler gelöscht. Seine Einträge im Protokoll bleiben.');});
+function zeilen(p){
+  const z=o=>ZAEHL.filter(([k])=>o[k]).map(([k,n])=>`${o[k]} ${n}`).join(' · ');
+  const a=z(p.c),w=z(p.w);
+  return [a?a+(p.pts?`, ${p.pts} ${p.pts===1?'Punkt':'Punkte'}`:''):'',w?'Geworfen: '+w:'',p.f?(p.f===1?'1 Foul':`${p.f} Fouls`):''].filter(Boolean);
 }
 function bericht(){
-  const z=[`Spielbericht vom ${DAY(Date.now(),{weekday:'short'})} ${DAY(Date.now(),{day:'numeric'})}.${DAY(Date.now(),{month:'numeric'})}.${DAY(Date.now(),{year:'numeric'})}`,`${name('a')} ${punkte('a')} : ${punkte('b')} ${name('b')}`];
+  const d=new Date(),z=[`Spielbericht vom ${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}.${DAY(d,{month:'numeric'})}.${DAY(d,{year:'numeric'})}`,`${name('a')} (Home) ${punkte('a')} : ${punkte('b')} ${name('b')} (Away)`];
   for(let h=1;h<=Math.max(st.half,...st.log.map(e=>e.half));h++){const l=st.log.filter(e=>e.half===h);if(!l.length)continue;z.push('',`${h}. Halbzeit`,...l.map(e=>`${e.uhr} ${text(e)}`));}
-  const s=['a','b'].flatMap(t=>[null,...st.players[t].map(p=>p.id)].map(id=>[t,id,statText(t,id)]).filter(x=>x[2]!=='Noch keine Stats').map(([t,id,s])=>`${name(t)}, ${id?wer(t,id):'Team'}: ${s}`));
-  if(s.length)z.push('','Stats',...s);
+  for(const t of ['a','b']){const {l,ohne}=leute(t);if(!l.length&&!ohne)continue;
+    z.push('',`Stats ${name(t)} (${HA[t]})`,...l.map(p=>`${pers(p.nr,p.nm)}: ${zeilen(p).join('; ')}`),...(ohne?[`Ohne Nummer und Name: ${zeilen(ohne).join('; ')}`]:[]));}
   return z.join('\n');
 }
 async function kopieren(){
@@ -237,12 +286,20 @@ function lies(){
   return {a:v('ra-na').trim().slice(0,30)||'Team A',b:v('ra-nb').trim().slice(0,30)||'Team B',min:zahlIn(v('ra-min'),1,60,s.min),halves:zahlIn(v('ra-hz'),1,4,s.halves),
     warn:zahlIn(v('ra-warn'),0,10,s.warn),tos:zahlIn(v('ra-tos'),0,5,s.tos),toLen:zahlIn(v('ra-tol'),10,300,s.toLen),sound:!!byId('ra-ton')?.checked};
 }
+// Neues Spiel: Uhr, Punkte, Timeouts, Stats, Fouls und Münzwurf beginnen neu. Einstellungen und eigene Fouls bleiben, die Teamnamen nur auf Wunsch.
+function spielNeu(set){
+  const s=set&&set.min?set:st.set;
+  sheet('Neues Spiel?',`<p class="ra-st">Uhr, Punkte, Timeouts, Stats, Fouls, Münzwurf und Teamnamen beginnen neu. Deine Einstellungen und eigenen Fouls bleiben.</p>${knopf('Ja, alles zurücksetzen','alles','gold')}${knopf('Zurücksetzen, Teamnamen behalten','teams','line')}`,b=>{
+    const k=b.dataset.k;if(k!=='alles'&&k!=='teams')return;
+    const tab=st.tab;st=neu(k==='alles'?{...s,a:DEF.a,b:DEF.b}:s,st.fouls);st.tab=tab;grad=0;save();sperre(false);draw(true);
+    toast(k==='alles'?'Neues Spiel. Die Teamnamen trägst du im Setup ein.':'Neues Spiel mit den gleichen Teams.');});
+}
 function frage(titel,txt,ok,los,art='black'){sheet(titel,`<p class="ra-st">${txt}</p>${knopf(ok,'ok',art)}`,b=>{if(b.dataset.k==='ok')los();});}
 
 // ---- Bausteine ----
 const knopf=(l,k,art)=>`<button type="button" class="ra-sk ra-sk-${art}" data-k="${esc(k)}">${esc(l)}</button>`;
 const feld=(l,i,type,v,x='')=>`<div class="ra-sin"><label for="${i}">${esc(l)}</label><input id="${i}" type="${type}" value="${esc(v)}" ${x}></div>`;
-const seg=(n,items,on,label)=>`<div class="ra-seg" role="group" aria-label="${esc(label)}">${items.map(([v,l])=>`<button type="button" id="ra-${n}-${v}" data-${n}="${v}" aria-pressed="${v===on}">${l}</button>`).join('')}</div>`;
+const seg=(n,items,on,label,cls='')=>`<div class="ra-seg${cls?' '+cls:''}" role="group" aria-label="${esc(label)}">${items.map(([v,l])=>`<button type="button" id="ra-${n}-${v}" data-${n}="${v}" aria-pressed="${v===on}">${l}</button>`).join('')}</div>`;
 const ein=(l,i,v,x)=>`<div class="ra-in"><label for="${i}">${l}</label><input id="${i}" value="${esc(v)}" autocomplete="off" ${x}></div>`;
 
 const SEITE={
@@ -265,14 +322,16 @@ const SEITE={
     return `<section class="ra-box"><h2>Wer ruft?</h2>${seg('call',[['a',esc(name('a'))],['b',esc(name('b'))]],c.call,'Wer ruft?')}<h2>Ansage</h2>${seg('say',[['kopf','Kopf'],['zahl','Zahl']],c.say,'Ansage')}
       <div class="ra-coin-w"><div class="ra-coin" id="ra-coin" style="transform:rotateY(${grad}deg)" aria-hidden="true"><div class="ra-f">${T('ra-kopf')}<b>Kopf</b></div><div class="ra-f ra-zahl"><b>Zahl</b></div></div></div>
       <button type="button" class="ra-go" id="ra-wirf">Münze werfen</button></section>
-      ${c.res?`<section class="ra-box ra-res" aria-live="polite"><p class="ra-rk">${c.res==='kopf'?'Kopf':'Zahl'}</p><p>${win} gewinnt den Münzwurf</p><h2>Wahl von ${win}</h2>${seg('wahl',Object.entries(WAHL),c.choice,'Wahl')}<button type="button" class="ra-link" id="ra-nochmal">Nochmals werfen</button></section>`:''}`;
+      ${c.res?`<section class="ra-box ra-res" aria-live="polite"><p class="ra-rk">${c.res==='kopf'?'Kopf':'Zahl'}</p><p>${win} gewinnt den Münzwurf</p><h2>Wahl von ${win}</h2>${seg('wahl',Object.entries(WAHL),c.choice,'Wahl','ra-col')}<button type="button" class="ra-link" id="ra-nochmal">Nochmals werfen</button></section>`:''}
+      <button type="button" class="ra-b" id="ra-spiel">${T('ri-neu')}Neues Spiel</button>`;
   },
   stats(){
-    const t=st.stT,pl=st.players[t];
-    const kacheln=`<div class="ra-p ra-p0"><b>Team (ohne Spieler)</b><span>${esc(statText(t,null))}</span></div>`+pl.map(p=>`<button type="button" class="ra-p" data-pl="${p.id}"><b>${esc(wer(t,p.id))}</b><span>${esc(statText(t,p.id))}</span></button>`).join('');
+    const t=st.stT,{l,ohne}=leute(t);
+    const kacheln=l.length?`<div class="ra-pl">${l.map(p=>`<div class="ra-p"><b>${esc(pers(p.nr,p.nm))}</b>${zeilen(p).map(z=>`<span>${esc(z)}</span>`).join('')}</div>`).join('')}</div>`
+      :`<p class="ra-st">${ohne?'Noch niemand mit Nummer oder Name.':`Noch keine Stats für ${esc(name(t))}.`} Tippe bei der Uhr auf Touchdown, XP, Safety, INT, Flag Pull oder Sack und gib Nummer und Name ein.</p>`;
+    const rest=ohne?`<p class="ra-st">Ohne Nummer und Name: ${esc(zeilen(ohne).join(' · '))}</p>`:'';
     const log=st.log.length?`<ol class="ra-log">${[...st.log].reverse().map(e=>`<li><time>${e.half}. HZ ${esc(e.uhr)}</time><span>${esc(text(e))}</span></li>`).join('')}</ol>`:'<p class="ra-st">Noch keine Einträge.</p>';
-    return `<section class="ra-box"><h2>Stats</h2>${seg('stt',[['a',`${esc(name('a'))} · ${punkte('a')}`],['b',`${esc(name('b'))} · ${punkte('b')}`]],t,'Team')}<div class="ra-pl">${kacheln}</div>
-      <div class="ra-g2"><button type="button" class="ra-b" id="ra-padd">${T('ri-user')}Spieler</button><button type="button" class="ra-b" id="ra-kader">${T('ri-list')}Kaderliste</button></div></section>
+    return `<section class="ra-box"><h2>Stats</h2>${seg('stt',[['a',`${esc(name('a'))} · ${punkte('a')}`],['b',`${esc(name('b'))} · ${punkte('b')}`]],t,'Team')}${kacheln}${rest}</section>
       <section class="ra-box"><h2>Spielprotokoll</h2>${log}<button type="button" class="ra-b" id="ra-copy">${T('ri-copy')}Spielbericht kopieren</button></section>`;
   },
   fouls(){
@@ -281,14 +340,15 @@ const SEITE={
   },
   setup(){
     const s=st.set;
-    return `<section class="ra-box"><h2>Teams</h2>${ein('Team A','ra-na',s.a,'maxlength="30"')}${ein('Team B','ra-nb',s.b,'maxlength="30"')}</section>
+    return `<section class="ra-box"><h2>Teams</h2>${ein('Home-Team','ra-na',s.a,'maxlength="30"')}${ein('Away-Team','ra-nb',s.b,'maxlength="30"')}</section>
       <section class="ra-box"><h2>Spielzeit</h2><div class="ra-g2">${ein('Minuten pro Halbzeit','ra-min',s.min,'inputmode="numeric" maxlength="2"')}${ein('Anzahl Halbzeiten','ra-hz',s.halves,'inputmode="numeric" maxlength="1"')}
       ${ein('Warnung bei (Minuten, 0 = aus)','ra-warn',s.warn,'inputmode="numeric" maxlength="2"')}${ein('Timeouts pro Halbzeit','ra-tos',s.tos,'inputmode="numeric" maxlength="1"')}
       ${ein('Timeout-Dauer (Sekunden)','ra-tol',s.toLen,'inputmode="numeric" maxlength="3"')}</div>
       <label class="sw ra-sw"><span>Ton bei Warnung und Spielende</span><input type="checkbox" role="switch" id="ra-ton"${s.sound?' checked':''}><i></i></label>
       <button type="button" class="ra-go" id="ra-save">Speichern</button><button type="button" class="ra-b" id="ra-neustart">Uhr mit diesen Werten neu starten</button></section>
       <section class="ra-box"><h2>Neues Spiel</h2><p class="ra-st">Die Daten der Ref-App bleiben nur auf diesem Handy gespeichert.</p>
-      <button type="button" class="ra-b" id="ra-neu">Neues Spiel (Teams und Spieler behalten)</button><button type="button" class="ra-b" id="ra-fstd">Foul-Liste auf Standard</button><button type="button" class="ra-b ra-red" id="ra-alles">Alles zurücksetzen</button></section>`;
+      <button type="button" class="ra-b" id="ra-neu">${T('ri-neu')}Neues Spiel</button><button type="button" class="ra-b" id="ra-fstd">Foul-Liste auf Standard</button><button type="button" class="ra-b ra-red" id="ra-alles">Alles zurücksetzen</button></section>
+      <button type="button" class="ra-link" id="ra-tut">Tutorial ansehen</button>`;
   },
 };
 
@@ -297,8 +357,8 @@ export const refapp={
     if(!SEITE[st.tab])st.tab='uhr';
     const tabs=[['coin','Münzwurf'],['uhr','Uhr'],['stats','Stats'],['fouls','Fouls'],['setup','Setup']].map(([k,l])=>`<button type="button" id="rt-${k}" data-rt="${k}" aria-pressed="${st.tab===k}">${T('ri-'+k)}<span>${l}</span></button>`).join('');
     const pa=punkte('a'),pb=punkte('b');
-    const top=`<header class="ra-top"><h1 class="ra-h1">Ref-App</h1><div class="ra-sb" role="group" aria-label="Spielstand: ${esc(name('a'))} ${pa}, ${esc(name('b'))} ${pb}"><div class="ra-tm"><b class="ra-pa">${pa}</b><span>${esc(name('a'))}</span></div>
-      <div class="ra-mini" id="ra-uhr"><b id="ra-t">${mmss(rest())}</b><small>${st.half}. Halbzeit</small></div><div class="ra-tm ra-tb"><span>${esc(name('b'))}</span><b class="ra-pb">${pb}</b></div></div>
+    const top=`<header class="ra-top"><h1 class="ra-h1">Ref-App</h1><div class="ra-sb" role="group" aria-label="Spielstand: ${esc(name('a'))} (Home) ${pa}, ${esc(name('b'))} (Away) ${pb}"><div class="ra-tm"><b class="ra-pa">${pa}</b><span class="ra-tn"><span>${esc(name('a'))}</span><small>Home</small></span></div>
+      <div class="ra-mini" id="ra-uhr"><b id="ra-t">${mmss(rest())}</b><small>${st.half}. Halbzeit</small></div><div class="ra-tm ra-tb"><span class="ra-tn"><span>${esc(name('b'))}</span><small>Away</small></span><b class="ra-pb">${pb}</b></div></div>
       <nav class="ra-tabs" aria-label="Teile der Ref-App">${tabs}</nav></header>`;
     const tor=st.tor?`<div class="ra-tor" role="status"><span>Timeout ${esc(name(st.tor.team))}</span><b id="ra-tor-t">${mmss(st.tor.end-Date.now())}</b><button type="button" id="ra-tor-x">Beenden</button></div>`:'';
     return `<div class="ra">${top}${tor}<main class="ra-main">${SEITE[st.tab]()}</main></div>`;
@@ -317,11 +377,10 @@ export const refapp={
     $$('#app [data-call]').forEach(b=>b.onclick=()=>{st.coin.call=b.dataset.call;save();draw();});
     $$('#app [data-say]').forEach(b=>b.onclick=()=>{st.coin.say=b.dataset.say;save();draw();});
     $$('#app [data-wahl]').forEach(b=>b.onclick=()=>wahl(b.dataset.wahl));
-    on('ra-wirf',werfen);on('ra-nochmal',()=>{st.coin={...st.coin,res:null,win:null,choice:null};save();draw();});
+    on('ra-wirf',werfen);on('ra-spiel',spielNeu);on('ra-nochmal',()=>{st.coin={...st.coin,res:null,win:null,choice:null};save();draw();});
     // Stats
     $$('#app [data-stt]').forEach(b=>b.onclick=()=>{st.stT=b.dataset.stt;save();draw();});
-    $$('#app [data-pl]').forEach(b=>b.onclick=()=>einSpieler(st.stT,+b.dataset.pl));
-    on('ra-padd',()=>spieler(st.stT));on('ra-kader',()=>kader(st.stT));on('ra-copy',kopieren);
+    on('ra-copy',kopieren);
     // Fouls
     $$('#app [data-fc]').forEach(b=>b.onclick=()=>{st.fc=b.dataset.fc;st.q='';save();draw();});
     const q=byId('ra-q');if(q)q.oninput=()=>{st.q=q.value;save();byId('ra-fl').innerHTML=foulListe();bindFouls();$$('#app [data-fc]').forEach(b=>b.setAttribute('aria-pressed',String(!st.q.trim()&&b.dataset.fc===st.fc)));};
@@ -330,8 +389,8 @@ export const refapp={
     // Setup
     on('ra-save',()=>{st.set=lies();if(!st.run&&st.left>st.set.min*6e4)st.left=st.set.min*6e4;save();draw();toast('Gespeichert.');});
     on('ra-neustart',()=>frage('Uhr neu starten?',`Die Uhr springt auf ${lies().min}:00, die laufende Zeit ist weg. Punkte und Protokoll bleiben.`,'Ja, neu starten',()=>{st.set=lies();st.left=st.set.min*6e4;st.run=false;st.warned=false;save();sperre(false);draw();toast('Die Uhr ist bereit.');}));
-    on('ra-neu',()=>frage('Neues Spiel?','Punkte, Uhr, Timeouts und Protokoll beginnen neu. Teams, Spieler und eigene Fouls bleiben.','Ja, neues Spiel',()=>{const s=lies();st=neu(s,st.players,st.fouls);save();sperre(false);draw(true);toast('Neues Spiel. Viel Erfolg!');}));
+    on('ra-neu',()=>spielNeu(lies()));on('ra-tut',()=>refTutorial());
     on('ra-fstd',()=>frage('Foul-Liste auf Standard?','Deine eigenen Fouls verschwinden. Die Standard-Liste bleibt.','Ja, eigene Fouls löschen',()=>{st.fouls=[];save();draw();toast('Foul-Liste ist wieder Standard.');},'rot'));
-    on('ra-alles',()=>frage('Alles zurücksetzen?','Teams, Spieler, eigene Fouls, Einstellungen, Punkte und Protokoll: Alles auf diesem Handy ist danach weg.','Ja, alles zurücksetzen',()=>{st=neu();try{localStorage.removeItem(KEY);}catch(e){}save();sperre(false);draw(true);toast('Alles zurückgesetzt.');},'rot'));
+    on('ra-alles',()=>frage('Alles zurücksetzen?','Teams, eigene Fouls, Einstellungen, Punkte, Stats und Protokoll: Alles auf diesem Handy ist danach weg.','Ja, alles zurücksetzen',()=>{st=neu();try{localStorage.removeItem(KEY);}catch(e){}save();sperre(false);draw(true);toast('Alles zurückgesetzt.');},'rot'));
     laufen();zeigen();
   }};

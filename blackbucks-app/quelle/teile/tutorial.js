@@ -1,7 +1,7 @@
 // Tutorial: kommt einmal, gleich nach dem Vereinspasswort. Später im Profil nochmals zu sehen.
 // Dazu das Tutorial für Coaches: einmal über eine Karte auf der Startseite, danach ebenfalls im Profil.
 import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root} from './hilfe.js';
-import {bar,load,tabsOf} from '../app.js';
+import {bar,draw,load,tabsOf} from '../app.js';
 
 const KEY='bb-tutorial';
 // Wurde die App mitten im Tutorial geschlossen, beginnt es beim nächsten Öffnen nochmals
@@ -40,4 +40,15 @@ export function coachTutorial(from){
   const step=n=>{const h=fill(T('tutc-'+n),txt);show(h,h.match(/data-tab="(\w+)"/)[1]);$('#tut-go').onclick=n<N?()=>step(n+1):done;$('#tut-weg').onclick=done;$('#tut-go').focus({preventScroll:true});};
   const done=async()=>{$('#tut-go').disabled=$('#tut-weg').disabled=true;coachSeen();end();S.page=back;await load();};
   show(T('tutc-0'),'start');$('#tut-go').onclick=()=>step(1);$('#tut-weg').onclick=done;$('#tut-go').focus({preventScroll:true});
+}
+
+// ---- Tutorial für die Ref-App: einmal, wenn jemand den Reiter Ref zum ersten Mal öffnet. Danach ganz unten im Setup der Ref-App. Gemerkt auf diesem Handy. ----
+const REFT='bb-reftut';
+export const refNeu=()=>{try{return localStorage.getItem(REFT)!=='1';}catch(e){return false;}};
+export function refTutorial(){
+  try{localStorage.setItem(REFT,'1');}catch(e){}
+  S.view='tut';hush();document.body.classList.add('dunkel');
+  const N=6,done=()=>{$('#nav').inert=false;S.page='ref';draw(true);$('.ra-tabs [aria-pressed=true]')?.focus({preventScroll:true});};
+  const step=n=>{show(T('tutr-'+n),'ref');$('#tut-go').onclick=n<N?()=>step(n+1):done;$('#tut-weg').onclick=done;$('#tut-go').focus({preventScroll:true});};
+  show(T('tutr-0'),'ref');$('#tut-go').onclick=()=>step(1);$('#tut-weg').onclick=done;$('#tut-go').focus({preventScroll:true});
 }

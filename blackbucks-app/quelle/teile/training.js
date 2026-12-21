@@ -66,10 +66,11 @@ function stats(){
   if(!st||st.key!==k){if(!S.stWait){S.stWait=1;setTimeout(()=>{S.stWait=0;loadStats();});}body='<p style="margin:4px 2px">Wird geladen …</p>';}
   else{
     const look=teamOf(S.stTeam).look,col=BAR[look]||BAR.black,edge=look==='white'?'box-shadow:inset 0 0 0 1.5px #000;':'';
-    const n=st.open,hint=n?`${n===1?'1 Training ist':`${n} Trainings sind`} noch nicht bestätigt. Bestätige ${n===1?'es':'sie'} unten im Archiv, dann ${n===1?'zählt es':'zählen sie'} mit.`:st.checked?'':'In diesem Zeitraum ist noch kein Training bestätigt.';
+    const n=st.open,r=st.ref_open||0,hint=(n?`${n===1?'1 Training ist':`${n} Trainings sind`} noch nicht bestätigt. Bestätige ${n===1?'es':'sie'} unten im Archiv, dann ${n===1?'zählt es':'zählen sie'} mit.`:st.checked?'':'In diesem Zeitraum ist noch kein Training bestätigt.')
+      +(r?` ${r===1?'1 Ref-Einsatz ist':`${r} Ref-Einsätze sind`} noch nicht bestätigt.`:'');
     const rows=st.people.map(p=>{const pc=p.total?Math.round(p.there*100/p.total):null;
       return fill(T('st-row'),{NAME:`${esc(p.name)} <span style="font-weight:600;color:#6B6B66">${num(p.number)}</span>`,W:pc??0,COL:col,EDGE:pc?edge:'',PCT:pc==null?'–':pc+' %',LABEL:pc==null?'Noch nichts':pc+' Prozent',
-        TXT:p.total?`${p.there} von ${p.total} ${p.total===1?'Training':'Trainings'} da`:'Noch kein bestätigtes Training',PIC:fill(T('sq68-'+look),{NUM:num(p.number),PIC:p.photo||''})});}).join('');
+        TXT:(p.total?`${p.there} von ${p.total} ${p.total===1?'Training':'Trainings'} da`:'Noch kein bestätigtes Training')+(p.refs?` · ${p.refs===1?'1 Ref-Einsatz':`${p.refs} Ref-Einsätze`}`:''),PIC:fill(T('sq68-'+look),{NUM:num(p.number),PIC:p.photo||''})});}).join('');
     body=(hint?fill(T('st-hint'),{TEXT:hint}):'')+(rows||'<p style="margin:4px 2px">Im Team ist noch niemand.</p>');
   }
   return segT+group('Präsenz',segS+body)+group('Archiv',archive());

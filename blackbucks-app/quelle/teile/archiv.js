@@ -4,7 +4,9 @@ import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,DAY,iso,num,RED,teamOf,nam
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 
-const key=x=>x.type+x.id,item=k=>S.arch?.items.find(x=>key(x)===k),was=k=>k[0]==='t'?'Training':k[0]==='r'?'Ref-Einsatz':'Event';
+const key=x=>x.type+x.id,item=k=>S.arch?.items.find(x=>key(x)===k),was=k=>k[0]==='t'?'Training':k[0]==='r'?'Ref-Einsatz':item(k)?.kind==='gameday'?'Gameday':'Event';
+// ab Schritt 20 stehen bei den Teams auch die Gamedays: wer war da?
+const gd=k=>k[0]==='e'&&item(k)?.kind==='gameday';
 // ab Schritt 19 stehen bei den Teams auch die Ref-Einsätze: wer hat gepfiffen?
 const ref=k=>k[0]==='r';
 // Wo das Archiv gerade steht: im Admin oder bei einem Team im Reiter Training
@@ -16,14 +18,16 @@ export function resetArchive(many){S.arch=null;S.arCtx=null;S.arOpen=null;S.arFo
 function body(x){
   const k=key(x),folk=S.arFolk[k],d=there(k),w=was(k);if(!folk)return '<p style="margin:0">Wird geladen …</p>';
   const yes=folk.filter(p=>d.includes(p.id)),no=folk.filter(p=>!d.includes(p.id)),list=(t,a,on)=>`<div><h3 class="gh" style="margin-top:4px">${t}: ${a.length}</h3><div class="chips">${a.map(p=>chip(p,on)).join('')}</div></div>`;
-  const del=S.arRm?fill(T('ar-sure'),{WAS:w,TEXT:k[0]==='t'?'Es verschwindet mit allen Antworten und zählt nicht mehr in der Statistik. Das lässt sich nicht rückgängig machen.':ref(k)?'Er verschwindet mit allen Spielen und zählt nicht mehr bei den Ref-Einsätzen. Das lässt sich nicht rückgängig machen.':'Es verschwindet mit allen Antworten. Das lässt sich nicht rückgängig machen.'}):fill(T('ar-del'),{WAS:w});
+  const del=x.rm===false?`<p style="margin:0;font-size:14.5px;line-height:1.45;color:#5A5A54">Dieser Gameday gehört auch anderen Teams. Löschen kann ihn nur ein Admin.</p>`
+    :S.arRm?fill(T('ar-sure'),{WAS:w,TEXT:k[0]==='t'?'Es verschwindet mit allen Antworten und zählt nicht mehr in der Statistik. Das lässt sich nicht rückgängig machen.':ref(k)?'Er verschwindet mit allen Spielen und zählt nicht mehr bei den Ref-Einsätzen. Das lässt sich nicht rückgängig machen.':gd(k)?'Er verschwindet mit allen Anmeldungen und zählt nicht mehr in der Präsenz. Das lässt sich nicht rückgängig machen.':'Es verschwindet mit allen Antworten. Das lässt sich nicht rückgängig machen.'}):fill(T('ar-del'),{WAS:w});
   if(ref(k))return list('Gepfiffen',yes,true)+(no.length?fill(T('ar-add'),{LABEL:S.arAdd?'Fertig mit Hinzufügen':'Mitglieder hinzufügen',OPEN:S.arAdd}):'')+(S.arAdd&&no.length?list('Nicht gepfiffen',no,false):'')+(x.checked===false&&!S.arDraft[k]?T('ar-ok'):'')+del;
-  if(x.cancelled)return `<p style="margin:0;font-size:15px;line-height:1.45">${w==='Training'?'Dieses Training':'Dieses Event'} war abgesagt.${k[0]==='t'?' Es zählt nicht in der Statistik.':''}</p>${del}`;
+  if(x.cancelled)return `<p style="margin:0;font-size:15px;line-height:1.45">${w==='Training'?'Dieses Training':gd(k)?'Dieser Gameday':'Dieses Event'} war abgesagt.${k[0]==='t'?' Es zählt nicht in der Statistik.':gd(k)?' Er zählt nicht in der Präsenz.':''}</p>${del}`;
   return list('Dabei',yes,true)+(no.length?fill(T('ar-add'),{LABEL:S.arAdd?'Fertig mit Hinzufügen':'Mitglieder hinzufügen',OPEN:S.arAdd}):'')+(S.arAdd&&no.length?list('Nicht dabei',no,false):'')+(x.checked===false&&!S.arDraft[k]?T('ar-ok'):'')+del;
 }
 export function archive(){
   if(!('new_days'in S.data.me))return fill(T('a-old'),{NR:7});
-  const intro=team()?(S.data.me.db||0)>=19?'Trag nach, wer da war oder gepfiffen hat, und bestätige jedes Training und jeden Ref-Einsatz. Erst dann zählt es in der Präsenz.':'Trag nach, wer da war, und bestätige jedes Training. Erst dann zählt es in der Präsenz.':'Vergangene Trainings und Events. Trag nach, wer da war. Bei Trainings zählt das in der Statistik auf der Startseite.';
+  const intro=team()?(S.data.me.db||0)>=20?'Trag nach, wer da war oder gepfiffen hat, und bestätige jedes Training, jeden Gameday und jeden Ref-Einsatz. Erst dann zählt es in der Präsenz.'+(boss(S.data)?'':' Du siehst nur die Leute deiner Teams.')
+    :(S.data.me.db||0)>=19?'Trag nach, wer da war oder gepfiffen hat, und bestätige jedes Training und jeden Ref-Einsatz. Erst dann zählt es in der Präsenz.':'Trag nach, wer da war, und bestätige jedes Training. Erst dann zählt es in der Präsenz.':'Vergangene Trainings und Events. Trag nach, wer da war. Bei Trainings zählt das in der Statistik auf der Startseite.';
   if(!S.arch||S.arCtx!==ctx()){if(S.arCtx!==ctx()&&!S.arWait){S.arWait=1;S.arMany=team()?3:10;setTimeout(()=>{S.arWait=0;loadArchive();});}return fill(T('a-archiv'),{INTRO:intro,ROWS:'<p style="margin:4px 2px">Wird geladen …</p>'});}
   let month='';const now=iso(Date.now()).slice(0,4);
   const rows=S.arch.items.map(x=>{
@@ -32,7 +36,7 @@ export function archive(){
     return h+fill(T(`ar-${look}-${on?1:0}`),{KEY:k,DOW:DAY(x.starts_at,{weekday:'short'}),DAY:DAY(x.starts_at,{day:'numeric'}),MON:DAY(x.starts_at,{month:'short'}),TITLE:esc(x.title),
       INFO:`${x.teams?.length>1?esc(names(x.teams)):x.team?esc(teamOf(x.team).name):'Ganzer Verein'}, ${x.cancelled?`<span style="font-weight:700;color:${RED}">abgesagt</span>`:ref(k)?`${n} ${n===1?'Ref':'Refs'}`:`${n} dabei`}${x.checked===false&&!x.cancelled?`<br><span style="font-weight:700">Noch nicht bestätigt</span>`:''}${S.arDraft[k]?`<br>${T('p-dirty')}`:''}`,BODY:on?fill(T('ar-body'),{BODY:body(x)})+(S.arDraft[k]?T('ar-save'):''):''});
   }).join('');
-  return fill(T('a-archiv'),{INTRO:intro,ROWS:(rows||`<p style="margin:4px 2px;line-height:1.5">Noch ist nichts vorbei. Nach dem nächsten Training steht es hier.</p>`)+(S.arch.total>S.arch.items.length?T('f-more'):'')});
+  return fill(T('a-archiv'),{INTRO:intro,ROWS:(rows||`<p style="margin:4px 2px;line-height:1.5">Noch ist nichts vorbei. Nach dem nächsten Training${team()&&(S.data.me.db||0)>=20?' oder Gameday':''} steht es hier.</p>`)+(S.arch.total>S.arch.items.length?T('f-more'):'')});
 }
 export async function loadArchive(){
   const c=ctx();if(S.arCtx!==c)S.arMany=team()?3:10;

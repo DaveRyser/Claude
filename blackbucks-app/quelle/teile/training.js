@@ -1,6 +1,6 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
 import {calBtn} from './ics.js';
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,v12,v13,v18,trainer,num} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,v12,v13,v18,trainer,num,RED,GREEN,GOLD} from './hilfe.js';
 import {refList} from './ref.js';
 import {archive,bindArchive,loadArchive,resetArchive} from './archiv.js';
 import {paint} from './fotos.js';
@@ -50,7 +50,11 @@ async function decide(id,what){
 // ---- Auswertung für Coaches und Admins: Präsenz des eigenen Teams und Archiv ----
 const tabs=()=>trainer(S.data)&&v13(),aus=()=>tabs()&&S.trTab==='aus',rfT=()=>tabs()&&v18()&&S.trTab==='ref';
 const own=()=>(S.data.manages||[]).filter(k=>teams().some(t=>t.key===k));
-const BAR={black:'#000',white:'#fff',verein:'#E4B009',grau:'#7A7A7A',gruen:'#2F4A24'};
+// ab Schritt 20: Gamedays in der Präsenz, und Ref-Einsätze planen Coaches nur für ihre eigenen Teams
+const v20=()=>(S.data?.me?.db||0)>=20,rfTeams=()=>v20()?own():teams().map(t=>t.key);
+// Farbe des Trainingsbalkens, nur hier in der Auswertung: ab 60 % grün, ab 40 % orange, ab 20 % gelb, darunter rot
+const ORANGE='#E2700F',AMPEL=pc=>pc>=60?GREEN:pc>=40?ORANGE:pc>=20?GOLD:RED;
+const zahl=(n,a,b)=>`${n} ${n===1?a:b}`,und=l=>l.length>1?l.slice(0,-1).join(', ')+' und '+l[l.length-1]:l.join('');
 const since=()=>S.stSpan==='saison'?iso(Date.now()).slice(0,4)+'-01-01':plus(iso(Date.now()),-28);
 export async function loadStats(){
   const k=S.stTeam+'|'+S.stSpan;if(!S.stTeam)return;
@@ -65,12 +69,16 @@ function stats(){
   const st=S.stats,k=S.stTeam+'|'+S.stSpan;let body;
   if(!st||st.key!==k){if(!S.stWait){S.stWait=1;setTimeout(()=>{S.stWait=0;loadStats();});}body='<p style="margin:4px 2px">Wird geladen …</p>';}
   else{
-    const look=teamOf(S.stTeam).look,col=BAR[look]||BAR.black,edge=look==='white'?'box-shadow:inset 0 0 0 1.5px #000;':'';
-    const n=st.open,r=st.ref_open||0,hint=(n?`${n===1?'1 Training ist':`${n} Trainings sind`} noch nicht bestätigt. Bestätige ${n===1?'es':'sie'} unten im Archiv, dann ${n===1?'zählt es':'zählen sie'} mit.`:st.checked?'':'In diesem Zeitraum ist noch kein Training bestätigt.')
-      +(r?` ${r===1?'1 Ref-Einsatz ist':`${r} Ref-Einsätze sind`} noch nicht bestätigt.`:'');
+    const look=teamOf(S.stTeam).look,g20=v20()&&'game_open'in st,r19=(S.data.me.db||0)>=19;
+    // noch nicht bestätigt: Trainings, Gamedays, Ref-Einsätze
+    const offen=[[st.open,'Training','Trainings'],[g20?st.game_open:0,'Gameday','Gamedays'],[st.ref_open||0,'Ref-Einsatz','Ref-Einsätze']].filter(([n])=>n).map(([n,a,b])=>zahl(n,a,b));
+    const hint=offen.length?`Noch nicht bestätigt: ${und(offen)}. Bestätigen kannst du unten im Archiv, erst danach zählt es in der Präsenz.`:st.checked?'':'In diesem Zeitraum ist noch kein Training bestätigt.';
+    // pro Person: oben der Balken für die Trainings, unter dem Strich die Gamedays und die Ref-Einsätze
     const rows=st.people.map(p=>{const pc=p.total?Math.round(p.there*100/p.total):null;
-      return fill(T('st-row'),{NAME:`${esc(p.name)} <span style="font-weight:600;color:#6B6B66">${num(p.number)}</span>`,W:pc??0,COL:col,EDGE:pc?edge:'',PCT:pc==null?'–':pc+' %',LABEL:pc==null?'Noch nichts':pc+' Prozent',
-        TXT:(p.total?`${p.there} von ${p.total} ${p.total===1?'Training':'Trainings'} da`:'Noch kein bestätigtes Training')+(p.refs?` · ${p.refs===1?'1 Ref-Einsatz':`${p.refs} Ref-Einsätze`}`:''),PIC:fill(T('sq68-'+look),{NUM:num(p.number),PIC:p.photo||''})});}).join('');
+      const mehr=g20||r19?fill(T('st-mehr'),{LINES:(g20?fill(T('st-line'),{L:'Gameday',V:p.games_total?`${p.games} von ${p.games_total}`:'noch keiner bestätigt'}):'')
+        +(r19?fill(T('st-line'),{L:'Ref-Einsatz',V:p.refs?`${p.refs}-mal`:'keiner'}):'')}):'';
+      return fill(T('st-row'),{NAME:`${esc(p.name)} <span style="font-weight:600;color:#6B6B66">${num(p.number)}</span>`,W:pc??0,COL:pc==null?'#DDDCD6':AMPEL(pc),EDGE:'',PCT:pc==null?'–':pc+' %',LABEL:pc==null?'Noch nichts':pc+' Prozent',
+        TXT:fill(T('st-line'),{L:'Training',V:p.total?`${p.there} von ${p.total}`:'noch keins bestätigt'}),MEHR:mehr,PIC:fill(T('sq68-'+look),{NUM:num(p.number),PIC:p.photo||''})});}).join('');
     body=(hint?fill(T('st-hint'),{TEXT:hint}):'')+(rows||'<p style="margin:4px 2px">Im Team ist noch niemand.</p>');
   }
   return segT+group('Präsenz',segS+body)+group('Archiv',archive());
@@ -84,7 +92,9 @@ export const training={
     if(aus())return head('Training',plusB,'Präsenz und Archiv deiner Teams')+main(top+stats(),24);
     const seg=trainer(d)&&S.team?`<div class="seg" role="group" aria-label="Team">${teams().map(t=>`<button type="button" id="tab-${esc(t.key)}" data-tab="${esc(t.key)}" aria-pressed="${t.key===S.team}">${esc(t.name)}</button>`).join('')}</div>`:'';
     // Ref-Einsätze des Teams, das oben gewählt ist
-    if(rfT())return head('Training','','Wer von deinem Team pfeift wann?')+main(top+seg+refList(S.team||mine(d.me)[0]),24);
+    if(rfT()){const o=rfTeams(),t=o.includes(S.team)?S.team:o[0];
+      const segR=o.length>1?`<div class="seg" role="group" aria-label="Team">${o.map(k=>`<button type="button" id="tab-${esc(k)}" data-tab="${esc(k)}" aria-pressed="${k===t}">${esc(teamOf(k).name)}</button>`).join('')}</div>`:'';
+      return head('Training','','Wer von deinem Team pfeift wann?')+main(top+segR+(t?refList(t):'<p style="margin:4px 2px;line-height:1.5">Du leitest noch kein Team.</p>'),24);}
     const cards=d.trainings.length?months(d.trainings,card):`<p style="margin:4px 2px;line-height:1.5">${none?'Du bist noch in keinem Team. Ein Admin teilt dich ein.':`Im Moment ist kein Training geplant.${plusB?' Tippe oben auf das Plus, um eines zu erstellen.':''}`}</p>`;
     return head('Training',plusB,'An- und abmelden bis 12:00 am Trainingstag')+main(top+seg+cards+(d.total>d.trainings.length?T('f-more'):''),24);
   },

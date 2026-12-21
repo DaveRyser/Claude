@@ -1,6 +1,6 @@
 // Tutorial: kommt einmal, gleich nach dem Vereinspasswort. Später im Profil nochmals zu sehen.
 // Dazu das Tutorial für Coaches: einmal über eine Karte auf der Startseite, danach ebenfalls im Profil.
-import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root} from './hilfe.js';
+import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr} from './hilfe.js';
 import {bar,draw,load,tabsOf} from '../app.js';
 
 const KEY='bb-tutorial';
@@ -35,7 +35,7 @@ export const coachNew=()=>{const m=S.data?.me;return !!m&&(m.db||0)>=13&&Array.i
 export function coachSeen(){const m=S.data.me;if(m.done?.includes(SEEN))return;m.done=[...(m.done||[]),SEEN];rpc('tick_step',{p_key:SEEN,p_on:true}).catch(()=>{});}
 export function coachTutorial(from){
   back=from||'start';S.view='tut';hush();document.body.classList.add('dunkel');
-  const N=6,push=(S.data.me.db||0)>=14,txt={PUSH1:push?' Wer Push-Nachrichten eingeschaltet hat, bekommt um 11:00 eine Erinnerung.':'',
+  const N=6,push=(S.data.me.db||0)>=14,txt={PUSH1:push?` Wer Push-Nachrichten eingeschaltet hat, bekommt um ${pushUhr()} eine Erinnerung.`:'',
     PUSH6:push?' Mit einer Push-Nachricht erinnerst du alle zu der Zeit, die du wählst.':'',PUSHBILD:push?T('tutc-push'):''};
   const step=n=>{const h=fill(T('tutc-'+n),txt);show(h,h.match(/data-tab="(\w+)"/)[1]);$('#tut-go').onclick=n<N?()=>step(n+1):done;$('#tut-weg').onclick=done;$('#tut-go').focus({preventScroll:true});};
   const done=async()=>{$('#tut-go').disabled=$('#tut-weg').disabled=true;coachSeen();end();S.page=back;await load();};

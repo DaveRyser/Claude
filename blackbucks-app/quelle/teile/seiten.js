@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,list,group,main,head,root,zf,top,jobName,v10,privacy} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,list,group,main,head,root,zf,top,jobName,v10,privacy,pushUhr} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
@@ -40,7 +40,7 @@ const PAUSE=1500,pause=el=>{el.disabled=true;setTimeout(()=>{el.disabled=false;}
 async function bindPush(){
   const on=byId('push-on'),tb=byId('push-test');if(!on)return;tb.hidden=true;
   const show=st=>{if(!byId('p-push'))return;byId('push-sw').hidden=!['an','aus','blockiert'].includes(st);on.checked=st==='an';on.disabled=st==='blockiert';
-    byId('push-sub').textContent=st==='an'?'Ein: Um 11:00 erinnert dich die App, wenn du dich für ein Training noch nicht angemeldet hast. Dazu kommen Nachrichten zu Events.':'Aus: Keine Push-Nachrichten auf diesem Handy.';
+    byId('push-sub').textContent=st==='an'?'Ein: Um '+pushUhr()+' erinnert dich die App, wenn du dich für ein Training noch nicht angemeldet hast. Dazu kommen Nachrichten zu Events.':'Aus: Keine Push-Nachrichten auf diesem Handy.';
     const i=byId('push-info');i.textContent=PUSHTXT[st]||'';i.hidden=!i.textContent;tb.hidden=st!=='an';};
   show(await pushState());
   on.onchange=async()=>{const want=on.checked;on.disabled=true;let r;try{r=want?await pushOn():await pushOff();}catch(x){r=why(x);}
@@ -59,7 +59,7 @@ export const start={
     const reps=near.filter(p=>p.roles.includes('spielervertretung')&&!p.roles.includes('coach')).map(p=>person(p,job(p,['spielervertretung'],tm(p)))).join('');
     // Ref-Einsätze (ab Schritt 18) stehen alle bei den nächsten Events, nach Datum dazwischen
     const next=[...more.map(e=>[new Date(e.starts_at).getTime(),event(e)]),...startRefs().map(r=>[beginn(r),refCard(r)])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
-    return hero()+main(notes()+hints()+(coachNew()?T('h-coach'):S.pushAsk?T('h-push'):'')+body+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
+    return hero()+main(notes()+hints()+(coachNew()?T('h-coach'):S.pushAsk?fill(T('h-push'),{UHR:pushUhr()}):'')+body+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
   bind(){$('#me').onclick=profil;if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};

@@ -61,6 +61,7 @@ const icon=s=>T(s.answer===true?'rf-ja':s.answer===false?'rf-nein':'rf-warte');
 
 // ---- Reiter Training → Ref-Einsätze: die Einsätze des gewählten Teams ----
 export function refList(team){
+  S.rfTeam=team;
   const l=refs().filter(r=>r.team===team);
   const rows=l.map(r=>{const c=stand(r),d=r.day+'T12:00Z',ort=r.place?` · ${esc(r.place)}`:'';
     const pill=c.offen?fill(T('rf-pill-rot'),{TEXT:`${zahl(c.offen,'Position','Positionen')} offen`}):c.warte?fill(T('rf-pill-gold'),{TEXT:`${c.warte} noch ohne Antwort`}):fill(T('rf-pill-gruen'),{TEXT:'Alle haben zugesagt'});
@@ -138,7 +139,7 @@ export function bindRef(){
   $$('#app [data-rf]').forEach(b=>b.onclick=()=>{const id=+b.dataset.rf;S.rf=S.rf===id?null:id;draw();});
   $$('#app [data-ra]').forEach(b=>b.onclick=()=>answer(+b.dataset.s,+b.dataset.p,b.dataset.ra==='1',b));
   $$('#app [data-re]').forEach(b=>b.onclick=()=>{const r=find(+b.dataset.re);if(r)refForm(r);else toast(TXT.ref_weg);});
-  if(byId('rf-neu'))byId('rf-neu').onclick=()=>refForm(null,S.team);
+  if(byId('rf-neu'))byId('rf-neu').onclick=()=>refForm(null,S.rfTeam||S.team);
   $$('#app [data-rapp]').forEach(b=>b.onclick=()=>go('ref'));
 }
 async function answer(s,p,yes,b){

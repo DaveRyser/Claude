@@ -78,6 +78,8 @@ export const v12=()=>(S.data?.me?.db||0)>=12;
 export const v13=()=>(S.data?.me?.db||0)>=13;
 // ab Schritt 18: Ref-Einsätze
 export const v18=()=>(S.data?.me?.db||0)>=18;
+// Push-Erinnerung fürs Training: ab Schritt 20 um 10:00, vorher um 11:00
+export const pushUhr=()=>(S.data?.me?.db||0)>=20?'10:00':'11:00';
 export const allJobs=()=>Object.entries(JOBS).filter(([k])=>k!=='ordner_verwaltung'||v11());
 export const pickLook=on=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">Farbe</legend><div class="seg">${Object.entries(LOOK).filter(([k])=>(k!=='grau'||v10())&&(k!=='gruen'||v12())||k===on).map(([k,l])=>`<label><input type="radio" name="look" value="${k}"${k===on?' checked':''}><span><i class="dot dot-${k}" aria-hidden="true"></i>${l}</span></label>`).join('')}</div></fieldset>`;
 export const jobName=k=>JOBS[k]||S.data?.jobs?.find(j=>j.key===k)?.name||'';

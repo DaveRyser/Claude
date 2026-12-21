@@ -48,10 +48,10 @@ try:
     # ---- Profil: einschalten, Testnachricht ----
     tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#push-sw:not([hidden])'); ok('Profil: Schalter aus',not m.is_checked('#push-on') and 'Aus:' in m.inner_text('#push-sw'))
     m.locator('label:has(#push-on)').click(); m.wait_for_timeout(1500)
-    ok('eingeschaltet, mit Erklärung',m.is_checked('#push-on') and 'Um 11:00 erinnert dich die App' in m.inner_text('#push-sw') and sql(f"select count(*) from private.push_subs where user_id='{mid}'")=='1')
+    ok('eingeschaltet, mit Erklärung',m.is_checked('#push-on') and f'Um {push_uhr()} erinnert dich die App' in m.inner_text('#push-sw') and sql(f"select count(*) from private.push_subs where user_id='{mid}'")=='1')
     m.click('#push-test'); ok('Testnachricht unterwegs','etwa einer Minute' in toast(m)); m.click('#push-test'); ok('nicht zweimal in einer Minute','Warte eine Minute' in toast(m)); snap(m,'vz_profil',True)
     r=fire(); got=[e for e in plog() if e.get('inhalt')]
-    ok('Peter bekommt die Testnachricht, richtig verschlüsselt',r['sent']==1 and len(got)==1 and got[0]['inhalt']['body'].startswith('Push-Nachrichten sind eingeschaltet'),(r,got))
+    ok('Peter bekommt die Testnachricht, richtig verschlüsselt',r['sent']==1 and len(got)==1 and (got[0]['inhalt']['body'].startswith('Push-Nachrichten sind eingeschaltet') or got[0]['inhalt']['title']=='Push-Nachrichten sind eingeschaltet'),(r,got))
     # ---- Anzeige: der Hintergrund-Teil zeigt die Nachricht mit Titel, Text und App-Bild ----
     cdp=m.context.new_cdp_session(m); regs=[]; cdp.on('ServiceWorker.workerRegistrationUpdated',lambda e:regs.extend(e['registrations'])); cdp.send('ServiceWorker.enable'); m.wait_for_timeout(800)
     rid=[x['registrationId'] for x in regs if x['scopeURL'].endswith('/blackbucks-app/')][0]
@@ -73,7 +73,7 @@ try:
     aendern(); ok('Ändern: die geplante Nachricht steht drin',k.is_checked('#pon') and [k.input_value(x) for x in ('#pday','#ptime','#ptext')]==[D(5),'11:00','Bring Grillgut mit!']); k.click('#close'); drin(k)
     sql("update public.events set push_at=now()-interval '1 minute' where title='Grillabend'"); urllib.request.urlopen(f'http://127.0.0.1:{PP}/leer')
     r=fire(); got=sorted(e['inhalt']['title']+'/'+e['inhalt']['body'] for e in plog() if e.get('inhalt'))
-    ok('verschickt an Coach und Peter (beide in Black, beide mit Push)',r['sent']==2 and got==['Blackbucks App | Grillabend/Bring Grillgut mit!']*2,(r,got))
+    ok('verschickt an Coach und Peter (beide in Black, beide mit Push)',r['sent']==2 and got in (['Blackbucks App | Grillabend/Bring Grillgut mit!']*2,['Grillabend/Bring Grillgut mit!']*2),(r,got))
     aendern(); ok('danach: nur noch wann und was',k.locator('#pon').count()==0 and 'Push-Nachricht verschickt' in k.inner_text('form') and 'Bring Grillgut mit!' in k.inner_text('form')); snap(k,'vz_verschickt',True); k.click('#close'); drin(k)
     # ---- Ausschalten und Abmelden ----
     tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#push-sw:not([hidden])'); m.locator('label:has(#push-on)').click(); m.wait_for_timeout(1200)

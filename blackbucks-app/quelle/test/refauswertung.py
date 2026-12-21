@@ -12,7 +12,7 @@ with sync_playwright() as p:
     n=phone(b); reg(n,'nico@x.ch','Nico Beispiel','7')
     x=phone(b); reg(x,'mia@x.ch','Mia Probe','23')
     c.reload(); drin(c); c.wait_for_timeout(500)
-    ok('Stand 19',call(c,'overview')['me']['db']==19)
+    ok('Stand 19 oder später',call(c,'overview')['me']['db']>=19)
     # ---- Coach: Art pro Spiel ----
     tab(c,'training'); c.click('#seg-ref'); c.wait_for_timeout(300); c.click('#rf-neu'); c.wait_for_selector('#rf-games'); c.wait_for_timeout(200)
     ok('Art pro Spiel: vier Refs, Junioren, Liga',c.evaluate("[...document.querySelectorAll('#art-0 option')].map(o=>o.textContent).join('|')")=='4 Refs|Junioren: 3 Refs, ohne Line Judge|Liga: Head Ref stellt die Liga'
@@ -47,20 +47,20 @@ with sync_playwright() as p:
     sql(f"update private.ref_slots set answer = true where user_id = (select id from public.profiles where number = 7)")
     sql(f"update private.ref_einsaetze set day = current_date - 2 where id = {rid}")
     tab(c,'training'); c.click('#seg-aus'); c.wait_for_timeout(1500); t=main(c)
-    ok('Präsenz: Hinweis auf den offenen Ref-Einsatz','1 Ref-Einsatz ist noch nicht bestätigt.' in t,t[:700])
+    ok('Präsenz: Hinweis auf den offenen Ref-Einsatz',re.search(r'Noch nicht bestätigt: [^.]*1 Ref-Einsatz\.',t) is not None,t[:700])
     a=c.locator(f'#ar-r{rid}'); ok('im Archiv: Ref-Einsatz, noch nicht bestätigt',a.count()==1 and 'Ref-Einsatz: Junioren-Turnier' in a.inner_text() and '2 Refs' in a.inner_text() and 'Noch nicht bestätigt' in a.inner_text(),a.inner_text() if a.count() else t)
     a.click(); c.wait_for_selector('#ar-ok'); c.wait_for_timeout(300); t=c.inner_text(f'article:has(#ar-r{rid})')
     ok('Vorschlag: wer eingeteilt war und nicht abgesagt hat','Gepfiffen: 2' in t and 'Lea' in t and 'Nico' in t and 'Mia' not in t,t)
     snap(c,'rf19_archiv',True)
     c.click('#ar-ok'); c.wait_for_timeout(1500); ok('bestätigt',sql(f"select (checked_at is not null)::text||(select count(*) from private.ref_da where einsatz_id={rid}) from private.ref_einsaetze where id={rid}")=='true2')
-    t=main(c); ok('Präsenz: 1 Ref-Einsatz bei Lea und Nico, kein Hinweis mehr',t.count('1 Ref-Einsatz')==2 and 'Ref-Einsatz ist noch nicht bestätigt' not in t,t[:900])
+    t=main(c); ok('Präsenz: 1 Ref-Einsatz bei Lea und Nico, kein Hinweis mehr',t.count('Ref-Einsatz: 1-mal')==2 and re.search(r'Noch nicht bestätigt: [^.]*Ref-Einsatz',t) is None,t[:900])
     rows=c.locator('main article:has-text("Training")').all_inner_texts()
-    ok('bei Mia nichts',any('Mia' in r and 'Ref-Einsatz' not in r for r in rows),rows)
+    ok('bei Mia nichts',any('Mia' in r and 'Ref-Einsatz: keiner' in r for r in rows),rows)
     # nachtragen: Mia hat doch gepfiffen
     c.click(f'#ar-r{rid}') if c.locator('#ar-add').count()==0 else None; c.wait_for_selector('#ar-add'); c.click('#ar-add'); c.wait_for_timeout(200)
     ok('Nicht gepfiffen: zum Hinzufügen','Nicht gepfiffen' in c.inner_text(f'article:has(#ar-r{rid})'))
     mia=sql("select id from public.profiles where number=23"); c.click(f'#da-{mia}'); c.click('#ar-save'); c.wait_for_timeout(1500)
-    ok('nachgetragen',sql(f"select count(*) from private.ref_da where einsatz_id={rid}")=='3' and main(c).count('1 Ref-Einsatz')==3)
+    ok('nachgetragen',sql(f"select count(*) from private.ref_da where einsatz_id={rid}")=='3' and main(c).count('Ref-Einsatz: 1-mal')==3)
     # Mitglieder sehen das Archiv nicht
     ok('Mitglied: kein Zugriff',call(m,'archive_people',p_type='r',p_id=rid) is None and call(m,'save_archive',p_type='r',p_id=rid,p_people=[])=='kein_admin')
     # löschen

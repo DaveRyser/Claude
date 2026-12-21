@@ -104,8 +104,17 @@ with sync_playwright() as p:
     tick(m); ok('bei Lea weg',m.locator('[data-rf]').count()==0)
     # ---- anderes Team: oben wählen, nur dessen Leute ----
     tab(c,'training'); c.click('#seg-ref') if c.get_attribute('#seg-ref','aria-pressed')!='true' else None; c.wait_for_timeout(200)
+    leute=['Offen','Wanda Weiss 5']
+    if schritt20():
+        # ab Schritt 20: Coaches planen nur für ihre eigenen Teams
+        ok('nur das eigene Team: keine Auswahl, Liste von Black',c.locator('[data-tab]').count()==0 and c.locator('#rf-neu').count()==1)
+        ok('White: kein Zugriff',call(c,'ref_leute',p_team='white') is None)
+        sql("update public.profiles set teams='{black,white}' where name='Ben Coach'"); c.reload(); c.wait_for_selector('#nav:not([hidden])'); c.wait_for_timeout(500)
+        tab(c,'training'); c.click('#seg-ref') if c.get_attribute('#seg-ref','aria-pressed')!='true' else None; c.wait_for_timeout(300)
+        ok('Coach von Black und White: genau diese zwei',c.evaluate("[...document.querySelectorAll('[data-tab]')].map(b=>b.dataset.tab).join(',')")=='black,white')
+        leute=['Offen','Ben Coach 29','Wanda Weiss 5']
     c.click('#tab-white'); c.wait_for_timeout(900); ok('Team White: leer','Für Team White ist noch kein Ref-Einsatz geplant.' in main(c))
-    c.click('#rf-neu'); c.wait_for_selector('#rf-games'); ok('Team White: nur Wanda',labels(c,0)==['Offen','Wanda Weiss 5'] and 'Team White' in c.inner_text('form'),labels(c,0))
+    c.click('#rf-neu'); c.wait_for_selector('#rf-games'); ok('Team White: nur die Leute von White',labels(c,0)==leute and 'Team White' in c.inner_text('form'),labels(c,0))
     c.fill('#day',D(3)); c.fill('#at-0','09:30'); c.select_option('#sl-0-3',label='Wanda Weiss 5'); c.click('[type=submit]'); ok('für White',toast(c)=='Ref-Einsatz veröffentlicht.')
     ok('Liste White: ohne Titel «Ref-Einsatz»','Ref-Einsatz' in c.inner_text('[data-re]') and c.get_attribute('#tab-white','aria-pressed')=='true')
     tick(w); ok('Wanda sieht ihn',('Du pfeifst 1 Spiel: Sag zu oder ab' in w.inner_text('[data-rf]')))

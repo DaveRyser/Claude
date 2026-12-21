@@ -64,5 +64,35 @@ try:
            and r[0]['DTSTART']==z('10:00') and r[0]['DTEND']==z('14:30') and r[0]['STATUS']=='CONFIRMED',r)
         ok('Abo: Positionen, Zusage, ohne das abgesagte Spiel, ohne Namen',r[0]['DESCRIPTION']=='10:00 Head Ref (Seagulls – Lions)\\, zugesagt\\n13:30 Line Judge\\nZu- oder absagen in der Blackbucks App.' and 'Cleo' not in s,r[0]['DESCRIPTION'])
         ok('Abo: Einsätze anderer fehlen',len(r)==1)
+    # ab Schritt 22: das Abo kommt direkt aus der Datenbank (public.kalender), Zeichen für Zeichen gleich wie aus der Funktion «kalender»
+    if sql("select to_regprocedure('public.kalender(text,text)') is not null")=='t':
+        import base64
+        sql(f"""insert into public.events (kind, teams, team, title, place, starts_at, last_day, about) values
+          ('event', '{{black}}', 'black', 'Lager; «Grindelwald», Ski \\ Snow', 'Hütte Bäregg, Grindelwald', ((current_date + 12) + time '08:30') at time zone 'Europe/Zurich', current_date + 14,
+           E'Mitnehmen: Schlafsack, Ski\r\nZweite Zeile 🏈 mit Emoji und Umlauten äöü ÄÖÜ, damit die 75 Bytes pro Zeile genau stimmen müssen; noch mehr Text, noch mehr Text, noch mehr Text.'),
+          ('gameday', null, null, 'Vereinsanlass ganztägig', 'Bern', ((current_date + 15) + time '00:00') at time zone 'Europe/Zurich', null, ''),
+          ('event', '{{black}}', 'black', 'Abgesagter Abend', 'Bern', ((current_date + 3) + time '20:15') at time zone 'Europe/Zurich', null, 'fällt aus');
+          update public.events set cancelled = true where title = 'Abgesagter Abend';
+          insert into public.trainings (team, teams, starts_at, ends_at, place) values ('black', '{{black}}', ((current_date + 8) + time '19:00') at time zone 'Europe/Zurich', ((current_date + 8) + time '20:30') at time zone 'Europe/Zurich', 'Neufeld');""")
+        def db_ics(tok,arg="t"):
+            r=sql(f"set role anon; select replace(encode(public.kalender({arg} => '{tok}'), 'base64'), E'\\n', '');").split('\n')[-1]
+            return base64.b64decode(r).decode('utf-8')
+        ohne=lambda x:re.sub(r'DTSTAMP:\d{8}T\d{6}Z','DTSTAMP:-',x)
+        for wer,tok in (('Anna',n),('Ben',link(Bb))):
+            st,h,fn=hol(f'/kalender/{tok}.ics'); d=db_ics(tok)
+            ok(f'Schritt 22, {wer}: aus der Datenbank Zeichen für Zeichen gleich wie aus der Funktion',st==200 and ohne(d)==ohne(fn) and d.count('BEGIN:VEVENT')>=2,
+               [l for l in zip(ohne(d).split('\r\n'),ohne(fn).split('\r\n')) if l[0]!=l[1]][:4])
+        d=db_ics(n); e=events(d)
+        ok('Schritt 22: lange Zeilen umgebrochen, höchstens 75 Bytes, Umlaute und Emoji ganz',all(len(l.encode())<=75 for l in d.split('\r\n')) and any(l.startswith(' ') for l in d.split('\r\n'))
+           and any('🏈' in x.get('DESCRIPTION','') for x in e))
+        ok('Schritt 22: mehrtägiges Event ganztägig, mit Beginn in den Notizen',any(x.get('DTSTART;VALUE=DATE') and x['DESCRIPTION'].startswith('Beginn: 08:30\\n') for x in e))
+        ok('Schritt 22: Kopfzeilen für den Kalender gesetzt',sql(f"begin; set local role anon; select length(public.kalender('{n}')) > 0; select current_setting('response.headers'); commit;").split('\n')[-2]
+           =='[{"Content-Type": "text/calendar; charset=utf-8"}, {"Cache-Control": "private, max-age=300"}, {"Content-Disposition": "inline; filename=\\"Blackbucks.ics\\""}]')
+        ok('Schritt 22: «apikey» im Link stört nicht',ohne(db_ics(n,"apikey => 'sb_publishable_x', t"))==ohne(db_ics(n)))
+        sql(f"update public.profiles set blocked_at = now() where id = '{C}'")
+        for wer,tok in (('falsch','0'*64),('kaputt',"abc' or 1=1 --"),('alt',a),('gesperrt',c),('leer','')):
+            r=subprocess.run(['su','postgres','-c',f"psql -X -q -h 127.0.0.1 -p {os.environ['PGPORT']} -At -c \"set role anon\" -c \"select public.kalender('{tok.replace(chr(39),chr(39)*2)}')\""],capture_output=True,text=True)
+            ok(f'Schritt 22, Link {wer}: 404, nichts heraus',r.returncode!=0 and 'nicht gefunden' in r.stderr and 'BEGIN' not in r.stdout,(r.stdout[:80],r.stderr[:200]))
+        ok('Schritt 22: die Bausteine sind von aussen nicht aufrufbar',sql("select bool_or(has_function_privilege(r, p.oid, 'execute'))::text from pg_proc p join pg_namespace s on s.oid = p.pronamespace, unnest(array['anon','authenticated']) r where s.nspname = 'private' and (p.proname like 'ics_%' or p.proname = 'abo_ics')")=='false')
 finally:
     deno.send_signal(signal.SIGTERM)

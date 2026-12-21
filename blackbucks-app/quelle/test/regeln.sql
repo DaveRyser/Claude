@@ -757,7 +757,7 @@ begin
   update public.profiles set role = 'globaladmin', blocked_at = now() where number = 8;
   perform pg_temp.sag('ein anderer Globaladmin ist geschützt', 4, 'public.delete_person(' || pg_temp.p(8) || ')', 'globaladmin');
   update public.profiles set role = 'mitglied', blocked_at = null where number = 8;
-  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '21');
+  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '22');
   delete from public.trainings; delete from public.events; delete from private.notices; delete from private.themen; delete from storage.objects; delete from auth.audit_log_entries; delete from auth.refresh_tokens;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
@@ -832,7 +832,7 @@ begin
   update public.profiles set blocked_at = null where number = 2;
   perform pg_temp.sag('Coach: White nicht löschen', 1, 'public.remove_past(''t'', ' || pw || ')', 'event_weg');
   perform pg_temp.sag('Coach: P5 löschen', 1, 'public.remove_past(''t'', ' || p5 || ')', 'ok');
-  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '21');
+  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '22');
   -- Aufräumen wie am Ende von Schritt 12
   delete from public.trainings;
   update public.profiles set roles = '{}' where number in (2, 3);
@@ -985,7 +985,7 @@ begin
   perform pg_temp.gleich('Apple ok, Google weg', (select string_agg(left(endpoint, 24) || '=' || (ok_at is not null), ',' order by endpoint) from private.push_subs where user_id = '00000000-0000-4000-8000-000000000002'), 'https://web.push.apple.c=true');
   -- Wer gelöscht wird, verliert auch seine Handys und Nachrichten
   perform pg_temp.gleich('Verknüpfung löscht mit', (select string_agg(conrelid::regclass::text || '=' || confdeltype::text, ',' order by conrelid::regclass::text) from pg_constraint where confrelid = 'public.profiles'::regclass and conrelid::regclass::text like 'private.push%'), 'private.push_log=c,private.push_queue=c,private.push_subs=c');
-  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '21');
+  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '22');
   -- Aufräumen
   delete from public.events; delete from private.push_subs; delete from private.push_queue; delete from private.push_log;
   update private.push_config set vapid_public = null, vapid_private = null;
@@ -1125,7 +1125,7 @@ begin
   update public.profiles set teams = '{black}', team = 'black' where number = 4;
   insert into private.push_subs (user_id, endpoint, p256dh, auth) select pg_temp.u(i)::uuid, 'https://fcm.googleapis.com/fcm/send/ref' || i, 'B' || repeat('A', 86), repeat('a', 22)
     from unnest(array[1, 2, 6, 7]) i;
-  perform pg_temp.gleich('Stand der Datenbank', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '21');
+  perform pg_temp.gleich('Stand der Datenbank', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '22');
   -- Rechte: ohne Login nichts, Mitglieder planen nicht, interne Teile zu
   perform pg_temp.sag('ohne Login: ' || q, 0, q, 'verboten') from unnest(array['public.ref_save(null, ''black'', current_date, '''', '''', ''[]'')::text', 'public.ref_remove(1)',
     'public.ref_answer(1, 1, true)', 'public.ref_leute(''black'')::text', 'private.refs_json(null)::text']) q;
@@ -1457,7 +1457,7 @@ begin
   delete from public.events where kind <> 'ref';
   update public.profiles set role = 'coach', roles = '{coach}', teams = '{black}', team = 'black', name = 'Coach', blocked_at = null where number = 1;
   update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', name = 'Mitglied', blocked_at = null, created_at = now() - interval '1 year' where number = 2;
-  perform pg_temp.gleich('Stand 21', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '21');
+  perform pg_temp.gleich('Stand 21 und später', ((pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db')::int >= 21)::text, 'true');
   insert into public.events (kind, teams, title, place, starts_at) values ('gameday', '{black}', 'GD läuft', 'Bern', now() - interval '1 hour') returning id into g1;
   insert into public.events (kind, teams, title, place, starts_at) values ('gameday', '{black}', 'GD später', 'Bern', now() + interval '1 hour') returning id into g2;
   insert into public.events (kind, teams, title, place, starts_at) values ('event', '{black}', 'Grill heute', 'Bern', now() - interval '1 minute') returning id into g3;
@@ -1477,5 +1477,35 @@ begin
   perform pg_temp.sag('anderes Event von heute: noch nicht im Archiv', 4, format('public.remove_past(''e'', %s)', g3), 'event_weg');
   perform pg_temp.sag('laufend: löschen geht', 1, format('public.remove_past(''e'', %s)', g1), 'ok');
   delete from public.events where kind <> 'ref';
+end $x$;
+-- Schritt 22: das Kalender-Abo direkt aus der Datenbank. 0 ohne Anmeldung (so ruft der Kalender), 2 Mitglied Black
+do $x$
+declare tok text; r text;
+begin
+  update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', blocked_at = null where number = 2;
+  perform pg_temp.gleich('Stand 22', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '22');
+  tok := pg_temp.als(2, 'select public.abo_link(false)');
+  perform pg_temp.gleich('Kalender ohne Anmeldung, mit gültigem Link: die Datei', pg_temp.als(0, format('select left(convert_from(public.kalender(%L), ''UTF8''), 17)', tok)), E'BEGIN:VCALENDAR\r\n');
+  perform pg_temp.gleich('der öffentliche Schlüssel im Link stört nicht', pg_temp.als(0, format('select left(convert_from(public.kalender(apikey => ''sb_publishable_x'', t => %L), ''UTF8''), 15)', tok)), 'BEGIN:VCALENDAR');
+  perform pg_temp.gleich('auch angemeldet', pg_temp.als(2, format('select left(convert_from(public.kalender(%L), ''UTF8''), 15)', tok)), 'BEGIN:VCALENDAR');
+  foreach r in array array[repeat('0', 64), upper(tok), tok || 'a', '', 'x'' or ''1''=''1'] loop
+    begin perform pg_temp.als(0, format('select public.kalender(%L)::text', r)); r := 'kam durch'; exception when sqlstate 'PT404' then r := 'PT404'; end;
+    perform pg_temp.gleich('falscher Link: 404', r, 'PT404');
+  end loop;
+  begin perform pg_temp.als(0, 'select public.kalender(null)::text'); r := 'kam durch'; exception when sqlstate 'PT404' then r := 'PT404'; end;
+  perform pg_temp.gleich('ohne Link: 404', r, 'PT404');
+  update public.profiles set blocked_at = now() where number = 2;
+  begin perform pg_temp.als(0, format('select public.kalender(%L)::text', tok)); r := 'kam durch'; exception when sqlstate 'PT404' then r := 'PT404'; end;
+  perform pg_temp.gleich('gesperrt: 404', r, 'PT404');
+  update public.profiles set blocked_at = null where number = 2;
+  perform pg_temp.gleich('neuer Link: der alte geht nicht mehr', pg_temp.als(2, 'select (public.abo_link(true) <> ' || quote_literal(tok) || ')::text'), 'true');
+  begin perform pg_temp.als(0, format('select public.kalender(%L)::text', tok)); r := 'kam durch'; exception when sqlstate 'PT404' then r := 'PT404'; end;
+  perform pg_temp.gleich('alter Link: 404', r, 'PT404');
+  perform pg_temp.sag('intern: Kalender-Datei aus Daten', 0, 'private.abo_ics(''{}''::json)', 'verboten');
+  perform pg_temp.sag('intern: Kalender-Datei, angemeldet', 2, 'private.abo_ics(''{}''::json)', 'verboten');
+  perform pg_temp.sag('intern: Text schützen', 0, 'private.ics_txt(''x'')', 'verboten');
+  perform pg_temp.sag('intern: Zeilen umbrechen', 2, 'private.ics_fold(''x'')', 'verboten');
+  perform pg_temp.sag('intern: Termine zu einem Link', 0, 'private.abo_feed(''x'')::text', 'verboten');
+  perform pg_temp.sag('intern: Termine zu einem Link, angemeldet', 2, 'private.abo_feed(''x'')::text', 'verboten');
 end $x$;
 \echo Regeln: alles ok

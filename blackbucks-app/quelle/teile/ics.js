@@ -97,15 +97,19 @@ export function bindCal(){$$('#app [data-ical]').forEach(b=>b.onclick=()=>{const
 export const calBtn=key=>fill(T('cal-btn'),{KEY:key});
 
 // ---- Kalender-Abo (ab Schritt 17): ein geheimer Link pro Person. Die Funktion «kalender» gibt dazu die Termine heraus. ----
+// Ab Schritt 22 kommen die Termine direkt aus der Datenbank (public.kalender), weil Supabase den Kalender bei der Funktion nicht durchliess.
+// Der Link trägt dann den öffentlichen Schlüssel der App mit, den ein Kalender sonst nicht mitschicken kann.
 // iPhone: webcal-Link, das iPhone fragt «Abonnieren?». Sonst: Google Kalender im Browser, oder den Link kopieren.
 export const v17=()=>(S.data?.me?.db||0)>=17;
+const v22=()=>(S.data?.me?.db||0)>=22;
+const aboUrl=t=>v22()?`${CONFIG.url}/rest/v1/rpc/kalender?t=${t}&apikey=${encodeURIComponent(CONFIG.key)}`:`${CONFIG.url}/functions/v1/kalender/${t}.ics`;
 let aboLauf=0;
 async function abo(neu){
   const n=++aboLauf;sheet('Kalender abonnieren',T('abo-0'),b=>{if(b.dataset.k==='nochmals')abo(neu);});
   let t=null;try{t=await rpc('abo_link',{p_neu:!!neu});}catch(e){}
   if(n!==aboLauf||!byId('abo-row'))return;
   if(!t||!/^[0-9a-f]{64}$/.test(t)){byId('abo-row').outerHTML=T('abo-err');return;}
-  const https=`${CONFIG.url}/functions/v1/kalender/${t}.ics`,webcal=https.replace(/^https?:/,'webcal:');
+  const https=aboUrl(t),webcal=https.replace(/^https?:/,'webcal:');
   const body=(ios()?fill(T('abo-apple'),{WEBCAL:esc(webcal)}):fill(T('abo-google'),{GOOGLE:esc('https://calendar.google.com/calendar/r?cid='+encodeURIComponent(webcal))}))
     +fill(T('abo-copy'),{SUB:ios()?'Für andere Kalender-Apps':'Für Samsung Kalender und andere Kalender-Apps'})
     +fill(T('abo-foot'),{HINT:android()?'Die App Google Kalender kann selbst nicht abonnieren. Tippe auf «Google Kalender», oder füge den Link am Computer bei calendar.google.com unter «Andere Kalender», «Per URL» ein. ':''});

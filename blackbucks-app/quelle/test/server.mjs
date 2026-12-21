@@ -96,6 +96,13 @@ http.createServer(async(q,r)=>{const parts=[];for await(const c of q)parts.push(
        await db.query("update auth.mfa_factors set status='verified',updated_at=now() where id=$1",[f.id]);return send(200,await ses(me,email,T.sid,'aal2'));}
      if(q.method==='DELETE'){if(f.status==='verified'&&!aal2)return send(403,{code:403,error_code:'insufficient_aal',msg:'AAL2 required to unenroll verified factor'});await db.query('delete from auth.mfa_factors where id=$1',[f.id]);return send(200,{id:f.id});}}
    return send(404,{message:'unbekannt '+P});}
+ // wie Supabase ab Schritt 22: der Kalender holt das Abo mit GET, Schlüssel und geheimer Link stehen im Link. Die Datei kommt roh, mit den Kopfzeilen aus response.headers.
+ if(q.method==='GET'&&P==='/rest/v1/rpc/kalender'){const u=new URL(q.url,'http://x');if(!u.searchParams.get('apikey'))return send(401,{message:'No API key found in request'});
+   const k=[...u.searchParams.keys()],c=await db.connect();try{await c.query('begin');await c.query('set local role anon');
+     const x=await c.query(`select public.kalender(${k.map((n,i)=>n.replace(/\W/g,'')+' => $'+(i+1)).join(',')}) as r`,[...u.searchParams.values()]);
+     const h=(await c.query("select current_setting('response.headers', true) as h")).rows[0].h;await c.query('commit');
+     r.writeHead(200,Object.assign({},...JSON.parse(h||'[]')));return r.end(x.rows[0].r);}
+   catch(e){await c.query('rollback');return send(e.code==='PT404'?404:400,{code:e.code,message:e.message});}finally{c.release();}}
  if(P.startsWith('/rest/v1/rpc/')){const f=P.slice(13).replace(/\W/g,''),k=Object.keys(j),c=await db.connect();try{await c.query('begin');await c.query(`set local role ${me?'authenticated':'anon'}`);await c.query("select set_config('request.jwt.claim.sub',$1,true), set_config('request.jwt.claims',$2,true)",[me||'',me?JSON.stringify(T.p):'']);const x=await c.query(`select public.${f}(${k.map((n,i)=>n.replace(/\W/g,'')+' => $'+(i+1)).join(',')}) as r`,Object.values(j).map(v=>v&&typeof v==='object'&&(!Array.isArray(v)||v.some(x=>x&&typeof x==='object'))?JSON.stringify(v):v));await c.query('commit');return send(200,x.rows[0].r);}catch(e){await c.query('rollback');return send(400,{code:e.code,message:e.message});}finally{c.release();}}
  const p=S+(P.endsWith('/')?P+'index.html':P);const f=fs.readFileSync(p);r.writeHead(200,{'content-type':p.endsWith('html')?'text/html':p.endsWith('.jpg')?'image/jpeg':p.endsWith('.png')?'image/png':p.endsWith('.js')?'text/javascript':'application/octet-stream','cache-control':'max-age=600',etag:'"'+createHash('md5').update(f).digest('hex')+'"'});r.end(q.method==='HEAD'?undefined:f);}catch(e){send(404,{message:String(e)});}
 }).listen(+process.env.PORT||8124,'127.0.0.1');

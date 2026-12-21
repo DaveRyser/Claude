@@ -1,3 +1,4 @@
+// Ab Datenbank-Schritt 22 nicht mehr gebraucht: Das Abo kommt direkt aus der Datenbank (public.kalender), weil Supabase den Kalender hier nicht durchliess.
 // Blackbucks App, Funktion «kalender»: das Kalender-Abo. Der Kalender auf dem Handy holt hier mit seinem geheimen Link die Termine,
 // immer wieder von selbst. So bleiben neue, verschobene und abgesagte Termine aktuell. Ab Schritt 18 auch die eigenen Ref-Einsätze.
 // Einrichten: In Supabase links «Edge Functions», dann «Deploy a new function» und «Via Editor».

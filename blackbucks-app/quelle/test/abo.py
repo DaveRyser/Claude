@@ -1,6 +1,6 @@
 # Version 21 mit Schritt 17: Kalender-Abo zuoberst unter Kalender → Download. iPhone: webcal-Link («Abonnieren?»). Android: Google Kalender oder Link kopieren.
 from gemeinsam import *
-import re,urllib.parse
+import re,urllib.parse,urllib.request,urllib.error
 IOS='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
 ANDROID='Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 def handy(b,ua):
@@ -13,8 +13,11 @@ with sync_playwright() as p:
     i_=handy(b,IOS); login(i_,'m@x.ch'); tab(i_,'kalender'); i_.click('#seg-download'); i_.wait_for_selector('#abo-go')
     t=main(i_); ok('Download: zuoberst «Kalender abonnieren», dann einzelne Termine','Kalender abonnieren' in t and 'ohne Refkurse' in t and t.index('Kalender abonnieren')<t.index('Einzelne Termine')<t.index('Alle kommenden Termine')); snap(i_,'abo_download')
     ok('noch kein Link, bevor man abonniert',tok()=='')
+    # ab Schritt 22 kommt das Abo direkt aus der Datenbank: …/rest/v1/rpc/kalender?t=<geheim>&apikey=<öffentlicher Schlüssel der App>
+    neu22=sql("select (to_regprocedure('public.kalender(text,text)') is not null and pg_get_functiondef('private.me_json()'::regprocedure) like '%''db'', 2_%')::text")=='true'
+    passt=lambda h,t:(re.fullmatch(r'webcal://127\.0\.0\.1:\d+/rest/v1/rpc/kalender\?t=[0-9a-f]{64}&apikey=test',h or '') is not None and f't={t}&' in h) if neu22 else (re.fullmatch(r'webcal://127\.0\.0\.1:\d+/functions/v1/kalender/[0-9a-f]{64}\.ics',h or '') is not None and h.endswith(t+'.ics'))
     i_.click('#abo-go'); i_.wait_for_selector('a#abo-link'); h=i_.get_attribute('a#abo-link','href'); s=i_.inner_text('#sheet')
-    ok('iPhone: «Apple Kalender» mit webcal-Link auf den eigenen geheimen Link',re.fullmatch(r'webcal://127\.0\.0\.1:\d+/functions/v1/kalender/[0-9a-f]{64}\.ics',h or '') is not None and h.endswith(tok()+'.ics') and i_.get_attribute('a#abo-link','target') is None and 'Apple Kalender' in s and 'Google' not in s,h)
+    ok('iPhone: «Apple Kalender» mit webcal-Link auf den eigenen geheimen Link',passt(h,tok()) and i_.get_attribute('a#abo-link','target') is None and 'Apple Kalender' in s and 'Google' not in s,h)
     ok('dazu «Link kopieren», Hinweis zum Link, «Neuen Link machen»','Link kopieren' in s and 'nur für dich' in s and 'keine Namen' in s and i_.locator('#abo-neu').count()==1); snap(i_,'abo_ios')
     i_.click('#sheet [data-close]'); i_.click('#abo-go'); i_.wait_for_selector('a#abo-link'); ok('beim zweiten Mal derselbe Link',i_.get_attribute('a#abo-link','href')==h)
     # Link kopieren
@@ -22,7 +25,15 @@ with sync_playwright() as p:
     # neuer Link
     alt=tok(); i_.click('#abo-go'); i_.wait_for_selector('#abo-neu'); i_.click('#abo-neu'); i_.wait_for_selector('#sheet [data-k="neu"]'); ok('neuer Link: zuerst nachfragen','Der alte Link geht dann nicht mehr' in i_.inner_text('#sheet') and tok()==alt)
     i_.click('#sheet [data-k="neu"]'); i_.wait_for_selector('a#abo-link'); h2=i_.get_attribute('a#abo-link','href')
-    ok('neuer Link ist bereit, der alte ist weg',tok()!=alt and h2.endswith(tok()+'.ics') and 'Neuer Link ist bereit' in i_.inner_text('#sheet'))
+    ok('neuer Link ist bereit, der alte ist weg',tok()!=alt and passt(h2,tok()) and 'Neuer Link ist bereit' in i_.inner_text('#sheet'))
+    if neu22:
+        nah=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        def hol(u):
+            try: r=nah.open(u,timeout=30); return r.status,r.headers.get('content-type',''),r.read().decode('utf-8')
+            except urllib.error.HTTPError as e: return e.code,'',e.read().decode('utf-8')
+        st,ct,txt=hol(h2.replace('webcal:','http:'))
+        ok('Schritt 22: der Link aus der App liefert die Kalender-Datei, wie ein Kalender sie abholt',st==200 and ct.startswith('text/calendar') and txt.startswith('BEGIN:VCALENDAR\r\n') and 'Peter' not in txt,(st,ct,txt[:80]))
+        ok('Schritt 22: alter Link 404, ohne Schlüssel 401',hol(h.replace('webcal:','http:'))[0]==404 and hol(h2.replace('webcal:','http:').split('&apikey=')[0])[0]==401)
     i_.click('#sheet [data-close]')
     # Android
     d=handy(b,ANDROID); login(d,'m@x.ch'); tab(d,'kalender'); d.click('#seg-download'); d.wait_for_selector('#abo-go'); d.click('#abo-go'); d.wait_for_selector('a#abo-link')

@@ -757,7 +757,7 @@ begin
   update public.profiles set role = 'globaladmin', blocked_at = now() where number = 8;
   perform pg_temp.sag('ein anderer Globaladmin ist geschützt', 4, 'public.delete_person(' || pg_temp.p(8) || ')', 'globaladmin');
   update public.profiles set role = 'mitglied', blocked_at = null where number = 8;
-  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '20');
+  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '21');
   delete from public.trainings; delete from public.events; delete from private.notices; delete from private.themen; delete from storage.objects; delete from auth.audit_log_entries; delete from auth.refresh_tokens;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
@@ -832,7 +832,7 @@ begin
   update public.profiles set blocked_at = null where number = 2;
   perform pg_temp.sag('Coach: White nicht löschen', 1, 'public.remove_past(''t'', ' || pw || ')', 'event_weg');
   perform pg_temp.sag('Coach: P5 löschen', 1, 'public.remove_past(''t'', ' || p5 || ')', 'ok');
-  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '20');
+  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '21');
   -- Aufräumen wie am Ende von Schritt 12
   delete from public.trainings;
   update public.profiles set roles = '{}' where number in (2, 3);
@@ -985,7 +985,7 @@ begin
   perform pg_temp.gleich('Apple ok, Google weg', (select string_agg(left(endpoint, 24) || '=' || (ok_at is not null), ',' order by endpoint) from private.push_subs where user_id = '00000000-0000-4000-8000-000000000002'), 'https://web.push.apple.c=true');
   -- Wer gelöscht wird, verliert auch seine Handys und Nachrichten
   perform pg_temp.gleich('Verknüpfung löscht mit', (select string_agg(conrelid::regclass::text || '=' || confdeltype::text, ',' order by conrelid::regclass::text) from pg_constraint where confrelid = 'public.profiles'::regclass and conrelid::regclass::text like 'private.push%'), 'private.push_log=c,private.push_queue=c,private.push_subs=c');
-  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '20');
+  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '21');
   -- Aufräumen
   delete from public.events; delete from private.push_subs; delete from private.push_queue; delete from private.push_log;
   update private.push_config set vapid_public = null, vapid_private = null;
@@ -1125,7 +1125,7 @@ begin
   update public.profiles set teams = '{black}', team = 'black' where number = 4;
   insert into private.push_subs (user_id, endpoint, p256dh, auth) select pg_temp.u(i)::uuid, 'https://fcm.googleapis.com/fcm/send/ref' || i, 'B' || repeat('A', 86), repeat('a', 22)
     from unnest(array[1, 2, 6, 7]) i;
-  perform pg_temp.gleich('Stand der Datenbank', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '20');
+  perform pg_temp.gleich('Stand der Datenbank', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '21');
   -- Rechte: ohne Login nichts, Mitglieder planen nicht, interne Teile zu
   perform pg_temp.sag('ohne Login: ' || q, 0, q, 'verboten') from unnest(array['public.ref_save(null, ''black'', current_date, '''', '''', ''[]'')::text', 'public.ref_remove(1)',
     'public.ref_answer(1, 1, true)', 'public.ref_leute(''black'')::text', 'private.refs_json(null)::text']) q;
@@ -1359,7 +1359,7 @@ begin
   update public.profiles set blocked_at = now() where number in (5, 8, 9);
   -- seit einem Jahr dabei, damit alle Gamedays zählen
   update public.profiles set created_at = now() - interval '1 year' where number in (2, 6, 7);
-  perform pg_temp.gleich('Stand 20', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '20');
+  perform pg_temp.gleich('Stand 20 und später', ((pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db')::int >= 20)::text, 'true');
   perform pg_temp.sag('intern: wen ein Coach sieht', 2, '(select private.archiv_person(p) from public.profiles p limit 1)::text', 'verboten');
   insert into public.events (kind, teams, title, place, starts_at) values ('gameday', '{black}', 'GD Black', 'Bern', (private.today() - 3 + time '10:00') at time zone 'Europe/Zurich') returning id into g1;
   insert into public.events (kind, teams, title, place, starts_at) values ('gameday', null, 'GD Verein', 'Zürich', (private.today() - 5 + time '10:00') at time zone 'Europe/Zurich') returning id into g2;
@@ -1449,5 +1449,33 @@ begin
   delete from public.events where kind <> 'ref';
   update public.profiles set blocked_at = null, teams = '{black}', team = 'black', role = 'mitglied', roles = '{}' where number in (3, 8, 9);
   update public.profiles set blocked_at = null where number = 5;
+end $x$;
+-- Schritt 21: Gamedays stehen ab der Startzeit im Archiv. 1 Coach Black, 2 Mitglied Black, 4 Globaladmin
+do $x$
+declare g1 bigint; g2 bigint; g3 bigint; j json; s json;
+begin
+  delete from public.events where kind <> 'ref';
+  update public.profiles set role = 'coach', roles = '{coach}', teams = '{black}', team = 'black', name = 'Coach', blocked_at = null where number = 1;
+  update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', name = 'Mitglied', blocked_at = null, created_at = now() - interval '1 year' where number = 2;
+  perform pg_temp.gleich('Stand 21', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '21');
+  insert into public.events (kind, teams, title, place, starts_at) values ('gameday', '{black}', 'GD läuft', 'Bern', now() - interval '1 hour') returning id into g1;
+  insert into public.events (kind, teams, title, place, starts_at) values ('gameday', '{black}', 'GD später', 'Bern', now() + interval '1 hour') returning id into g2;
+  insert into public.events (kind, teams, title, place, starts_at) values ('event', '{black}', 'Grill heute', 'Bern', now() - interval '1 minute') returning id into g3;
+  insert into public.event_votes (event_id, user_id, coming) values (g1, pg_temp.u(2)::uuid, true);
+  perform pg_temp.sag('intern: ab wann im Archiv', 2, '(select private.im_archiv(e) from public.events e limit 1)::text', 'verboten');
+  j := pg_temp.als(1, 'select public.archive_team(''black'', 50)::text')::json;
+  perform pg_temp.gleich('Archiv des Teams: der laufende Gameday, der spätere noch nicht', (select string_agg(x ->> 'title', ',' order by x ->> 'title') from json_array_elements(j -> 'items') x where x ->> 'type' = 'e'), 'GD läuft');
+  j := pg_temp.als(4, 'select public.archive(50)::text')::json;
+  perform pg_temp.gleich('Admin-Archiv: auch hier, andere Events erst am Tag danach', (select string_agg(x ->> 'title', ',' order by x ->> 'title') from json_array_elements(j -> 'items') x where x ->> 'type' = 'e'), 'GD läuft');
+  perform pg_temp.gleich('wer da ist: schon jetzt', (select string_agg((x ->> 'name') || ':' || (x ->> 'there'), ',') from json_array_elements(pg_temp.als(1, format('select public.archive_people(''e'', %s)::text', g1))::json) x where x ->> 'name' = 'Mitglied'), 'Mitglied:true');
+  perform pg_temp.gleich('später: noch niemand', pg_temp.als(1, format('select public.archive_people(''e'', %s)::text', g2)), '[]');
+  perform pg_temp.sag('später: noch nicht bestätigen', 1, format('public.save_archive(''e'', %s, array[%s]::uuid[])', g2, pg_temp.p(2)), 'event_weg');
+  perform pg_temp.sag('laufend: vor Ort bestätigen', 1, format('public.save_archive(''e'', %s, array[%s]::uuid[])', g1, pg_temp.p(2)), 'ok');
+  s := pg_temp.als(1, 'select public.team_stats(''black'', current_date - 30)::text')::json;
+  perform pg_temp.gleich('zählt sofort in der Präsenz', (s ->> 'game_checked') || ' ' || (select (x ->> 'games') || '/' || (x ->> 'games_total') from json_array_elements(s -> 'people') x where x ->> 'name' = 'Mitglied'), '1 1/1');
+  perform pg_temp.sag('später: nicht aus dem Archiv löschen', 1, format('public.remove_past(''e'', %s)', g2), 'event_weg');
+  perform pg_temp.sag('anderes Event von heute: noch nicht im Archiv', 4, format('public.remove_past(''e'', %s)', g3), 'event_weg');
+  perform pg_temp.sag('laufend: löschen geht', 1, format('public.remove_past(''e'', %s)', g1), 'ok');
+  delete from public.events where kind <> 'ref';
 end $x$;
 \echo Regeln: alles ok

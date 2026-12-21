@@ -28,7 +28,7 @@ with sync_playwright() as p:
     rid=sql("with x as (insert into private.ref_einsaetze (team, day, title, checked_at) values ('black', current_date - 7, 'Turnier', now()) returning id) select id from x")
     sql(f"insert into private.ref_spiele (einsatz_id, at) values ({rid}, '10:00'); insert into private.ref_da (einsatz_id, user_id) values ({rid}, '{pid['lea']}')")
     c.reload(); drin(c); c.wait_for_timeout(500)
-    ok('Stand 20',call(c,'overview')['me']['db']==20)
+    ok('Stand 20 oder später',call(c,'overview')['me']['db']>=20)
     # ---- Präsenz ----
     tab(c,'training'); c.click('#seg-aus'); c.wait_for_timeout(1500); t=main(c)
     ok('Hinweis: zwei Gamedays offen',re.search(r'Noch nicht bestätigt: 2 Gamedays\. Bestätigen kannst du unten im Archiv',t) is not None,t[:600])
@@ -68,6 +68,14 @@ with sync_playwright() as p:
     c.click('#ar-del'); c.wait_for_timeout(200); t=main(c)
     ok('löschen: Rückfrage','Gameday löschen?' in t and 'Er verschwindet mit allen Anmeldungen und zählt nicht mehr in der Präsenz.' in t)
     c.click('#ar-yes'); ok('gelöscht',toast(c)=='Gameday gelöscht.' and sql(f"select count(*) from public.events where id={g4}")=='0')
+    # ---- ab Schritt 21: ein Gameday steht ab seiner Startzeit im Archiv, damit der Coach vor Ort eintragen kann ----
+    if schritt21():
+        g5=ev('Gameday heute',"'{black}'",'0.04'); g6=ev('Gameday später',"'{black}'",'-0.1')
+        c.click('#seg-list'); c.wait_for_timeout(300); c.click('#seg-aus'); c.wait_for_timeout(1500)
+        ids=c.evaluate("[...document.querySelectorAll('[data-ar]')].map(b=>b.dataset.ar)")
+        ok('ab Spielbeginn im Archiv, der spätere noch nicht',f'e{g5}' in ids and f'e{g6}' not in ids,ids)
+        c.click(f'#ar-e{g5}'); c.wait_for_selector('#ar-ok'); c.wait_for_timeout(300); c.click('#ar-ok'); c.wait_for_timeout(1500)
+        ok('vor Ort bestätigt, zählt sofort',sql(f"select (checked_at is not null)::text from public.events where id={g5}")=='true' and reihen(c)[0]['strich'].startswith('Gameday: 2 von 3'),[x['strich'] for x in reihen(c)])
     # ---- Ref-Einsätze planen: nur die eigenen Teams ----
     c.click('#seg-ref'); c.wait_for_timeout(500); ok('Ref-Einsätze: nur Black, ohne Auswahl',c.locator('[data-tab]').count()==0 and c.locator('#rf-neu').count()==1)
     ok('White: nicht planbar',call(c,'ref_leute',p_team='white') is None and call(c,'ref_save',p_id=None,p_team='white',p_day=D(5),p_title='',p_place='',p_games=[{'at':'10:00','slots':[None,None,None,None]}])['r']=='kein_coach')

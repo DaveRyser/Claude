@@ -18,6 +18,7 @@ MIT17=bool(os.environ.get('MIT17')) # und auf Schritt 16 gleich Schritt 17
 MIT18=bool(os.environ.get('MIT18')) # und auf Schritt 17 gleich Schritt 18
 MIT19=bool(os.environ.get('MIT19')) # und auf Schritt 18 gleich Schritt 19
 MIT20=bool(os.environ.get('MIT20')) # und auf Schritt 19 gleich Schritt 20
+MIT21=bool(os.environ.get('MIT21')) # und auf Schritt 20 gleich Schritt 21
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -36,6 +37,7 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT18 and x=='17-abo': step('18-ref')
         elif MIT19 and x=='18-ref': step('19-refauswertung')
         elif MIT20 and x=='19-refauswertung': step('20-gamedays')
+        elif MIT21 and x=='20-gamedays': step('21-gameday-start')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
@@ -68,3 +70,4 @@ stale=lambda g:g.evaluate(REFRESH)!=200
 # Steht Schritt 20 schon in der Datenbank? Dann kommt die Push-Erinnerung um 10:00, sonst um 11:00.
 def schritt20(): return sql("select count(*) from information_schema.columns where table_schema='public' and table_name='events' and column_name='checked_at'")=='1'
 def push_uhr(): return '10:00' if schritt20() else '11:00'
+def schritt21(): return sql("select (to_regprocedure('private.im_archiv(public.events)') is not null)::text")=='true'

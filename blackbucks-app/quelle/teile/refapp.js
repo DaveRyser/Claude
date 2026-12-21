@@ -6,9 +6,9 @@ import {draw} from '../app.js';
 import {refTutorial} from './tutorial.js';
 
 const KEY='bb-ref',MAXT=99*6e4+59e3;
-const DEF={a:'Team A',b:'Team B',min:20,halves:2,warn:2,tos:2,toLen:60,sound:true};
+const DEF={a:'Team A',b:'Team B',fa:'gelb',fb:'weiss',min:20,halves:2,warn:2,tos:2,toLen:60,sound:true};
 const neu=(set=DEF,fouls=[])=>({v:1,set:{...set},half:1,left:set.min*6e4,run:false,t0:0,warned:false,tor:null,log:[],fouls,
-  coin:{call:'a',say:'kopf',res:null,win:null,choice:null},tab:'uhr',stT:'a',fc:'10',q:''});
+  coin:{call:'a',say:'kopf',res:null,win:null,choice:null,ez:null,wahl2:null,dreh:false},tab:'uhr',stT:'a',fc:'10',q:''});
 function lesen(){
   try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.v===1&&x.set){
     const s={...neu(),...x,set:{...DEF,...x.set}},pl=x.players||{};
@@ -103,7 +103,7 @@ function eintrag(k,t,x={}){st.log.push({id:Date.now()+Math.random(),k,team:t,hal
 function text(e){
   const pts=ART[e.k]?.[1],p=pers(e.nr,e.nm),q=pers(e.qnr,e.qnm);
   if(e.k==='foul')return `Foul gegen ${name(e.team)}: ${e.txt}${e.yds?` (${e.yds})`:''}${p?`, begangen von ${p}`:''}`;
-  if(e.k==='coin')return `Münzwurf: ${e.txt==='zahl'?'Zahl':'Kopf'}, ${name(e.team)} gewinnt${e.choice?`, wählt ${WAHL[e.choice]}`:''}`;
+  if(e.k==='coin')return `Münzwurf: ${e.txt==='zahl'?'Zahl':'Kopf'}, ${name(e.team)} gewinnt${e.choice?`, wählt ${WAHL[e.choice]}`:''}${e.fazit?`. ${e.fazit}`:''}`;
   return `${ART[e.k]?.[0]||e.k} ${name(e.team)}${pts?` (+${pts})`:''}${p||q?':':''}${p?' '+p:''}${q?`${p?',':''} geworfen von ${q}`:''}`;
 }
 // Nummer und Name aus dem Formular, aufgeräumt. Leer ist erlaubt: dann zählt es nur für das Team.
@@ -158,7 +158,7 @@ function timeout(t){
 function zurueck(){
   const e=st.log.pop();if(!e)return;
   if(e.k==='to'&&st.tor&&st.tor.team===e.team)st.tor=null;
-  if(e.k==='coin')st.coin={...st.coin,res:null,win:null,choice:null};
+  if(e.k==='coin')st.coin={...st.coin,res:null,win:null,choice:null,ez:null,wahl2:null};
   save();toast(`Rückgängig: ${text(e)}.`);neuZeichnen();
 }
 
@@ -272,26 +272,75 @@ function werfen(){
   if(wirft)return;wirft=true;
   const res=crypto.getRandomValues(new Uint8Array(1))[0]<128?'kopf':'zahl',c=byId('ra-coin'),jetzt=(((grad%360)+360)%360)===180?'zahl':'kopf';
   grad+=1800+(res===jetzt?0:180);
-  const fertig=()=>{wirft=false;const win=res===st.coin.say?st.coin.call:(st.coin.call==='a'?'b':'a');st.coin={...st.coin,res,win,choice:null};
+  const fertig=()=>{wirft=false;const win=res===st.coin.say?st.coin.call:(st.coin.call==='a'?'b':'a');st.coin={...st.coin,res,win,choice:null,ez:null,wahl2:null};
     eintrag('coin',win,{txt:res});neuZeichnen();};
   if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return fertig();
   c.style.transform=`rotateY(${grad}deg)`;setTimeout(fertig,1600);
 }
-function wahl(v){st.coin.choice=v;const e=[...st.log].reverse().find(x=>x.k==='coin');if(e)e.choice=v;save();neuZeichnen();}
+function wahl(v){if(st.coin.choice!==v){st.coin.ez=null;st.coin.wahl2=null;}st.coin.choice=v;const e=[...st.log].reverse().find(x=>x.k==='coin');if(e)e.choice=v;fazit();save();neuZeichnen();}
+
+// ---- Seitenwahl: Wählt der Gewinner Angriff oder Verteidigung, wählt das andere Team die Endzone, die es in der 1. Halbzeit verteidigt ----
+// Die zwei Enden heissen 1 und 2. Ohne Drehen ist Ende 1 links. «Feld drehen» dreht nur das Bild, damit es zu deinem Platz am Feld passt.
+const FARBEN=[['gelb','Gelb','#E4B009'],['weiss','Weiss','#FFFFFF'],['schwarz','Schwarz','#161616'],['rot','Rot','#D2302A'],['blau','Blau','#2563C9'],['gruen','Grün','#46B556'],['orange','Orange','#F07C1B'],['violett','Violett','#7B4BC4']];
+const farbe=t=>(FARBEN.find(f=>f[0]===st.set['f'+t])||FARBEN[t==='a'?0:1])[2];
+const hell=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>150;};
+// Wer wählt die Endzone, wer greift an? Bei «Angriff» oder «Verteidigung» wählt das andere Team die Endzone.
+// Bei «Seite» wählt der Gewinner die Endzone, und das andere Team danach Angriff oder Verteidigung.
+function lage(){
+  const c=st.coin;if(!c.win||!WAHL[c.choice])return null;
+  const los=c.win==='a'?'b':'a',seite=c.choice==='seite',waehler=seite?c.win:los,ander=waehler==='a'?'b':'a';
+  const off=seite?(c.wahl2==='angriff'?los:c.wahl2==='verteidigung'?c.win:null):c.choice==='angriff'?c.win:los;
+  const li=c.dreh?2:1,wer=n=>c.ez==null?null:n===c.ez?waehler:ander,rechts=c.ez!=null&&off!=null&&wer(li)===off;
+  return {los,seite,waehler,off,li,re:3-li,wer,rechts,fertig:c.ez!=null&&off!=null};
+}
+const richtung=l=>`${name(l.off)} greift in der 1. Halbzeit von ${l.rechts?'links nach rechts':'rechts nach links'} an`;
+function seitenwahl(){
+  const c=st.coin,l=lage();if(!l)return '';
+  // Querformat: Ende 1 ist links, mit «Feld drehen» rechts. Masse wie echt: 10 Yards Endzone, 50 Yards Feld, 25 Yards breit.
+  const ez=(n,pos)=>{const t=l.wer(n);
+    if(!t)return `<button type="button" class="ra-ez" id="ra-ez-${pos}" data-ez="${n}" aria-label="Endzone ${pos} verteidigen"><span>Endzone</span></button>`;
+    const h=farbe(t);
+    return `<button type="button" class="ra-ez ra-ez-on" id="ra-ez-${pos}" data-ez="${n}" aria-pressed="${t===l.waehler}" aria-label="Endzone ${pos}: ${esc(name(t))} verteidigt hier" style="background:${h};color:${hell(h)?'#000':'#fff'}"><span>${esc(name(t))}</span></button>`;};
+  // Ball auf der 5-Yard-Linie des Teams im Angriff, ein Pfeil, der nach vorne breiter wird, die Spitze kurz vor der Endzone des Gegners
+  let pfeil='';
+  if(l.fertig){
+    const h=farbe(l.off),rand=hell(h)?'#000':'#fff',x1=l.rechts?50:450,x2=l.rechts?485:15,d=l.rechts?1:-1,L=Math.abs(x2-x1),sp=u=>x1+d*u;
+    const pts=[[26,-5],[L-44,-11],[L-44,-26],[L,0],[L-44,26],[L-44,11],[26,5]].map(([u,v])=>`${sp(u)},${125+v}`).join(' ');
+    pfeil=`<g><polygon points="${pts}" fill="${h}" stroke="${rand}" stroke-width="3" stroke-linejoin="round" opacity=".95"/>
+      <g transform="translate(${x1} 125)"><ellipse rx="21" ry="13" fill="#7A3E17" stroke="#fff" stroke-width="3"/><line x1="-8" x2="8" y1="0" y2="0" stroke="#fff" stroke-width="2.5"/>${[-4,0,4].map(v=>`<line x1="${v}" x2="${v}" y1="-4" y2="4" stroke="#fff" stroke-width="2"/>`).join('')}</g>
+      <g transform="translate(${x1} 84)"><rect x="-52" y="-19" width="104" height="34" rx="17" fill="#000" stroke="${h}" stroke-width="3"/><text x="0" y="7" text-anchor="middle" class="ra-start">Offense</text></g></g>`;
+  }
+  const x=yd=>yd*10,linien=[5,10,15,20,30,35,40,45].map(yd=>`<line y1="0" y2="250" x1="${x(yd)}" x2="${x(yd)}" class="${yd===5||yd===45?'ra-l5':'ra-l'}"/>`).join('');
+  const wahl2=l.seite&&c.ez!=null?`<h2>Wahl von ${esc(name(l.los))}</h2>${seg('wahl2',[['angriff','Angriff'],['verteidigung','Verteidigung']],c.wahl2,'Wahl von '+name(l.los),'ra-col')}`:'';
+  const unten=l.fertig?`<p class="ra-fazit">${esc(richtung(l))}.</p>`:c.ez==null?'<p class="ra-st">Tippe auf eine Endzone.</p>':'';
+  return `<section class="ra-box ra-seite" aria-live="polite"><h2>${esc(name(l.waehler))} wählt die Endzone, die es in der 1. Halbzeit verteidigt:</h2>
+    <button type="button" class="ra-dreh" id="ra-dreh">${T('ri-dreh')}<span>Feld drehen</span></button>
+    <div class="ra-feld" role="group" aria-label="Spielfeld von oben">${ez(l.li,'links')}<svg class="ra-turf" viewBox="0 0 500 250" aria-hidden="true">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect y="0" x="${x(i*5)}" height="250" width="${x(5)}" class="${i%2?'ra-r2':'ra-r1'}"/>`).join('')}${linien}<line y1="0" y2="250" x1="${x(25)}" x2="${x(25)}" class="ra-l25"/>${pfeil}</svg>${ez(l.re,'rechts')}</div>
+    ${wahl2}${unten}<button type="button" class="ra-link" id="ra-nochmal">Nochmals werfen</button></section>`;
+}
+// Ins Protokoll und in den Spielbericht, so wie das Feld gerade auf dem Handy steht
+function fazit(){
+  const c=st.coin,e=[...st.log].reverse().find(x=>x.k==='coin'),l=lage();if(!e)return;
+  if(!l||!l.fertig){delete e.fazit;return;}
+  e.fazit=(l.seite?`${name(l.los)} wählt ${WAHL[c.wahl2]}. `:'')+richtung(l);
+}
+function endzone(n){st.coin.ez=n==='2'||n===2?2:1;fazit();save();neuZeichnen();}
+function wahl2(v){st.coin.wahl2=v==='verteidigung'?'verteidigung':'angriff';fazit();save();neuZeichnen();}
 
 // ---- Setup ----
 const zahlIn=(v,a,b,d)=>{const n=parseInt(String(v).replace(/\D/g,''),10);return Number.isFinite(n)?Math.min(b,Math.max(a,n)):d;};
 function lies(){
   const v=i=>byId(i)?.value??'',s=st.set;
-  return {a:v('ra-na').trim().slice(0,30)||'Team A',b:v('ra-nb').trim().slice(0,30)||'Team B',min:zahlIn(v('ra-min'),1,60,s.min),halves:zahlIn(v('ra-hz'),1,4,s.halves),
+  const f=t=>{const k=document.querySelector(`[name=ra-f${t}]:checked`)?.value;return FARBEN.some(x=>x[0]===k)?k:s['f'+t]||DEF['f'+t];};
+  return {a:v('ra-na').trim().slice(0,30)||'Team A',b:v('ra-nb').trim().slice(0,30)||'Team B',fa:f('a'),fb:f('b'),min:zahlIn(v('ra-min'),1,60,s.min),halves:zahlIn(v('ra-hz'),1,4,s.halves),
     warn:zahlIn(v('ra-warn'),0,10,s.warn),tos:zahlIn(v('ra-tos'),0,5,s.tos),toLen:zahlIn(v('ra-tol'),10,300,s.toLen),sound:!!byId('ra-ton')?.checked};
 }
 // Neues Spiel: Uhr, Punkte, Timeouts, Stats, Fouls und Münzwurf beginnen neu. Einstellungen und eigene Fouls bleiben, die Teamnamen nur auf Wunsch.
 function spielNeu(set){
   const s=set&&set.min?set:st.set;
-  sheet('Neues Spiel?',`<p class="ra-st">Uhr, Punkte, Timeouts, Stats, Fouls, Münzwurf und Teamnamen beginnen neu. Deine Einstellungen und eigenen Fouls bleiben.</p>${knopf('Ja, alles zurücksetzen','alles','gold')}${knopf('Zurücksetzen, Teamnamen behalten','teams','line')}`,b=>{
+  sheet('Neues Spiel?',`<p class="ra-st">Uhr, Punkte, Timeouts, Stats, Fouls, Münzwurf, Teamnamen und Farben beginnen neu. Deine Einstellungen und eigenen Fouls bleiben.</p>${knopf('Ja, alles zurücksetzen','alles','gold')}${knopf('Zurücksetzen, Teams behalten','teams','line')}`,b=>{
     const k=b.dataset.k;if(k!=='alles'&&k!=='teams')return;
-    const tab=st.tab;st=neu(k==='alles'?{...s,a:DEF.a,b:DEF.b}:s,st.fouls);st.tab=tab;grad=0;save();sperre(false);draw(true);
+    const tab=st.tab;st=neu(k==='alles'?{...s,a:DEF.a,b:DEF.b,fa:DEF.fa,fb:DEF.fb}:s,st.fouls);st.tab=tab;grad=0;save();sperre(false);draw(true);
     toast(k==='alles'?'Neues Spiel. Die Teamnamen trägst du im Setup ein.':'Neues Spiel mit den gleichen Teams.');});
 }
 function frage(titel,txt,ok,los,art='black'){sheet(titel,`<p class="ra-st">${txt}</p>${knopf(ok,'ok',art)}`,b=>{if(b.dataset.k==='ok')los();});}
@@ -301,6 +350,8 @@ const knopf=(l,k,art)=>`<button type="button" class="ra-sk ra-sk-${art}" data-k=
 const feld=(l,i,type,v,x='')=>`<div class="ra-sin"><label for="${i}">${esc(l)}</label><input id="${i}" type="${type}" value="${esc(v)}" ${x}></div>`;
 const seg=(n,items,on,label,cls='')=>`<div class="ra-seg${cls?' '+cls:''}" role="group" aria-label="${esc(label)}">${items.map(([v,l])=>`<button type="button" id="ra-${n}-${v}" data-${n}="${v}" aria-pressed="${v===on}">${l}</button>`).join('')}</div>`;
 const ein=(l,i,v,x)=>`<div class="ra-in"><label for="${i}">${l}</label><input id="${i}" value="${esc(v)}" autocomplete="off" ${x}></div>`;
+// Trikotfarbe: färbt bei der Seitenwahl die Endzonen
+const farbwahl=t=>{const on=st.set['f'+t]||(t==='a'?'gelb':'weiss');return `<fieldset class="ra-fw"><legend>Farbe ${t==='a'?'Home':'Away'}</legend><div>${FARBEN.map(([k,l,h])=>`<label title="${l}"><input type="radio" name="ra-f${t}" value="${k}"${k===on?' checked':''} aria-label="${l}"><span style="background:${h}"></span></label>`).join('')}</div></fieldset>`;};
 
 const SEITE={
   uhr(){
@@ -318,11 +369,11 @@ const SEITE={
       <section class="ra-box"><h2>Punkte und Stats</h2><div class="ra-g2">${pt}</div><button type="button" class="ra-b" id="ra-undo"${st.log.length?'':' disabled'}>${T('ri-undo')}Letzten Eintrag rückgängig</button></section>`;
   },
   coin(){
-    const c=st.coin,win=c.win?esc(name(c.win)):'',seite=c.res||c.say;grad=seite==='zahl'?180:0;
+    const c=st.coin,win=c.win?esc(name(c.win)):'',seite=c.res||c.say,sw=c.res?seitenwahl():'';grad=seite==='zahl'?180:0;
     return `<section class="ra-box"><h2>Wer ruft?</h2>${seg('call',[['a',esc(name('a'))],['b',esc(name('b'))]],c.call,'Wer ruft?')}<h2>Ansage</h2>${seg('say',[['kopf','Kopf'],['zahl','Zahl']],c.say,'Ansage')}
       <div class="ra-coin-w"><div class="ra-coin" id="ra-coin" style="transform:rotateY(${grad}deg)" aria-hidden="true"><div class="ra-f">${T('ra-kopf')}<b>Kopf</b></div><div class="ra-f ra-zahl"><b>Zahl</b></div></div></div>
       <button type="button" class="ra-go" id="ra-wirf">Münze werfen</button></section>
-      ${c.res?`<section class="ra-box ra-res" aria-live="polite"><p class="ra-rk">${c.res==='kopf'?'Kopf':'Zahl'}</p><p>${win} gewinnt den Münzwurf</p><h2>Wahl von ${win}</h2>${seg('wahl',Object.entries(WAHL),c.choice,'Wahl','ra-col')}<button type="button" class="ra-link" id="ra-nochmal">Nochmals werfen</button></section>`:''}
+      ${c.res?`<section class="ra-box ra-res" aria-live="polite"><p class="ra-rk">${c.res==='kopf'?'Kopf':'Zahl'}</p><p>${win} gewinnt den Münzwurf</p><h2>Wahl von ${win}</h2>${seg('wahl',Object.entries(WAHL),c.choice,'Wahl','ra-col')}${sw?'':'<button type="button" class="ra-link" id="ra-nochmal">Nochmals werfen</button>'}</section>${sw}`:''}
       <button type="button" class="ra-b" id="ra-spiel">${T('ri-neu')}Neues Spiel</button>`;
   },
   stats(){
@@ -340,7 +391,7 @@ const SEITE={
   },
   setup(){
     const s=st.set;
-    return `<section class="ra-box"><h2>Teams</h2>${ein('Home-Team','ra-na',s.a,'maxlength="30"')}${ein('Away-Team','ra-nb',s.b,'maxlength="30"')}</section>
+    return `<section class="ra-box"><h2>Teams</h2>${ein('Home-Team','ra-na',s.a,'maxlength="30"')}${farbwahl('a')}${ein('Away-Team','ra-nb',s.b,'maxlength="30"')}${farbwahl('b')}</section>
       <section class="ra-box"><h2>Spielzeit</h2><div class="ra-g2">${ein('Minuten pro Halbzeit','ra-min',s.min,'inputmode="numeric" maxlength="2"')}${ein('Anzahl Halbzeiten','ra-hz',s.halves,'inputmode="numeric" maxlength="1"')}
       ${ein('Warnung bei (Minuten, 0 = aus)','ra-warn',s.warn,'inputmode="numeric" maxlength="2"')}${ein('Timeouts pro Halbzeit','ra-tos',s.tos,'inputmode="numeric" maxlength="1"')}
       ${ein('Timeout-Dauer (Sekunden)','ra-tol',s.toLen,'inputmode="numeric" maxlength="3"')}</div>
@@ -377,7 +428,9 @@ export const refapp={
     $$('#app [data-call]').forEach(b=>b.onclick=()=>{st.coin.call=b.dataset.call;save();draw();});
     $$('#app [data-say]').forEach(b=>b.onclick=()=>{st.coin.say=b.dataset.say;save();draw();});
     $$('#app [data-wahl]').forEach(b=>b.onclick=()=>wahl(b.dataset.wahl));
-    on('ra-wirf',werfen);on('ra-spiel',spielNeu);on('ra-nochmal',()=>{st.coin={...st.coin,res:null,win:null,choice:null};save();draw();});
+    on('ra-wirf',werfen);on('ra-spiel',spielNeu);on('ra-nochmal',()=>{st.coin={...st.coin,res:null,win:null,choice:null,ez:null,wahl2:null};save();draw();});
+    $$('#app [data-wahl2]').forEach(b=>b.onclick=()=>wahl2(b.dataset.wahl2));
+    $$('#app [data-ez]').forEach(b=>b.onclick=()=>endzone(b.dataset.ez));on('ra-dreh',()=>{st.coin.dreh=!st.coin.dreh;fazit();save();neuZeichnen();byId('ra-dreh')?.focus({preventScroll:true});});
     // Stats
     $$('#app [data-stt]').forEach(b=>b.onclick=()=>{st.stT=b.dataset.stt;save();draw();});
     on('ra-copy',kopieren);

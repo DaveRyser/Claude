@@ -28,6 +28,8 @@ def foul(g,fid,team,nr='',nm=''):
     if nm: g.fill('#ra-fnm',nm)
     g.click('.sheet [type=submit]'); g.wait_for_timeout(250)
 log=lambda g:g.inner_text('.ra-log') if g.locator('.ra-log').count() else ''
+ezf=lambda g,pos:g.evaluate(f"getComputedStyle(document.getElementById('ra-ez-{pos}')).backgroundColor")
+GELB,WEISS,ROT='rgb(228, 176, 9)','rgb(255, 255, 255)','rgb(210, 48, 42)'
 kacheln=lambda g:g.evaluate("[...document.querySelectorAll('.ra-pl .ra-p')].map(p=>[...p.children].map(x=>x.textContent).join(': ')).join(' | ')")
 with sync_playwright() as p:
     b=browser(p)
@@ -141,10 +143,23 @@ with sync_playwright() as p:
        and g.evaluate("[...document.querySelectorAll('[data-wahl]')].every(b=>b.getClientRects().length&&b.scrollWidth<=b.clientWidth)"),box)
     g.click('#ra-wahl-verteidigung'); g.wait_for_timeout(150); ok('Wahl gemerkt',g.get_attribute('#ra-wahl-verteidigung','aria-pressed')=='true')
     ok('ganz unten: Neues Spiel',g.evaluate("document.querySelector('.ra-main').lastElementChild.id")=='ra-spiel' and 'Neues Spiel' in g.inner_text('#ra-spiel'))
-    snap(g,'ra_coin_res',True)
+    # Seitenwahl: das andere Team wählt die Endzone, das Feld zeigt die Angriffsrichtung
+    win='Team B' if 'Team B gewinnt' in r else 'Team A'; los='Team A' if win=='Team B' else 'Team B'; fw,fl=(WEISS,GELB) if win=='Team B' else (GELB,WEISS)
+    ok('Seitenwahl: das andere Team wählt die Endzone',g.inner_text('.ra-seite h2')==f'{los} wählt die Endzone, die es in der 1. Halbzeit verteidigt:' and g.inner_text('#ra-ez-links')=='Endzone'
+       and g.inner_text('#ra-ez-rechts')=='Endzone' and 'Tippe auf eine Endzone.' in g.inner_text('.ra-seite') and g.locator('#ra-dreh').count()==1)
+    ok('Nochmals werfen steht unter dem Feld',g.locator('#ra-nochmal').count()==1 and g.evaluate("document.querySelector('.ra-seite').lastElementChild.id")=='ra-nochmal')
+    ok('Feld im Querformat, Endzonen wie echt 10 zu 50 Yards',g.evaluate("(()=>{const e=document.getElementById('ra-ez-links').getBoundingClientRect(),t=document.querySelector('.ra-turf').getBoundingClientRect();return t.width>t.height*1.6&&Math.abs(t.width/e.width-5)<0.6})()"))
+    ok('Feld: alle Knöpfe gross genug',not small(g),small(g))
+    g.click('#ra-ez-links'); g.wait_for_timeout(250)
+    ok('gewählt: Farben, Pfeil, Offense, Satz',ezf(g,'links')==fl and ezf(g,'rechts')==fw and g.get_attribute('#ra-ez-links','aria-pressed')=='true' and g.inner_text('#ra-ez-links')==los
+       and g.locator('.ra-turf polygon').count()==1 and 'Offense' in g.text_content('.ra-turf') and g.inner_text('.ra-fazit')==f'{los} greift in der 1. Halbzeit von links nach rechts an.',(ezf(g,'links'),ezf(g,'rechts'),g.inner_text('.ra-seite')))
+    snap(g,'ra_seite',True)
+    g.click('#ra-dreh'); g.wait_for_timeout(250)
+    ok('Feld drehen: Seiten und Satz tauschen',ezf(g,'links')==fw and g.inner_text('.ra-fazit')==f'{los} greift in der 1. Halbzeit von rechts nach links an.' and g.evaluate("document.activeElement.id")=='ra-dreh')
+    g.click('#ra-dreh'); g.wait_for_timeout(250)
     # ---- Protokoll und Bericht ----
     rt(g,'stats'); l=log(g)
-    ok('Spielprotokoll: neueste zuoberst',l.split('\n')[1].startswith('Münzwurf:') and 'wählt Verteidigung' in l and 'Foul gegen Team B: Pass interference (10 Yards), begangen von #23 Max' in l
+    ok('Spielprotokoll: neueste zuoberst',l.split('\n')[1].startswith('Münzwurf:') and f'wählt Verteidigung. {los} greift in der 1. Halbzeit von links nach rechts an' in l and 'Foul gegen Team B: Pass interference (10 Yards), begangen von #23 Max' in l
        and 'Touchdown Team A (+6): #12 Lea, geworfen von #7 Nico' in l and 'Touchdown Team A (+6): #12 Lea Muster, geworfen von #7 Nico' in l and 'Flag Pull Team A: #12 Lea Muster' in l,l)
     g.click('#ra-stt-b'); g.wait_for_timeout(200); ok('Team B: Foul bei der Person',kacheln(g)=='#23 Max: 1 Foul',kacheln(g))
     g.click('#ra-copy'); ok('Spielbericht kopiert',toast(g)=='Spielbericht kopiert.')
@@ -165,6 +180,19 @@ with sync_playwright() as p:
     g.evaluate(old); g.wait_for_timeout(1500); ok('Uhr läuft: bleibt angemeldet',g.locator('#nav:not([hidden])').count()==1 and g.locator('#ra-stop').count()==1)
     g.click('#ra-stop'); g.evaluate(old); g.wait_for_selector('#email',timeout=8000); ok('Uhr steht: nach langer Pause abgemeldet',g.locator('#nav[hidden]').count()==1)
     login(g,'rita@x.ch'); g.wait_for_timeout(500); tab(g,'ref'); ok('wieder angemeldet: Ref-App mit allem, ohne Tutorial',pa(g)=='12' and 'Seagulls' in g.inner_text('.ra-sb') and g.locator('#ra-start').count()==1)
+    # ---- Farben im Setup und Wahl «Seite»: der Gewinner wählt die Endzone, das andere Team Angriff oder Verteidigung ----
+    rt(g,'setup'); g.click('label:has([name=ra-fb][value=rot])'); g.click('#ra-save'); g.wait_for_timeout(200)
+    ok('Farbe gespeichert',g.evaluate("JSON.parse(localStorage.getItem('bb-ref')).set.fb")=='rot' and g.is_checked('[name=ra-fb][value=rot]') and g.is_checked('[name=ra-fa][value=gelb]'))
+    wn,ln=('Lions','Seagulls') if win=='Team B' else ('Seagulls','Lions'); fw,fl=(ROT,GELB) if win=='Team B' else (GELB,ROT)
+    rt(g,'coin'); g.click('#ra-wahl-seite'); g.wait_for_timeout(250)
+    ok('Seite: der Gewinner wählt die Endzone',g.inner_text('.ra-seite h2')==f'{wn} wählt die Endzone, die es in der 1. Halbzeit verteidigt:' and g.locator('.ra-turf polygon').count()==0)
+    g.click('#ra-ez-rechts'); g.wait_for_timeout(250)
+    ok('danach wählt das andere Team Angriff oder Verteidigung',f'Wahl von {ln}' in g.inner_text('.ra-seite') and g.locator('#ra-wahl2-angriff').count()==1 and g.locator('.ra-fazit').count()==0
+       and ezf(g,'rechts')==fw and ezf(g,'links')==fl,(ezf(g,'rechts'),ezf(g,'links')))
+    g.click('#ra-wahl2-angriff'); g.wait_for_timeout(250)
+    ok('Angriff: Pfeil und Satz',g.inner_text('.ra-fazit')==f'{ln} greift in der 1. Halbzeit von links nach rechts an.' and g.get_attribute('#ra-wahl2-angriff','aria-pressed')=='true' and g.locator('.ra-turf polygon').count()==1)
+    rt(g,'stats'); ok('im Protokoll',f'wählt Seite. {ln} wählt Angriff. {ln} greift in der 1. Halbzeit von links nach rechts an' in log(g),log(g)[:300])
+    rt(g,'coin'); g.click('#ra-nochmal'); g.wait_for_timeout(200); ok('nochmals werfen: Feld weg',g.locator('.ra-seite').count()==0 and g.locator('.ra-res').count()==0)
     # ---- neues Spiel beim Münzwurf ----
     rt(g,'coin'); g.click('#ra-spiel'); g.wait_for_timeout(250)
     ok('neues Spiel: Rückfrage mit zwei Möglichkeiten',g.inner_text('#sheet-t')=='Neues Spiel?' and g.locator('.sheet [data-k="alles"]').count()==1 and g.locator('.sheet [data-k="teams"]').count()==1)
@@ -174,6 +202,7 @@ with sync_playwright() as p:
     rt(g,'uhr'); stat(g,'#ra-td-b','5','Zoe'); rt(g,'coin'); g.click('#ra-spiel'); sheetk(g,'alles')
     ok('alles zurücksetzen: auch die Teamnamen',pa(g)=='0' and pb(g)=='0' and 'Team A' in g.inner_text('.ra-sb') and 'Team B' in g.inner_text('.ra-sb') and 'Seagulls' not in g.inner_text('.ra-sb')
        and g.inner_text('#ra-t')=='15:00' and toast(g)=='Neues Spiel. Die Teamnamen trägst du im Setup ein.')
+    ok('Farben wieder Gelb und Weiss',g.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('bb-ref')).set;return s.fa+','+s.fb})()")=='gelb,weiss')
     rt(g,'stats'); ok('Stats und Protokoll leer','Noch keine Einträge.' in main(g) and g.locator('.ra-pl').count()==0)
     rt(g,'fouls'); g.fill('#ra-q','bleibt'); g.wait_for_timeout(200); ok('eigene Fouls bleiben','Bleibt da' in g.inner_text('#ra-fl'))
     rt(g,'setup'); g.click('#ra-neu'); ok('auch im Setup: dieselbe Rückfrage',g.inner_text('#sheet-t')=='Neues Spiel?'); g.click('.sheet [data-close]'); g.wait_for_timeout(200)

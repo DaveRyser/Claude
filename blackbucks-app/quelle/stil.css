@@ -145,3 +145,22 @@ body.tabs #toast{bottom:calc(var(--nav) + 14px)}
 .ra-bild .ra-bh{font-size:15px;font-weight:850}.ra-bild .ra-il{font-size:13px;font-weight:700;color:#D4D4CE}.ra-bild .ra-iv{display:flex;align-items:center;min-height:42px;padding:0 12px;border:2px solid #3A3A34;border-radius:12px;background:#000;font-size:15px;font-weight:600}
 .ra-wb{background:#fff;color:#000;border-radius:18px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 24px rgba(0,0,0,.28);text-align:left}.ra-wb h3{margin:0 0 2px;font-size:18px;font-weight:900;font-stretch:108%}.ra-wb .ra-wl{font-size:14px;font-weight:850}
 .ra-wr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}.ra-wr span{display:flex;align-items:center;min-height:38px;padding:0 10px;border:2px solid #000;border-radius:10px;font-size:15px;font-weight:600}.ra-wb .ra-sk{min-height:44px;padding:6px 12px;font-size:16px;display:flex;align-items:center;justify-content:center;margin-top:4px}
+
+/* Ref-App ab Version 25: Seitenwahl nach dem Münzwurf, Spielfeld von oben im Querformat, Trikotfarben im Setup */
+.ra-seite h2{line-height:1.3}
+.ra .ra-dreh{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;margin-top:-4px;border-radius:12px;background:#2C2C29;color:#fff;font-size:15px;font-weight:750}
+.ra-dreh svg{width:20px;height:20px;transform:rotate(90deg)}
+.ra-feld{display:grid;grid-template-columns:10fr 50fr 10fr;border:3px solid #fff;border-radius:10px;overflow:hidden;background:#2F7A39}
+.ra .ra-ez{min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 0;color:#fff;font-size:13px;font-weight:800;line-height:1.1;
+  background:repeating-linear-gradient(135deg,#276B31 0 8px,#235F2C 8px 16px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);outline-offset:-5px}
+.ra .ra-ez span{writing-mode:vertical-rl;transform:rotate(180deg);max-height:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ra .ra-ez:first-child{border-right:3px solid #fff}.ra .ra-ez:last-child{border-left:3px solid #fff}
+.ra .ra-ez-on{box-shadow:none;font-size:14px;font-weight:900}
+.ra-turf{display:block;width:100%;height:auto}.ra-r1{fill:#2F7A39}.ra-r2{fill:#2B7135}
+.ra-l{stroke:rgba(255,255,255,.75);stroke-width:3}.ra-l5{stroke:#fff;stroke-width:4;stroke-dasharray:14 10}.ra-l25{stroke:#fff;stroke-width:7}
+.ra-start{fill:#fff;font-size:21px;font-weight:800;letter-spacing:.3px}
+.ra-fazit{margin:0;padding:12px 14px;border-radius:14px;background:#000;border:2px solid #E4B009;font-size:17px;font-weight:800;line-height:1.35}
+.ra-fw{border:0;margin:-2px 0 4px;padding:0;min-width:0}.ra-fw legend{padding:0 0 6px;font-size:14px;font-weight:700;color:#D4D4CE}
+.ra-fw div{display:flex;flex-wrap:wrap;gap:6px}.ra-fw label{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer}
+.ra-fw input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}.ra-fw span{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.ra-fw input:checked+span{box-shadow:0 0 0 3px #1C1C1A,0 0 0 6px #fff}.ra-fw input:focus-visible+span{outline:3px solid #E4B009;outline-offset:6px}

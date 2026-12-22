@@ -2,13 +2,13 @@
 import fs from 'node:fs';import {createHash} from 'node:crypto';import {buildSync} from 'esbuild';
 process.chdir(import.meta.dirname);
 const VERSION=JSON.parse(fs.readFileSync('package.json')).version.split('.')[0],cfg=JSON.parse(fs.readFileSync(process.env.CFG||'config.json'));
-const tpl=(await import('./vorlagen.mjs')).default(VERSION,!!cfg.captcha);
+const tpl=(await import('./vorlagen.mjs')).default(VERSION);
 const js=buildSync({entryPoints:['app.js'],bundle:true,minify:true,write:false,format:'iife',target:'safari15',define:{CONFIG:JSON.stringify(cfg)}}).outputFiles[0].text.replaceAll('</script','<\\/script');
 // Zweites Schutznetz (Content Security Policy): Der Browser führt nur genau dieses eine Skript aus (Prüfsumme) und verbindet nur mit dieser Adresse
-// und mit Supabase. Käme trotz allem fremder Code in die Seite, liefe er nicht. Cloudflare ist nur dabei, wenn CAPTCHA eingerichtet ist.
-const SB=cfg.url?' '+new URL(cfg.url).origin:'',CF=cfg.captcha?' https://challenges.cloudflare.com':'';
-const csp=[`default-src 'none'`,`script-src 'sha256-${createHash('sha256').update(js).digest('base64')}'${CF}`,`style-src 'unsafe-inline'`,`img-src 'self' data: blob:`,`font-src 'self'`,
-  `connect-src 'self'${SB}`,`media-src 'self' blob:${SB}`,`worker-src 'self'`,`manifest-src 'self'`,`frame-src ${CF.trim()||"'none'"}`,`object-src 'none'`,`base-uri 'none'`,`form-action 'none'`].join('; ');
+// und mit Supabase. Käme trotz allem fremder Code in die Seite, liefe er nicht.
+const SB=cfg.url?' '+new URL(cfg.url).origin:'';
+const csp=[`default-src 'none'`,`script-src 'sha256-${createHash('sha256').update(js).digest('base64')}'`,`style-src 'unsafe-inline'`,`img-src 'self' data: blob:`,`font-src 'self'`,
+  `connect-src 'self'${SB}`,`media-src 'self' blob:${SB}`,`worker-src 'self'`,`manifest-src 'self'`,`frame-src 'none'`,`object-src 'none'`,`base-uri 'none'`,`form-action 'none'`].join('; ');
 const doc=`<!doctype html><html lang="de-CH" data-stand="%%STAND%%"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><title>Blackbucks</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="Blackbucks"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png">
 <style>${fs.readFileSync('stil.css','utf8')}</style></head>
 <body><div id="app"></div><nav id="nav" aria-label="Reiter" hidden></nav><div id="toast" role="status" hidden></div>${Object.entries(tpl).map(([k,h])=>`<template id="tpl-${k}">${h}</template>`).join('\n')}<script>${js}</script></body></html>`;

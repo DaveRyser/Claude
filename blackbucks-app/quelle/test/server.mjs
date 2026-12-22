@@ -9,8 +9,6 @@ const mail=m=>codes.set(m,String(Math.floor(1e5+Math.random()*9e5)));const offen
 let AAL2=false;
 // /test/alt?h=13: Der Code der Authenticator-App gilt als so viele Stunden alt, bis er neu eingegeben wird.
 let ALT=0;
-// /test/captcha?on=1: Anmelden, Konto erstellen, Passwort vergessen und «nochmals schicken» brauchen wie bei Supabase einen Nachweis, jeder gilt einmal.
-let CAPTCHA=false;const nachweise=[];
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 // Codes wie in jeder Authenticator-App (RFC 6238): 30 Sekunden, 6 Ziffern
 const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',enc32=b=>{let bits='',o='';for(const x of b)bits+=x.toString(2).padStart(8,'0');for(let i=0;i<bits.length;i+=5)o+=B32[parseInt(bits.slice(i,i+5).padEnd(5,'0'),2)];return o;};
@@ -71,9 +69,6 @@ http.createServer(async(q,r)=>{const parts=[];for await(const c of q)parts.push(
  const mail1=async id=>(await db.query('select email from auth.users where id=$1',[id])).rows[0]?.email;
  if(P==='/test/aal2'){AAL2=u.searchParams.get('on')==='1';return send(200,AAL2);}
  if(P==='/test/alt'){ALT=+u.searchParams.get('h')||0;return send(200,ALT);}
- if(P==='/test/captcha'){CAPTCHA=u.searchParams.get('on')==='1';const l=nachweise.splice(0);return send(200,l);}
- if(CAPTCHA&&(['/auth/v1/signup','/auth/v1/recover','/auth/v1/resend'].includes(P)||P==='/auth/v1/token'&&u.searchParams.get('grant_type')==='password')){
-   const k=j.gotrue_meta_security?.captcha_token;if(!k||nachweise.some(x=>x[1]===k))return send(400,{code:400,error_code:'captcha_failed',msg:'captcha protection: request disallowed (no captcha_token found)'});nachweise.push([P.slice(9),k]);}
  if(P==='/test/code')return send(200,codes.get(u.searchParams.get('m'))||null);
  if(P==='/test/totp'){const x=await db.query("select f.secret from auth.mfa_factors f join auth.users u on u.id=f.user_id where u.email=$1 order by f.created_at desc limit 1",[u.searchParams.get('m')]);return send(200,x.rowCount?totp(x.rows[0].secret,Math.floor(Date.now()/30000)):null);}
  if(P==='/auth/v1/signup'){const x=await db.query('select 1 from auth.users where email=$1',[j.email]),zu=/bestaetigen/.test(j.email);if(x.rowCount&&zu)return send(200,{id:uid(),email:j.email,aud:'authenticated',identities:[]});if(x.rowCount)return send(422,{code:422,error_code:'user_already_exists',msg:'x'});const id=uid();await db.query('insert into auth.users(id,email,pw,raw_user_meta_data) values($1,$2,$3,$4)',[id,j.email,j.password,j.data||{}]);if(zu){offen.add(j.email);mail(j.email);return send(200,{id,email:j.email,aud:'authenticated',identities:[{id}]});}return send(200,await ses(id,j.email));}

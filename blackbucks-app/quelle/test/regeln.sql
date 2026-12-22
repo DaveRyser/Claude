@@ -756,7 +756,7 @@ begin
   update public.profiles set role = 'globaladmin', blocked_at = now() where number = 8;
   perform pg_temp.sag('ein anderer Globaladmin ist geschützt', 4, 'public.delete_person(' || pg_temp.p(8) || ')', 'globaladmin');
   update public.profiles set role = 'mitglied', blocked_at = null where number = 8;
-  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', '23');
+  perform pg_temp.sag('Stand der Datenbank', 2, 'public.overview()->''me''->>''db''', private.stand()::text);
   delete from public.trainings; delete from public.events; delete from private.notices; delete from private.themen; delete from storage.objects; delete from auth.audit_log_entries; delete from auth.refresh_tokens;
   update public.profiles set roles = '{}' where number in (2, 3);
   update public.profiles set teams = '{black}', team = 'black' where 'white' = any (coalesce(teams, array[team])) or team = 'white';
@@ -831,7 +831,7 @@ begin
   update public.profiles set blocked_at = null where number = 2;
   perform pg_temp.sag('Coach: White nicht löschen', 1, 'public.remove_past(''t'', ' || pw || ')', 'event_weg');
   perform pg_temp.sag('Coach: P5 löschen', 1, 'public.remove_past(''t'', ' || p5 || ')', 'ok');
-  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', '23');
+  perform pg_temp.sag('Stand 13', 2, 'public.overview()->''me''->>''db''', private.stand()::text);
   -- Aufräumen wie am Ende von Schritt 12
   delete from public.trainings;
   update public.profiles set roles = '{}' where number in (2, 3);
@@ -840,6 +840,7 @@ begin
 end $x$;
 -- Schritt 14: Push-Nachrichten. 1 Coach Black, 2 Mitglied Black, 3 Weiss, 4 Globaladmin, 5 Admin
 create or replace function pg_temp.claim() returns json language sql as $$ select private.push_claim((select cron_key from private.push_config)) $$;
+create or replace function pg_temp.anm() returns text language sql as $$ select string_agg(right(m ->> 'endpoint', 1) || ':' || (m ->> 'body') || ':' || (m ->> 'ttl'), ' | ' order by m ->> 'endpoint') from json_array_elements(pg_temp.claim() -> 'messages') m where m ->> 'title' = 'Neue Anmeldung' $$;
 create or replace function pg_temp.msgs() returns text language sql as $$
   select coalesce(string_agg(right(s.user_id::text, 1) || ':' || (m->>'tag') || ':' || (m->>'title') || ':' || (m->>'body'), ' | ' order by right(s.user_id::text, 1), m->>'tag', (m->>'sub')::bigint), '-')
   from json_array_elements(pg_temp.claim()->'messages') m join private.push_subs s on s.id = (m->>'sub')::bigint $$;
@@ -984,7 +985,7 @@ begin
   perform pg_temp.gleich('Apple ok, Google weg', (select string_agg(left(endpoint, 24) || '=' || (ok_at is not null), ',' order by endpoint) from private.push_subs where user_id = '00000000-0000-4000-8000-000000000002'), 'https://web.push.apple.c=true');
   -- Wer gelöscht wird, verliert auch seine Handys und Nachrichten
   perform pg_temp.gleich('Verknüpfung löscht mit', (select string_agg(conrelid::regclass::text || '=' || confdeltype::text, ',' order by conrelid::regclass::text) from pg_constraint where confrelid = 'public.profiles'::regclass and conrelid::regclass::text like 'private.push%'), 'private.push_log=c,private.push_queue=c,private.push_subs=c');
-  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', '23');
+  perform pg_temp.sag('Stand 15', 2, 'public.overview()->''me''->>''db''', private.stand()::text);
   -- Aufräumen
   delete from public.events; delete from private.push_subs; delete from private.push_queue; delete from private.push_log;
   update private.push_config set vapid_public = null, vapid_private = null;
@@ -1124,7 +1125,7 @@ begin
   update public.profiles set teams = '{black}', team = 'black' where number = 4;
   insert into private.push_subs (user_id, endpoint, p256dh, auth) select pg_temp.u(i)::uuid, 'https://fcm.googleapis.com/fcm/send/ref' || i, 'B' || repeat('A', 86), repeat('a', 22)
     from unnest(array[1, 2, 6, 7]) i;
-  perform pg_temp.gleich('Stand der Datenbank', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '23');
+  perform pg_temp.gleich('Stand der Datenbank', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), private.stand()::text);
   -- Rechte: ohne Login nichts, Mitglieder planen nicht, interne Teile zu
   perform pg_temp.sag('ohne Login: ' || q, 0, q, 'verboten') from unnest(array['public.ref_save(null, ''black'', current_date, '''', '''', ''[]'')::text', 'public.ref_remove(1)',
     'public.ref_answer(1, 1, true)', 'public.ref_leute(''black'')::text', 'private.refs_json(null)::text']) q;
@@ -1482,7 +1483,7 @@ do $x$
 declare tok text; r text;
 begin
   update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', blocked_at = null where number = 2;
-  perform pg_temp.gleich('Stand 23', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '23');
+  perform pg_temp.gleich('Stand 24', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '24');
   tok := pg_temp.als(2, 'select public.abo_link(false)');
   perform pg_temp.gleich('Kalender ohne Anmeldung, mit gültigem Link: die Datei', pg_temp.als(0, format('select left(convert_from(public.kalender(%L), ''UTF8''), 17)', tok)), E'BEGIN:VCALENDAR\r\n');
   perform pg_temp.gleich('der öffentliche Schlüssel im Link stört nicht', pg_temp.als(0, format('select left(convert_from(public.kalender(apikey => ''sb_publishable_x'', t => %L), ''UTF8''), 15)', tok)), 'BEGIN:VCALENDAR');
@@ -1528,10 +1529,25 @@ begin
   perform pg_temp.sag('vorher kein Antrag in der Übersicht', 6, 'public.overview()->>''antrag''', null), pg_temp.sag('wartet', 6, 'public.join_club('' Freigabe-Test-23 '', ''  zu   gesperrt '', null, ''black'')', 'wartet'), pg_temp.sag('nochmals: wartet weiter', 6, 'public.join_club(''falsch'', ''Anders'', 9, ''white'')', 'wartet');
   perform pg_temp.sag('eigene Angaben', 6, '(public.overview()->''antrag''->>''name'') || coalesce(public.overview()->''antrag''->>''number'', ''-'') || (public.overview()->''antrag''->>''team'')', 'zu gesperrt-black');
   perform pg_temp.sag('Mitglieder sehen keinen Antrag', 2, 'coalesce(public.overview()->>''antrag'', ''-'') || coalesce(public.overview()->''me''->>''antraege'', ''-'')', '--');
-  -- Push: nur Admins mit eingeschalteten Nachrichten, höchstens alle 10 Minuten
+  -- Push: nur Admins mit eingeschalteten Nachrichten. Jede neue Person löst eine aus, ohne Pause dazwischen (Schritt 24).
   perform pg_temp.gleich('Push nur an den Globaladmin', (select string_agg(right(user_id::text, 1) || ':' || title, ',') from private.push_queue), '4:Neue Anmeldung');
-  perform pg_temp.sag('zweite Anmeldung', 7, 'public.join_club(''Freigabe-Test-23'', ''Mitglied'', 7, ''black'')', 'wartet'); perform pg_temp.gleich('keine zweite Push gleich danach', (select count(*)::text from private.push_queue), '1');
-  delete from private.antraege where user_id::text = pg_temp.u(7); update private.push_queue set created_at = now() - interval '11 minutes'; perform pg_temp.sag('später', 7, 'public.join_club(''Freigabe-Test-23'', ''Mitglied'', 7, ''black'')', 'wartet'); perform pg_temp.gleich('dann schon', (select count(*)::text from private.push_queue), '2');
+  perform pg_temp.gleich('eine wartet, einen Tag gültig', pg_temp.anm(), '4:Jemand möchte dem Verein beitreten. Schau in der App unter Admin nach.:86400'), pg_temp.gleich('nur einmal', pg_temp.anm(), null);
+  perform pg_temp.sag('nochmals beitreten ist keine neue Person', 6, 'public.join_club(''Freigabe-Test-23'', ''Sechs'', 6, ''black'')', 'wartet'), pg_temp.gleich('darum keine Push', pg_temp.anm(), null);
+  perform pg_temp.sag('zweite Anmeldung gleich danach', 7, 'public.join_club(''Freigabe-Test-23'', ''Mitglied'', 7, ''black'')', 'wartet'), pg_temp.gleich('auch die löst eine aus', pg_temp.anm(), '4:2 Personen warten auf deine Freigabe. Schau in der App unter Admin nach.:86400');
+  -- mehrere in derselben Minute: eine Nachricht mit der richtigen Zahl
+  delete from auth.users where id::text = pg_temp.u(9); insert into auth.users (id, email) values (pg_temp.u(9)::uuid, 'neun@neu23'); delete from private.antraege where user_id::text = pg_temp.u(7); delete from private.push_queue;
+  perform pg_temp.sag('gleiche Minute, erste', 7, 'public.join_club(''Freigabe-Test-23'', ''Mitglied'', 7, ''black'')', 'wartet'), pg_temp.sag('gleiche Minute, zweite', 9, 'public.join_club(''Freigabe-Test-23'', ''Neun'', 9, ''black'')', 'wartet');
+  perform pg_temp.gleich('zusammen in einer', (select count(*)::text from private.push_queue), '1'), pg_temp.gleich('mit allen, die warten', pg_temp.anm(), '4:3 Personen warten auf deine Freigabe. Schau in der App unter Admin nach.:86400');
+  -- 23 Stunden alt geht noch hinaus, 25 Stunden alt nicht mehr. Eine alte hält neue nicht auf.
+  update private.push_queue set sent_at = null, created_at = now() - interval '23 hours'; perform pg_temp.gleich('fällig', private.push_due()::text, 'true'), pg_temp.gleich('23 Stunden', left(pg_temp.anm(), 4), '4:3 ');
+  update private.push_queue set sent_at = null, created_at = now() - interval '25 hours'; delete from private.antraege where user_id::text = pg_temp.u(9);
+  perform pg_temp.sag('neue Person neben einer alten Nachricht', 9, 'public.join_club(''Freigabe-Test-23'', ''Neun'', 9, ''black'')', 'wartet'), pg_temp.gleich('genau eine', pg_temp.anm(), '4:3 Personen warten auf deine Freigabe. Schau in der App unter Admin nach.:86400');
+  -- gesperrte Admins bekommen nichts, andere Nachrichten gelten weiter eine Stunde
+  delete from private.antraege where user_id::text = pg_temp.u(9); update public.profiles set blocked_at = now() where id::text = pg_temp.u(4); delete from private.push_queue;
+  perform pg_temp.sag('Admin gesperrt', 9, 'public.join_club(''Freigabe-Test-23'', ''Neun'', 9, ''black'')', 'wartet'); perform pg_temp.gleich('keine Push', (select count(*)::text from private.push_queue), '0');
+  update public.profiles set blocked_at = null where id::text = pg_temp.u(4); delete from auth.users where id::text = pg_temp.u(9);
+  insert into private.push_queue (user_id, title, body, created_at) values (pg_temp.u(2)::uuid, 'Ref-Einsatz', 'neu', now()), (pg_temp.u(2)::uuid, 'Ref-Einsatz', 'alt', now() - interval '61 minutes');
+  perform pg_temp.gleich('andere Nachrichten wie bisher', (select string_agg((m ->> 'body') || ':' || (m ->> 'ttl'), ',') from json_array_elements(pg_temp.claim() -> 'messages') m where m ->> 'title' = 'Ref-Einsatz'), 'neu:3600'); delete from private.push_queue;
   -- Admins: Liste mit Warnung, freigeben, ablehnen
   update public.profiles set name = 'Mitglied' where id::text = pg_temp.u(2); j := pg_temp.als(5, 'select public.join_requests()::text')::json;
   perform pg_temp.gleich('Liste mit E-Mail und Warnung', (select string_agg((x ->> 'name') || ':' || (x ->> 'email') || ':' || (x ->> 'wie') || ':' || (x ->> 'team'), ',' order by x ->> 'email') from json_array_elements(j) x), 'zu gesperrt:Sechs@neu23:gesperrt:black,Mitglied:sieben@neu23:mitglied:black');
@@ -1540,6 +1556,8 @@ begin
   perform pg_temp.sag('freigeben, das Team gibt es nicht mehr', 5, 'public.join_accept(' || pg_temp.p(7) || ')', 'ok'); perform pg_temp.gleich('dann ohne Team', (select name || number || coalesce(team, '-') || teams::text || role || roles::text from public.profiles where id::text = pg_temp.u(7)), 'Mitglied7-{}mitglied{}'), pg_temp.sag('und in der App', 7, 'public.overview()->''me''->>''fresh''', 'true');
   perform pg_temp.sag('schon erledigt', 4, 'public.join_accept(' || pg_temp.p(7) || ')', 'antrag_weg'), pg_temp.sag('ablehnen geht dann auch nicht mehr', 4, 'public.join_reject(' || pg_temp.p(7) || ')', 'antrag_weg'); perform pg_temp.gleich('das Mitglied bleibt', (select count(*)::text from auth.users where id::text = pg_temp.u(7)), '1');
   perform pg_temp.sag('ablehnen', 5, 'public.join_reject(' || pg_temp.p(6) || ')', 'ok'); perform pg_temp.gleich('Konto und Angaben weg', (select (select count(*) from auth.users where id::text = pg_temp.u(6)) + (select count(*) from private.antraege))::text, '0');
+  -- Alle erledigt, bevor die Nachricht hinausging: dann geht nichts hinaus, auch später nicht
+  insert into private.push_queue (user_id, title, body) values (pg_temp.u(4)::uuid, 'Neue Anmeldung', 'x'); perform pg_temp.gleich('niemand wartet mehr', pg_temp.anm(), null); perform pg_temp.gleich('und erledigt', (select count(*)::text from private.push_queue where sent_at is null), '0'); delete from private.push_queue;
   perform pg_temp.sag('die App merkt es', 6, 'public.overview()->''antrag''->>''weg''', 'true'), pg_temp.sag('mit dem alten Ausweis beitreten', 6, 'public.join_club(''Freigabe-Test-23'', ''Sechs'', 6, ''black'')', 'konto_weg');
   -- zu viele Wartende
   insert into auth.users (id, email) select gen_random_uuid(), i || '@neu23' from generate_series(1, 200) i; insert into private.antraege (user_id, name, team) select id, 'Viele', 'black' from auth.users where email ~ '^[0-9]+@neu23$';

@@ -49,7 +49,7 @@ try:
     # ---- Profil: einschalten, Testnachricht ----
     tab(m,'kontakt'); m.click('#profil'); m.wait_for_timeout(500); ok('«Aus» steht schon auf dem zugeklappten Balken',m.inner_text('#kn-push')=='Aus'); falte(m,'push'); m.wait_for_selector('#push-sw:not([hidden])'); ok('Profil: Schalter aus',not m.is_checked('#push-on') and 'Aus:' in m.inner_text('#push-sw'))
     m.locator('label:has(#push-on)').click(); m.wait_for_timeout(1500)
-    ok('eingeschaltet, mit Erklärung',m.is_checked('#push-on') and f'Um {push_uhr()} erinnert dich die App' in m.inner_text('#push-sw') and sql(f"select count(*) from private.push_subs where user_id='{mid}'")=='1')
+    ok('eingeschaltet, mit Erklärung',m.is_checked('#push-on') and f'Um {push_uhr()} erinnert dich die App' in m.inner_text('#push-sw') and 'Dazu kommen Nachrichten zu Events' in m.inner_text('#push-sw') and 'Als Admin' not in m.inner_text('#push-sw') and sql(f"select count(*) from private.push_subs where user_id='{mid}'")=='1')
     ok('auf dem Balken steht jetzt «Ein»',m.inner_text('#kn-push')=='Ein'); m.click('#push-test'); ok('Testnachricht unterwegs','etwa einer Minute' in toast(m)); m.click('#push-test'); ok('nicht zweimal in einer Minute','Warte eine Minute' in toast(m)); snap(m,'vz_profil',True)
     r=fire(); got=[e for e in plog() if e.get('inhalt')]
     ok('Peter bekommt die Testnachricht, richtig verschlüsselt',r['sent']==1 and len(got)==1 and (got[0]['inhalt']['body'].startswith('Push-Nachrichten sind eingeschaltet') or got[0]['inhalt']['title']=='Push-Nachrichten sind eingeschaltet'),(r,got))
@@ -76,6 +76,20 @@ try:
     r=fire(); got=sorted(e['inhalt']['title']+'/'+e['inhalt']['body'] for e in plog() if e.get('inhalt'))
     ok('verschickt an Coach und Peter (beide in Black, beide mit Push)',r['sent']==2 and got in (['Blackbucks App | Grillabend/Bring Grillgut mit!']*2,['Grillabend/Bring Grillgut mit!']*2),(r,got))
     aendern(); ok('danach: nur noch wann und was',k.locator('#pon').count()==0 and 'Push-Nachricht verschickt' in k.inner_text('form') and 'Bring Grillgut mit!' in k.inner_text('form')); snap(k,'vz_verschickt',True); k.click('#close'); drin(k)
+    # ---- Admins erfahren, wenn sich jemand neu anmeldet (ab Schritt 23, ab Schritt 24 bei jeder Person) ----
+    ADM='Als Admin erfährst du auch, wenn sich jemand neu anmeldet.'; sql("update public.profiles set done=array_append(done,'tutadmin') where number=29"); a.reload(); drin(a); tab(a,'start'); a.wait_for_selector('#h-push')
+    ok('Karte am Start: Admins lesen es dort',(ADM in a.inner_text('#h-push'))==schritt23(),a.inner_text('#h-push')); snap(a,'vz_admin_karte',True); a.click('#hp-on'); a.wait_for_timeout(1200)
+    tab(a,'kontakt'); a.click('#profil'); falte(a,'push'); a.wait_for_selector('#push-sw:not([hidden])'); ok('und im Profil',a.is_checked('#push-on') and (ADM in a.inner_text('#push-sw'))==schritt23(),a.inner_text('#push-sw')); snap(a,'vz_admin_profil',True); a.click('#close'); drin(a)
+    if schritt23():
+        def neu(mail,name):
+            n=phone(b); signup(n,mail); n.fill('#code','nur-fuer-den-test'); n.fill('#name',name); n.locator('label:has(input[value="black"])').click(); n.click('[type=submit]'); n.wait_for_selector('#w-weg'); n.context.close()
+            urllib.request.urlopen(f'http://127.0.0.1:{PP}/leer'); r=fire(); return r['sent'],[(e['id'][0],e['inhalt']['title'],e['inhalt']['body']) for e in plog() if e.get('inhalt')]
+        r=neu('n1@x.ch','Nina Neu'); ok('erste neue Person: Nachricht nur auf dem Handy des Admins',r==(1,[('a','Neue Anmeldung','Jemand möchte dem Verein beitreten. Schau in der App unter Admin nach.')]),r)
+        r=neu('n2@x.ch','Nico Beispiel'); ok('zweite kurz danach',r==((1,[('a','Neue Anmeldung','2 Personen warten auf deine Freigabe. Schau in der App unter Admin nach.')]) if schritt24() else (0,[])),r)
+        # Nach 10 Minuten ohne Tippen meldet sich die App selbst ab. Die Nachrichten kommen trotzdem, erst «Abmelden» beendet sie.
+        a.evaluate("localStorage.setItem('bb-zuletzt',String(Date.now()-3*36e5));document.dispatchEvent(new Event('visibilitychange'))"); a.wait_for_selector('#to-signup')
+        if not schritt24(): sql("update private.push_queue set created_at=now()-interval '11 minutes'")
+        r=neu('n3@x.ch','Rita Probe'); ok('von selbst abgemeldet: die Nachricht kommt trotzdem',r[0]==1 and [x[:2] for x in r[1]]==[('a','Neue Anmeldung')],r)
     # ---- Ausschalten und Abmelden ----
     tab(m,'kontakt'); m.click('#profil'); falte(m,'push'); m.wait_for_selector('#push-sw:not([hidden])'); m.locator('label:has(#push-on)').click(); m.wait_for_timeout(1200)
     ok('ausgeschaltet: Handy weg',not m.is_checked('#push-on') and sql(f"select count(*) from private.push_subs where user_id='{mid}'")=='0'); m.click('#close'); drin(m)

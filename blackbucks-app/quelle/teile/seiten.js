@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,jobName,v10,privacy,pushUhr} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,privacy,pushUhr} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
@@ -34,6 +34,8 @@ const PUSHTXT={blockiert:'Push-Nachrichten sind für diese App blockiert. Erlaub
   ios:'Auf dem iPhone geht das nur, wenn die App auf dem Home-Bildschirm liegt (ab iOS 16.4). Öffne sie dort und schalte es hier ein.',
   nicht:'Auf diesem Gerät oder in diesem Browser gehen keine Push-Nachrichten.',warte:'Push-Nachrichten sind noch nicht eingerichtet. Das macht der Globaladmin in Supabase.',
   abgelehnt:'Ohne deine Erlaubnis gehen keine Push-Nachrichten.'};
+// Was ausser der Erinnerung ans Training noch kommt: im Profil und auf der Karte am Start gleich. Bei einer neuen Anmeldung bekommen alle Admins eine Nachricht.
+const pushMehr=()=>`Dazu kommen Nachrichten zu Events${(S.data.me.db||0)>=18?' und Ref-Einsätzen':''}.${rank(S.data)&&v23()?' Als Admin erfährst du auch, wenn sich jemand neu anmeldet.':''}`;
 // Im Profil: Push-Nachrichten auf diesem Handy
 // Schalter, die sofort speichern (Push, WhatsApp): gesperrt, solange gespeichert wird, und danach noch kurz.
 // So schaltet ein doppeltes Tippen nicht gleich wieder zurück.
@@ -42,7 +44,7 @@ async function bindPush(){
   const on=byId('push-on'),tb=byId('push-test');if(!on)return;tb.hidden=true;
   const show=st=>{if(!byId('p-push'))return;byId('push-sw').hidden=!['an','aus','blockiert'].includes(st);on.checked=st==='an';on.disabled=st==='blockiert';
     byId('kn-push').textContent=st==='an'?'Ein':['aus','blockiert'].includes(st)?'Aus':'';
-    byId('push-sub').textContent=st==='an'?'Ein: Um '+pushUhr()+' erinnert dich die App, wenn du dich für ein Training noch nicht angemeldet hast. Dazu kommen Nachrichten zu Events.':'Aus: Keine Push-Nachrichten auf diesem Handy.';
+    byId('push-sub').textContent=st==='an'?'Ein: Um '+pushUhr()+' erinnert dich die App, wenn du dich für ein Training noch nicht angemeldet hast. '+pushMehr():'Aus: Keine Push-Nachrichten auf diesem Handy.';
     const i=byId('push-info');i.textContent=PUSHTXT[st]||'';i.hidden=!i.textContent;tb.hidden=st!=='an';};
   show(await pushState());
   on.onchange=async()=>{const want=on.checked;on.disabled=true;let r;try{r=want?await pushOn():await pushOff();}catch(x){r=why(x);}
@@ -88,7 +90,7 @@ export const start={
     const reps=near.filter(p=>p.roles.includes('spielervertretung')&&!p.roles.includes('coach')).map(p=>person(p,job(p,['spielervertretung'],tm(p)))).join('');
     // Ref-Einsätze (ab Schritt 18) stehen alle bei den nächsten Events, nach Datum dazwischen
     const next=[...more.map(e=>[new Date(e.starts_at).getTime(),event(e)]),...startRefs().map(r=>[beginn(r),refCard(r)])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
-    return hero()+main(notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr()}):'')+body+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
+    return hero()+main(notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr(),MEHR:pushMehr()}):'')+body+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
   bind(){$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>{S.bar='antraege';go('admin');};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};

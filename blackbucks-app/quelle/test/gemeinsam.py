@@ -31,6 +31,7 @@ MIT20=bool(os.environ.get('MIT20')) # und auf Schritt 19 gleich Schritt 20
 MIT21=bool(os.environ.get('MIT21')) # und auf Schritt 20 gleich Schritt 21
 MIT22=bool(os.environ.get('MIT22')) # und auf Schritt 21 gleich Schritt 22
 MIT23=bool(os.environ.get('MIT23')) # und auf Schritt 22 gleich Schritt 23
+MIT24=bool(os.environ.get('MIT24')) # und auf Schritt 23 gleich Schritt 24
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -52,6 +53,7 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT21 and x=='20-gamedays': step('21-gameday-start')
         elif MIT22 and x=='21-gameday-start': step('22-abo-direkt')
         elif MIT23 and x=='22-abo-direkt': step('23-freigabe')
+        elif MIT24 and x=='23-freigabe': step('24-anmeldung-push')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
@@ -93,4 +95,5 @@ stale=lambda g:g.evaluate(REFRESH)!=200
 def schritt20(): return sql("select count(*) from information_schema.columns where table_schema='public' and table_name='events' and column_name='checked_at'")=='1'
 def push_uhr(): return '10:00' if schritt20() else '11:00'
 def schritt23(): return sql("select (to_regclass('private.antraege') is not null)::text")=='true'
+def schritt24(): return schritt23() and int(sql('select private.stand()'))>=24
 def schritt21(): return sql("select (to_regprocedure('private.im_archiv(public.events)') is not null)::text")=='true'

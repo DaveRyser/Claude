@@ -14,10 +14,10 @@ W_=os.environ['W']; alle=sorted((os.path.basename(f)[:-4] for f in glob.glob(W_+
 sql("insert into auth.users (id,email) values ('50000000-0000-4000-8000-000000000001','a@x.ch') on conflict do nothing; insert into public.profiles (id,name,number,team,teams) values ('50000000-0000-4000-8000-000000000001','Dave Test',29,'black','{black}') on conflict do nothing")
 vorher=sql(ABDRUCK); ok('alle Schritte sind da',len(alle)==int(neu.split('-')[0]),alle)
 for f in alle[:-1]:
-    e=versuch(open(f'{W_}/{f}.sql').read()); ok(f'Schritt {f}: abgelehnt, nichts geändert',e is not None and e.startswith('cannot change') and sql(ABDRUCK)==vorher,e)
+    e=versuch(open(f'{W_}/{f}.sql').read()); ok(f'Schritt {f}: abgelehnt, nichts geändert',e is not None and e.startswith('cannot change' if int(re.match(r'\d+',f).group())<23 else 'Deine Datenbank ist schon weiter als dieser Text') and sql(ABDRUCK)==vorher,e)
 ok(f'der neueste, {neu}, läuft beliebig oft und ändert dabei nichts',versuch(open(f'{W_}/{neu}.sql').read()) is None and sql(ABDRUCK)==vorher and versuch(open(f'{W_}/{neu}.sql').read()) is None and sql(ABDRUCK)==vorher)
 # Kommt einmal ein noch neuerer Schritt, sagt dieser hier verständlich, dass er zu alt ist
 n=int(neu.split('-')[0]); sql(f'create or replace function private.stand() returns int language sql immutable set search_path = \'\' as $$ select {n+1} $$'); weiter=sql(ABDRUCK)
 e=versuch(open(f'{W_}/{neu}.sql').read()); ok('nach einem neueren Schritt: verständlich abgelehnt',e is not None and 'schon weiter als dieser Text' in e and sql(ABDRUCK)==weiter,e)
 sql(f'create or replace function private.stand() returns int language sql immutable set search_path = \'\' as $$ select {n} $$'); ok('wieder wie vorher',sql(ABDRUCK)==vorher)
-sql('drop function public.kalender(text,text)'); e=versuch(open(f'{W_}/{neu}.sql').read()); ok('ohne den Schritt davor: sagt, welcher fehlt',e is not None and f'Zuerst den Text von Schritt {n-1}' in e,e)
+sql('drop function private.stand()'); e=versuch(open(f'{W_}/{neu}.sql').read()); ok('ohne den Schritt davor: sagt, welcher fehlt',e is not None and f'Zuerst den Text von Schritt {n-1}' in e,e)

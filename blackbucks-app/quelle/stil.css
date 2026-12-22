@@ -168,3 +168,5 @@ body.tabs #toast{bottom:calc(var(--nav) + 14px)}
 .klapp{appearance:none;border:0;margin:0;font:inherit;color:#000;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box;width:100%;min-height:66px;border-radius:18px;display:flex;align-items:center;gap:12px;padding:0 14px 0 18px;background:#F1F1EE}
 .klapp>span{flex:1;min-width:0}.klapp b{font-size:15.5px;font-weight:700;color:#5A5A54}.klapp b:empty{display:none}.klapp svg{flex:none}.klapp[aria-expanded=true]{background:#000;color:#fff}.klapp[aria-expanded=true] b{color:#E4B009}.klapp[aria-expanded=true] svg{transform:rotate(180deg)}
 .falte{padding:10px 4px 14px;display:flex;flex-direction:column;gap:6px}.falte .sw{padding:5px 0}.fein{margin:0;font-size:15px;line-height:1.45;color:#5A5A54}
+/* Tutorials: Fortschritt oben */
+.schritte{flex:1;display:grid;gap:5px}.schritte i{height:8px;border-radius:4px;background:#3A3A36}.schritte i.an{background:#E4B009}

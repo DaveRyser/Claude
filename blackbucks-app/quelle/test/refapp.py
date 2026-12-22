@@ -38,7 +38,7 @@ with sync_playwright() as p:
     # ---- beim ersten Öffnen: Tutorial ----
     tab(g,'ref')
     ok('erstes Öffnen: Tutorial der Ref-App',g.inner_text('h1')=='Die Ref-App' and g.locator('#tut-go').count()==1 and g.evaluate("document.getElementById('nav').inert")
-       and g.get_attribute('#n-ref','aria-current')=='page' and g.evaluate("localStorage.getItem('bb-reftut')")=='1')
+       and g.get_attribute('#n-ref','aria-current')=='page' and g.evaluate("localStorage.getItem('bb-reftut')")==sql("select id from public.profiles where number=3") and 'tutref' in sql("select array_to_string(done,',') from public.profiles where number=3"))
     snap(g,'tutr_0')
     titel=[]
     for n in range(1,7):
@@ -219,7 +219,7 @@ with sync_playwright() as p:
     s=ctx.new_page(); s.set_viewport_size({'width':320,'height':568}); s.goto(B+'blackbucks-app/'); s.wait_for_selector('#nav:not([hidden])'); tab(s,'ref')
     for k in ('coin','uhr','stats','fouls','setup'): rt(s,k); snap(s,'ra320_'+k)
     rt(s,'uhr'); s.click('#ra-td-a'); s.wait_for_selector('.sheet form'); snap(s,'ra320_stat'); ok('320: Fenster passt',s.evaluate("document.querySelector('.sheet').scrollWidth<=document.querySelector('.sheet').clientWidth"))
-    s.click('.sheet [data-close]'); s.evaluate("localStorage.removeItem('bb-reftut')"); tab(s,'start'); tab(s,'ref')
+    s.click('.sheet [data-close]'); s.evaluate("localStorage.removeItem('bb-reftut')"); sql("update public.profiles set done='{}' where number=3"); tab(s,'start'); s.reload(); s.wait_for_selector('#nav:not([hidden])'); s.wait_for_timeout(600); tab(s,'ref')
     for n in range(0,7):
         snap(s,f'tutr320_{n}'); ok(f'320: Folie {n} passt',s.evaluate("document.documentElement.scrollWidth<=innerWidth") and s.locator('#tut-go').count()==1)
         s.click('#tut-go'); s.wait_for_timeout(200)

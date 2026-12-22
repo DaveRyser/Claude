@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,list,group,main,head,root,zf,top,jobName,v10,privacy,pushUhr} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,jobName,v10,privacy,pushUhr} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
@@ -13,7 +13,7 @@ import {person,tel} from './personen.js';
 import {notes,bindNotes} from './mitteilungen.js';
 import {chooser,paint} from './fotos.js';
 import {page,blocks,canEdit} from './bausteine.js';
-import {tutorial,coachNew,coachSeen,coachTutorial} from './tutorial.js';
+import {tutorial,karte,karteWeg,karteAuf,coachTutorial,adminTutorial,refTutorial} from './tutorial.js';
 import {state as pushState,on as pushOn,off as pushOff,test as pushTest,later as pushLater,leave,v14} from './push.js';
 
 const first=m=>m.first_name||m.name.split(' ')[0];
@@ -88,13 +88,13 @@ export const start={
     const reps=near.filter(p=>p.roles.includes('spielervertretung')&&!p.roles.includes('coach')).map(p=>person(p,job(p,['spielervertretung'],tm(p)))).join('');
     // Ref-Einsätze (ab Schritt 18) stehen alle bei den nächsten Events, nach Datum dazwischen
     const next=[...more.map(e=>[new Date(e.starts_at).getTime(),event(e)]),...startRefs().map(r=>[beginn(r),refCard(r)])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
-    return hero()+main(notes()+hints()+(coachNew()?T('h-coach'):S.pushAsk?fill(T('h-push'),{UHR:pushUhr()}):'')+body+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
+    return hero()+main(notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr()}):'')+body+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
   bind(){$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>{S.bar='antraege';go('admin');};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};
     if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};
-    if($('#hc-go'))$('#hc-go').onclick=()=>coachTutorial('start');
-    if($('#hc-x'))$('#hc-x').onclick=()=>{coachSeen();draw();};}};
+    if($('#hc-go'))$('#hc-go').onclick=karteAuf;
+    if($('#hc-x'))$('#hc-x').onclick=()=>{karteWeg();draw();};}};
 
 // Kontakte kommen von selbst aus den Rollen. Coaches und Spielervertretung stehen bei ihrem Team auf der Startseite.
 // Vorstand: alle mit dem Haken Vorstand, darunter ihre Ämter im Vorstand. Verantwortliche: alle anderen Aufgaben, auch eigene Rollen.
@@ -141,7 +141,7 @@ export function profil(){
   // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Push-Nachrichten und Dein Konto
   S.view='form';hush();const falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
   root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
-    +falte('reiter','Reiter unten',reiterBox())+falte('push','Push-Nachrichten',v14()?T('p-push'):'')+falte('konto','Dein Konto',fill(T('p-konto'),{TUTC:trainer(S.data)?T('l-tutc'):''}))});scrollTo(0,0);
+    +falte('reiter','Reiter unten',reiterBox())+falte('push','Push-Nachrichten',v14()?T('p-push'):'')+falte('konto','Dein Konto',fill(T('p-konto'),{TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#f-tel').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
@@ -150,7 +150,7 @@ export function profil(){
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();paint();privacy();
-  $('#tut').onclick=()=>tutorial('kontakt');if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial('kontakt');$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();bindPush();
+  const von=S.page;$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();bindPush();
   bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{

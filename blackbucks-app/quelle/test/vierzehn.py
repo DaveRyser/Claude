@@ -33,7 +33,7 @@ try:
     ok('Hintergrund-Teil ist da',m.evaluate("navigator.serviceWorker.ready.then(r=>r.active.scriptURL)").endswith('/sw.js'))
     # ---- noch nicht eingerichtet: kein Hinweis, im Profil steht es ----
     ok('ohne Schlüssel: kein Hinweis auf der Startseite',m.locator('#h-push').count()==0)
-    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#p-push'); m.wait_for_timeout(800)
+    tab(m,'kontakt'); m.click('#profil'); falte(m,'push'); m.wait_for_timeout(800)
     ok('Profil: noch nicht eingerichtet','noch nicht eingerichtet' in m.inner_text('#p-push') and m.locator('#push-sw').is_hidden()); m.click('#close'); drin(m)
     for _ in range(90):
         try: fire(); break
@@ -47,10 +47,10 @@ try:
     kid=sql("select id from public.profiles where number=11"); mid=sql("select id from public.profiles where number=7")
     ok('Handy des Coachs gespeichert',sql(f"select count(*) from private.push_subs where user_id='{kid}'")=='1')
     # ---- Profil: einschalten, Testnachricht ----
-    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#push-sw:not([hidden])'); ok('Profil: Schalter aus',not m.is_checked('#push-on') and 'Aus:' in m.inner_text('#push-sw'))
+    tab(m,'kontakt'); m.click('#profil'); m.wait_for_timeout(500); ok('«Aus» steht schon auf dem zugeklappten Balken',m.inner_text('#kn-push')=='Aus'); falte(m,'push'); m.wait_for_selector('#push-sw:not([hidden])'); ok('Profil: Schalter aus',not m.is_checked('#push-on') and 'Aus:' in m.inner_text('#push-sw'))
     m.locator('label:has(#push-on)').click(); m.wait_for_timeout(1500)
     ok('eingeschaltet, mit Erklärung',m.is_checked('#push-on') and f'Um {push_uhr()} erinnert dich die App' in m.inner_text('#push-sw') and sql(f"select count(*) from private.push_subs where user_id='{mid}'")=='1')
-    m.click('#push-test'); ok('Testnachricht unterwegs','etwa einer Minute' in toast(m)); m.click('#push-test'); ok('nicht zweimal in einer Minute','Warte eine Minute' in toast(m)); snap(m,'vz_profil',True)
+    ok('auf dem Balken steht jetzt «Ein»',m.inner_text('#kn-push')=='Ein'); m.click('#push-test'); ok('Testnachricht unterwegs','etwa einer Minute' in toast(m)); m.click('#push-test'); ok('nicht zweimal in einer Minute','Warte eine Minute' in toast(m)); snap(m,'vz_profil',True)
     r=fire(); got=[e for e in plog() if e.get('inhalt')]
     ok('Peter bekommt die Testnachricht, richtig verschlüsselt',r['sent']==1 and len(got)==1 and (got[0]['inhalt']['body'].startswith('Push-Nachrichten sind eingeschaltet') or got[0]['inhalt']['title']=='Push-Nachrichten sind eingeschaltet'),(r,got))
     # ---- Anzeige: der Hintergrund-Teil zeigt die Nachricht mit Titel, Text und App-Bild ----
@@ -77,15 +77,15 @@ try:
     ok('verschickt an Coach und Peter (beide in Black, beide mit Push)',r['sent']==2 and got in (['Blackbucks App | Grillabend/Bring Grillgut mit!']*2,['Grillabend/Bring Grillgut mit!']*2),(r,got))
     aendern(); ok('danach: nur noch wann und was',k.locator('#pon').count()==0 and 'Push-Nachricht verschickt' in k.inner_text('form') and 'Bring Grillgut mit!' in k.inner_text('form')); snap(k,'vz_verschickt',True); k.click('#close'); drin(k)
     # ---- Ausschalten und Abmelden ----
-    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#push-sw:not([hidden])'); m.locator('label:has(#push-on)').click(); m.wait_for_timeout(1200)
+    tab(m,'kontakt'); m.click('#profil'); falte(m,'push'); m.wait_for_selector('#push-sw:not([hidden])'); m.locator('label:has(#push-on)').click(); m.wait_for_timeout(1200)
     ok('ausgeschaltet: Handy weg',not m.is_checked('#push-on') and sql(f"select count(*) from private.push_subs where user_id='{mid}'")=='0'); m.click('#close'); drin(m)
-    tab(k,'kontakt'); k.click('#profil'); k.wait_for_selector('#out'); k.click('#out'); k.wait_for_selector('#to-signup')
+    tab(k,'kontakt'); k.click('#profil'); falte(k,'konto'); k.click('#out'); k.wait_for_selector('#to-signup')
     ok('Abmelden: das Handy bekommt nichts mehr für dieses Konto',sql(f"select count(*) from private.push_subs where user_id='{kid}'")=='0')
     login(k,'k@x.ch'); k.wait_for_timeout(1500); ok('wieder angemeldet: Push geht von selbst wieder',sql(f"select count(*) from private.push_subs where user_id='{kid}'")=='1')
     # ---- iPhone im Browser statt vom Home-Bildschirm ----
     c=b.new_context(viewport={'width':390,'height':844},user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',locale='de-CH')
     c.add_init_script("delete window.PushManager;"); i=c.new_page(); i.on('pageerror',lambda e:errs.append(str(e))); i.goto(B+'blackbucks-app/'); login(i,'m@x.ch')
-    tab(i,'kontakt'); i.click('#profil'); i.wait_for_selector('#p-push'); i.wait_for_timeout(800); ok('iPhone: nur vom Home-Bildschirm','Home-Bildschirm' in i.inner_text('#p-push') and i.locator('#push-sw').is_hidden())
+    tab(i,'kontakt'); i.click('#profil'); falte(i,'push'); i.wait_for_timeout(800); ok('iPhone: nur vom Home-Bildschirm','Home-Bildschirm' in i.inner_text('#p-push') and i.locator('#push-sw').is_hidden())
     ok('Datenschutz nennt die Push-Dienste','Push-Dienste' in i.evaluate("document.querySelector('#tpl-ds')?.innerHTML||document.body.innerHTML"))
     ok('keine Fehler im Browser',not errs,errs)
 finally:

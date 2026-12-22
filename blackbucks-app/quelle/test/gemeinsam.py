@@ -67,7 +67,11 @@ def skip(g): g.click('#tut-weg'); g.wait_for_selector('#nav:not([hidden]):not([i
 def reg(g,m,n,z,t='black'): signup(g,m); join(g,n,z,t); skip(g)
 def login(g,m): g.fill('#email',m); g.fill('#pw','sicher-12345'); g.click('[type=submit]'); g.wait_for_selector('#nav:not([hidden])')
 def tab(g,k): g.click('#n-'+k); g.wait_for_timeout(250)
-def out(g): tab(g,'kontakt'); (g.click('#profil'),g.wait_for_selector('#out')) if g.locator('#profil').count() else None; g.click('#out'); g.wait_for_selector('#to-signup') # Abmelden steht ab Schritt 6 im Profil
+def falte(g,k): # im Profil einen Balken aufklappen, falls er zu ist: tel, reiter, push oder konto
+    g.wait_for_selector('#kl-'+k)
+    if g.get_attribute('#kl-'+k,'aria-expanded')=='false': g.click('#kl-'+k)
+    g.wait_for_selector('#kb-'+k,state='visible'); g.wait_for_timeout(450) # bis das Scrollen fertig ist
+def out(g): tab(g,'kontakt'); (g.click('#profil'),falte(g,'konto')) if g.locator('#profil').count() else None; g.click('#out'); g.wait_for_selector('#to-signup') # Abmelden steht ab Schritt 6 im Profil
 def tick(g): g.wait_for_timeout(8700) # so lange, bis die Liste sicher neu geladen hat
 def toast(g): g.wait_for_timeout(700); return g.inner_text('#toast')
 def tabs(g): return [x.strip() for x in g.locator('#nav button').all_inner_texts()]

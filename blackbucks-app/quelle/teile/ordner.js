@@ -5,6 +5,7 @@
 import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,main,head,back,root,sheet,v9,v11} from './hilfe.js';
 import {draw,load,go} from '../app.js';
 import {paint,shrink} from './fotos.js';
+import {ausgeblendet,zeige} from './reiter.js';
 import {shrinkVideo,needShrink,recType,plays,MAXSEC,RATE} from './video.js';
 
 const B='ordner',MB=50,busy=new Set(),failed=new Set(),TYP={mov:'video/quicktime',mp4:'video/mp4',m4v:'video/x-m4v',webm:'video/webm'};
@@ -172,7 +173,9 @@ export function bindCode(){
   f.onsubmit=async e=>{
     e.preventDefault();const b=f.querySelector('[type=submit]'),c=byId('ocode').value.replace(/\s/g,'');say('');
     if(!/^\d{6}$/.test(c))return say('Der Code hat 6 Ziffern.');b.disabled=true;
-    try{const r=await rpc('open_ordner',{p_code:c});if(r==='ok'){await load(true);toast('Der Trainingsordner ist offen.');return go('ordner');}
+    try{const r=await rpc('open_ordner',{p_code:c});
+      // Wer den Reiter früher ausgeblendet hat und jetzt den Code eingibt, will ihn wieder sehen
+      if(r==='ok'){await load(true);if(ausgeblendet(S.data,'ordner'))await zeige('ordner',true).catch(()=>{});toast('Der Trainingsordner ist offen.');return go('ordner');}
       say(r==='code_falsch'?'Der Code stimmt nicht. Frag deinen Coach nach dem aktuellen.':TXT[r]||r);}catch(x){say(why(x));}
     b.disabled=false;
   };

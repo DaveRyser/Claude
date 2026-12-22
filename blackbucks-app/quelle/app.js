@@ -16,12 +16,15 @@ import {admin,loadFolk,loadJoin} from './teile/admin.js';
 import {loadNotes} from './teile/mitteilungen.js';
 import {refapp,refBis} from './teile/refapp.js';
 import {bindRef} from './teile/ref.js';
+import {sichtbar} from './teile/reiter.js';
 
 // ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin ----------------
 const PAGES={start,training,kalender,ref:refapp,ordner,info,kontakt,neu,admin},nav=$('#nav');
 // Ordner: ab Schritt 9 für alle mit Zugang, davor nur der leere Platz für Coaches
 // Ref: die Ref-App für alle, sie braucht keine Datenbank
-export const tabsOf=d=>['start','training','kalender','ref',('ordner'in d.me?d.me.ordner:coachy(d.me))&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)&&'admin'].filter(Boolean);
+export const darf=d=>['start','training','kalender','ref',('ordner'in d.me?d.me.ordner:coachy(d.me))&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)&&'admin'].filter(Boolean);
+// Was davon unten steht: Ref-App, Ordner und «Neu» lassen sich im Profil ausblenden (teile/reiter.js)
+export const tabsOf=d=>darf(d).filter(k=>sichtbar(d,k));
 const keep=p=>{try{p?sessionStorage.setItem('bb-reiter',p):sessionStorage.removeItem('bb-reiter');}catch(e){}};
 export function bar(tabs){
   const on=tabs&&tabs.join();document.body.classList.toggle('tabs',!!tabs);nav.hidden=!tabs;if(!tabs)return nav.dataset.on='';
@@ -38,7 +41,7 @@ export function draw(top){
 }
 export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=null;if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
-function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&tabsOf(S.data).includes(k))go(k);}
+function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&darf(S.data).includes(k))go(k);}
 
 // Gesperrt: nur dieser Bildschirm, ohne Reiter
 function blocked(){show('gesperrt',T('gesperrt'));document.body.classList.add('dunkel');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}
@@ -59,7 +62,7 @@ export async function load(quiet){
       // die erste Liste enthält alle eigenen Teams, Admins sehen aber immer eines allein
       if(old?old!==S.team:mine(d.me).length!==1){d=await team();if(gone())return;}
     }
-    const tabs=S.data?.me&&tabsOf(S.data).join(),first=!S.data?.me;S.data=d;
+    const first=!S.data?.me;S.data=d;
     if(!d.me){
       // ab Schritt 23: Das Konto gibt es nicht mehr (abgelehnt), oder die Person wartet auf die Freigabe
       if(d.antrag?.weg)return removed();
@@ -75,7 +78,8 @@ export async function load(quiet){
     if(quiet){
       if(S.view!=='app')return;
       if(S.page==='admin'&&S.ant&&d.me.antraege!=null&&d.me.antraege!==S.ant.length)loadJoin();
-      if(LIVE.includes(S.page)?S.shown===JSON.stringify(d):tabs===tabsOf(d).join())return paint();
+      // Verglichen wird mit dem, was unten steht. So geht ein Reiter, der nur für heute da war, um Mitternacht von selbst weg.
+      if(nav.dataset.on===tabsOf(d).join()&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)))return paint();
     }
     draw(!quiet);if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}
   }catch(e){if(!quiet){show('err',T('t-err'));say(why(e));$('#again').onclick=()=>load();$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}}

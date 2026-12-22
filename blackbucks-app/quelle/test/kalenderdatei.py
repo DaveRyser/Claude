@@ -117,6 +117,6 @@ with sync_playwright() as p:
     neu.value.close(); d.click(f'[data-ical="e{g}"]'); d.wait_for_selector('#sheet')
     s,f=datei(d,lambda:d.click('#sheet [data-k="datei"]')); ok('Android: Datei',events(s)[0]['SUMMARY']=='Gameday Bern' and 'Öffne die Datei' in toast(d))
     d.click('#seg-download'); d.wait_for_selector('#dl-go'); ok('Android: Hinweis zu Samsung und Google beim Download','Samsung Kalender' in main(d) and 'calendar.google.com' in main(d))
-    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('[data-ds]'); m.click('[data-ds]'); m.wait_for_selector('#sheet')
+    tab(m,'kontakt'); m.click('#profil'); falte(m,'konto'); m.click('[data-ds]'); m.wait_for_selector('#sheet')
     ok('Datenschutz nennt den Kalender, auch den Ordner für das iPhone','In den Kalender:' in m.inner_text('#sheet') and 'an Google' in m.inner_text('#sheet') and 'eigenen Ordner bei Supabase' in m.inner_text('#sheet') and '10 Minuten' in m.inner_text('#sheet'))
     ok('keine Fehler im Browser',not errs,errs)

@@ -4,7 +4,8 @@ import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
 import {codeBox,bindCode} from './ordner.js';
-import {draw,load,go} from '../app.js';
+import {draw,load,go,bar,darf,tabsOf} from '../app.js';
+import {ausgeblendet,zeige} from './reiter.js';
 import {card} from './training.js';
 import {card as event,bigCard} from './kalender.js';
 import {refCard,startRefs,beginn} from './ref.js';
@@ -40,12 +41,40 @@ const PAUSE=1500,pause=el=>{el.disabled=true;setTimeout(()=>{el.disabled=false;}
 async function bindPush(){
   const on=byId('push-on'),tb=byId('push-test');if(!on)return;tb.hidden=true;
   const show=st=>{if(!byId('p-push'))return;byId('push-sw').hidden=!['an','aus','blockiert'].includes(st);on.checked=st==='an';on.disabled=st==='blockiert';
+    byId('kn-push').textContent=st==='an'?'Ein':['aus','blockiert'].includes(st)?'Aus':'';
     byId('push-sub').textContent=st==='an'?'Ein: Um '+pushUhr()+' erinnert dich die App, wenn du dich für ein Training noch nicht angemeldet hast. Dazu kommen Nachrichten zu Events.':'Aus: Keine Push-Nachrichten auf diesem Handy.';
     const i=byId('push-info');i.textContent=PUSHTXT[st]||'';i.hidden=!i.textContent;tb.hidden=st!=='an';};
   show(await pushState());
   on.onchange=async()=>{const want=on.checked;on.disabled=true;let r;try{r=want?await pushOn():await pushOff();}catch(x){r=why(x);}
     toast(r==='ok'?(want?'Push-Nachrichten sind eingeschaltet.':'Push-Nachrichten sind ausgeschaltet.'):PUSHTXT[r]||TXT[r]||r);const st=await pushState();show(st);if(st!=='blockiert')pause(on);};
   tb.onclick=async()=>{tb.disabled=true;try{const r=await pushTest();toast(r==='ok'?'Die Testnachricht kommt in etwa einer Minute.':TXT[r]||r);}catch(x){toast(why(x));}tb.disabled=false;};
+}
+// Im Profil: welche Reiter unten stehen. Wirkt sofort, die Leiste darunter zeigt es gleich. Die Regeln dazu stehen in teile/reiter.js
+const tage=n=>n===0?'nur noch heute':n===1?'noch 1 Tag lang':`noch ${n} Tage lang`;
+const REITER={
+  ref:['Ref-App',on=>on?'Ein: Unten gibt es den Reiter «Ref».':'Aus: Tippst du bei einem Ref-Einsatz auf «Ref-App öffnen», ist der Reiter an diesem Tag wieder da.'],
+  ordner:['Trainingsordner',on=>on?'Ein: Unten gibt es den Reiter «Ordner».':'Aus: Die Übungen bleiben da. Schalte den Reiter wieder ein, wenn du sie brauchst.'],
+  neu:['Neu im Team',on=>on?`Ein: Unten gibt es den Reiter «Neu», ${tage(S.data?.me?.new_days)}.`:`Aus: Wieder einschalten geht ${tage(S.data?.me?.new_days)}.`]};
+const reiterBox=()=>Array.isArray(S.data.me.done)?fill(T('p-reiter'),{ROWS:darf(S.data).filter(k=>REITER[k]).map(k=>fill(T('p-reiter-sw'),{KEY:k,TITLE:REITER[k][0],SUB:REITER[k][1](!ausgeblendet(S.data,k))})).join('')}):'';
+// Was unter dem Button «Speichern» steckt, rückt ins Bild. Der Balken darüber bleibt dabei zu sehen.
+function insBild(k){
+  const b=byId('kl-'+k),over=byId('kb-'+k).getBoundingClientRect().bottom-$('.cta').getBoundingClientRect().top;
+  if(over>0)scrollBy({top:Math.min(over,b.getBoundingClientRect().top-60),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function bindReiter(){
+  $$('#app [data-rt]').forEach(w=>{
+    const k=w.dataset.rt,text=()=>{w.closest('label').querySelector('small').textContent=REITER[k][1](w.checked);},leiste=()=>{if(S.data?.me&&['form','app'].includes(S.view))bar(tabsOf(S.data));};
+    w.checked=!ausgeblendet(S.data,k);
+    w.onchange=async()=>{const on=w.checked,fertig=zeige(k,on);w.disabled=true;text();leiste();insBild('reiter');try{await fertig;}catch(x){w.checked=!on;text();leiste();toast(why(x));}pause(w);await load(true);};
+  });
+}
+// Balken zum Aufklappen, wie im Admin: immer nur einer ist offen. Der angetippte Balken bleibt unter dem Finger, und was aufgeht, rückt ins Bild.
+function bindFalten(){
+  const all=$$('#app [data-klapp]'),y=b=>b.getBoundingClientRect().top;
+  all.forEach(b=>b.onclick=()=>{
+    const on=b.getAttribute('aria-expanded')!=='true',was=y(b);
+    all.forEach(x=>{const o=on&&x===b;x.setAttribute('aria-expanded',o);byId('kb-'+x.dataset.klapp).hidden=!o;});scrollBy(0,y(b)-was);if(on)insBild(b.dataset.klapp);
+  });
 }
 export const start={
   html(){
@@ -93,7 +122,7 @@ function telBox(){
 function bindTel(after){
   const w=byId('k-wa');if(!w)return;w.checked=!!S.data.me.wa_on;
   w.onchange=async()=>{const on=w.checked;w.disabled=true;try{const r=await rpc('set_whatsapp',{p_on:on});if(r!=='ok'){w.checked=!on;toast(TXT[r]||r);}else{toast(on?'WhatsApp ist eingeschaltet.':'WhatsApp ist ausgeschaltet.');const t=w.closest('label')?.querySelector('small');if(t)t.textContent=waText(on);}}catch(x){w.checked=!on;toast(why(x));}pause(w);await load(true);};
-  const box=v=>{byId('k-delbox').hidden=!v;byId('k-del').hidden=v;byId(v?'k-delno':'k-del').focus();};
+  const box=v=>{byId('k-delbox').hidden=!v;byId('k-del').hidden=v;byId(v?'k-delno':'k-del').focus({preventScroll:true});if(v)byId('k-delbox').scrollIntoView({block:'center'});};
   byId('k-del').onclick=()=>box(true);byId('k-delno').onclick=()=>box(false);
   byId('k-delyes').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('remove_phone');if(r!=='ok'){toast(TXT[r]||r);b.disabled=false;return;}toast('Deine Handynummer ist gelöscht.');after?.();await load(true);}catch(x){toast(why(x));b.disabled=false;}};
 }
@@ -109,17 +138,19 @@ export const kontakt={
 
 export function profil(){
   const m=S.data.me,neu=!!S.data.events,f1=first(m),job=hasRole(m);if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
-  // Dein Konto steht im Profil: Handynummer mit WhatsApp, Tutorial, Datenschutz, Abmelden
-  S.view='form';hush();root.innerHTML=fill(T('t-profil'),{KONTO:fill(T('p-konto'),{TUTC:trainer(S.data)?T('l-tutc'):''}),PUSH:v14()?T('p-push'):'',TEL:m.phone&&v10()?telBox():'',NUM:num(m.number),PIC:m.photo||'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'});scrollTo(0,0);
+  // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Push-Nachrichten und Dein Konto
+  S.view='form';hush();const falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
+  root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
+    +falte('reiter','Reiter unten',reiterBox())+falte('push','Push-Nachrichten',v14()?T('p-push'):'')+falte('konto','Dein Konto',fill(T('p-konto'),{TUTC:trainer(S.data)?T('l-tutc'):''}))});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
-  if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#show-teil').hidden=true;$('#alt').hidden=false;}
+  if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#f-tel').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
   let own=false,gone=false;const has=()=>own||m.photo&&!gone;
   const face=()=>{$('#foto-text').textContent=has()?'Dein Foto sehen alle Mitglieder statt der Nummer.':'Ohne Foto erscheint deine Trikotnummer.';$('#own span').textContent=has()?'Anderes Foto':'Foto wählen';$('#foto-weg').hidden=!has();};
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();paint();privacy();
-  $('#tut').onclick=()=>tutorial('kontakt');if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial('kontakt');$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindPush();
+  $('#tut').onclick=()=>tutorial('kontakt');if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial('kontakt');$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();bindPush();
   bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{
@@ -127,7 +158,7 @@ export function profil(){
     const r=neu?await rpc('save_me',{p_first:a,p_last:b,p_number:z?+z:null,p_phone:f.pphone.value,p_show:f.pshow.checked,p_photo:own?cut.data():gone?'':null}):await rpc('update_me',{my_name:n,my_number:z?+z:null});
     if(r!=='ok')return say(TXT[r]||r);await load();toast('Gespeichert.');
   });
-  const ask=v=>{$('#sure').hidden=!v;$('#del-teil').hidden=$('form [type=submit]').hidden=v;$(v?'#no-del':'#del').focus();};
+  const ask=v=>{$('#sure').hidden=!v;$('#del').hidden=v;$(v?'#no-del':'#del').focus({preventScroll:true});if(v)$('#sure').scrollIntoView({block:'center'});};
   $('#del').onclick=()=>ask(true);$('#no-del').onclick=()=>ask(false);
   $('#yes-del').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('delete_me');if(r==='gesperrt')return load();await sb.auth.signOut({scope:'local'});toast('Konto gelöscht');}catch(x){say(why(x));b.disabled=false;}};
 }

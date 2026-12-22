@@ -18,7 +18,7 @@ with sync_playwright() as p:
     a.wait_for_selector('[data-ga]'); a.click('#g-rollen'); a.wait_for_selector('#new-role'); t=main(a); ok('Globaladmin: feste Rolle mit Erklärung','Trainingsordner (Verwaltung)' in t and 'Prüft die Übungen der Coaches' in t and 'schlägt Übungen für den Ordner vor' in t); a.click('#back') if a.locator('#back').count() else None
     v.reload(); drin(v); ok('Verwaltung: Reiter Ordner, auch als Mitglied','Ordner' in tabs(v))
     tab(m,'kontakt'); ok('nicht bei den Kontakten','Vera Verwaltung' not in main(m)); tab(m,'start'); ok('nicht auf der Startseite','Vera Verwaltung' not in main(m))
-    tab(v,'kontakt'); ok('auch bei sich selbst nicht als Aufgabe','Trainingsordner (Verwaltung)' not in main(v)); v.click('#profil'); v.wait_for_selector('form')
+    tab(v,'kontakt'); ok('auch bei sich selbst nicht als Aufgabe','Trainingsordner (Verwaltung)' not in main(v)); v.click('#profil'); falte(v,'tel')
     ok('Profil: die Rolle macht die Nummer nicht sichtbar','Wirkt erst mit einer Rolle' in v.inner_text('body')); v.click('#close'); drin(v)
     # ---- Themen ordnet nur die Verwaltung ----
     tab(v,'ordner'); v.wait_for_selector('#o-plus'); ok('Verwaltung: Code für Mitglieder, kein New',v.locator('#o-code').count()==1 and v.locator('#o-new').count()==0)

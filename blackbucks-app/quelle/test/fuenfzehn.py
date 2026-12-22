@@ -43,7 +43,7 @@ with sync_playwright() as p:
     ok('drei Teams: «Mehrere Teams»','Mehrere Teams' in m.inner_text('#app header') and 'Women' not in m.inner_text('#app header')); snap(m,'fz_teams')
     # ---- Schalter, die sofort speichern: kurz gesperrt ----
     sql(f"insert into private.phones (user_id, phone, shown) values ('{uid(7)}', '+41791234567', true) on conflict (user_id) do nothing"); tick(m)
-    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#k-wa'); was=m.is_checked('#k-wa')
+    tab(m,'kontakt'); m.click('#profil'); falte(m,'tel'); was=m.is_checked('#k-wa')
     m.locator('label:has(#k-wa)').click(); m.wait_for_timeout(500)
     ok('WhatsApp umgeschaltet und kurz gesperrt',m.is_checked('#k-wa')!=was and m.is_disabled('#k-wa') and sql(f"select wa::text from private.phones where user_id='{uid(7)}'")==str(not was).lower())
     m.locator('label:has(#k-wa)').click(force=True); m.wait_for_timeout(200)
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     m.wait_for_timeout(1600); ok('danach wieder frei',not m.is_disabled('#k-wa'))
     m.click('#close'); drin(m)
     # ---- Tutorial für Coaches, Folie 3: nur dieses eine Training ----
-    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#tut-coach'); m.click('#tut-coach'); m.wait_for_selector('#tut-go')
+    tab(m,'kontakt'); m.click('#profil'); falte(m,'konto'); m.click('#tut-coach'); m.wait_for_selector('#tut-go')
     for i in range(3): m.click('#tut-go'); m.wait_for_timeout(250)
     t=m.inner_text('#app'); ok('Folie 3: klar, dass nur dieses Training abgesagt wird','tippe bei diesem Training auf «Training absagen»' in t and 'Die anderen Trainings bleiben, wie sie sind.' in t and 'jedes Training' not in t); snap(m,'fz_folie3')
     m.click('#tut-weg'); drin(m)

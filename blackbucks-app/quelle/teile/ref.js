@@ -5,6 +5,7 @@ import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,iso,plus,we
 const v19=()=>(S.data?.me?.db||0)>=19;
 import {draw,load,go} from '../app.js';
 import {calBtn} from './ics.js';
+import {refHeute} from './reiter.js';
 
 export const POS=['Head Ref','Down Judge','Line Judge','Field Judge'];
 // Art eines Spiels: normal vier Refs, Junioren ohne Line Judge, Liga ohne eigenen Head Ref
@@ -140,7 +141,8 @@ export function bindRef(){
   $$('#app [data-ra]').forEach(b=>b.onclick=()=>answer(+b.dataset.s,+b.dataset.p,b.dataset.ra==='1',b));
   $$('#app [data-re]').forEach(b=>b.onclick=()=>{const r=find(+b.dataset.re);if(r)refForm(r);else toast(TXT.ref_weg);});
   if(byId('rf-neu'))byId('rf-neu').onclick=()=>refForm(null,S.rfTeam||S.team);
-  $$('#app [data-rapp]').forEach(b=>b.onclick=()=>go('ref'));
+  // Wer den Reiter Ref ausgeblendet hat, bekommt ihn damit für heute zurück
+  $$('#app [data-rapp]').forEach(b=>b.onclick=()=>{refHeute();go('ref');});
 }
 async function answer(s,p,yes,b){
   if(b.getAttribute('aria-pressed')==='true')return;

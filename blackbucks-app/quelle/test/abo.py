@@ -45,6 +45,6 @@ with sync_playwright() as p:
         step('16-kalender',nur=True); d.click('#sheet [data-close]'); d.reload(); drin(d); tab(d,'kalender'); d.click('#seg-download'); d.wait_for_selector('#dl-go')
         ok('vor Schritt 17: kein Abo, die einzelnen Termine wie bisher',d.locator('#abo-go').count()==0 and 'Alle kommenden Termine' in main(d))
         step('17-abo',nur=True)
-    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('[data-ds]'); m.click('[data-ds]'); m.wait_for_selector('#sheet')
+    tab(m,'kontakt'); m.click('#profil'); falte(m,'konto'); m.click('[data-ds]'); m.wait_for_selector('#sheet')
     ok('Datenschutz nennt das Kalender-Abo','Kalender-Abo' in m.inner_text('#sheet') and 'keine Namen' in m.inner_text('#sheet'))
     ok('keine Fehler im Browser',not errs,errs)

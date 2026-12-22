@@ -50,8 +50,8 @@ with sync_playwright() as p:
     tab(m,'start'); ok('auf Start: Coaches und Spielervertretung','Deine Coaches' in main(m) and 'Spielervertretung' in main(m) and m.locator('section:has(h2:text-is("Spielervertretung"))').inner_text().count('Wanda')==1); snap(m,'z_start_vertretung',True)
     # ---- WhatsApp ein und aus, Nummer löschen ----
     # «Dein Konto» steht im Profil: ohne Nummer gibt es dort nur das Feld, mit Nummer den Schalter und «Handynummer löschen»
-    tab(m,'kontakt'); ok('Kontakt ohne «Dein Konto»','Dein Konto' not in main(m) and m.locator('#k-wa').count()==0); m.click('#profil'); m.wait_for_selector('#p-konto'); ok('ohne Nummer: im Profil kein Schalter','Dein Konto' in main(m) and m.locator('#k-wa').count()==0); m.click('#close')
-    (call(m,'save_me',p_first='Peter',p_last='Test',p_number=7,p_phone='079 555 01 07',p_show=False,p_photo=None)); tick(m); tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#p-konto')
+    tab(m,'kontakt'); ok('Kontakt ohne «Dein Konto»','Dein Konto' not in main(m) and m.locator('#k-wa').count()==0); m.click('#profil'); m.wait_for_selector('#kl-konto'); ok('ohne Nummer: im Profil kein Schalter','Dein Konto' in main(m) and m.locator('#k-wa').count()==0); m.click('#close')
+    (call(m,'save_me',p_first='Peter',p_last='Test',p_number=7,p_phone='079 555 01 07',p_show=False,p_photo=None)); tick(m); tab(m,'kontakt'); m.click('#profil'); falte(m,'tel')
     ok('Nummer und Schalter im Profil, gleich unter der Nummer',m.locator('#p-tel #k-wa').count()==1 and m.input_value('#pphone')=='079 555 01 07' and m.is_checked('#k-wa') and 'Deine Handynummer' not in m.inner_text('form'))
     tick(a); tab(a,'kontakt'); ok('andere sehen WhatsApp',a.locator('a[href^="https://wa.me/41795550107"]').count()>=1)
     m.locator('label:has(#k-wa)').click(); ok('ausgeschaltet','ausgeschaltet' in toast(m) and sql("select wa from private.phones p join public.profiles x on x.id=p.user_id where x.number=7")=='f'); snap(m,'z_wa_aus',True)

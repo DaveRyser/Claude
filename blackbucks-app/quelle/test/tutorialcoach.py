@@ -30,12 +30,12 @@ with sync_playwright() as p:
     k.reload(); drin(k); tab(k,'start'); k.wait_for_timeout(600); ok('auch nach dem Neuladen weg',k.locator('#h-coach').count()==0)
     k2=phone(b); login(k2,'k@x.ch'); k2.wait_for_timeout(900); ok('auf einem zweiten Handy auch',k2.locator('#h-coach').count()==0)
     # Im Profil: für Coaches und Admins, nicht für Mitglieder
-    tab(k,'kontakt'); k.click('#profil'); k.wait_for_selector('#tut-coach'); t=k.inner_text('#p-konto')
+    tab(k,'kontakt'); k.click('#profil'); falte(k,'konto'); t=k.inner_text('#p-konto')
     ok('Profil: «Tutorial für Coaches» gleich nach dem Tutorial',t.index('Tutorial ansehen')<t.index('Tutorial für Coaches')<t.index('Datenschutz')); k.locator('#tut-coach').scroll_into_view_if_needed(); snap(k,'tc_profil')
     k.click('#tut-coach'); k.wait_for_selector('#tut-go'); ok('vom Profil aus: wieder die Begrüssung','sechs Schritte' in k.inner_text('#app'))
     k.click('#tut-weg'); drin(k); k.wait_for_timeout(600); ok('Überspringen: zurück bei Kontakt',k.locator('#n-kontakt[aria-current=page]').count()==1 and k.locator('#profil').count()==1)
-    tab(a,'kontakt'); a.click('#profil'); a.wait_for_selector('#p-konto'); ok('Admin: Link auch da',a.locator('#tut-coach').count()==1); a.click('#close'); drin(a)
-    tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('#p-konto'); ok('Mitglied: kein Link',m.locator('#tut-coach').count()==0); m.click('#close'); drin(m)
+    tab(a,'kontakt'); a.click('#profil'); falte(a,'konto'); ok('Admin: Link auch da',a.locator('#tut-coach').count()==1); a.click('#close'); drin(a)
+    tab(m,'kontakt'); m.click('#profil'); falte(m,'konto'); ok('Mitglied: kein Link',m.locator('#tut-coach').count()==0); m.click('#close'); drin(m)
     # Peter wird Coach und schliesst die Karte mit dem X: auch gemerkt
     sql("update public.profiles set role='coach',roles='{coach}' where number=7"); tick(m); tab(m,'start'); m.wait_for_timeout(400)
     ok('Peter ist jetzt Coach: Karte',m.locator('#h-coach').count()==1)

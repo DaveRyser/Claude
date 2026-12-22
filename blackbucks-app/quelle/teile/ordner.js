@@ -220,7 +220,7 @@ async function upload(file,over){
   const name=`${uuid()}.${Object.keys(TYP).find(k=>TYP[k]===typ)}`;
   const {error}=await sb.storage.from(B).upload(name,await file.arrayBuffer(),{contentType:typ,upsert:false});
   if(error){const s=+(error.statusCode||error.status);throw {message:s===413?`Das Video ist grösser als ${MB} MB. Kürze es oder nimm es in 1080p auf.`:s===415?'Dieses Videoformat geht nicht. Nimm MP4 oder MOV.'
-    :s===403?'Hochladen dürfen nur Coaches und Admins.':'Das Video liess sich nicht hochladen. Prüf dein Internet und versuch es nochmals.'};}
+    :s===403?'Das Video liess sich nicht hochladen. Entweder ist der Speicher für Videos voll, oder du darfst hier nichts hochladen. Frag den Globaladmin.':'Das Video liess sich nicht hochladen. Prüf dein Internet und versuch es nochmals.'};}
   return name;
 }
 // Solange das Video kleiner wird und hochlädt: ein Fenster über allem, mit Vorschau, Fortschritt und «Abbrechen»

@@ -4,7 +4,7 @@ import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
 import {codeBox,bindCode} from './ordner.js';
-import {draw,load} from '../app.js';
+import {draw,load,go} from '../app.js';
 import {card} from './training.js';
 import {card as event,bigCard} from './kalender.js';
 import {refCard,startRefs,beginn} from './ref.js';
@@ -24,8 +24,8 @@ const hero=()=>{
 };
 // Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht
 const job=(p,keys,team)=>list(keys.filter(k=>p.roles.includes(k)).map(jobName).filter(Boolean))+(team.length?`, ${names(team)}`:'');
-// Hinweise ganz oben: Zwei-Faktor fehlt noch, Vereinspasswort ist alt
-const hints=()=>{const d=S.data,n=d.me.code_age;return (zf(d)==='einrichten'?fill(T('h-zf'),{TITLE:'Zwei-Faktor einrichten',TEXT:'Ohne geht im Admin nichts mehr. Dauert zwei Minuten.'}):'')+(top(d)&&n>=60?fill(T('h-code'),{TITLE:'Neues Vereinspasswort',TEXT:`Das jetzige gilt seit ${n} Tagen. Zeit für ein neues.`}):'');};
+// Hinweise ganz oben: jemand wartet auf die Freigabe, Zwei-Faktor fehlt noch, Vereinspasswort ist alt
+const hints=()=>{const d=S.data,n=d.me.code_age,a=d.me.antraege;return (a?fill(T('h-antrag'),{TITLE:a===1?'Neue Anmeldung':`${a} neue Anmeldungen`,TEXT:a===1?'Jemand wartet auf deine Freigabe.':'Sie warten auf deine Freigabe.'}):'')+(zf(d)==='einrichten'?fill(T('h-zf'),{TITLE:'Zwei-Faktor einrichten',TEXT:'Ohne geht im Admin nichts mehr. Dauert zwei Minuten.'}):'')+(top(d)&&n>=60?fill(T('h-code'),{TITLE:'Neues Vereinspasswort',TEXT:`Das jetzige gilt seit ${n} Tagen. Zeit für ein neues.`}):'');};
 const today=d=>iso(d)===iso(Date.now());
 // Abmelden: auf diesem Handy kommen danach keine Push-Nachrichten mehr für dieses Konto
 export const logout=async()=>{await leave().catch(()=>{});sb.auth.signOut({scope:'local'});};
@@ -61,7 +61,7 @@ export const start={
     const next=[...more.map(e=>[new Date(e.starts_at).getTime(),event(e)]),...startRefs().map(r=>[beginn(r),refCard(r)])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
     return hero()+main(notes()+hints()+(coachNew()?T('h-coach'):S.pushAsk?fill(T('h-push'),{UHR:pushUhr()}):'')+body+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
-  bind(){$('#me').onclick=profil;if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
+  bind(){$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>{S.bar='antraege';go('admin');};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};
     if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};
     if($('#hc-go'))$('#hc-go').onclick=()=>coachTutorial('start');
@@ -129,7 +129,7 @@ export function profil(){
   });
   const ask=v=>{$('#sure').hidden=!v;$('#del-teil').hidden=$('form [type=submit]').hidden=v;$(v?'#no-del':'#del').focus();};
   $('#del').onclick=()=>ask(true);$('#no-del').onclick=()=>ask(false);
-  $('#yes-del').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await rpc('delete_me');await sb.auth.signOut({scope:'local'});toast('Konto gelöscht');}catch(x){say(why(x));b.disabled=false;}};
+  $('#yes-del').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('delete_me');if(r==='gesperrt')return load();await sb.auth.signOut({scope:'local'});toast('Konto gelöscht');}catch(x){say(why(x));b.disabled=false;}};
 }
 export const bindProfil=()=>$$('#app [data-profil]').forEach(b=>b.onclick=profil);
 // Seiten aus Bausteinen. Der Stift ist nur für Admins da.

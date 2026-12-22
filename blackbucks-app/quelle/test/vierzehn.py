@@ -10,13 +10,14 @@ def fire():
     q=urllib.request.Request(f'http://127.0.0.1:{DP}/',data=b'{}',method='POST',headers={'x-push-key':sql("select cron_key from private.push_config"),'content-type':'application/json'})
     return json.load(urllib.request.urlopen(q,timeout=60))
 # Ersetzt im Browser die Erlaubnis und das Abo beim Push-Dienst. Das Abo kommt vom Ersatz-Dienst, mit echten Schlüsseln.
-STUB="""(()=>{const L=localStorage,P='%s',D='%s';let perm=L.getItem('t-perm')||'default';
+STUB="""(()=>{const L=localStorage,D='%s';let perm=L.getItem('t-perm')||'default';
  Object.defineProperty(Notification,'permission',{get:()=>perm,configurable:true});
  Notification.requestPermission=async()=>{perm=L.getItem('t-answer')||'granted';L.setItem('t-perm',perm);return perm;};
  const mk=x=>({endpoint:x.endpoint,options:{applicationServerKey:new Uint8Array(x.key).buffer},toJSON:()=>({endpoint:x.endpoint,keys:x.keys}),unsubscribe:async()=>{L.removeItem('t-sub');return true;}});
- PushManager.prototype.subscribe=async function(o){const d=await (await fetch(P+'/neu/'+D+'-'+Date.now())).json();const x={endpoint:d.endpoint,keys:{p256dh:d.p256dh,auth:d.auth},key:[...new Uint8Array(o.applicationServerKey)]};L.setItem('t-sub',JSON.stringify(x));return mk(x);};
+ PushManager.prototype.subscribe=async function(o){const d=await window.neuesAbo(D+'-'+Date.now());const x={endpoint:d.endpoint,keys:{p256dh:d.p256dh,auth:d.auth},key:[...new Uint8Array(o.applicationServerKey)]};L.setItem('t-sub',JSON.stringify(x));return mk(x);};
  PushManager.prototype.getSubscription=async function(){const s=L.getItem('t-sub');return s?mk(JSON.parse(s)):null;};})();"""
-def stub(g,dev): g.context.add_init_script(STUB%(f'http://127.0.0.1:{PP}',dev)); g.context.grant_permissions(['notifications'],origin=ORIGIN); g.reload(); g.wait_for_selector('#nav:not([hidden])')
+# Beim echten Handy holt der Browser das Abo selbst, nicht die Seite. Die Seite dürfte den Dienst gar nicht erreichen (Schutznetz), darum holt es hier der Test.
+def stub(g,dev): g.context.expose_function('neuesAbo',lambda n:json.load(urllib.request.urlopen(f'http://127.0.0.1:{PP}/neu/{n}'))); g.context.add_init_script(STUB%dev); g.context.grant_permissions(['notifications'],origin=ORIGIN); g.reload(); g.wait_for_selector('#nav:not([hidden])')
 dienst=subprocess.Popen(['node',Q+'/test/pushdienst.mjs'],env={**env,'PUSHPORT':str(PP)})
 deno=subprocess.Popen([Q+'/node_modules/.bin/deno','run','--node-modules-dir=none','--allow-net','--allow-env','--allow-read','--allow-sys','--no-prompt',Q+'/supabase/push.ts'],
     env={**env,'SUPABASE_DB_URL':f'postgres://postgres@127.0.0.1:{os.environ["PGPORT"]}/postgres','DENO_SERVE_ADDRESS':f'tcp:127.0.0.1:{DP}','DENO_NO_UPDATE_CHECK':'1',

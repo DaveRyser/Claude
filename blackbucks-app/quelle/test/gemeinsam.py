@@ -1,6 +1,16 @@
 # Was alle Tests brauchen: Handys öffnen, anmelden, Reiter wechseln, Datenbank direkt ansprechen
 import os,subprocess,datetime as dt,zoneinfo
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,Page
+# Das Schutznetz der App (CSP) verbietet «eval». Genau das bräuchte Playwright für wait_for_function, darum fragt der Test hier selbst immer wieder nach.
+def warte(g,q,arg=None,timeout=30000,polling=None):
+    for _ in range(int(timeout/100)):
+        try:
+            if g.evaluate(q,arg): return
+        except Exception as e:
+            if 'navigation' not in str(e): raise # die Seite lädt gerade neu, dann nochmals fragen
+        g.wait_for_timeout(100)
+    raise AssertionError('nie eingetreten: '+q)
+Page.wait_for_function=warte
 B=f"http://127.0.0.1:{os.environ.get('PORT','8124')}/"; errs=[]; T0=dt.datetime.now(zoneinfo.ZoneInfo('Europe/Zurich')).date(); D=lambda n:(T0+dt.timedelta(n)).isoformat(); WD=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag']; W=lambda n:WD[(T0+dt.timedelta(n)).weekday()]
 def sql(q):
     r=subprocess.run(['su','postgres','-c',f'psql -X -h 127.0.0.1 -p {os.environ["PGPORT"]} -v ON_ERROR_STOP=1 -At -f -'],input=q,capture_output=True,text=True); assert r.returncode==0,r.stderr; return r.stdout.strip()
@@ -20,6 +30,7 @@ MIT19=bool(os.environ.get('MIT19')) # und auf Schritt 18 gleich Schritt 19
 MIT20=bool(os.environ.get('MIT20')) # und auf Schritt 19 gleich Schritt 20
 MIT21=bool(os.environ.get('MIT21')) # und auf Schritt 20 gleich Schritt 21
 MIT22=bool(os.environ.get('MIT22')) # und auf Schritt 21 gleich Schritt 22
+MIT23=bool(os.environ.get('MIT23')) # und auf Schritt 22 gleich Schritt 23
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -40,13 +51,18 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT20 and x=='19-refauswertung': step('20-gamedays')
         elif MIT21 and x=='20-gamedays': step('21-gameday-start')
         elif MIT22 and x=='21-gameday-start': step('22-abo-direkt')
+        elif MIT23 and x=='22-abo-direkt': step('23-freigabe')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
-    g=b.new_context(viewport={'width':w,'height':h},has_touch=True,device_scale_factor=2,locale='de-CH',timezone_id=zone).new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.goto(B+'blackbucks-app/'); g.wait_for_timeout(500); return g
+    g=b.new_context(viewport={'width':w,'height':h},has_touch=True,device_scale_factor=2,locale='de-CH',timezone_id=zone).new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.on('console',lambda m:errs.append(m.text) if 'Content Security Policy' in m.text else None); g.goto(B+'blackbucks-app/'); g.wait_for_timeout(500); return g
 def snap(g,n,full=False): g.wait_for_timeout(250); g.screenshot(path=f'{n}.png',full_page=full); assert g.evaluate('document.documentElement.scrollWidth<=innerWidth'),n
 def signup(g,m): g.click('#to-signup'); g.fill('#email',m); g.fill('#pw','sicher-12345'); g.click('#ds-ok + i'); g.click('[type=submit]'); g.wait_for_selector('#code')
-def join(g,n,z,t='black',c='nur-fuer-den-test'): g.fill('#code',c); g.fill('#name',n); g.fill('#number',z); g.locator(f'label:has(input[value="{t}"])').click(); g.click('[type=submit]')
+def join(g,n,z,t='black',c='nur-fuer-den-test'): g.fill('#code',c); g.fill('#name',n); g.fill('#number',z); g.locator(f'label:has(input[value="{t}"])').click(); g.click('[type=submit]'); frei(g)
+# Ab Schritt 23 wartet, wer das Vereinspasswort eingegeben hat, auf die Freigabe. Die Tests geben gleich selbst frei, ausser sie prüfen genau das (test/freigabe.py).
+def frei(g):
+    g.wait_for_selector('#w-weg,#tut-weg,#msg:not([hidden]),#nav:not([hidden])')
+    if g.locator('#w-weg').count(): sql('select private.aufnehmen(user_id) from private.antraege'); g.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); g.wait_for_selector('#tut-weg')
 def skip(g): g.click('#tut-weg'); g.wait_for_selector('#nav:not([hidden]):not([inert])'); g.wait_for_timeout(200) # Tutorial überspringen
 def reg(g,m,n,z,t='black'): signup(g,m); join(g,n,z,t); skip(g)
 def login(g,m): g.fill('#email',m); g.fill('#pw','sicher-12345'); g.click('[type=submit]'); g.wait_for_selector('#nav:not([hidden])')
@@ -72,4 +88,5 @@ stale=lambda g:g.evaluate(REFRESH)!=200
 # Steht Schritt 20 schon in der Datenbank? Dann kommt die Push-Erinnerung um 10:00, sonst um 11:00.
 def schritt20(): return sql("select count(*) from information_schema.columns where table_schema='public' and table_name='events' and column_name='checked_at'")=='1'
 def push_uhr(): return '10:00' if schritt20() else '11:00'
+def schritt23(): return sql("select (to_regclass('private.antraege') is not null)::text")=='true'
 def schritt21(): return sql("select (to_regprocedure('private.im_archiv(public.events)') is not null)::text")=='true'

@@ -1,6 +1,6 @@
 // Reiter Admin: Mitglieder, Teams, Archiv, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
 // Ab Schritt 8 erst nach dem Code aus der Authenticator-App.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,JOBS,allJobs,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,v9,v10,pickLook,root} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,iso,HM,short,boss,JOBS,allJobs,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,v9,v10,v23,pickLook,root} from './hilfe.js';
 import {noteAdmin,bindNoteAdmin,loadNotes,live} from './mitteilungen.js';
 import {globalPart,subpage,bindGlobal} from './global.js';
 import {setup,askCode} from './zweifaktor.js';
@@ -23,13 +23,14 @@ export const admin={
     if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
     const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
-    return head('Admin')+main(bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',S.arCtx==='admin'&&S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
+    return head('Admin')+main((v23()?bar('antraege','Neue Anmeldungen',badge(S.ant?S.ant.length:me.antraege))+(S.bar==='antraege'?T('a-antraege'):''):'')+bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',S.arCtx==='admin'&&S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
       +(top(S.data)?globalPart():me.role==='globaladmin'?'<p style="margin:14px 2px 0;font-size:15px;line-height:1.5;color:#5A5A54">Vereinspasswort, Zwei-Faktor, eigene Rollen und Personen sperren kommen mit dem Text von Schritt 8.</p>':''),10);
   },
   bind(){
     if($('#a-zf'))$('#a-zf').onclick=()=>zf(S.data)==='code'?askCode('admin'):setup('admin');
     bindGlobal();if(S.ga&&top(S.data))return;
-    $$('[data-b]').forEach(b=>b.onclick=()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=null;draw();byId('b-'+b.dataset.b)?.focus();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();});
+    $$('[data-b]').forEach(b=>b.onclick=()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=null;draw();byId('b-'+b.dataset.b)?.focus();if(S.bar==='antraege')loadJoin();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();});
+    if(S.bar==='antraege')joinList();
     if(S.bar==='archiv')bindArchive();if(S.bar==='notes')bindNoteAdmin();
     if($('#inhalte'))$('#inhalte').onclick=()=>sheet('Was möchtest du ändern?',T('a-seiten'),b=>{const k=b.dataset.seite;k==='js'?pageForm('js',{...JS,...S.kurse?.pages?.js}):editPage(k,'admin');});
     if($('#list')){$('#q').value=S.q;$('#q').oninput=()=>{S.q=$('#q').value;people();};people();}
@@ -47,6 +48,31 @@ function teamForm(t){
   S.view='form';hush();root.innerHTML=fill(T('team-edit'),{LOOKS:pickLook(t.look)});scrollTo(0,0);$('#tname').value=t.name;
   $('#close').onclick=()=>draw(true);
   submit(async f=>{const n=f.tname.trim();if(n.length<2)return say(TXT.teamname);const r=await rpc('save_team',{p_key:t.key,p_name:n,p_look:f.look});if(r!=='ok')return say(TXT[r]||r);toast('Gespeichert.');S.view='app';await fresh();draw(true);});
+}
+// ---- Neue Anmeldungen (ab Schritt 23): wer das Vereinspasswort eingegeben hat und auf die Freigabe wartet ----
+const badge=n=>n?fill(T('j-n'),{N:n}):'0',seit=d=>iso(d)===iso(Date.now())?'heute '+HM(d):short(iso(d));
+const WIE={gesperrt:'Achtung: Eine gesperrte Person heisst gleich.',mitglied:'Jemand mit diesem Namen ist schon dabei.'};
+export async function loadJoin(){
+  if(!v23()||!boss(S.data))return;
+  try{S.ant=await rpc('join_requests')||[];}catch(e){if(S.page==='admin')toast(why(e));}
+  if(S.view==='app'&&S.page==='admin')joinList();
+}
+function joinList(){
+  const n=byId('n-antraege-count'),box=byId('ant-list'),f=document.activeElement?.id;if(n)n.innerHTML=badge(S.ant?S.ant.length:S.data.me.antraege);
+  if(!box)return;
+  box.innerHTML=!S.ant?'<p style="margin:6px 2px;color:#5A5A54">Wird geladen …</p>':S.ant.map(p=>{const o={ID:p.id,NAME:esc(p.name)};
+    return fill(T('j-row'),{...o,SQ:fill(T('sq-'+teamOf(p.team).look),{NUM:p.number??'–',PIC:''}),MAIL:esc(p.email),INFO:esc(`${names([p.team])}, seit ${seit(p.at)}`),
+      WARN:WIE[p.wie]?fill(T('j-warn'),{TEXT:WIE[p.wie]}):'',ACT:fill(T(S.jsure===p.id?'j-sure':'j-act'),o)});}).join('')||T('j-none');
+  if(f)byId(f)?.focus({preventScroll:true});
+  $$('#ant-list [data-jy]').forEach(b=>b.onclick=()=>decideJoin(b.dataset.jy,true));
+  $$('#ant-list [data-jn]').forEach(b=>b.onclick=()=>{S.jsure=b.dataset.jn;joinList();byId('j-no')?.focus();byId('j-no')?.scrollIntoView({block:'nearest'});});
+  if(byId('j-no'))byId('j-no').onclick=()=>{const id=S.jsure;S.jsure=null;joinList();byId('jn-'+id)?.focus();};
+  if(byId('j-yes'))byId('j-yes').onclick=()=>decideJoin(S.jsure,false);
+}
+async function decideJoin(id,yes){
+  const p=S.ant.find(x=>x.id===id);$$('#ant-list button').forEach(b=>b.disabled=true);
+  try{const r=await rpc(yes?'join_accept':'join_reject',{p_id:id});toast(r==='ok'?`${p.name} ist ${yes?'dabei':'abgelehnt'}.`:TXT[r]||r);}catch(e){toast(why(e));}
+  S.jsure=null;await loadJoin();load(true);if(yes)loadFolk();
 }
 async function fresh(){await load(true);await loadFolk();if(S.view==='app'&&S.page==='admin')draw();}
 export async function loadFolk(){

@@ -1,0 +1,141 @@
+# Wer darf was? Jede Funktion der Datenbank, mit gültigen Werten, in jeder Rolle, auch gesperrt, ohne Code und wartend (ab Schritt 23).
+# Geprüft wird nicht nur die Antwort, sondern ob sich in der Datenbank etwas geändert hat, bei anderen und bei einem selbst. Jeder Aufruf wird danach zurückgenommen.
+import json,sys
+from gemeinsam import sql,ok,D
+ROLLEN=['konto','wartet','mitglied','white','coach','ordner','admin1','admin_alt','admin','global1','global','g_mitglied','g_coach','g_ordner','g_admin','g_global']
+WER={r:i+1 for i,r in enumerate(['konto','wartet','mitglied','white','coach','ordner','admin','global','g_mitglied','g_coach','g_ordner','g_admin','g_global','zugast'])}
+U=lambda r:"20000000-0000-4000-8000-0000000000%02d"%WER[{'admin1':'admin','admin_alt':'admin','global1':'global'}.get(r,r)]
+q=lambda r:f"'{U(r)}'::uuid"
+AKTIV=['mitglied','white','coach','ordner','admin1','admin_alt','admin','global1','global']; ZU=['g_mitglied','g_coach','g_ordner','g_admin','g_global']
+CO=['coach','admin','global']; AD=['admin','global']; GL=['global']; CH=['ordner']; OE=['coach','ordner','admin','global']; B=[r for r in AKTIV if r!='white']
+TAG=f"'{D(20)}'::date"; JPG="'/9j/AAAA'"; EP="'https://fcm.googleapis.com/fcm/send/%s'"
+
+WELT=f"""
+create role pruefer; create schema pruef;
+insert into auth.users (id,email) values {','.join(f"({q(r)},'{r}@x.ch')" for r in WER)};
+insert into public.profiles (id,name,first_name,number,team,teams,role,roles,blocked_at) values
+ ({q('mitglied')},'Mia Weiss','Mia',1,'black','{{black}}','mitglied','{{}}',null),({q('white')},'Ole Probe','Ole',2,'white','{{white}}','mitglied','{{}}',null),
+ ({q('coach')},'Ben Coach','Ben',3,'black','{{black}}','coach','{{coach}}',null),({q('ordner')},'Ordnerin','Ordnerin',4,'black','{{black}}','mitglied','{{ordner_verwaltung}}',null),
+ ({q('admin')},'Lea Muster','Lea',5,'black','{{black}}','admin','{{admin}}',null),({q('global')},'Nico Beispiel','Nico',6,'black','{{black}}','globaladmin','{{admin}}',null),
+ ({q('g_mitglied')},'Zu Mitglied','Zu',7,'black','{{black}}','mitglied','{{}}',now()),({q('g_coach')},'Zu Coach','Zu',8,'black','{{black}}','coach','{{coach}}',now()),
+ ({q('g_ordner')},'Zu Ordner','Zu',9,'black','{{black}}','mitglied','{{ordner_verwaltung}}',now()),({q('g_admin')},'Zu Admin','Zu',10,'black','{{black}}','admin','{{admin}}',now()),
+ ({q('g_global')},'Zu Global','Zu',11,'black','{{black}}','globaladmin','{{admin}}',now());
+insert into private.antraege (user_id,name,number,team) values ({q('wartet')},'Nora Neu',12,'black');
+insert into private.phones (user_id,phone,shown) select id,'+4179555'||lpad(number::text,4,'0'),true from public.profiles;
+insert into private.push_subs (user_id,endpoint,p256dh,auth) select id,'https://fcm.googleapis.com/fcm/send/'||id,'B'||repeat('A',86),repeat('A',22) from public.profiles;
+insert into auth.mfa_factors (id,user_id,friendly_name,status,secret) select gen_random_uuid(),id,'x','verified','x' from public.profiles where role in ('admin','globaladmin');
+delete from public.trainings;
+insert into public.trainings (id,team,teams,starts_at,ends_at,place) overriding system value values (101,'black','{{black}}',now()+interval '3 days',now()+interval '3 days 2 hours','Ort'),(102,'white','{{white}}',now()+interval '4 days',now()+interval '4 days 2 hours','Ort'),
+ (103,'black','{{black}}',now()-interval '3 days',now()-interval '3 days' + interval '2 hours','Ort'),(104,'white','{{white}}',now()-interval '4 days',now()-interval '4 days' + interval '2 hours','Ort');
+insert into public.events (id,kind,teams,title,place,starts_at,signup_until,about,link) overriding system value values (201,'event','{{white}}','Nur White','Ort',now()+interval '9 days',private.today()+5,'',null),
+ (202,'event',null,'Verein','Ort',now()+interval '9 days',private.today()+5,'',null),(203,'gameday','{{black}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null),
+ (204,'ref',null,'Refkurs','Ort',now()+interval '9 days',null,'','https://a.ch'),(205,'event','{{black}}','Nur Black','Ort',now()+interval '9 days',private.today()+5,'',null),(206,'gameday','{{white}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null);
+insert into private.ref_einsaetze (id,team,day,title,place,edited_by) overriding system value values (301,'black',private.today()+9,'','',{q('coach')}),(302,'black',private.today()-9,'','',{q('coach')}),(303,'white',private.today()+9,'','',null);
+insert into private.ref_spiele (id,einsatz_id,at,name,art) overriding system value values (311,301,'10:00','','normal'),(312,302,'10:00','','normal'),(313,303,'10:00','','normal');
+insert into private.ref_slots (spiel_id,pos,user_id) values (311,1,{q('mitglied')}),(311,2,{q('g_mitglied')}),(312,1,{q('mitglied')});
+insert into private.themen (id,parent,name,info,pos) overriding system value values (401,null,'Thema','',1);
+insert into private.eintraege (id,thema,titel,pos,created_by,approved_at) overriding system value values (501,401,'Frei',1,null,now()),(502,401,'Wartet',2,{q('coach')},null);
+insert into private.notices (id,title,text) overriding system value values (601,'Titel','Text');
+insert into private.roles (key,name,contact) values ('xabcdefg','Rolle',true);
+insert into private.photos (id,owner,data) values ('30000000-0000-4000-8000-000000000001',{q('mitglied')},{JPG}); update public.profiles set photo='30000000-0000-4000-8000-000000000001' where id={q('mitglied')};
+insert into private.photos (id,ordner,data) values ('30000000-0000-4000-8000-000000000002',true,{JPG}); update private.eintraege set bild='30000000-0000-4000-8000-000000000002' where id=501;
+insert into public.pages (key,data) values ('info','{{}}') on conflict do nothing; update private.club set ordner_code='123456';
+insert into storage.objects (bucket_id,name,metadata) values ('ordner','{'0'*8}-0000-4000-8000-000000000001.mp4','{{"size":1000}}'),('kalender',{q('mitglied')}::text||'/abcdefgh1.ics','{{"size":10}}');
+select setval(pg_get_serial_sequence(t,'id'),9000) from unnest(array['public.trainings','public.events','private.ref_einsaetze','private.ref_spiele','private.themen','private.eintraege','private.notices','private.push_queue','private.push_subs']) t;
+-- Fingerabdruck aller Tabellen: alles, und alles ohne die eigenen Zeilen
+create function pruef.fp(p_ich uuid) returns text[] language plpgsql as $$
+declare t record; r text[] := array['','']; a text; f text; begin
+  for t in select n.nspname s, c.relname r from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind = 'r' and (n.nspname in ('public','private') or n.nspname||'.'||c.relname in ('auth.users','auth.mfa_factors','auth.sessions','storage.objects','storage.buckets')) order by 1, 2 loop
+    execute format('select md5(coalesce(string_agg(j::text, ''|'' order by j::text), '''')), md5(coalesce(string_agg(j::text, ''|'' order by j::text) filter (where coalesce(j->>''user_id'', j->>''owner'', case when %L in (''public.profiles'',''auth.users'') then j->>''id'' end, '''') <> $1::text), '''')) from (select to_jsonb(x) j from %I.%I x) y', t.s||'.'||t.r, t.s, t.r) into a, f using coalesce(p_ich::text, '-');
+    r[1] := r[1] || a; r[2] := r[2] || f;
+  end loop; return array[md5(r[1]), md5(r[2])]; end $$;
+create function pruef.als(p_ich uuid, p_aal text, p_alt int, q text) returns text language plpgsql as $$
+declare r text; a text[]; b text[]; begin
+  a := pruef.fp(p_ich);
+  begin
+    perform set_config('request.jwt.claim.sub', coalesce(p_ich::text, ''), true);
+    perform set_config('request.jwt.claims', case when p_ich is null then '' else json_build_object('sub', p_ich, 'role', 'authenticated', 'aal', p_aal, 'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint - p_alt)))::text end, true);
+    execute 'set local role ' || case when p_ich is null then 'anon' else 'authenticated' end;
+    execute q into r; execute 'reset role'; b := pruef.fp(p_ich);
+    raise exception using errcode = 'P0R01', message = json_build_object('r', left(r, 300), 'alles', a[1] <> b[1], 'fremd', a[2] <> b[2])::text;
+  exception when sqlstate 'P0R01' then execute 'reset role'; return sqlerrm;
+    when others then execute 'reset role'; return json_build_object('fehler', sqlerrm, 'code', sqlstate)::text; end; end $$;
+"""
+sql(WELT)
+
+ev=lambda ts,i='null',k='event':f"{i},'{k}',{ts},'Titel','Ort',{TAG},'10:00'::time,null,({TAG}-1),'',null"
+spiel=lambda r:"'[{\"at\":\"11:00\",\"name\":\"\",\"slots\":[\"%s\",null,null,null]}]'::jsonb"%U(r)
+# Funktion mit gültigen Werten: (Aufruf, wer damit etwas ändern darf, das nicht nur ihm gehört, wer am eigenen Eintrag etwas ändert, wer Daten bekommt)
+F=[('abo_link(true)',[],AKTIV,AKTIV),(f'add_ordner_photo({JPG})',OE,OE,0),(f"add_page_photo('info',{JPG})",AD,AD,0),("add_team('Neues Team')",AD,AD,0),
+ (f"add_trainings_for('black',{TAG},'19:00','20:00','Ort')",CO,CO,0),(f"add_trainings_for('white',{TAG},'19:00','20:00','Ort')",CO,CO,0),(f"add_trainings_teams('{{black}}',{TAG},'19:00','20:00','Ort')",CO,CO,0),('admins_2fa()',[],[],GL),
+ ('approve_eintrag(502)',CH,CH,0),('archive(5)',[],[],AD),("archive_people('t',103)",[],[],CO),("archive_people('t',104)",[],[],AD),("archive_people('e',203)",[],[],CO),("archive_people('e',206)",[],[],AD),("archive_people('r',302)",[],[],CO),
+ ("archive_team('black',5)",[],[],CO),("archive_team('white',5)",[],[],AD),('be_new(true)',[],AKTIV,0),('block_list()',[],[],GL),(f"block_person({q('white')},true)",GL,GL,0),(f"block_person({q('g_mitglied')},false)",GL,GL,0),
+ ('cancel_event(205,true)',CO,CO,0),('cancel_event(201,true)',AD,AD,0),('cancel_event(202,true)',AD,AD,0),(f"change_training(101,{TAG},'19:00','20:00','Ort')",CO,CO,0),(f"change_training_for(101,'{{black}}',{TAG},'19:00','20:00','Ort')",CO,CO,0),
+ ('courses()',[],[],AKTIV),("decide(101,'abgesagt')",CO,CO,0),('delete_me()',None,AKTIV+['konto','wartet'],0),(f"delete_person({q('g_mitglied')})",GL,GL,0),(f"delete_person({q('mitglied')})",[],[],0),
+ (f"delete_push({EP%U('mitglied')})",[],['mitglied'],0),('dismiss_notice(601)',[],AKTIV,0),('event_people(202)',[],[],AKTIV),('event_people(201)',[],[],['white','admin','global']),('event_people(205)',[],[],B),
+ (f"join_accept({q('wartet')})",AD,AD,0),(f"join_reject({q('wartet')})",AD,AD,0),(f"join_reject({q('mitglied')})",[],[],0),('join_requests()',[],[],AD),("join_club('nur-fuer-den-test','Neu Person',9,'black')",['konto'],['konto'],0),("join_club('falsch','Neu Person',9,'black')",[],['konto'],0),
+ ('new_ordner_code()',OE,OE,OE),('notices_admin()',[],[],AD),("open_ordner('123456')",[],[r for r in AKTIV if r not in OE],0),('ordner()',[],[],OE),('ordner_offen()',[],[],['coach','ordner']),('ordner_thema(401)',[],[],OE),
+ ("overview()->'trainings'",[],[],AKTIV),("overview_more(9)->'contacts'",[],[],AKTIV),("overview_team('white',9)->'trainings'",[],[],AKTIV),("overview()->'coaches'",[],[],B),("overview()->'notices'",[],[],AKTIV),('people()',[],[],AD),
+ ("photos(array['30000000-0000-4000-8000-000000000001']::uuid[])",[],[],AKTIV),("photos(array['30000000-0000-4000-8000-000000000002']::uuid[])",[],[],OE),('push_test()',[],AKTIV,0),
+ ('ref_answer(311,1,true)',[],['mitglied'],0),('ref_answer(311,2,true)',[],[],0),("ref_leute('black')",[],[],CO),("ref_leute('white')",[],[],AD),('ref_remove(301)',CO,CO,0),('ref_remove(303)',AD,AD,0),
+ (f"ref_save(null,'black',{TAG},'','',{spiel('mitglied')})",CO,CO,0),(f"ref_save(null,'white',{TAG},'','',{spiel('white')})",AD,AD,0),(f"ref_save(301,'black',{TAG},'','',{spiel('mitglied')})",CO,CO,0),
+ ('remove_eintrag(501)',CH,CH,0),('remove_eintrag(502)',['coach','ordner'],['coach','ordner'],0),('remove_event(205)',CO,CO,0),('remove_event(201)',AD,AD,0),('remove_event(202)',AD,AD,0),('remove_event(204)',AD,AD,0),('remove_notice(601)',AD,AD,0),
+ ("remove_past('t',103)",CO,CO,0),("remove_past('t',104)",AD,AD,0),("remove_past('e',203)",CO,CO,0),("remove_past('e',206)",AD,AD,0),("remove_past('r',302)",CO,CO,0),('remove_phone()',[],AKTIV+ZU,0),("remove_role('xabcdefg')",GL,GL,0),("remove_team('white')",AD,AD,0),('remove_thema(401)',CH,CH,0),
+ ('remove_training(101,false)',CO,CO,0),('remove_training(102,false)',CO,CO,0),(f"reset_2fa({q('admin')})",GL,GL,0),(f"save_archive('t',103,array[{q('mitglied')}])",CO,CO,0),(f"save_archive('t',104,array[{q('white')}])",AD,AD,0),(f"save_archive('e',203,array[{q('mitglied')}])",CO,CO,0),
+ (f"save_archive('r',302,array[{q('mitglied')}])",CO,CO,0),(f"save_course(null,'Titel','Ort',{TAG},'10:00','https://a.ch')",AD,AD,0),("save_eintrag(null,401,'Titel','','','{}','{}',null,null,null)",OE,OE,0),("save_eintrag(501,401,'Titel','','','{}','{}',null,null,null)",CH,CH,0),
+ (f"save_event(null,'event','black','Titel','Ort',{TAG},'10:00',null,({TAG}-1),'',null)",CO,CO,0),(f"save_event(null,'event','white','Titel','Ort',{TAG},'10:00',null,({TAG}-1),'',null)",AD,AD,0),
+ *[(f"save_event_for({ev(ts,i)})",w,w,0) for ts,i,w in (("'{black}'",'null',CO),("'{white}'",'null',AD),('null','null',AD),("'{black}'",205,CO),("'{white}'",201,AD),("'{black}'",201,AD))],
+ (f"save_event_pic({ev(chr(39)+'{black}'+chr(39))},'event-black')",CO,CO,0),(f"save_event_pic({ev(chr(39)+'{white}'+chr(39))},'event-white')",AD,AD,0),
+ ("save_event_push(205,true,now()+interval '2 hours','Text')",CO,CO,0),("save_event_push(201,true,now()+interval '2 hours','Text')",AD,AD,0),(f"save_me('Neuer','Name',9,'079 555 11 22',true,{JPG})",[],AKTIV,0),("save_notice('Titel','Text',null)",AD,AD,0),
+ ("save_page('info','{\"text\":\"x\"}')",AD,AD,0),(f"save_person({q('mitglied')},'{{white}}','{{coach}}',false)",AD,AD,0),(f"save_person({q('global')},'{{white}}','{{}}',false)",[],GL,0),
+ (f"save_push({EP%'neu'},'B'||repeat('A',86),repeat('A',22))",[],AKTIV,0),("save_role(null,'Neue Rolle',true)",GL,GL,0),("save_team(null,'Neu','verein')",AD,AD,0),("save_team('black','Schwarz','grau')",AD,AD,0),("save_thema(null,null,'Neues Thema','')",CH,CH,0),
+ ("set_club_code('Neues-Passwort-1')",GL,GL,0),('set_whatsapp(false)',[],AKTIV,0),("team_stats('black',"+f"'{D(-90)}'::date"+")",[],[],CO),("team_stats('white',"+f"'{D(-90)}'::date"+")",[],[],AD),("tick_step('abc',true)",[],AKTIV,0),("update_me('Neuer Name',9)",[],AKTIV,0),
+ ('vote(101,true)',[],B,0),('vote(102,true)',[],['white'],0),('vote_event(202,true)',[],AKTIV,0),('vote_event(201,true)',[],['white'],0),('vote_event(205,true)',[],B,0)]
+# Den Kalender-Link und die eigenen Push-Geräte prüft test/abofunk.py und test/pushfunk.py
+EXTRA={'kalender','push_state','overview_more','overview_team'}
+
+namen=set(sql("select string_agg(distinct p.proname,',') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and has_function_privilege('authenticated',p.oid,'execute')").split(','))
+drin={f.split('(')[0] for f,*_ in F}|EXTRA
+ok('jede aufrufbare Funktion kommt vor',namen==drin,sorted(namen^drin))
+art={'admin1':('aal1',0),'global1':('aal1',0),'admin_alt':('aal2',13*3600)}
+teile=[(i,r) for i in range(len(F)) for r in ROLLEN+['ohne']]
+erg={}
+aus=sql('\\set ON_ERROR_STOP 0\n'+'\n'.join("select %d||'~%s~'||replace(pruef.als(%s,'%s',%d,$q$select (%s)::text$q$),E'\\n',' ');"%(i,r,'null' if r=='ohne' else q(r),*art.get(r,('aal2',0)),'public.'+F[i][0]) for i,r in teile))
+for z in aus.split('\n'):
+    i,r,j=z.split('~',2); erg[int(i),r]=json.loads(j)
+schlecht=[]; LEER={None,'','[]','{}','null'}
+zeig=lambda i,r:f"{r}: {erg[i,r]}"
+for i,(f,fremd,eigen,liest) in enumerate(F):
+    e={r:erg[i,r] for r in ROLLEN}
+    if any('fehler' in x for x in e.values()): schlecht.append((f,'Fehler',[zeig(i,r) for r in ROLLEN if 'fehler' in e[r]][:2]))
+    ist=[r for r in ROLLEN if e[r].get('fremd')]
+    if fremd is not None and ist!=[r for r in ROLLEN if r in fremd]: schlecht.append((f,'ändert bei anderen',{'ist':ist,'soll':fremd,'zuviel':[zeig(i,r) for r in ist if r not in fremd][:2],'fehlt':[zeig(i,r) for r in fremd if r not in ist][:2]}))
+    ist=[r for r in ROLLEN if e[r].get('alles')]
+    if ist!=[r for r in ROLLEN if r in eigen]: schlecht.append((f,'ändert überhaupt',{'ist':ist,'soll':eigen,'zuviel':[zeig(i,r) for r in ist if r not in eigen][:2],'fehlt':[zeig(i,r) for r in eigen if r not in ist][:2]}))
+    if liest!=0:
+        ist=[r for r in ROLLEN if e[r].get('r') not in LEER]
+        if ist!=[r for r in ROLLEN if r in liest]: schlecht.append((f,'bekommt Daten',{'ist':ist,'soll':liest,'zuviel':[zeig(i,r) for r in ist if r not in liest][:2],'fehlt':[zeig(i,r) for r in liest if r not in ist][:2]}))
+    if erg[i,'ohne'].get('code')!='42501': schlecht.append((f,'ohne Anmeldung nicht verboten',erg[i,'ohne']))
+for s in schlecht: print('  ',*s)
+ok(f'{len(F)} Aufrufe in {len(ROLLEN)} Rollen und ohne Anmeldung: genau die richtigen dürfen',not schlecht,len(schlecht))
+
+# Dateien im Speicher und die Tabellen direkt, am Weg der Funktionen vorbei
+ich="(select auth.uid()::text)"; V='11111111-0000-4000-8000-000000000001.mp4'
+S=[('Video hochladen',f"with x as (insert into storage.objects (bucket_id,name) values ('ordner','{V}') returning 1) select count(*) from x",OE,1),('Videos ansehen',"select count(*) from storage.objects where bucket_id='ordner'",OE,0),
+ ('Video löschen, das zu keiner Übung gehört',"with x as (delete from storage.objects where bucket_id='ordner' returning 1) select count(*) from x",OE,1),
+ ('Kalender-Datei in den eigenen Ordner',f"with x as (insert into storage.objects (bucket_id,name) values ('kalender',{ich}||'/abcdefgh2.ics') returning 1) select count(*) from x",AKTIV,1),
+ ('Kalender-Datei in einen fremden Ordner',f"with x as (insert into storage.objects (bucket_id,name) values ('kalender','{U('konto')}/abcdefgh2.ics') returning 1) select count(*) from x",[],1),
+ ('andere Datei in den eigenen Ordner',f"with x as (insert into storage.objects (bucket_id,name) values ('kalender',{ich}||'/seite.html') returning 1) select count(*) from x",[],1),
+ ('fremde Kalender-Dateien ansehen',"select count(*) from storage.objects where bucket_id='kalender'",['mitglied'],0),('fremde Kalender-Dateien löschen',"with x as (delete from storage.objects where bucket_id='kalender' returning 1) select count(*) from x",['mitglied'],1),
+ ('Dateien umhängen',"with x as (update storage.objects set name='weg' returning 1) select count(*) from x",[],1),
+ ('Trainings direkt',"select count(*) from public.trainings where team='white'",['white','coach','admin','global'],0),('Teamnamen direkt',"select count(*) from public.teams",ROLLEN,0)]
+tab=sql("select string_agg(n.nspname||'.'||c.relname,',' order by 1) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r','v','m') and n.nspname||'.'||c.relname not in ('public.trainings','public.teams')").split(',')
+S+=[(f'{t} direkt lesen',f'select count(*) from {t}',[],0) for t in tab]+[(f'{t} direkt ändern',f'with x as (delete from {t} returning 1) select count(*) from x',[],1) for t in tab+['public.trainings','public.teams']]
+aus=sql('\n'.join("select %d||'~%s~'||replace(pruef.als(%s,'%s',%d,$q$%s$q$),E'\\n',' ');"%(i,r,'null' if r=='ohne' else q(r),*art.get(r,('aal2',0)),x[1]) for i,x in enumerate(S) for r in ROLLEN+['ohne']))
+schlecht=[]
+for z in aus.split('\n'):
+    i,r,j=z.split('~',2); e=json.loads(j); n,_,wer,schreibt=S[int(i)]; darf=e.get('alles',False) if schreibt else e.get('r','0')!='0'
+    if 'fehler' in e and e['code']!='42501': schlecht.append((n,r,e))
+    if darf!=(r in wer): schlecht.append((n,r,'darf' if darf else 'darf nicht',e))
+for x in schlecht[:20]: print('  ',*x)
+ok(f'{len(S)} direkte Zugriffe auf Speicher und Tabellen in {len(ROLLEN)+1} Rollen: genau die richtigen dürfen',not schlecht,len(schlecht))

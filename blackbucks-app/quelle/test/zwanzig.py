@@ -10,7 +10,7 @@ with sync_playwright() as p:
     # ---- Anmelden: Info, wie es für Neue geht ----
     g.wait_for_selector('#anmelde-info'); ok('Info steht zuoberst, vor der E-Mail',g.evaluate("document.querySelector('#anmelde-info').compareDocumentPosition(document.querySelector('#email'))&Node.DOCUMENT_POSITION_FOLLOWING")>0)
     g.click('#anmelde-info'); g.wait_for_selector('#sheet'); t=g.inner_text('#sheet')
-    ok('Info erklärt den Ablauf: Konto, eigenes Passwort, E-Mail-Code, Vereinspasswort',all(x in t for x in ['So funktioniert die Anmeldung','Konto erstellen','eigenes Passwort','nicht das Vereinspasswort','E-Mail bestätigen','Spam','Vereinspasswort','Globaladmin','Passwort vergessen?']),t); snap(g,'zw_info')
+    ok('Info erklärt den Ablauf: Konto, eigenes Passwort, E-Mail-Code, Vereinspasswort',all(x in t for x in ['So funktioniert die Anmeldung','Konto erstellen','eigenes Passwort','nicht das Vereinspasswort','E-Mail bestätigen','Spam','Vereinspasswort','Auf die Freigabe warten','Globaladmin','Passwort vergessen?']),t); snap(g,'zw_info')
     g.click('#sheet [data-close]'); g.wait_for_timeout(200); ok('Fenster zu, Anmelden wie vorher',g.locator('#sheet').count()==0 and g.locator('#email').count()==1)
     # ---- Profil: Passwort zurücksetzen ----
     reg(g,'p@x.ch','Paula Test','8'); tab(g,'kontakt'); g.click('#profil'); g.wait_for_selector('#pw-neu')

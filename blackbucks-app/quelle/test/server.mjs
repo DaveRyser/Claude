@@ -7,6 +7,10 @@ const STORE=(process.env.W||'/tmp')+'/speicher',KEY=randomBytes(16);
 const mail=m=>codes.set(m,String(Math.floor(1e5+Math.random()*9e5)));const offen=new Set();
 // /test/aal2?on=1: alle neuen Anmeldungen gelten als mit Code bestätigt. Für ältere Tests, die nichts mit Zwei-Faktor zu tun haben.
 let AAL2=false;
+// /test/alt?h=13: Der Code der Authenticator-App gilt als so viele Stunden alt, bis er neu eingegeben wird.
+let ALT=0;
+// /test/captcha?on=1: Anmelden, Konto erstellen, Passwort vergessen und «nochmals schicken» brauchen wie bei Supabase einen Nachweis, jeder gilt einmal.
+let CAPTCHA=false;const nachweise=[];
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 // Codes wie in jeder Authenticator-App (RFC 6238): 30 Sekunden, 6 Ziffern
 const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',enc32=b=>{let bits='',o='';for(const x of b)bits+=x.toString(2).padStart(8,'0');for(let i=0;i<bits.length;i+=5)o+=B32[parseInt(bits.slice(i,i+5).padEnd(5,'0'),2)];return o;};
@@ -20,7 +24,7 @@ const ses=async(id,email,sid,aal)=>{
   if(!sid){sid=uid();await db.query('insert into auth.sessions(id,user_id,aal) values($1,$2,$3)',[sid,id,AAL2?'aal2':'aal1']);}
   if(aal)await db.query('update auth.sessions set aal=$2 where id=$1',[sid,aal]);
   aal=(await db.query('select aal from auth.sessions where id=$1',[sid])).rows[0].aal;
-  const e=Math.floor(Date.now()/1000)+3600,p={sub:id,exp:e,role:'authenticated',aal,amr:[{method:'password',timestamp:e-3600}].concat(aal==='aal2'?[{method:'totp',timestamp:e-3600}]:[]),session_id:sid,n:uid()};
+  const e=Math.floor(Date.now()/1000)+3600,p={sub:id,exp:e,role:'authenticated',aal,amr:[{method:'password',timestamp:e-3600}].concat(aal==='aal2'?[{method:'totp',timestamp:e-3600-ALT*3600}]:[]),session_id:sid,n:uid()};
   const a=b64({alg:'HS256',typ:'JWT'})+'.'+b64(p)+'.eA',r=uid();tok.set(a,{id,sid,p});ref.set(r,{id,sid,email});
   return{access_token:a,refresh_token:r,token_type:'bearer',expires_in:3600,expires_at:e,user:await user(id,email)};
 };
@@ -66,6 +70,10 @@ http.createServer(async(q,r)=>{const parts=[];for await(const c of q)parts.push(
  const live=async()=>T&&(await db.query('select aal from auth.sessions where id=$1',[T.sid])).rows[0];
  const mail1=async id=>(await db.query('select email from auth.users where id=$1',[id])).rows[0]?.email;
  if(P==='/test/aal2'){AAL2=u.searchParams.get('on')==='1';return send(200,AAL2);}
+ if(P==='/test/alt'){ALT=+u.searchParams.get('h')||0;return send(200,ALT);}
+ if(P==='/test/captcha'){CAPTCHA=u.searchParams.get('on')==='1';const l=nachweise.splice(0);return send(200,l);}
+ if(CAPTCHA&&(['/auth/v1/signup','/auth/v1/recover','/auth/v1/resend'].includes(P)||P==='/auth/v1/token'&&u.searchParams.get('grant_type')==='password')){
+   const k=j.gotrue_meta_security?.captcha_token;if(!k||nachweise.some(x=>x[1]===k))return send(400,{code:400,error_code:'captcha_failed',msg:'captcha protection: request disallowed (no captcha_token found)'});nachweise.push([P.slice(9),k]);}
  if(P==='/test/code')return send(200,codes.get(u.searchParams.get('m'))||null);
  if(P==='/test/totp'){const x=await db.query("select f.secret from auth.mfa_factors f join auth.users u on u.id=f.user_id where u.email=$1 order by f.created_at desc limit 1",[u.searchParams.get('m')]);return send(200,x.rowCount?totp(x.rows[0].secret,Math.floor(Date.now()/30000)):null);}
  if(P==='/auth/v1/signup'){const x=await db.query('select 1 from auth.users where email=$1',[j.email]),zu=/bestaetigen/.test(j.email);if(x.rowCount&&zu)return send(200,{id:uid(),email:j.email,aud:'authenticated',identities:[]});if(x.rowCount)return send(422,{code:422,error_code:'user_already_exists',msg:'x'});const id=uid();await db.query('insert into auth.users(id,email,pw,raw_user_meta_data) values($1,$2,$3,$4)',[id,j.email,j.password,j.data||{}]);if(zu){offen.add(j.email);mail(j.email);return send(200,{id,email:j.email,aud:'authenticated',identities:[{id}]});}return send(200,await ses(id,j.email));}
@@ -92,7 +100,7 @@ http.createServer(async(q,r)=>{const parts=[];for await(const c of q)parts.push(
    if(m){const f=(await db.query('select * from auth.mfa_factors where id=$1 and user_id=$2',[m[1],me])).rows[0];if(!f)return send(404,{code:404,error_code:'mfa_factor_not_found',msg:'Factor not found'});
      if(m[2]==='/challenge'){const c=uid();chal.set(c,{f:f.id,at:Date.now()});return send(200,{id:c,type:'totp',expires_at:Math.floor(Date.now()/1000)+300});}
      if(m[2]==='/verify'){const c=chal.get(j.challenge_id);if(!c||c.f!==f.id)return send(422,{code:422,error_code:'mfa_challenge_expired',msg:'MFA challenge has expired'});
-       if(!okCode(f.secret,j.code))return send(422,{code:422,error_code:'mfa_verification_failed',msg:'Invalid TOTP code entered'});chal.delete(j.challenge_id);
+       if(!okCode(f.secret,j.code))return send(422,{code:422,error_code:'mfa_verification_failed',msg:'Invalid TOTP code entered'});chal.delete(j.challenge_id);ALT=0;
        await db.query("update auth.mfa_factors set status='verified',updated_at=now() where id=$1",[f.id]);return send(200,await ses(me,email,T.sid,'aal2'));}
      if(q.method==='DELETE'){if(f.status==='verified'&&!aal2)return send(403,{code:403,error_code:'insufficient_aal',msg:'AAL2 required to unenroll verified factor'});await db.query('delete from auth.mfa_factors where id=$1',[f.id]);return send(200,{id:f.id});}}
    return send(404,{message:'unbekannt '+P});}

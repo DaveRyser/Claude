@@ -1,5 +1,5 @@
 // Nur für den Globaladmin: Vereinspasswort, Zwei-Faktor der Admins, eigene Rollen, Personen sperren
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,JOBS,allJobs,v11,v12,num,names,main,back,group,root,top} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,JOBS,allJobs,v11,v12,v23,num,names,main,back,group,root,top} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {setup} from './zweifaktor.js';
@@ -31,7 +31,7 @@ function blockList(){
   const box=byId('sp-list');if(!box)return;const q=S.bq.trim().toLowerCase(),hit=S.blocks.filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.number??'')===q),f=document.activeElement?.id;
   const row=p=>fill(T(p.blocked?'pr-ban':'pr-'+look(p)),{NUM:num(p.number),PIC:p.photo||'',NAME:esc(p.name),
     SUB:p.blocked?`Gesperrt seit ${DAY(p.blocked,{day:'numeric'})}. ${DAY(p.blocked,{month:'long'})}`:esc(names(p.teams||[])||'Noch kein Team'),STYLE:p.blocked?'font-weight:700;color:#C2231B':'color:#5A5A54',
-    BTN:fill(T(p.blocked?'sp-frei':'sp-sperren'),{ID:p.id,NAME:esc(p.name)}),SURE:S.bsure===p.id?fill(T('sp-sure'),{NAME:esc(p.name)})
+    BTN:fill(T(p.blocked?'sp-frei':'sp-sperren'),{ID:p.id,NAME:esc(p.name)}),SURE:S.bsure===p.id?fill(T('sp-sure'),{NAME:esc(p.name),NEU:v23()?'Mit einem neuen Konto kommt die Person nur herein, wenn ein Admin sie freigibt.':'Kennt die Person das Vereinspasswort, änderst du es am besten auch.'})
       // ab Schritt 12: Gesperrte ganz löschen, mit Rückfrage
       :p.blocked&&v12()?fill(T(S.dsure===p.id?'sp-del':'sp-loeschen'),{ID:p.id,NAME:esc(p.name)}):''});
   const zu=hit.filter(p=>p.blocked),auf=hit.filter(p=>!p.blocked);
@@ -85,7 +85,7 @@ function roleForm(j){
 // ---- Vereinspasswort ----
 const WORDS=['Zebra','Blitz','Flagge','Bison','Kaktus','Gurten','Aare','Komet','Fuchs','Wolke','Pfeil','Anker','Orbit','Velo','Zopf','Sprint','Kompass','Rakete','Igel','Pinguin','Tukan','Lama','Biber','Falke','Tiger','Panda','Otter','Eule','Hirsch','Dachs','Krokus','Ahorn'];
 // drei verschiedene Wörter und eine Zahl, zufällig aus dem Zufallsgenerator des Browsers
-const idea=()=>{const w=[...WORDS],r=crypto.getRandomValues(new Uint32Array(4)),pick=i=>w.splice(r[i]%w.length,1)[0];return `${pick(0)}-${pick(1)}-${pick(2)}-${10+r[3]%90}`;};
+const idea=()=>{const w=[...WORDS],r=crypto.getRandomValues(new Uint32Array(4)),pick=i=>w.splice(r[i]%w.length,1)[0];return `${pick(0)}-${pick(1)}-${pick(2)}-${100+r[3]%900}`;};
 export function codeForm(to){
   if(!top(S.data))return toast(TXT.kein_globaladmin);
   const from=S.page;S.view='form';hush();root.innerHTML=T('c-form');scrollTo(0,0);$('#close').onclick=()=>{S.page=to||from;draw(true);};

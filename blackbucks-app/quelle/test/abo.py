@@ -14,7 +14,7 @@ with sync_playwright() as p:
     t=main(i_); ok('Download: zuoberst «Kalender abonnieren», dann einzelne Termine','Kalender abonnieren' in t and 'ohne Refkurse' in t and t.index('Kalender abonnieren')<t.index('Einzelne Termine')<t.index('Alle kommenden Termine')); snap(i_,'abo_download')
     ok('noch kein Link, bevor man abonniert',tok()=='')
     # ab Schritt 22 kommt das Abo direkt aus der Datenbank: …/rest/v1/rpc/kalender?t=<geheim>&apikey=<öffentlicher Schlüssel der App>
-    neu22=sql("select (to_regprocedure('public.kalender(text,text)') is not null and pg_get_functiondef('private.me_json()'::regprocedure) like '%''db'', 2_%')::text")=='true'
+    neu22=sql("select (to_regprocedure('public.kalender(text,text)') is not null and (to_regprocedure('private.stand()') is not null or pg_get_functiondef('private.me_json()'::regprocedure) like '%''db'', 2_%'))::text")=='true'
     passt=lambda h,t:(re.fullmatch(r'webcal://127\.0\.0\.1:\d+/rest/v1/rpc/kalender\?t=[0-9a-f]{64}&apikey=test',h or '') is not None and f't={t}&' in h) if neu22 else (re.fullmatch(r'webcal://127\.0\.0\.1:\d+/functions/v1/kalender/[0-9a-f]{64}\.ics',h or '') is not None and h.endswith(t+'.ics'))
     i_.click('#abo-go'); i_.wait_for_selector('a#abo-link'); h=i_.get_attribute('a#abo-link','href'); s=i_.inner_text('#sheet')
     ok('iPhone: «Apple Kalender» mit webcal-Link auf den eigenen geheimen Link',passt(h,tok()) and i_.get_attribute('a#abo-link','target') is None and 'Apple Kalender' in s and 'Google' not in s,h)
@@ -40,10 +40,11 @@ with sync_playwright() as p:
     g=d.get_attribute('a#abo-link','href'); q=urllib.parse.parse_qs(urllib.parse.urlparse(g).query); s=d.inner_text('#sheet')
     ok('Android: «Google Kalender» öffnet Google zum Abonnieren, im neuen Fenster',g.startswith('https://calendar.google.com/calendar/r?cid=') and q['cid']==[h2] and d.get_attribute('a#abo-link','target')=='_blank' and 'Apple' not in s,g)
     ok('Android: Hinweis, dass die App Google Kalender selbst nicht abonnieren kann','calendar.google.com' in s and 'Per URL' in s and 'Samsung' in s); snap(d,'abo_android')
-    # vor Schritt 17: kein Abo, sonst alles wie vorher
-    step('16-kalender',nur=True); d.click('#sheet [data-close]'); d.reload(); drin(d); tab(d,'kalender'); d.click('#seg-download'); d.wait_for_selector('#dl-go')
-    ok('vor Schritt 17: kein Abo, die einzelnen Termine wie bisher',d.locator('#abo-go').count()==0 and 'Alle kommenden Termine' in main(d))
-    step('17-abo',nur=True)
+    # vor Schritt 17: kein Abo, sonst alles wie vorher. Ab Schritt 23 lehnt die Datenbank ältere Texte ab, das prüft riegel.py.
+    if not schritt23():
+        step('16-kalender',nur=True); d.click('#sheet [data-close]'); d.reload(); drin(d); tab(d,'kalender'); d.click('#seg-download'); d.wait_for_selector('#dl-go')
+        ok('vor Schritt 17: kein Abo, die einzelnen Termine wie bisher',d.locator('#abo-go').count()==0 and 'Alle kommenden Termine' in main(d))
+        step('17-abo',nur=True)
     tab(m,'kontakt'); m.click('#profil'); m.wait_for_selector('[data-ds]'); m.click('[data-ds]'); m.wait_for_selector('#sheet')
     ok('Datenschutz nennt das Kalender-Abo','Kalender-Abo' in m.inner_text('#sheet') and 'keine Namen' in m.inner_text('#sheet'))
     ok('keine Fehler im Browser',not errs,errs)

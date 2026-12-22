@@ -1,7 +1,7 @@
 // Blackbucks-App: Reiter und Laden der Daten. Der Rest steht in teile/.
-import {$,$$,T,byId,ready,sb,rpc,S,reset,why,say,root,teams,mine,boss,rank,zf,coachy,privacy,trainer} from './teile/hilfe.js';
+import {$,$$,T,byId,ready,sb,rpc,S,TXT,reset,why,say,root,teams,mine,boss,rank,zf,coachy,privacy,trainer} from './teile/hilfe.js';
 import {askCode} from './teile/zweifaktor.js';
-import {show,login,newPw,join} from './teile/anmelden.js';
+import {show,login,newPw,join,wait,removed} from './teile/anmelden.js';
 import {tutorial,due,refNeu,refTutorial} from './teile/tutorial.js';
 import {training,bindCards} from './teile/training.js';
 import {register as pushRegister,sync as pushSync,ask as pushAsk} from './teile/push.js';
@@ -12,7 +12,7 @@ import {kalender,bindEvents,fetchKurse} from './teile/kalender.js';
 import {bindBlocks} from './teile/bausteine.js';
 import {bindLate} from './teile/personen.js';
 import {paint,forget} from './teile/fotos.js';
-import {admin,loadFolk} from './teile/admin.js';
+import {admin,loadFolk,loadJoin} from './teile/admin.js';
 import {loadNotes} from './teile/mitteilungen.js';
 import {refapp,refBis} from './teile/refapp.js';
 import {bindRef} from './teile/ref.js';
@@ -36,7 +36,7 @@ export function draw(top){
   root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindRef();bindCal();bindLate();bindProfil();bindBlocks(open);privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
-export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=null;if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
+export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=null;if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&tabsOf(S.data).includes(k))go(k);}
 
@@ -44,7 +44,7 @@ function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;dr
 function blocked(){show('gesperrt',T('gesperrt'));document.body.classList.add('dunkel');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}
 
 // ---- Daten laden. quiet: im Hintergrund, zeichnet nur neu, wenn sich etwas geändert hat ----
-const LIVE=['start','training','kalender','kontakt','neu'];
+const LIVE=['start','training','kalender','kontakt','neu'],LIVEV=['app','gesperrt','wartet'];
 export async function load(quiet){
   const who=S.session?.user?.id,ep=S.epoch,gone=()=>S.session?.user?.id!==who||ep!==S.epoch;
   try{
@@ -60,17 +60,24 @@ export async function load(quiet){
       if(old?old!==S.team:mine(d.me).length!==1){d=await team();if(gone())return;}
     }
     const tabs=S.data?.me&&tabsOf(S.data).join(),first=!S.data?.me;S.data=d;
-    if(!d.me){if(S.view!=='t-join')join();return;}
+    if(!d.me){
+      // ab Schritt 23: Das Konto gibt es nicht mehr (abgelehnt), oder die Person wartet auf die Freigabe
+      if(d.antrag?.weg)return removed();
+      if(d.antrag){if(S.view!=='wartet')wait();return;}
+      if(S.view!=='t-join')join();return;
+    }
     if(d.me.blocked){if(S.view!=='gesperrt')blocked();return;}
     if(S.view==='gesperrt')return draw(true);
+    if(S.view==='wartet')quiet=false; // eben freigegeben: weiter mit dem Tutorial
     if(first){fetchKurse(true);pushSync();pushAsk().then(a=>{if(a&&!S.pushAsk){S.pushAsk=true;if(S.view==='app'&&S.page==='start')draw();}});}
     if(!quiet&&due())return tutorial();
     if(!quiet&&zf(d)==='code'&&!S.skip&&S.view!=='zf')return askCode();
     if(quiet){
       if(S.view!=='app')return;
+      if(S.page==='admin'&&S.ant&&d.me.antraege!=null&&d.me.antraege!==S.ant.length)loadJoin();
       if(LIVE.includes(S.page)?S.shown===JSON.stringify(d):tabs===tabsOf(d).join())return paint();
     }
-    draw(!quiet);if(S.page==='admin'&&!S.folk)loadFolk();
+    draw(!quiet);if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}
   }catch(e){if(!quiet){show('err',T('t-err'));say(why(e));$('#again').onclick=()=>load();$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}}
 }
 
@@ -99,19 +106,19 @@ else{
   setInterval(check,15000);pushRegister();
   addEventListener('pagehide',()=>{if(S.session)seen();});
   // die Anzeige bleibt aktuell, auch wenn andere etwas antippen
-  setInterval(()=>{if(S.session&&(S.view==='app'||S.view==='gesperrt')&&!document.hidden)load(true);},8000);
+  setInterval(()=>{if(S.session&&LIVEV.includes(S.view)&&!document.hidden)load(true);},8000);
   // Der Browser behält die Seite bis zu 10 Minuten, und auf dem Home-Bildschirm gibt es kein Neuladen. Darum prüft die App
   // beim Öffnen selbst: Zur neuesten Version liegt eine Datei stand-….txt auf dem Server. Fehlt die zu dieser Seite, ist sie alt.
   const fresh=async first=>{
     try{
       const r=await fetch(`stand-${document.documentElement.dataset.stand}.txt`,{method:'HEAD',cache:'no-store'});
       const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value)||refBis()>Date.now();
-      if(r.status!==404||busy||!(S.view==='app'||first))return;
+      if(r.status!==404||busy||!(LIVEV.includes(S.view)||first))return;
       if(Date.now()-(+sessionStorage.getItem('bb-neu')||0)<6e4)return;
       sessionStorage.setItem('bb-neu',Date.now());await fetch(location.href,{cache:'reload'});location.reload();
     }catch(x){}
   };
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.session)seen();return;}if(S.session&&idle()){expire();return;}if(S.session){seen();if(S.view==='app'){load(true);if(S.page!=='start')fetchKurse(true);}}fresh();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.session)seen();return;}if(S.session&&idle()){expire();return;}if(S.session){seen();if(LIVEV.includes(S.view))load(true);if(S.view==='app'&&S.page!=='start')fetchKurse(true);}fresh();});
   fresh(true);
   try{S.page=sessionStorage.getItem('bb-reiter')||'start';}catch(e){}
   sb.auth.onAuthStateChange((ev,s)=>{
@@ -119,5 +126,5 @@ else{
     // Supabase meldet beim Öffnen manchmal zuerst SIGNED_IN, dann INITIAL_SESSION. Darum zählt hier jedes Ereignis.
     const was=S.session?.user?.id;
     if(s&&!was){if(idle()&&ev!=='PASSWORD_RECOVERY'){S.session=s;expire();return;}seen();}
-    S.session=s;setTimeout(()=>{if(!s){if(was){keep();forget();}const p=was?'start':S.page,m=S.idleOut;S.idleOut=null;document.body.classList.remove('dunkel');reset();S.page=p;login(m??'',m!=null);}else if(S.hold)return;else if(ev==='PASSWORD_RECOVERY'){S.epoch++;newPw();}else if(was!==s.user.id)load();},0);});
+    S.session=s;setTimeout(()=>{if(!s){if(was){keep();forget();}const p=was?'start':S.page,m=S.idleOut,weg=S.weg;S.idleOut=S.weg=null;document.body.classList.remove('dunkel');reset();S.page=p;login(m??'',m!=null);if(weg)say(TXT.konto_weg);}else if(S.hold)return;else if(ev==='PASSWORD_RECOVERY'){S.epoch++;newPw();}else if(was!==s.user.id)load();},0);});
 }

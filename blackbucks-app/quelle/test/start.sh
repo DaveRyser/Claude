@@ -29,11 +29,11 @@ node test/server.mjs & SRV=$!; sleep 1.5; kill -0 $SRV; T=$PWD/test; cd "$W"
 # Mit MIT8=1 folgt auch auf Schritt 7 immer Schritt 8, und alle Anmeldungen gelten als mit dem Code der Authenticator-App bestätigt.
 # Mit AB=name beginnt der erste Durchgang erst bei diesem Test. Ein Fehler hält den Lauf nicht an, am Ende steht, was fehlte.
 KETTE=(6-kalender 7-verein 8-sicherheit 9-ordner 10-mitteilungen 11-pruefung 12-gemeinsam 13-auswertung 14-push 15-kontakt 16-kalender 17-abo 18-ref 19-refauswertung 20-gamedays 21-gameday-start 22-abo-direkt 23-freigabe)
-# Nach einem Schritt gleich die weiteren, solange MIT7, MIT8 … gesetzt sind
-weiter(){ local f=$1 i m; for ((i=0;i<${#KETTE[@]}-1;i++)); do [[ $f == "${KETTE[i]}" ]] || continue; m=MIT$((i+7)); [[ -n ${!m:-} ]] || return 0; f=${KETTE[i+1]}; sql "-f $W/$f.sql" >/dev/null; done; }
+# Nach einem Schritt gleich die weiteren, solange MIT7, MIT8 … gesetzt sind. Jeder Schritt läuft pro Test nur einmal, denn ab Schritt 23 lehnt die Datenbank ältere Texte ab.
+weiter(){ local f=$1 i m; for ((i=0;i<${#KETTE[@]}-1;i++)); do [[ $f == "${KETTE[i]}" ]] || continue; m=MIT$((i+7)); [[ -n ${!m:-} ]] || return 0; f=${KETTE[i+1]}; sql "-f $W/$f.sql" >/dev/null; gemacht+="$f "; done; }
 mit(){ local i m o=; for ((i=7;i<=23;i++)); do m=MIT$i; [[ -z ${!m:-} ]] || o=$i; done; echo "${o:+mit den Schritten bis $o}"; }
-lauf(){ [[ -n ${NUR:-} && " $NUR " != *" $1 "* ]] && return 0; if [[ -n ${AB:-} ]]; then [[ $1 == "$AB" ]] || return 0; AB=; fi; local n=$1; shift; neu; curl -s --noproxy '*' "http://127.0.0.1:$PORT/test/aal2?on=${MIT8:+1}" >/dev/null
-  for f in "$@"; do sql "-f $W/$f.sql" >/dev/null; weiter "$f"; done
+lauf(){ [[ -n ${NUR:-} && " $NUR " != *" $1 "* ]] && return 0; if [[ -n ${AB:-} ]]; then [[ $1 == "$AB" ]] || return 0; AB=; fi; local n=$1 gemacht=" "; shift; neu; curl -s --noproxy '*' "http://127.0.0.1:$PORT/test/aal2?on=${MIT8:+1}" >/dev/null
+  for f in "$@"; do [[ $gemacht != *" $f "* ]] || continue; sql "-f $W/$f.sql" >/dev/null; gemacht+="$f "; weiter "$f"; done
   echo "== $n $(mit)"; python3 "$T/$n.py" || { echo "FEHLT: $n $(mit)"; FEHLER=1; }; }
 NUR=${1:-}
 lauf grund 2-coach 3-trainings 4-rollen 5-teams 6-kalender fenster

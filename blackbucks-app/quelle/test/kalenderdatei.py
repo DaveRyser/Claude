@@ -103,10 +103,11 @@ with sync_playwright() as p:
     except urllib.error.HTTPError as x: alt=x.code
     ok('der alte Link geht nicht mehr',alt in (400,404),alt)
     i_.click('#sheet [data-close]')
-    # vor Schritt 16 gibt es den Speicher nicht: ein Hinweis statt eines Fehlers
-    step('15-kontakt',nur=True); i_.reload(); drin(i_); tab(i_,'kalender'); i_.click('#seg-download'); i_.wait_for_selector('#dl-go'); i_.click('#dl-go'); i_.wait_for_selector('#sheet')
-    ok('vor Schritt 16: Hinweis, kein Link','Schritt 16' in i_.inner_text('#sheet') and i_.locator('#cal-apple').count()==0)
-    step('16-kalender',nur=True); i_.click('#sheet [data-close]')
+    # vor Schritt 16 gibt es den Speicher nicht: ein Hinweis statt eines Fehlers. Ab Schritt 23 lehnt die Datenbank ältere Texte ab (riegel.py).
+    if not schritt23():
+        step('15-kontakt',nur=True); i_.reload(); drin(i_); tab(i_,'kalender'); i_.click('#seg-download'); i_.wait_for_selector('#dl-go'); i_.click('#dl-go'); i_.wait_for_selector('#sheet')
+        ok('vor Schritt 16: Hinweis, kein Link','Schritt 16' in i_.inner_text('#sheet') and i_.locator('#cal-apple').count()==0)
+        step('16-kalender',nur=True); i_.click('#sheet [data-close]')
     # ---- Android: Google Kalender oder Datei ----
     d=handy(b,ANDROID); login(d,'m@x.ch'); tab(d,'kalender'); d.locator(f'[data-ev="{g}"]').first.click(); d.wait_for_timeout(250); d.click(f'[data-ical="e{g}"]'); d.wait_for_selector('#sheet')
     ok('Android: Auswahl Google Kalender oder Datei','Google Kalender' in d.inner_text('#sheet') and 'Kalender-Datei' in d.inner_text('#sheet')); snap(d,'kd_android')

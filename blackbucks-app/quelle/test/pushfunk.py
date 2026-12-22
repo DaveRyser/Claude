@@ -43,7 +43,7 @@ try:
     good=[e for e in log if 'inhalt' in e]; ok('Ersatz-Dienst: Unterschrift und Verschlüsselung stimmen',len(good)==4 and not [e for e in log if e.get('fehler')],log)
     ok('mit dem öffentlichen Schlüssel aus der Datenbank, aes128gcm, dringend',all(e['key']==pub and e['encoding']=='aes128gcm' and e['urgency']=='high' for e in good))
     texte=sorted((e['id'],e['inhalt']['title'],e['inhalt']['body'],e['inhalt']['url']) for e in good)
-    ok('Inhalt richtig, mit Umlauten',texte==sorted([(d,'Blackbucks App','Test mit Umlaut äöü und «Zeichen»','https://daveryser.github.io/Claude/blackbucks-app/') for d in ('a1','a2')]+[(d,'Blackbucks App | Grillabend','Bring Grillgut mit!','https://daveryser.github.io/Claude/blackbucks-app/') for d in ('a1','a2')]),texte)
+    ok('Inhalt richtig, mit Umlauten',texte==sorted([(d,'Blackbucks App','Test mit Umlaut äöü und «Zeichen»','https://daveryser.github.io/Claude/blackbucks-app/') for d in ('a1','a2')]+[(d,'Grillabend' if MIT15 else 'Blackbucks App | Grillabend','Bring Grillgut mit!','https://daveryser.github.io/Claude/blackbucks-app/') for d in ('a1','a2')]),texte)
     ok('Lebensdauer: Test eine Stunde, Event zwölf',sorted({e['ttl'] for e in good})==['3600','43200'])
     ok('Ben (White) und Cleo (gesperrt) nichts',not [e for e in log if e['id'] in ('b1','c1')])
     ok('altes Handy gelöscht, die anderen gemerkt',sql("select string_agg(right(endpoint, 4) || '=' || (ok_at is not null), ',' order by endpoint) from private.push_subs where user_id = '"+A+"'")=='h/a1=true,h/a2=true')

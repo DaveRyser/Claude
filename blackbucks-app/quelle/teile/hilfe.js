@@ -63,7 +63,7 @@ export const weekday=s=>DAY(s+'T12:00Z',{weekday:'long'}),short=s=>{const d=s+'T
 
 // Teams und Rollen
 export const ROLE={coach:'Coach',admin:'Admin',globaladmin:'Globaladmin'};
-export const JOBS={coach:'Coach',spielervertretung:'Spielervertreter:in',vorstand:'Vorstand',praesidium:'Präsident:in',co_praesidium:'Co-Präsident:in',finanzen:'Finanzen',sport:'Sportchef:in',material:'Materialverantwortlich',hudl:'Hudl-Verantwortlich',js:'J+S',ordner_verwaltung:'Trainingsordner (Verwaltung)',admin:'Admin'};
+export const JOBS={coach:'Coach',spielervertretung:'Spielervertreter:in',vorstand:'Vorstand',praesidium:'Präsident:in',co_praesidium:'Co-Präsident:in',finanzen:'Finanzen',sport:'Sportverantwortlich',material:'Materialverantwortlich',hudl:'Hudl-Verantwortlich',js:'J+S',ordner_verwaltung:'Trainingsordner (Verwaltung)',admin:'Admin'};
 export const teams=()=>S.data?.teams||[{key:'black',name:'Team Black',look:'black'},{key:'white',name:'Team White',look:'white'}];
 export const teamOf=k=>teams().find(t=>t.key===k)||{key:k,name:'Team',look:'verein'},look=a=>a.length?teamOf(a[0]).look:'none';
 export const list=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' und '+a[a.length-1];

@@ -40,7 +40,11 @@ export function draw(top){
   root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindRef();bindSpiele();bindCal();bindLate();bindProfil();bindBlocks(open);privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
-export function go(p){S.page=p;S.cal='events';S.inf='info';S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=null;S.saN=10;if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
+// Einen Reiter öffnen, immer in seinem Anfangszustand: alles zugeklappt. balken: im Admin gleich diesen Balken öffnen
+export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=null;S.saN=10;S.rfm=false;S.bar=balken;
+  // im Archiv bleibt nur offen, worin noch etwas nicht gespeichert ist
+  if(p==='admin'){if(!S.arDraft[S.arOpen])S.arOpen=null;S.arAdd=S.arRm=false;}
+  if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&darf(S.data).includes(k))go(k);}
 

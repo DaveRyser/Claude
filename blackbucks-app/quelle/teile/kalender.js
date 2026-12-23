@@ -1,5 +1,5 @@
 // Kalender: Events nach Monat, «Wer kommt?» und Kurse. Die Karten stehen auch auf der Startseite. Die Formulare sind in formulare.js.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,list,group,main,head,back,sheet,linked} from './hilfe.js';
+import {halte,$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,list,group,main,head,back,sheet,linked} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {edit as training,manages,tiles,months} from './training.js';
 import {person,late} from './personen.js';
@@ -43,7 +43,7 @@ export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC
 
 const find=id=>S.data.events?.find(e=>e.id===id);
 export function bindEvents(){
-  $$('#app [data-ev]').forEach(b=>b.onclick=()=>{const id=+b.dataset.ev;S.ev=S.ev===id?null:id;S.eask=null;draw();});
+  $$('#app [data-ev]').forEach(b=>b.onclick=()=>halte(b,()=>{const id=+b.dataset.ev;S.ev=S.ev===id?null:id;S.eask=null;draw();}));
   $$('#app [data-g]').forEach(b=>b.onclick=()=>answer(+b.dataset.id,b.dataset.g==='1'));
   $$('#app [data-wer]').forEach(b=>b.onclick=()=>{S.page='kalender';S.cal='events';S.who={id:+b.dataset.wer};draw(true);});
   if($('#big'))$('#big').onclick=()=>{S.page='kalender';S.cal='events';S.ev=+$('#big').dataset.big;draw(true);show(S.ev);};

@@ -7,7 +7,7 @@ with sync_playwright() as p:
     a=phone(b); aal2(a,True); reg(a,'a@x.ch','Dave Test','29'); m=phone(b); reg(m,'m@x.ch','Peter Test','7'); c=phone(b); reg(c,'c@x.ch','Anna Test','12'); w=phone(b,320,640); reg(w,'w@x.ch','Wanda Weiss','9','white')
     sql("update public.profiles set role='globaladmin' where name='Dave Test'; update public.profiles set role='admin' where name='Anna Test'")
     for g in (a,c): g.reload(); drin(g)
-    tab(a,'admin'); a.wait_for_selector('[data-ga]'); t=main(a); ok('Bereich des Globaladmins','Nur für dich als Globaladmin' in t and 'Heute geändert.' in t and a.locator('[data-ga]').count()==4); snap(a,'g_admin',True)
+    tab(a,'admin'); a.wait_for_selector('[data-ga]'); t=main(a); ok('Bereich des Globaladmins','Nur für dich als Globaladmin' in t and 'Heute geändert.' in t and a.locator('[data-ga]').count()==5); snap(a,'g_admin',True)
     tab(c,'admin'); c.wait_for_selector('[data-p]'); ok('ein Admin sieht ihn nicht',c.locator('[data-ga]').count()==0 and 'Nur für dich' not in main(c))
     ok('die Datenbank sagt Nein',call(c,'block_list') is None and call(c,'set_club_code',p_code='Gurten-Aare-12')=='kein_globaladmin' and call(c,'save_role',p_key=None,p_name='Fotos',p_contact=True)=='kein_globaladmin' and call(m,'block_person',p_id=sql("select id from public.profiles where name='Anna Test'"),p_on=True)=='kein_globaladmin')
     # Vereinspasswort

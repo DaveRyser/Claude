@@ -10,25 +10,25 @@ export const rpc=async(f,a)=>{const {data,error}=await sb.rpc(f,a);if(error)thro
 
 // Was die App gerade weiss. view: 'app' = ein Reiter ist offen, 'form' = ein Formular, sonst Anmeldung.
 export const S={session:null,data:null,view:'',page:'start',shown:'',
- open:null,ask:null,many:5,team:null,               // Trainings
+ tr:null,open:null,ask:null,many:5,team:null,       // Trainings: aufgeklappte Karte, darin «Wer kommt?», Rückfrage beim Absagen
  cal:'events',ev:null,eask:null,who:null,kurse:null, // Kalender: offenes Event, Rückfrage, «Wer kommt?», Kurse
  inf:'info',                                        // Info: Verein oder Verband
- folk:null,person:null,drafts:{},bar:'people',q:'',all:false,rm:null,
+ folk:null,person:null,drafts:{},bar:null,q:'',all:false,rm:null,
  arch:null,arMany:10,arOpen:null,arFolk:{},arDraft:{},arAdd:false,arRm:false,arCtx:null,arAfter:null, // Archiv
  trTab:'list',stTeam:null,stSpan:'4w',stats:null,                                                  // Auswertung im Reiter Training
  hold:false,epoch:0,                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
  skip:false,factor:null,                             // Zwei-Faktor: «Jetzt nicht» angetippt; hat eine Authenticator-App, falls die Datenbank es nicht sagt
- ga:null,blocks:null,zfl:null,bq:'',bsure:null,dsure:null,zsure:null, // Globaladmin: offene Seite, Listen, Rückfragen
+ ga:null,blocks:null,zfl:null,bq:'',bsure:null,dsure:null,zsure:null,gsure:null,gcode:'', // Globaladmin: offene Seite, Listen, Rückfragen
  ord:null,ordT:null,ordQ:null,oz:null,              // Trainingsordner: Inhaltsverzeichnis, Übungen je Thema, Übungen in der Prüfung, offene Seite
  notes:null,                                        // Mitteilungen im Admin
- rf:null,                                           // Ref-Einsätze: offene Karte auf der Startseite
+ rf:null,rfm:false,                                 // Ref-Einsätze auf der Startseite: offene Karte, auch die weiteren zeigen
  ant:null,jsure:null, // Neue Anmeldungen: Liste, Rückfrage beim Ablehnen
- sa:null,sai:null,saK:null,saN:10}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele
+ sa:null,sai:null,saK:null,saN:10,saT:null}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele, aufgeklapptes Team
 const LEER={...S};
 export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},session:S.session,view:S.view});
 
 export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_globaladmin:'Das kann nur der Globaladmin, mit dem Code aus der Authenticator-App.',gesperrt:'Diese Person ist gesperrt. Gib sie zuerst frei.',kurz:'Das Vereinspasswort braucht mindestens 8 Zeichen.',lang:'Höchstens 60 Zeichen.',
- rolle_gibt_es:'Eine Rolle mit diesem Namen gibt es schon.',rolle_weg:'Diese Rolle gibt es nicht mehr.',kein_ziel:'Das geht nur bei Admins.',geht_nicht:'Supabase lässt das nicht zu. Setz es im Supabase-Dashboard bei der Person zurück.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüf deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
+ rolle_gibt_es:'Eine Rolle mit diesem Namen gibt es schon.',rolle_weg:'Diese Rolle gibt es nicht mehr.',kein_ziel:'Das geht nur bei Admins.',code_neu:'Gib den Code aus deiner Authenticator-App nochmals ein.',schon_global:'Diese Person ist schon Globaladmin.',kein_2fa:'Diese Person hat noch keine Zwei-Faktor-Anmeldung eingerichtet.',geht_nicht:'Supabase lässt das nicht zu. Setz es im Supabase-Dashboard bei der Person zurück.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüf deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
  net:'Keine Verbindung. Prüf dein Internet und versuch es nochmals.',login:'E-Mail oder Passwort stimmt nicht.',exists:'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.',weak:'Das Passwort braucht mindestens 8 Zeichen.',rate:'Zu viele Versuche. Warte kurz und versuch es nochmals.',
  falsch:'Das Vereinspasswort stimmt nicht.',zu_viele:'Zu viele Fehlversuche. Versuch es in einer Stunde nochmals.',name:'Trag deinen Namen ein (2 bis 40 Zeichen).',number:'Die Trikotnummer geht von 0 bis 99.',
  zu_spaet:'Die Anmeldung ist geschlossen. Schreib dem Coach.',abgesagt:'Dieses Training ist abgesagt.',kein_coach:'Das kann nur ein Coach.',vorbei:'Das Training hat schon angefangen.',nicht_gefunden:'Dieses Training gibt es nicht mehr.',
@@ -47,6 +47,8 @@ export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_creden
 export const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.hidden=!t;m.style.background=bad===false?'#CDEFD4':'#FBE1DE';}};
 export const toast=t=>{const b=$('#toast');b.textContent=t;b.hidden=false;clearTimeout(b.t);b.t=setTimeout(()=>b.hidden=true,3500);};
 export const hush=()=>{$('#toast').hidden=true;};
+// Klappt etwas auf, geht oft etwas anderes darüber zu. Das Angetippte bleibt trotzdem am gleichen Ort auf dem Bildschirm.
+export const halte=(b,tu)=>{const y=()=>byId(b.id)?.getBoundingClientRect().top,war=y();tu();const ist=y();if(war!=null&&ist!=null)scrollBy(0,ist-war);};
 // Formular abschicken: Button sperren, Fehler anzeigen
 export const submit=run=>{$('form').onsubmit=async e=>{e.preventDefault();const b=$('form [type=submit]');say('');b.disabled=true;try{await run(Object.fromEntries(new FormData(e.target)));}catch(x){say(why(x));}finally{b.disabled=false;}};};
 
@@ -87,6 +89,8 @@ export const v13=()=>(S.data?.me?.db||0)>=13;
 export const v18=()=>(S.data?.me?.db||0)>=18;
 // ab Schritt 25: Resultate und Stats bei Gamedays, und die eigene Seite hinter dem Tacho
 export const v25=()=>(S.data?.me?.db||0)>=25;
+// ab Schritt 26: Globaladmin übergeben
+export const v26=()=>(S.data?.me?.db||0)>=26;
 // Push-Erinnerung fürs Training: ab Schritt 20 um 10:00, vorher um 11:00
 export const pushUhr=()=>(S.data?.me?.db||0)>=20?'10:00':'11:00';
 export const allJobs=()=>Object.entries(JOBS).filter(([k])=>k!=='ordner_verwaltung'||v11());

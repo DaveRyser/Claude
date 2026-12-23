@@ -8,13 +8,13 @@ import {draw,load,go,bar,darf,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
 import {card} from './training.js';
 import {card as event,bigCard} from './kalender.js';
-import {refCard,startRefs,beginn} from './ref.js';
+import {refCard,startRefs,beginn,meine} from './ref.js';
 import {person,tel} from './personen.js';
 import {notes,bindNotes} from './mitteilungen.js';
 import {chooser,paint} from './fotos.js';
 import {page,blocks,canEdit} from './bausteine.js';
 import {saison,auf} from './saison.js';
-import {tutorial,karte,karteWeg,karteAuf,coachTutorial,adminTutorial,refTutorial} from './tutorial.js';
+import {kennt,tutorial,karte,karteWeg,karteAuf,coachTutorial,adminTutorial,refTutorial} from './tutorial.js';
 import {state as pushState,on as pushOn,off as pushOff,test as pushTest,later as pushLater,leave,v14} from './push.js';
 
 const first=m=>m.first_name||m.name.split(' ')[0];
@@ -60,6 +60,16 @@ const REITER={
   ordner:['Trainingsordner',on=>on?'Ein: Unten gibt es den Reiter «Ordner».':'Aus: Die Übungen bleiben da. Schalte den Reiter wieder ein, wenn du sie brauchst.'],
   neu:['Neu im Team',on=>on?`Ein: Unten gibt es den Reiter «Neu», ${tage(S.data?.me?.new_days)}.`:`Aus: Wieder einschalten geht ${tage(S.data?.me?.new_days)}.`]};
 const reiterBox=()=>Array.isArray(S.data.me.done)?fill(T('p-reiter'),{ROWS:darf(S.data).filter(k=>REITER[k]).map(k=>fill(T('p-reiter-sw'),{KEY:k,TITLE:REITER[k][0],SUB:REITER[k][1](!ausgeblendet(S.data,k))})).join('')}):'';
+// Im Profil: «Meine Stats» auf der eigenen Seite zeigen oder nicht. Die Seite ist versteckt, darum steht der Schalter erst da,
+// wenn jemand sie gefunden hat (saison in profiles.done), und bei Admins immer.
+const STATS=on=>on?'Ein: Hinter dem Tacho auf der Startseite siehst du deine TD, XP, INT, Flag Pulls, Sacks und Safetys.':'Aus: Hinter dem Tacho stehen keine Stats. Record, Gamedays und Spiele bleiben.';
+const statsBox=()=>v25()&&Array.isArray(S.data.me.done)&&(boss(S.data)||kennt('saison'))?fill(T('p-stats'),{SUB:STATS(!ausgeblendet(S.data,'stats'))}):'';
+function bindStats(){
+  const w=byId('stats-an');if(!w)return;
+  const text=()=>{byId('kn-stats').textContent=w.checked?'Ein':'Aus';w.closest('label').querySelector('small').textContent=STATS(w.checked);};
+  w.checked=!ausgeblendet(S.data,'stats');text();
+  w.onchange=async()=>{const on=w.checked;w.disabled=true;text();try{await zeige('stats',on);}catch(x){w.checked=!on;text();toast(why(x));}pause(w);await load(true);};
+}
 // Was unter dem Button «Speichern» steckt, rückt ins Bild. Der Balken darüber bleibt dabei zu sehen.
 function insBild(k){
   const b=byId('kl-'+k),over=byId('kb-'+k).getBoundingClientRect().bottom-$('.cta').getBoundingClientRect().top;
@@ -85,17 +95,20 @@ export const start={
     if(S.sa&&v25())return saison.html();
     const d=S.data,t=d.next!==undefined?d.next:d.trainings.find(t=>t.member!==false),my=mine(d.me),ev=(d.events||[]).filter(e=>e.member),g=ev.find(e=>e.kind==='gameday'&&!e.cancelled);
     // Kommt ein Gameday vor dem nächsten Training, steht er gross zuoberst
-    const big=g&&(!t||new Date(g.starts_at)<new Date(t.starts_at))?g:null,more=ev.filter(e=>e!==big).slice(0,3);
+    const big=g&&(!t||new Date(g.starts_at)<new Date(t.starts_at))?g:null,more=ev.filter(e=>e!==big);
     const body=big?group(today(big.starts_at)?'Heute':'Als Nächstes',bigCard(big)):t?group(today(t.starts_at)?'Heute':'Nächstes Training',card(t)):`<p style="margin:0;line-height:1.5">${my.length?'Im Moment ist kein Training geplant.':'Du bist noch in keinem Team. Ein Admin teilt dich ein.'}</p>`;
     // Coaches und Spielervertretung des eigenen Teams. Wer beides ist, steht bei den Coaches.
     const tm=p=>my.length>1?p.teams.filter(k=>my.includes(k)):[],near=d.coaches||[];
     const coaches=near.filter(p=>p.roles.includes('coach')).map(p=>person(p,job(p,['coach','spielervertretung'],tm(p)))).join('');
     const reps=near.filter(p=>p.roles.includes('spielervertretung')&&!p.roles.includes('coach')).map(p=>person(p,job(p,['spielervertretung'],tm(p)))).join('');
-    // Ref-Einsätze (ab Schritt 18) stehen alle bei den nächsten Events, nach Datum dazwischen
-    const next=[...more.map(e=>[new Date(e.starts_at).getTime(),event(e)]),...startRefs().map(r=>[beginn(r),refCard(r)])].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+    // Nächste Events: höchstens drei, nach Datum. Ref-Einsätze (ab Schritt 18), bei denen ich noch zu- oder absagen muss, gehen vor.
+    // Alle Events stehen im Kalender, die Ref-Einsätze aber nur hier. Darum gibt es für die weiteren einen Link.
+    const alle=[...more.map(e=>({t:new Date(e.starts_at).getTime(),h:()=>event(e)})),...startRefs().map(r=>({t:beginn(r),ref:true,frage:meine(r).some(x=>x.s.answer==null),h:()=>refCard(r)}))].sort((a,b)=>a.t-b.t);
+    const drei=[...alle.filter(x=>x.frage),...alle.filter(x=>!x.frage)].slice(0,3),rest=alle.filter(x=>x.ref&&!drei.includes(x));
+    const next=alle.filter(x=>drei.includes(x)||S.rfm&&rest.includes(x)).map(x=>x.h()).join('')+(rest.length?fill(T('rf-rest'),{TEXT:S.rfm?'Weniger anzeigen':rest.length===1?'1 weiterer Ref-Einsatz':rest.length+' weitere Ref-Einsätze'}):'');
     return hero()+main(notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr(),MEHR:pushMehr()}):'')+body+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
-  bind(){if(S.sa&&v25())return saison.bind();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>{S.bar='antraege';go('admin');};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
+  bind(){if(S.sa&&v25())return saison.bind();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>go('admin','antraege');if($('#rf-rest'))$('#rf-rest').onclick=()=>{S.rfm=!S.rfm;draw();};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};
     if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};
     if($('#hc-go'))$('#hc-go').onclick=karteAuf;
@@ -146,7 +159,7 @@ export function profil(){
   // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Push-Nachrichten und Dein Konto
   S.view='form';hush();const falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
   root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
-    +falte('reiter','Reiter unten',reiterBox())+falte('push','Push-Nachrichten',v14()?T('p-push'):'')+falte('konto','Dein Konto',fill(T('p-konto'),{TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
+    +falte('reiter','Reiter unten',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Push-Nachrichten',v14()?T('p-push'):'')+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#f-tel').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
@@ -155,7 +168,7 @@ export function profil(){
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();paint();privacy();
-  const von=S.page;$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();bindPush();
+  const von=S.page;$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();bindStats();bindPush();
   bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{

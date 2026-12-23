@@ -15,7 +15,7 @@ with sync_playwright() as p:
     t_=sql("select id from public.trainings where place='Neufeld'"); ok('Black und White zusammen',sql(f"select array_to_string(teams,',') from public.trainings where id={t_}")=='black,white')
     sql(f"insert into public.trainings (team, starts_at, ends_at, place) values ('white', now() + interval '6 days', now() + interval '6 days 2 hours', 'Weissfeld')")
     tick(k); k.click('#tab-white'); k.wait_for_timeout(900); ok('Coach sieht White',"Weissfeld" in main(k))
-    wid=sql("select id from public.trainings where place='Weissfeld'"); ok('und darf es ändern',k.locator(f'[data-act=aendern][data-id="{wid}"]').count()==1)
+    wid=sql("select id from public.trainings where place='Weissfeld'"); k.click(f'#tr{wid}'); k.wait_for_timeout(150); ok('und darf es ändern',k.locator(f'[data-act=aendern][data-id="{wid}"]').count()==1)
     k.click('#tab-black'); k.wait_for_timeout(900)
     # ---- Vergangene Trainings: 5 von Black, eines abgesagt ----
     pid=sql("select id from public.profiles where number=7"); kid=sql("select id from public.profiles where number=11")
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     ok('ohne Rolle: wirkt erst mit Rolle','Wirkt erst mit einer Rolle' in m.inner_text('label:has(#k-wa)'))
     ok('Nummer nicht doppelt','Deine Handynummer' not in m.inner_text('form'))
     ok('WhatsApp gleich unter der Nummer, vor «Dein Konto»',m.evaluate("document.querySelector('#k-wa').compareDocumentPosition(document.querySelector('#p-konto'))&Node.DOCUMENT_POSITION_FOLLOWING")>0)
-    ok('Version 29','Version 29' in m.inner_text('#p-konto')); snap(m,'dz_profil',True)
+    ok('Version 30','Version 30' in m.inner_text('#p-konto')); snap(m,'dz_profil',True)
     m.click('#close'); drin(m)
     tab(k,'kontakt'); k.click('#profil'); falte(k,'tel'); ok('Coach: Ein mit Knopf','Ein: Bei deinem Namen' in k.inner_text('label:has(#k-wa)'))
     k.locator('label:has(#k-wa)').click(); k.wait_for_timeout(1200); ok('ausgeschaltet: Text passt sofort','Aus: Kein WhatsApp-Button' in k.inner_text('label:has(#k-wa)') and sql(f"select wa::text from private.phones where user_id='{kid}'")=='false')

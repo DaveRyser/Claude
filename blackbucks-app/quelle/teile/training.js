@@ -1,6 +1,6 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
 import {calBtn} from './ics.js';
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,v12,v13,v18,trainer,num,RED,GREEN,GOLD} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,halte,v12,v13,v18,trainer,num,RED,GREEN,GOLD} from './hilfe.js';
 import {refList} from './ref.js';
 import {archive,bindArchive,loadArchive,resetArchive} from './archiv.js';
 import {paint} from './fotos.js';
@@ -19,21 +19,25 @@ export function card(t){
   const m=S.data.me,yes=t.people.filter(p=>p.coming===true),no=t.people.filter(p=>p.coming===false),wait=t.people.filter(p=>p.coming==null),n=yes.length,coach=coachy(m),ts=t.teams||[t.team||m.team];
   const key=ts.find(k=>k===S.team)||ts.find(k=>mine(m).includes(k))||ts[0];
   const st=ST[t.status]||(t.open?'open':n>=10?'on':'wait'),v=t.member===false?'x':st==='off'?2:t.mine===true?1:t.mine===false?0:2,can=coach&&t.before_start&&('can'in t?t.can:manages().includes(key)),form='total'in S.data;
-  const d={ID:t.id,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:S.open===t.id,WHO:S.open===t.id?`<div class="who">${chips(yes,'Dabei')}${chips(no,'Nicht dabei')}${chips(wait,'Noch keine Antwort')}</div>${t.status!=='abgesagt'&&t.before_start!==false?`<div class="cal" style="margin-top:10px">${calBtn('t'+t.id)}</div>`:''}`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
+  // Zugeklappt steht nur das Training da. Ein Tipp darauf klappt auf: wer kommt, und für Coaches ändern und absagen.
+  const mehr=st!=='off'||coach,offen=mehr&&S.tr===t.id,zeigt=S.open===t.id;
+  const d={ID:t.id,TR:offen,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:zeigt,WHO:zeigt?`<div class="who">${chips(yes,'Dabei')}${chips(no,'Nicht dabei')}${chips(wait,'Noch keine Antwort')}</div>${t.status!=='abgesagt'&&t.before_start!==false?`<div class="cal" style="margin-top:10px">${calBtn('t'+t.id)}</div>`:''}`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
+  d.CHEV=T(offen?'ev-up':'ev-down');
   d.TILE=fill(T('tile-'+teamOf(key).look),d);d.DATE=`${d.DOW} ${d.DAY}. ${d.MON}`;
   const early=t.closes_at&&iso(t.closes_at)!==iso(t.starts_at)&&DAY(t.closes_at,{weekday:'short'});
   d.HINT=v==='x'?`Anmeldung offen bis ${early?early+', 12:00':'12:00 am Trainingstag'}`:v===2?early?`Bist du dabei? Antworte bis ${early}, 12:00`:'Bist du dabei?':early?`Ändern bis ${early}, 12:00`:'Ändern bis 12:00 am Trainingstag';
-  // unten an der Karte: wer kommt, und für Coaches die Buttons
-  const sure=can&&S.ask===t.id&&st!=='off',acts=can&&!sure?[st==='off'&&'a-undo',form&&'a-edit',(st==='open'||st==='on')&&'a-cancel'].filter(Boolean):[];
+  // unten an der Karte: wer kommt, und für Coaches die Buttons. Was eine Antwort braucht (findet es statt?), ist immer zu sehen.
+  const sure=can&&S.ask===t.id&&st!=='off',acts=can&&!sure&&offen?[st==='off'&&'a-undo',form&&'a-edit',(st==='open'||st==='on')&&'a-cancel'].filter(Boolean):[];
   d.ACTS=acts.map(k=>fill(T(k),d)).join('');
-  d.FOOT=[sure?'f-sure':can&&st==='wait'?'f-ask':st!=='off'||coach?'f-who':'',acts.length?'f-row':''].filter(Boolean).map(k=>fill(T(k),d)).join('');
+  d.FOOT=[sure?'f-sure':can&&st==='wait'?'f-ask':offen?'f-who':'',acts.length?'f-row':''].filter(Boolean).map(k=>fill(T(k),d)).join('');
   // Anmeldeschluss vorbei: Mitglieder schreiben dem Coach
   if(!t.open&&t.before_start&&st!=='off'&&v!=='x'&&!can)d.FOOT+=late(key,`Training am ${d.DATE}`);
-  return fill(T(`c-${st}-${v}`),d);
+  return fill(T(`c${mehr?'':'0'}-${st}-${v}`),d);
 }
 const find=id=>[...S.data.trainings,S.data.next].find(t=>t?.id===id);
 export function bindCards(){
   $$('#app [data-v]').forEach(b=>b.onclick=()=>vote(+b.dataset.id,b.dataset.v==='1'));
+  $$('#app [data-tr]').forEach(b=>b.onclick=()=>halte(b,()=>{const id=+b.dataset.tr;S.tr=S.tr===id?null:id;S.open=S.ask=null;draw();}));
   $$('#app [data-who]').forEach(b=>b.onclick=()=>{S.open=S.open===+b.dataset.who?null:+b.dataset.who;draw();});
   $$('#app [data-act]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,k=b.dataset.act;
     if(k==='fragen'){S.ask=id;draw();byId('z'+id)?.focus();}
@@ -44,6 +48,7 @@ export function bindCards(){
 async function vote(id,c){try{const r=await rpc('vote',{training:id,is_coming:c});if(r!=='ok')toast(TXT[r]||r);}catch(e){toast(why(e));}await load(true);}
 async function decide(id,what){
   try{const r=await rpc('decide',{training:id,what});toast(r==='ok'?DONE[what]||'Absage zurückgenommen.':TXT[r]||r);}catch(e){toast(why(e));}
+  if(what==='abgesagt')S.tr=id; // offen lassen: dort steht «Absage zurücknehmen»
   S.ask=null;S.shown='';await load(true);if(!S.shown&&S.view==='app')draw();
 }
 
@@ -110,7 +115,7 @@ export const training={
     if($('#more'))$('#more').onclick=e=>{e.currentTarget.disabled=true;S.many+=10;load(true);};
   }};
 // Admins, ab Schritt 13 auch Coaches, wechseln zwischen den Teams
-async function pick(k){const old=S.team,was=S.data;S.team=k;S.open=S.ask=null;S.many=5;S.shown='';await load(true);if(S.data===was){S.team=old;draw();toast(TXT.net);}}
+async function pick(k){const old=S.team,was=S.data;S.team=k;S.tr=S.open=S.ask=null;S.many=5;S.shown='';await load(true);if(S.data===was){S.team=old;draw();toast(TXT.net);}}
 
 // Formular: ohne t ein neues Training, mit t ein bestehendes ändern
 // Admins kreuzen ab Schritt 12 ein oder mehrere Teams an, auch beim Ändern, ab Schritt 13 auch alle Coaches. Den ganzen Verein gibt es bei Trainings nicht.

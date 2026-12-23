@@ -4,7 +4,7 @@
 //  Admin     Karte auf der Startseite, erst nach der Karte für Coaches und wenn Zwei-Faktor bestätigt ist
 //  Ref-App   beim ersten Öffnen des Reiters Ref
 // Danach stehen alle, die zu jemandem passen, im Profil bei «Dein Konto». Welche Folien es gibt, steht in den Listen, die Texte und Bilder in vorlagen.mjs.
-import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,v23} from './hilfe.js';
+import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,v23,v26} from './hilfe.js';
 import {bar,draw,load,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
 
@@ -42,8 +42,9 @@ export function tutorial(from){
 }
 
 // ---- Was jemand schon gesehen hat, merkt sich die Datenbank bei der Person (tick_step), also gilt es auf jedem Handy ----
-const merkt=m=>Array.isArray(m?.done),kennt=k=>!!S.data?.me?.done?.includes(k);
-async function gesehen(k){const m=S.data?.me;if(!m||kennt(k))return;m.done=[...(m.done||[]),k];await rpc('tick_step',{p_key:k,p_on:true}).catch(()=>{});}
+const merkt=m=>Array.isArray(m?.done);
+export const kennt=k=>!!S.data?.me?.done?.includes(k);
+export async function gesehen(k){const m=S.data?.me;if(!m||kennt(k))return;m.done=[...(m.done||[]),k];await rpc('tick_step',{p_key:k,p_on:true}).catch(()=>{});}
 
 // ---- Coaches und Admins: Karte auf der Startseite, bis sie das Tutorial angesehen, übersprungen oder die Karte geschlossen haben ----
 const COACH='tutcoach',ADMIN='tutadmin',coach=m=>m?.role==='coach'||(m?.roles||[]).includes('coach');
@@ -59,7 +60,7 @@ export function coachTutorial(from){
     PUSH6:push?' Mit einer Push-Nachricht erinnerst du alle zu der Zeit, die du wählst.':'',PUSHBILD:push?T('tutc-push'):''});
 }
 export function adminTutorial(from){
-  folge('tuta-',[v23()&&'neue','leute','teams','mitteilung','archiv','inhalte',S.data.me.role==='globaladmin'&&'global'].filter(Boolean),'admin',fertig(ADMIN,from||'start'));
+  folge('tuta-',[v23()&&'neue','leute','teams','mitteilung','archiv','inhalte',S.data.me.role==='globaladmin'&&'global'].filter(Boolean),'admin',fertig(ADMIN,from||'start'),{GEBEN:v26()?' Gibst du die Aufgabe ab, übergibst du hier den Globaladmin.':'',GEBENBILD:T(v26()?'tuta-geben':'tuta-ban')});
 }
 
 // ---- Ref-App: einmal, wenn jemand den Reiter Ref zum ersten Mal öffnet. Danach ganz unten im Setup der Ref-App und im Profil. ----

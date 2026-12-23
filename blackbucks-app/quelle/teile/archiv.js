@@ -1,6 +1,6 @@
 // Archiv: vergangene Trainings und Events. Admins sehen alles im Reiter Admin, Coaches die Trainings ihrer Teams im Reiter Training unter «Auswertung».
 // Wer da war, zählt in der Statistik auf der Startseite. Ab Schritt 13 zählt ein Training in der Präsenz, sobald es bestätigt ist.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,DAY,iso,num,RED,teamOf,names,boss,trainer,v13,v25} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,DAY,iso,num,RED,teamOf,names,boss,trainer,halte,v13,v25} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {resultate,satz} from './spiele.js';
@@ -15,6 +15,8 @@ const team=()=>S.page==='training',ctx=()=>team()?'t:'+S.stTeam:'admin';
 const here=()=>S.view==='app'&&(S.page==='admin'&&S.bar==='archiv'||team()&&S.trTab==='aus');
 const saved=k=>(S.arFolk[k]||[]).filter(p=>p.there).map(p=>p.id),there=k=>S.arDraft[k]||saved(k),load1=k=>rpc('archive_people',{p_type:k[0],p_id:+k.slice(1)});
 const chip=(p,on)=>`<button type="button" class="chip" id="da-${p.id}" data-da="${p.id}" aria-label="${esc(p.name)} ${on?'entfernen':'hinzufügen'}"><b data-foto="${p.photo||''}">${num(p.number)}</b><span>${esc(p.name)}</span>${T(on?'ar-x':'ar-plus')}</button>`;
+// Was am Balken im Admin steht: die Anzahl, oder solange er zu ist der Hinweis, dass noch etwas nicht gespeichert ist
+export const zahl=()=>S.arCtx!=='admin'||!S.arch?'':S.bar!=='archiv'&&Object.keys(S.arDraft).length?T('bar-offen'):S.arch.total;
 export function resetArchive(many){S.arch=null;S.arCtx=null;S.arOpen=null;S.arFolk={};S.arDraft={};S.arAdd=S.arRm=false;S.arMany=many;}
 function body(x){
   const k=key(x),folk=S.arFolk[k],d=there(k),w=was(k);if(!folk)return '<p style="margin:0">Wird geladen …</p>';
@@ -43,14 +45,14 @@ export async function loadArchive(){
   const c=ctx();if(S.arCtx!==c)S.arMany=team()?3:10;
   if(team()?!(trainer(S.data)&&v13()&&S.stTeam):!boss(S.data)||!('new_days'in S.data.me))return;
   try{const a=team()?await rpc('archive_team',{p_team:S.stTeam,how_many:S.arMany}):await rpc('archive',{how_many:S.arMany});if(ctx()!==c)return;if(S.arCtx!==c){S.arOpen=null;S.arFolk={};S.arDraft={};}S.arch=a||{total:0,items:[]};S.arCtx=c;for(const k in S.arDraft)if(!item(k))delete S.arDraft[k];}catch(e){if(here())toast(why(e));return;}
-  if(here()||S.view==='app'&&S.page==='admin'&&S.bar!=='people')draw();else if(byId('n-archiv-count'))byId('n-archiv-count').textContent=S.arch.total;
+  if(here()||S.view==='app'&&S.page==='admin'&&S.bar!=='people')draw();else if(byId('n-archiv-count'))byId('n-archiv-count').innerHTML=zahl();
 }
 async function folk(k){
   try{S.arFolk[k]=await load1(k);}catch(e){S.arOpen=null;toast(why(e));}
   if(here())draw();
 }
 export function bindArchive(){
-  $$('#app [data-ar]').forEach(b=>b.onclick=()=>{const k=b.dataset.ar;S.arOpen=S.arOpen===k?null:k;S.arAdd=S.arRm=false;draw();if(S.arOpen)folk(k);});
+  $$('#app [data-ar]').forEach(b=>b.onclick=()=>{const k=b.dataset.ar;halte(b,()=>{S.arOpen=S.arOpen===k?null:k;S.arAdd=S.arRm=false;draw();});if(S.arOpen)folk(k);});
   if($('#more'))$('#more').onclick=e=>{e.currentTarget.disabled=true;S.arMany+=team()?10:20;loadArchive();};
   const k=S.arOpen,x=k&&item(k);if(!x)return;
   $$('#app [data-da]').forEach(b=>b.onclick=()=>{

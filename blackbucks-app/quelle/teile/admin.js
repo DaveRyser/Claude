@@ -1,12 +1,12 @@
 // Reiter Admin: Mitglieder, Teams, Archiv, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
 // Ab Schritt 8 erst nach dem Code aus der Authenticator-App.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,iso,HM,short,boss,JOBS,allJobs,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,v9,v10,v23,pickLook,root} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,iso,HM,short,boss,JOBS,allJobs,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,halte,v9,v10,v23,pickLook,root} from './hilfe.js';
 import {noteAdmin,bindNoteAdmin,loadNotes,live} from './mitteilungen.js';
 import {globalPart,subpage,bindGlobal} from './global.js';
 import {setup,askCode} from './zweifaktor.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
-import {archive,bindArchive,loadArchive} from './archiv.js';
+import {archive,bindArchive,loadArchive,zahl} from './archiv.js';
 import {canEdit,editPage} from './bausteine.js';
 import {pageForm,JS} from './formulare.js';
 
@@ -14,6 +14,8 @@ const FIRST=10,sorted=d=>JSON.stringify([[...d.teams].sort(),[...d.roles].sort()
 const now=p=>S.drafts[p.id]||was(p),was=p=>({teams:p.teams,roles:p.roles,neu:p.new_days!=null});
 const locked=(p,k)=>p.role==='globaladmin'?!p.me?TXT.globaladmin:k==='admin'?'Der Globaladmin darf immer alles.':'':p.me&&k==='admin'?TXT.selbst:'';
 const bar=(key,title,n)=>fill(T('bar-'+(S.bar===key?1:0)),{KEY:key,TITLE:title,N:n});
+// Beim Öffnen ist alles zu. Damit nichts vergessen geht, steht am Balken, wenn darin etwas noch nicht gespeichert ist (Archiv: siehe zahl in archiv.js).
+const leute=()=>S.bar!=='people'&&Object.keys(S.drafts).length?T('bar-offen'):S.folk?S.folk.length:'';
 
 export const admin={
   html(){
@@ -23,13 +25,13 @@ export const admin={
     if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
     const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
-    return head('Admin')+main((v23()?bar('antraege','Neue Anmeldungen',badge(S.ant?S.ant.length:me.antraege))+(S.bar==='antraege'?T('a-antraege'):''):'')+bar('people','Mitglieder',S.folk?S.folk.length:'')+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',S.arCtx==='admin'&&S.arch?S.arch.total:'')+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
+    return head('Admin')+main((v23()?bar('antraege','Neue Anmeldungen',badge(S.ant?S.ant.length:me.antraege))+(S.bar==='antraege'?T('a-antraege'):''):'')+bar('people','Mitglieder',leute())+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',zahl())+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
       +(top(S.data)?globalPart():me.role==='globaladmin'?'<p style="margin:14px 2px 0;font-size:15px;line-height:1.5;color:#5A5A54">Vereinspasswort, Zwei-Faktor, eigene Rollen und Personen sperren kommen mit dem Text von Schritt 8.</p>':''),10);
   },
   bind(){
     if($('#a-zf'))$('#a-zf').onclick=()=>zf(S.data)==='code'?askCode('admin'):setup('admin');
     bindGlobal();if(S.ga&&top(S.data))return;
-    $$('[data-b]').forEach(b=>b.onclick=()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=null;draw();byId('b-'+b.dataset.b)?.focus();if(S.bar==='antraege')loadJoin();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();});
+    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=null;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='antraege')loadJoin();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();});
     if(S.bar==='antraege')joinList();
     if(S.bar==='archiv')bindArchive();if(S.bar==='notes')bindNoteAdmin();
     if($('#inhalte'))$('#inhalte').onclick=()=>sheet('Was möchtest du ändern?',T('a-seiten'),b=>{const k=b.dataset.seite;k==='js'?pageForm('js',{...JS,...S.kurse?.pages?.js}):editPage(k,'admin');});
@@ -79,7 +81,7 @@ export async function loadFolk(){
   if(!S.data?.teams)return;
   try{const d=await rpc('people');if(!d)return;S.folk=d;for(const id in S.drafts){const p=d.find(p=>p.id===id);if(!p||sorted(was(p))===sorted(S.drafts[id]))delete S.drafts[id];}loadArchive();}
   catch(e){if(S.page==='admin')toast(why(e));return;}
-  if(S.view==='app'&&S.page==='admin'){if($('#list')){byId('n-people-count').textContent=S.folk.length;people();}else if(S.bar==='teams'&&!$('#tname')?.value)draw();}
+  if(S.view==='app'&&S.page==='admin'){if(byId('n-people-count'))byId('n-people-count').innerHTML=leute();if($('#list'))people();else if(S.bar==='teams'&&!$('#tname')?.value)draw();}
 }
 function people(){
   const box=$('#list');if(!S.folk){box.innerHTML='<p style="margin:6px 2px;color:#5A5A54">Wird geladen …</p>';return;}
@@ -88,7 +90,7 @@ function people(){
   box.innerHTML=cut.map(row).join('')+(cut.length<hit.length?fill(T('a-all'),{N:hit.length}):'')||'<p style="margin:8px 2px">Niemand gefunden.</p>';
   if(f)byId(f)?.focus({preventScroll:true});
   if($('#all'))$('#all').onclick=()=>{S.all=true;people();};
-  $$('#list [data-p]').forEach(b=>b.onclick=()=>{S.person=S.person===b.dataset.p?null:b.dataset.p;people();});
+  $$('#list [data-p]').forEach(b=>b.onclick=()=>halte(b,()=>{S.person=S.person===b.dataset.p?null:b.dataset.p;people();}));
   paint();const p=S.folk.find(p=>p.id===S.person);if(!p)return;
   $$('#list [data-x]').forEach(b=>b.onclick=()=>tick(p,b.dataset.x));
   if($('#save'))$('#save').onclick=()=>save(p);

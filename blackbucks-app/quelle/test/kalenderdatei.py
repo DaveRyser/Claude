@@ -38,7 +38,7 @@ with sync_playwright() as p:
       insert into public.events (kind, title, place, starts_at, link) values ('ref', 'Refkurs Level 1', 'Olten', ((current_date + 12) + time '09:00') at time zone 'Europe/Zurich', 'https://a.ch/kurs?id=1&b=2')""")
     tick(m)
     # ---- Training: «Wer kommt?» öffnen, dann «In meinen Kalender» ----
-    tab(m,'training'); t1=m.locator('[data-who]').first.get_attribute('data-who'); m.locator('[data-who]').first.click(); m.wait_for_timeout(300)
+    tab(m,'training'); t1=m.locator('[data-tr]').first.get_attribute('data-tr'); wer(m); m.wait_for_timeout(300)
     ok('Training geöffnet: «In meinen Kalender»',m.locator(f'[data-ical="t{t1}"]').count()==1); snap(m,'kd_training')
     s,f=datei(m,lambda:m.click(f'[data-ical="t{t1}"]')); e=events(s)
     ok('Datei für den Kalender, sauber aufgebaut',gut(s) and f=='Training-Team-Black.ics' and len(e)==1,(f,s[:300]))

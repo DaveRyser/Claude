@@ -1483,7 +1483,7 @@ do $x$
 declare tok text; r text;
 begin
   update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', blocked_at = null where number = 2;
-  perform pg_temp.gleich('Stand 25', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '25');
+  perform pg_temp.gleich('Stand 26', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '26');
   tok := pg_temp.als(2, 'select public.abo_link(false)');
   perform pg_temp.gleich('Kalender ohne Anmeldung, mit gültigem Link: die Datei', pg_temp.als(0, format('select left(convert_from(public.kalender(%L), ''UTF8''), 17)', tok)), E'BEGIN:VCALENDAR\r\n');
   perform pg_temp.gleich('der öffentliche Schlüssel im Link stört nicht', pg_temp.als(0, format('select left(convert_from(public.kalender(apikey => ''sb_publishable_x'', t => %L), ''UTF8''), 15)', tok)), 'BEGIN:VCALENDAR');
@@ -1721,5 +1721,44 @@ begin
   -- Konto löschen nimmt Stats und Anzahl mit
   perform pg_temp.gleich('hat noch Angaben', (select count(*)::text from private.frueher where user_id::text = pg_temp.u(2)), '1'); delete from auth.users where id::text in (pg_temp.u(2), pg_temp.u(6)); perform pg_temp.gleich('nach dem Löschen nichts', (select (select count(*) from private.frueher) + (select count(*) from private.spiel_stats))::text, '0');
   delete from public.events; delete from auth.users where email like '%@schritt25'; delete from private.spiele;
+end $x$;
+-- ---- Schritt 26: Globaladmin übergeben, und pro Team bis zu 40 Spiele auf der eigenen Seite ----
+create or replace function pg_temp.gib(wer int, an text, sek int default 60) returns text language sql as $$
+  select pg_temp.code_alt(wer, format('[{"method":"password","timestamp":1},{"method":"totp","timestamp":%s}]', extract(epoch from now())::bigint - sek), format('public.hand_over(%s)', coalesce(quote_literal(an) || '::uuid', 'null'))) $$;
+create or replace function pg_temp.rollen() returns text language sql as $$ select string_agg(split_part(name, ' ', 1) || ' ' || role || ' ' || array_to_string(roles, '+') || ' ' || array_to_string(done, '+'), ', ' order by id) from public.profiles $$;
+do $x$
+declare vorher text; e bigint; w bigint;
+begin
+  delete from public.events; delete from auth.users; delete from private.push_queue;
+  insert into public.teams (key, name, look) values ('black', 'Team Black', 'black'), ('white', 'Team White', 'white') on conflict (key) do nothing;
+  insert into auth.users (id, email) select pg_temp.u(i)::uuid, i || '@schritt26' from generate_series(1, 7) i;
+  insert into public.profiles (id, name, first_name, number, team, teams, role, roles, done, blocked_at) select pg_temp.u(v.n)::uuid, v.name, split_part(v.name, ' ', 1), v.n, 'black', '{black}', v.rolle, v.rollen, v.done, v.zu from (values
+    (1, 'Dave Test', 'globaladmin', array['coach'], array['tutadmin'], null), (2, 'Lea Muster', 'admin', array['admin', 'coach'], array['tutadmin', 'tutcoach', 'ausref'], null), (3, 'Nico Beispiel', 'admin', array['admin'], '{}', null),
+    (4, 'Mia Weiss', 'mitglied', '{}', '{}', null), (5, 'Zu Probe', 'admin', array['admin'], '{}', now()), (6, 'Ole Probe', 'globaladmin', '{}', '{}', null), (7, 'Ben Halb', 'admin', array['admin'], '{}', null)) v(n, name, rolle, rollen, done, zu);
+  insert into auth.mfa_factors (id, user_id, friendly_name, status, secret) select gen_random_uuid(), pg_temp.u(i)::uuid, 'x', case when i = 7 then 'unverified' else 'verified' end, 'x' from unnest(array[1, 2, 4, 5, 6, 7]) i;
+  insert into private.push_subs (user_id, endpoint, p256dh, auth) select pg_temp.u(i)::uuid, 'https://fcm.googleapis.com/fcm/send/s26-' || i, 'B' || repeat('A', 86), repeat('A', 22) from unnest(array[2, 3]) i;
+  vorher := pg_temp.rollen();
+  -- Wer darf überhaupt? Nur der Globaladmin, mit einem Code, der höchstens 10 Minuten alt ist
+  perform pg_temp.gleich('Admin übergibt nicht', pg_temp.gib(2, pg_temp.u(3)), 'kein_globaladmin'), pg_temp.gleich('Admin macht sich nicht selbst dazu', pg_temp.gib(2, pg_temp.u(2)), 'kein_globaladmin'), pg_temp.gleich('Mitglied', pg_temp.gib(4, pg_temp.u(2)), 'kein_globaladmin'), pg_temp.gleich('gesperrter Admin', pg_temp.gib(5, pg_temp.u(2)), 'kein_globaladmin');
+  perform pg_temp.gleich('ohne Anmeldung', pg_temp.als(0, format('select public.hand_over(%L)', pg_temp.u(2))), 'verboten'); perform set_config('test.aal', 'aal1', true); perform pg_temp.gleich('ohne Code', pg_temp.als(1, format('select public.hand_over(%L)', pg_temp.u(2))), 'kein_globaladmin'); perform set_config('test.aal', '', true);
+  perform pg_temp.gleich('Code von vor 11 Minuten', pg_temp.gib(1, pg_temp.u(2), 660), 'code_neu'), pg_temp.gleich('Code von vor 13 Stunden', pg_temp.gib(1, pg_temp.u(2), 46800), 'kein_globaladmin'), pg_temp.gleich('Code von vor 9 Minuten geht, aber nicht an sich selbst', pg_temp.gib(1, pg_temp.u(1), 540), 'selbst');
+  -- An wen? Nur an einen Admin mit eingerichteter Authenticator-App
+  perform pg_temp.gleich('niemand', pg_temp.gib(1, null), 'person_weg'), pg_temp.gleich('unbekannt', pg_temp.gib(1, '99999999-0000-4000-8000-000000000001'), 'person_weg'), pg_temp.gleich('Mitglied, auch mit App', pg_temp.gib(1, pg_temp.u(4)), 'kein_ziel'), pg_temp.gleich('gesperrt', pg_temp.gib(1, pg_temp.u(5)), 'gesperrt');
+  perform pg_temp.gleich('ist es schon', pg_temp.gib(1, pg_temp.u(6)), 'schon_global'), pg_temp.gleich('Admin ohne App', pg_temp.gib(1, pg_temp.u(3)), 'kein_2fa'), pg_temp.gleich('Admin, App angefangen, nie bestätigt', pg_temp.gib(1, pg_temp.u(7)), 'kein_2fa');
+  perform pg_temp.gleich('bis hier nichts geändert', pg_temp.rollen(), vorher), pg_temp.gleich('und keine Nachricht', (select count(*)::text from private.push_queue), '0');
+  -- Übergeben
+  perform pg_temp.gleich('übergeben', pg_temp.gib(1, pg_temp.u(2)), 'ok');
+  perform pg_temp.gleich('Rollen danach', pg_temp.rollen(), 'Dave admin admin+coach tutadmin, Lea globaladmin admin+coach tutcoach+ausref, Nico admin admin , Mia mitglied  , Zu admin admin , Ole globaladmin  , Ben admin admin ');
+  perform pg_temp.gleich('Nachricht nur an Lea', (select string_agg(user_id::text || ' ' || title, ',') from private.push_queue), pg_temp.u(2) || ' Du bist jetzt Globaladmin');
+  perform pg_temp.gleich('Dave darf es nicht mehr', pg_temp.gib(1, pg_temp.u(2)), 'kein_globaladmin'), pg_temp.gleich('Dave sieht den Bereich nicht mehr', pg_temp.als(1, 'select (public.block_list() is null)::text'), 'true'), pg_temp.gleich('Dave ist noch Admin', pg_temp.als(1, 'select (public.people() is not null)::text'), 'true');
+  perform pg_temp.gleich('Lea hat den Bereich', pg_temp.als(2, 'select (public.block_list() is not null)::text'), 'true'), pg_temp.gleich('Lea nimmt Dave den Admin nicht aus Versehen: speichern geht wie immer', pg_temp.als(2, format('select public.save_person(%L, ''{black}'', ''{admin,coach}'', false)', pg_temp.u(1))), 'ok'); perform pg_temp.gleich('Dave immer noch Admin', (select role from public.profiles where id::text = pg_temp.u(1)), 'admin');
+  -- und zurück: Dave hat keine Push-Nachrichten eingeschaltet, also steht keine an. Die Rolle Admin steht bei Lea nur einmal.
+  perform pg_temp.gleich('zurückgeben', pg_temp.gib(2, pg_temp.u(1)), 'ok'); perform pg_temp.gleich('wieder wie am Anfang', (select string_agg(role || ' ' || array_to_string(roles, '+'), ', ' order by id) from public.profiles where id::text in (pg_temp.u(1), pg_temp.u(2))), 'globaladmin admin+coach, admin admin+coach'), pg_temp.gleich('keine zweite Nachricht', (select count(*)::text from private.push_queue), '1');
+  -- Eigene Seite: Spielt ein Team viel öfter, verschwinden die Spiele der anderen nicht
+  insert into public.events (kind, team, teams, title, place, starts_at) values ('gameday', 'black', '{black}', 'Viele', 'Bern', now() - interval '1 hour') returning id into e; insert into public.events (kind, team, teams, title, place, starts_at) values ('gameday', 'white', '{white}', 'Wenige', 'Bern', now() - interval '20 days') returning id into w;
+  insert into private.spiele (id, event_id, team, gegner, wir, sie) select gen_random_uuid(), e, 'black', 'Gegner ' || i, i, 0 from generate_series(1, 70) i; insert into private.spiele (id, event_id, team, gegner, wir, sie) select gen_random_uuid(), w, 'white', 'Hawks ' || i, 7, i from generate_series(1, 3) i;
+  perform pg_temp.gleich('pro Team höchstens 40', (select string_agg(t || ' ' || n, ', ' order by t) from (select g ->> 'team' as t, count(*) as n from jsonb_array_elements(pg_temp.ich(4, 'games')::jsonb) g group by 1) x), 'black 40, white 3');
+  perform pg_temp.gleich('die neusten zuerst, am gleichen Tag der Reihe nach', (select string_agg(g.value ->> 'vs', ',') from jsonb_array_elements(pg_temp.ich(4, 'games')::jsonb) with ordinality g(value, n) where g.n in (1, 2, 40, 41, 43)), 'Gegner 1,Gegner 2,Gegner 40,Hawks 1,Hawks 3');
+  delete from public.events; delete from auth.users where email like '%@schritt26'; delete from private.push_queue;
 end $x$;
 \echo Regeln: alles ok

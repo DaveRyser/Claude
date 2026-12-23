@@ -22,7 +22,7 @@ with sync_playwright() as p:
     g_=sql("select key from public.teams where name='Team Grau'"); ok('Kachel grau',a.evaluate(f"getComputedStyle(document.querySelector('#te-{g_} span')).backgroundColor")=='rgb(107, 107, 101)'); snap(a,'z_grau',True)
     a.fill('#tname','Team Gold'); a.locator('#new-team label:has(input[value=verein])').click(); a.click('#new-team [type=submit]'); a.wait_for_timeout(900)
     tab(a,'training'); r=rows(a,'.seg[aria-label=Team]>button'); ok('vier Teams: zwei und zwei, gleich breit',len(r)==4 and len({x[1] for x in r})==2 and len({x[2] for x in r})==1,r); snap(a,'z_vier')
-    tab(a,'admin'); a.fill('#tname','Team W'); a.click('#new-team [type=submit]'); a.wait_for_timeout(900); tab(a,'training'); r=rows(a,'.seg[aria-label=Team]>button'); box=a.evaluate("(r=>[r.left,r.right])(document.querySelector('.seg[aria-label=Team]').getBoundingClientRect())")
+    tab(a,'admin'); a.click('#b-teams'); a.fill('#tname','Team W'); a.click('#new-team [type=submit]'); a.wait_for_timeout(900); tab(a,'training'); r=rows(a,'.seg[aria-label=Team]>button'); box=a.evaluate("(r=>[r.left,r.right])(document.querySelector('.seg[aria-label=Team]').getBoundingClientRect())")
     l2=[x for x in r if x[1]==max(y[1] for y in r)]; ok('fünf Teams: drei und zwei, die zweite Reihe in der Mitte',len(r)==5 and len(l2)==2 and abs((l2[0][0]-box[0])-(box[1]-(l2[1][0]+l2[1][2])))<=2,(r,box)); snap(a,'z_fuenf')
     sql("delete from public.teams where name in ('Team Gold','Team W')")
     # ---- Events für mehrere Teams ----
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     tick(m); tab(m,'start'); c_=m.locator('main article:has([data-note])'); ok('Mitglied: zuoberst auf Start',c_.count()==1 and 'Winterpause' in c_.inner_text() and 'Weihnachtszeit' in c_.inner_text() and main(m).index('Winterpause')<main(m).index('Deine Coaches')); snap(m,'z_mitteilung',True)
     tick(w); tab(w,'start'); ok('auch auf dem kleinen Handy, ohne zu breit zu werden',w.locator('[data-note]').count()==1 and w.evaluate('document.documentElement.scrollWidth<=innerWidth')); snap(w,'z_mitteilung_klein',True)
     m.locator('[data-note]').click(); m.wait_for_timeout(500); ok('weggeklickt',m.locator('[data-note]').count()==0 and sql("select count(*) from private.notice_seen")=='1'); m.reload(); drin(m); ok('bleibt weg, auch nach dem Neuladen',m.locator('[data-note]').count()==0 and 'Winterpause' not in main(m))
-    tab(a,'start'); tab(a,'admin'); a.wait_for_function("document.querySelector('#n-list')?.innerText.includes('von')"); ok('Admin sieht, wie viele sie weggeklickt haben','1 von' in a.inner_text('#n-list'))
+    tab(a,'start'); tab(a,'admin'); a.click('#b-notes'); a.wait_for_function("document.querySelector('#n-list')?.innerText.includes('von')"); ok('Admin sieht, wie viele sie weggeklickt haben','1 von' in a.inner_text('#n-list'))
     a.click('[data-nd]'); ok('Löschen fragt nach',a.locator('[data-ny]').is_visible()); a.click('[data-nn]'); ok('Abbrechen',a.locator('[data-ny]').is_hidden()); a.click('[data-nd]'); a.click('[data-ny]'); ok('gelöscht','gelöscht' in toast(a) and sql("select count(*) from private.notices")=='0')
     tick(w); ok('auch bei den anderen weg',w.locator('[data-note]').count()==0)
     # ---- Video verkleinern ----

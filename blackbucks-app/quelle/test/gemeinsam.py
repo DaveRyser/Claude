@@ -1,5 +1,5 @@
 # Was alle Tests brauchen: Handys öffnen, anmelden, Reiter wechseln, Datenbank direkt ansprechen
-import os,subprocess,datetime as dt,zoneinfo
+import os,re,subprocess,datetime as dt,zoneinfo
 from playwright.sync_api import sync_playwright,Page
 # Das Schutznetz der App (CSP) verbietet «eval». Genau das bräuchte Playwright für wait_for_function, darum fragt der Test hier selbst immer wieder nach.
 def warte(g,q,arg=None,timeout=30000,polling=None):
@@ -33,6 +33,7 @@ MIT22=bool(os.environ.get('MIT22')) # und auf Schritt 21 gleich Schritt 22
 MIT23=bool(os.environ.get('MIT23')) # und auf Schritt 22 gleich Schritt 23
 MIT24=bool(os.environ.get('MIT24')) # und auf Schritt 23 gleich Schritt 24
 MIT25=bool(os.environ.get('MIT25')) # und auf Schritt 24 gleich Schritt 25
+MIT26=bool(os.environ.get('MIT26')) # und auf Schritt 25 gleich Schritt 26
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -56,6 +57,7 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT23 and x=='22-abo-direkt': step('23-freigabe')
         elif MIT24 and x=='23-freigabe': step('24-anmeldung-push')
         elif MIT25 and x=='24-anmeldung-push': step('25-resultate')
+        elif MIT26 and x=='25-resultate': step('26-uebergeben')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
@@ -70,7 +72,23 @@ def frei(g):
 def skip(g): g.click('#tut-weg'); g.wait_for_selector('#nav:not([hidden]):not([inert])'); g.wait_for_timeout(200) # Tutorial überspringen
 def reg(g,m,n,z,t='black'): signup(g,m); join(g,n,z,t); skip(g)
 def login(g,m): g.fill('#email',m); g.fill('#pw','sicher-12345'); g.click('[type=submit]'); g.wait_for_selector('#nav:not([hidden])')
-def tab(g,k): g.click('#n-'+k); g.wait_for_timeout(250)
+def tab(g,k,zu=False): # im Admin ist beim Öffnen alles zu. Die meisten Tests wollen die Mitglieder, darum klappt tab sie auf, ausser mit zu=True
+    g.click('#n-'+k); g.wait_for_timeout(250)
+    if k=='admin' and not zu and g.locator('#b-people[aria-expanded=false]').count(): g.click('#b-people'); g.wait_for_timeout(150)
+def karte(g,i): # ein Training aufklappen, falls es zu ist
+    if g.locator(f'#tr{i}[aria-expanded=false]').count(): g.click(f'#tr{i}'); g.wait_for_timeout(120)
+def klapp(g,text): # das Training mit diesem Text aufklappen, falls es zu ist
+    karte(g,g.locator(f'article:has-text("{text}") [data-tr]').first.get_attribute('data-tr'))
+def wer(g,n=0): # beim n-ten Training auf der Seite «Wer kommt?» öffnen
+    i=g.locator('[data-tr]').nth(n).get_attribute('data-tr'); karte(g,i)
+    if g.locator(f'#w{i}[aria-expanded=false]').count(): KLICK(g,f'#w{i}'); g.wait_for_timeout(150)
+# «Wer kommt?», Ändern, Absagen und Zurücknehmen stehen in der aufgeklappten Karte: wie ein Mensch zuerst aufs Training tippen
+KLICK=Page.click
+def klick(g,q,**k):
+    m=re.fullmatch(r'#[wenu](\d+)',q)
+    if m and not g.locator(q).count(): karte(g,m[1])
+    return KLICK(g,q,**k)
+Page.click=klick
 def falte(g,k): # im Profil einen Balken aufklappen, falls er zu ist: tel, reiter, push oder konto
     g.wait_for_selector('#kl-'+k)
     if g.get_attribute('#kl-'+k,'aria-expanded')=='false': g.click('#kl-'+k)
@@ -97,6 +115,7 @@ stale=lambda g:g.evaluate(REFRESH)!=200
 def schritt20(): return sql("select count(*) from information_schema.columns where table_schema='public' and table_name='events' and column_name='checked_at'")=='1'
 def push_uhr(): return '10:00' if schritt20() else '11:00'
 def schritt23(): return sql("select (to_regclass('private.antraege') is not null)::text")=='true'
+def schritt26(): return schritt23() and int(sql('select private.stand()'))>=26
 def schritt25(): return schritt23() and int(sql('select private.stand()'))>=25
 def schritt24(): return schritt23() and int(sql('select private.stand()'))>=24
 def schritt21(): return sql("select (to_regprocedure('private.im_archiv(public.events)') is not null)::text")=='true'

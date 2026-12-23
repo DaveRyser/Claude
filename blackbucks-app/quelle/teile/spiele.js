@@ -6,8 +6,8 @@ import {lies,wem,zuordnen,punkte,wort,alsText,ARTEN} from './stats.js';
 
 // ---- Anzeigen, auch für Mitglieder ----
 const zahl=(n,a,b)=>`${n} ${n===1?a:b}`,kurz=k=>teamOf(k).name.replace(/^Team /,'');
-// Siege, Niederlagen, Unentschieden als Satz und als «5 – 2»
-export const satz=r=>[zahl(r[0],'Sieg','Siege'),zahl(r[1],'Niederlage','Niederlagen'),r[2]&&zahl(r[2],'Unentschieden','Unentschieden')].filter(Boolean).join(', ');
+// Siege, Niederlagen, Unentschieden als Satz (HTML) und als «5 – 2»
+export const satz=r=>[zahl(r[0],'Sieg','Siege'),zahl(r[1],'Niederlage','Niederlagen'),r[2]&&zahl(r[2],'Unentschieden','Unentschieden')].filter(Boolean).map((x,i,l)=>`<span style="display:inline-block">${x}${i<l.length-1?',':''}</span>`).join(' '); // die Zahl bleibt beim Wort
 export const strich=r=>r.slice(0,r[2]?3:2).join('\u00a0–\u00a0'); // mit festen Leerzeichen, damit es nie umbricht
 export const bilanz=l=>l.reduce((r,g)=>{if(g.us!=null)r[g.us>g.them?0:g.us<g.them?1:2]++;return r;},[0,0,0]);
 // eine Zeile pro Spiel: links der Tag oder die Nummer, rechts das Resultat. mitTeam: «Black gegen Lions»
@@ -151,7 +151,7 @@ function pruefen(g,r,roh){
         +(unklar.length?fill(T('sp-rot'),{TEXT:`<b>Nicht verstanden:</b> ${unklar.slice(0,12).join(', ')}${unklar.length>12?' und mehr':''}`}):'')
         +(ohne.length?fill(T('sp-rot'),{TEXT:`<b>Ohne Nummer und Name:</b> ${ohne.join(', ')}. Das zählt bei niemandem.`}):'')
         +(anders?fill(T('sp-resu'),{TEXT:`Resultat aus dem Spielbericht übernehmen: ${ihr[0]} : ${ihr[1]}`,SUB:`Eingetragen ist ${g.us} : ${g.them}.`}):ihr&&!da?`<p class="fein">Das Resultat ${ihr[0]} : ${ihr[1]} kommt aus dem Spielbericht.</p>`:'')
-        +(hat?`<p class="sp-total" style="color:${soll===total?GREEN:'#5A5A54'}">Ergibt ${zahl(total,'Punkt','Punkte')}${soll==null?'':soll===total?', passt zum Resultat':`, im Resultat stehen ${soll}`}.</p>`:'')
+        +(hat?`<p class="sp-total" style="color:${soll==null?'#5A5A54':soll===total?GREEN:RED}">Ergibt ${zahl(total,'Punkt','Punkte')}${soll==null?'':soll===total?', passt zum Resultat':`, im Resultat stehen ${soll}`}.</p>`:'')
         +(wurf?'<p class="fein">Geworfene TD und XP zählt die App nicht.</p>':''):'<p class="fein">Wähle, welches Team ihr seid. Dann zeigt die App eure Stats.</p>')+T('sp-text-weg');
     $$('#sp-check [data-seite]').forEach(x=>x.onclick=()=>{s=x.dataset.seite;resu=null;gewaehlt.clear();zeichnen();byId('sps-'+s)?.focus({preventScroll:true});});
     $$('#sp-check select').forEach(x=>x.onchange=()=>{const p=zeigbar[+x.dataset.i].p;if(x.value)gewaehlt.set(p,x.value);else gewaehlt.delete(p);say('');zeichnen();byId(x.id)?.focus({preventScroll:true});});

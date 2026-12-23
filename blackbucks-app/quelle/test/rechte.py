@@ -1,13 +1,13 @@
-# Wer darf was? Jede Funktion der Datenbank, mit gültigen Werten, in jeder Rolle, auch gesperrt, ohne Code und wartend (ab Schritt 23).
+# Wer darf was? Jede Funktion der Datenbank, mit gültigen Werten, in jeder Rolle (ab Schritt 27 auch im Vorstand), auch gesperrt, ohne Code und wartend (ab Schritt 23).
 # Geprüft wird nicht nur die Antwort, sondern ob sich in der Datenbank etwas geändert hat, bei anderen und bei einem selbst. Jeder Aufruf wird danach zurückgenommen.
 import json,sys
 from gemeinsam import sql,ok,D
-ROLLEN=['konto','wartet','mitglied','white','coach','ordner','admin1','admin_alt','admin','global1','global','g_mitglied','g_coach','g_ordner','g_admin','g_global']
-WER={r:i+1 for i,r in enumerate(['konto','wartet','mitglied','white','coach','ordner','admin','global','g_mitglied','g_coach','g_ordner','g_admin','g_global','zugast'])}
+ROLLEN=['konto','wartet','mitglied','white','coach','ordner','vorstand','admin1','admin_alt','admin','global1','global','g_mitglied','g_coach','g_ordner','g_vorstand','g_admin','g_global']
+WER={r:i+1 for i,r in enumerate(['konto','wartet','mitglied','white','coach','ordner','admin','global','g_mitglied','g_coach','g_ordner','g_admin','g_global','zugast','vorstand','g_vorstand'])}
 U=lambda r:"20000000-0000-4000-8000-0000000000%02d"%WER[{'admin1':'admin','admin_alt':'admin','global1':'global'}.get(r,r)]
 q=lambda r:f"'{U(r)}'::uuid"
-AKTIV=['mitglied','white','coach','ordner','admin1','admin_alt','admin','global1','global']; ZU=['g_mitglied','g_coach','g_ordner','g_admin','g_global']
-CO=['coach','admin','global']; AD=['admin','global']; GL=['global']; CH=['ordner']; OE=['coach','ordner','admin','global']; B=[r for r in AKTIV if r!='white']
+AKTIV=['mitglied','white','coach','ordner','vorstand','admin1','admin_alt','admin','global1','global']; ZU=['g_mitglied','g_coach','g_ordner','g_vorstand','g_admin','g_global']
+CO=['coach','admin','global']; AD=['admin','global']; VO=['vorstand','admin','global']; CV=['coach','vorstand','admin','global']; GL=['global']; CH=['ordner']; OE=['coach','ordner','admin','global']; B=[r for r in AKTIV if r!='white']
 TAG=f"'{D(20)}'::date"; JPG="'/9j/AAAA'"; EP="'https://fcm.googleapis.com/fcm/send/%s'"
 
 SP='50000000-0000-4000-8000-%012d' # Spiele: 1 von Black, 2 von White
@@ -20,7 +20,8 @@ insert into public.profiles (id,name,first_name,number,team,teams,role,roles,blo
  ({q('admin')},'Lea Muster','Lea',5,'black','{{black}}','admin','{{admin}}',null),({q('global')},'Nico Beispiel','Nico',6,'black','{{black}}','globaladmin','{{admin}}',null),
  ({q('g_mitglied')},'Zu Mitglied','Zu',7,'black','{{black}}','mitglied','{{}}',now()),({q('g_coach')},'Zu Coach','Zu',8,'black','{{black}}','coach','{{coach}}',now()),
  ({q('g_ordner')},'Zu Ordner','Zu',9,'black','{{black}}','mitglied','{{ordner_verwaltung}}',now()),({q('g_admin')},'Zu Admin','Zu',10,'black','{{black}}','admin','{{admin}}',now()),
- ({q('g_global')},'Zu Global','Zu',11,'black','{{black}}','globaladmin','{{admin}}',now());
+ ({q('g_global')},'Zu Global','Zu',11,'black','{{black}}','globaladmin','{{admin}}',now()),({q('vorstand')},'Vera Vorstand','Vera',13,'black','{{black}}','mitglied','{{vorstand}}',null),({q('g_vorstand')},'Zu Vorstand','Zu',14,'black','{{black}}','mitglied','{{vorstand}}',now());
+insert into private.saisons (name,ab,created_at) values ('Zwei',now()-interval '30 days',now()-interval '30 days');
 insert into private.antraege (user_id,name,number,team) values ({q('wartet')},'Nora Neu',12,'black');
 insert into private.phones (user_id,phone,shown) select id,'+4179555'||lpad(number::text,4,'0'),true from public.profiles;
 insert into private.push_subs (user_id,endpoint,p256dh,auth) select id,'https://fcm.googleapis.com/fcm/send/'||id,'B'||repeat('A',86),repeat('A',22) from public.profiles;
@@ -69,29 +70,29 @@ sql(WELT)
 ev=lambda ts,i='null',k='event':f"{i},'{k}',{ts},'Titel','Ort',{TAG},'10:00'::time,null,({TAG}-1),'',null"
 spiel=lambda r:"'[{\"at\":\"11:00\",\"name\":\"\",\"slots\":[\"%s\",null,null,null]}]'::jsonb"%U(r)
 # Funktion mit gültigen Werten: (Aufruf, wer damit etwas ändern darf, das nicht nur ihm gehört, wer am eigenen Eintrag etwas ändert, wer Daten bekommt)
-F=[('abo_link(true)',[],AKTIV,AKTIV),(f'add_ordner_photo({JPG})',OE,OE,0),(f"add_page_photo('info',{JPG})",AD,AD,0),("add_team('Neues Team')",AD,AD,0),
+F=[('abo_link(true)',[],AKTIV,AKTIV),(f'add_ordner_photo({JPG})',OE,OE,0),(f"add_page_photo('info',{JPG})",VO,VO,0),("add_team('Neues Team')",AD,AD,0),
  (f"add_trainings_for('black',{TAG},'19:00','20:00','Ort')",CO,CO,0),(f"add_trainings_for('white',{TAG},'19:00','20:00','Ort')",CO,CO,0),(f"add_trainings_teams('{{black}}',{TAG},'19:00','20:00','Ort')",CO,CO,0),('admins_2fa()',[],[],GL),
  ('approve_eintrag(502)',CH,CH,0),('archive(5)',[],[],AD),("archive_people('t',103)",[],[],CO),("archive_people('t',104)",[],[],AD),("archive_people('e',203)",[],[],CO),("archive_people('e',206)",[],[],AD),("archive_people('r',302)",[],[],CO),
  ("archive_team('black',5)",[],[],CO),("archive_team('white',5)",[],[],AD),('be_new(true)',[],AKTIV,0),('block_list()',[],[],GL),(f"block_person({q('white')},true)",GL,GL,0),(f"block_person({q('g_mitglied')},false)",GL,GL,0),
- ('cancel_event(205,true)',CO,CO,0),('cancel_event(201,true)',AD,AD,0),('cancel_event(202,true)',AD,AD,0),(f"change_training(101,{TAG},'19:00','20:00','Ort')",CO,CO,0),(f"change_training_for(101,'{{black}}',{TAG},'19:00','20:00','Ort')",CO,CO,0),
+ ('cancel_event(205,true)',CV,CV,0),('cancel_event(201,true)',VO,VO,0),('cancel_event(202,true)',VO,VO,0),('cancel_event(203,true)',CO,CO,0),('cancel_event(206,true)',AD,AD,0),('club_numbers()',[],[],VO),(f"change_training(101,{TAG},'19:00','20:00','Ort')",CO,CO,0),(f"change_training_for(101,'{{black}}',{TAG},'19:00','20:00','Ort')",CO,CO,0),
  ('courses()',[],[],AKTIV),("decide(101,'abgesagt')",CO,CO,0),('delete_me()',None,AKTIV+['konto','wartet'],0),(f"delete_person({q('g_mitglied')})",GL,GL,0),(f"delete_person({q('mitglied')})",[],[],0),
- (f"delete_push({EP%U('mitglied')})",[],['mitglied'],0),('dismiss_notice(601)',[],AKTIV,0),('event_people(202)',[],[],AKTIV),('event_people(201)',[],[],['white','admin','global']),('event_people(205)',[],[],B),
- (f"hand_over({q('admin')})",GL,GL,0),(f"hand_over({q('mitglied')})",[],[],0),(f"hand_over({q('g_admin')})",[],[],0),(f"hand_over({q('global')})",[],[],0),
+ (f"delete_push({EP%U('mitglied')})",[],['mitglied'],0),('dismiss_notice(601)',[],AKTIV,0),('event_people(202)',[],[],AKTIV),('event_people(201)',[],[],['white','vorstand','admin','global']),('event_people(205)',[],[],B),
+ (f"hand_over({q('admin')})",GL,GL,0),(f"hand_over({q('mitglied')})",[],[],0),(f"hand_over({q('g_admin')})",[],[],0),(f"hand_over({q('global')})",[],[],0),(f"make_global({q('admin')})",GL,GL,0),(f"make_global({q('mitglied')})",[],[],0),(f"make_global({q('g_admin')})",[],[],0),(f"drop_global({q('g_global')})",GL,GL,0),(f"drop_global({q('global')})",[],[],0),(f"drop_global({q('admin')})",[],[],0),("start_season('Neu')",AD,AD,0),("undo_season('Zwei')",[],[],0),
  (f"join_accept({q('wartet')})",AD,AD,0),(f"join_reject({q('wartet')})",AD,AD,0),(f"join_reject({q('mitglied')})",[],[],0),('join_requests()',[],[],AD),("join_club('nur-fuer-den-test','Neu Person',9,'black')",['konto'],['konto'],0),("join_club('falsch','Neu Person',9,'black')",[],['konto'],0),
- ('new_ordner_code()',OE,OE,OE),('notices_admin()',[],[],AD),("open_ordner('123456')",[],[r for r in AKTIV if r not in OE],0),('ordner()',[],[],OE),('ordner_offen()',[],[],['coach','ordner']),('ordner_thema(401)',[],[],OE),
+ ('new_ordner_code()',OE,OE,OE),('notices_admin()',[],[],VO),("open_ordner('123456')",[],[r for r in AKTIV if r not in OE],0),('ordner()',[],[],OE),('ordner_offen()',[],[],['coach','ordner']),('ordner_thema(401)',[],[],OE),
  ("overview()->'trainings'",[],[],AKTIV),("overview_more(9)->'contacts'",[],[],AKTIV),("overview_team('white',9)->'trainings'",[],[],AKTIV),("overview()->'coaches'",[],[],B),("overview()->'notices'",[],[],AKTIV),('people()',[],[],AD),
  ("photos(array['30000000-0000-4000-8000-000000000001']::uuid[])",[],[],AKTIV),("photos(array['30000000-0000-4000-8000-000000000002']::uuid[])",[],[],OE),('push_test()',[],AKTIV,0),
  ('ref_answer(311,1,true)',[],['mitglied'],0),('ref_answer(311,2,true)',[],[],0),("ref_leute('black')",[],[],CO),("ref_leute('white')",[],[],AD),('ref_remove(301)',CO,CO,0),('ref_remove(303)',AD,AD,0),
  (f"ref_save(null,'black',{TAG},'','',{spiel('mitglied')})",CO,CO,0),(f"ref_save(null,'white',{TAG},'','',{spiel('white')})",AD,AD,0),(f"ref_save(301,'black',{TAG},'','',{spiel('mitglied')})",CO,CO,0),
- ('remove_eintrag(501)',CH,CH,0),('remove_eintrag(502)',['coach','ordner'],['coach','ordner'],0),('remove_event(205)',CO,CO,0),('remove_event(201)',AD,AD,0),('remove_event(202)',AD,AD,0),('remove_event(204)',AD,AD,0),('remove_notice(601)',AD,AD,0),
+ ('remove_eintrag(501)',CH,CH,0),('remove_eintrag(502)',['coach','ordner'],['coach','ordner'],0),('remove_event(205)',CV,CV,0),('remove_event(201)',VO,VO,0),('remove_event(202)',VO,VO,0),('remove_event(203)',CO,CO,0),('remove_event(204)',VO,VO,0),('remove_event(206)',AD,AD,0),('remove_notice(601)',VO,VO,0),
  ("remove_past('t',103)",CO,CO,0),("remove_past('t',104)",AD,AD,0),("remove_past('e',203)",CO,CO,0),("remove_past('e',206)",AD,AD,0),("remove_past('r',302)",CO,CO,0),('remove_phone()',[],AKTIV+ZU,0),("remove_role('xabcdefg')",GL,GL,0),("remove_team('white')",AD,AD,0),('remove_thema(401)',CH,CH,0),
  ('remove_training(101,false)',CO,CO,0),('remove_training(102,false)',CO,CO,0),(f"reset_2fa({q('admin')})",GL,GL,0),(f"save_archive('t',103,array[{q('mitglied')}])",CO,CO,0),(f"save_archive('t',104,array[{q('white')}])",AD,AD,0),(f"save_archive('e',203,array[{q('mitglied')}])",CO,CO,0),
- (f"save_archive('r',302,array[{q('mitglied')}])",CO,CO,0),(f"save_course(null,'Titel','Ort',{TAG},'10:00','https://a.ch')",AD,AD,0),("save_eintrag(null,401,'Titel','','','{}','{}',null,null,null)",OE,OE,0),("save_eintrag(501,401,'Titel','','','{}','{}',null,null,null)",CH,CH,0),
- (f"save_event(null,'event','black','Titel','Ort',{TAG},'10:00',null,({TAG}-1),'',null)",CO,CO,0),(f"save_event(null,'event','white','Titel','Ort',{TAG},'10:00',null,({TAG}-1),'',null)",AD,AD,0),
- *[(f"save_event_for({ev(ts,i)})",w,w,0) for ts,i,w in (("'{black}'",'null',CO),("'{white}'",'null',AD),('null','null',AD),("'{black}'",205,CO),("'{white}'",201,AD),("'{black}'",201,AD))],
- (f"save_event_pic({ev(chr(39)+'{black}'+chr(39))},'event-black')",CO,CO,0),(f"save_event_pic({ev(chr(39)+'{white}'+chr(39))},'event-white')",AD,AD,0),
- ("save_event_push(205,true,now()+interval '2 hours','Text')",CO,CO,0),("save_event_push(201,true,now()+interval '2 hours','Text')",AD,AD,0),(f"save_me('Neuer','Name',9,'079 555 11 22',true,{JPG})",[],AKTIV,0),("save_notice('Titel','Text',null)",AD,AD,0),
- ("save_page('info','{\"text\":\"x\"}')",AD,AD,0),(f"save_person({q('mitglied')},'{{white}}','{{coach}}',false)",AD,AD,0),(f"save_person({q('global')},'{{white}}','{{}}',false)",[],GL,0),
+ (f"save_archive('r',302,array[{q('mitglied')}])",CO,CO,0),(f"save_course(null,'Titel','Ort',{TAG},'10:00','https://a.ch')",VO,VO,0),("save_eintrag(null,401,'Titel','','','{}','{}',null,null,null)",OE,OE,0),("save_eintrag(501,401,'Titel','','','{}','{}',null,null,null)",CH,CH,0),
+ (f"save_event(null,'event','black','Titel','Ort',{TAG},'10:00',null,({TAG}-1),'',null)",CV,CV,0),(f"save_event(null,'event','white','Titel','Ort',{TAG},'10:00',null,({TAG}-1),'',null)",VO,VO,0),
+ *[(f"save_event_for({ev(ts,i)})",w,w,0) for ts,i,w in (("'{black}'",'null',CV),("'{white}'",'null',VO),('null','null',VO),("'{black}'",205,CV),("'{white}'",201,VO),("'{black}'",201,VO),("'{black}'",203,CO),("'{white}'",206,AD))],
+ (f"save_event_pic({ev(chr(39)+'{black}'+chr(39))},'event-black')",CV,CV,0),(f"save_event_pic({ev(chr(39)+'{white}'+chr(39))},'event-white')",VO,VO,0),
+ ("save_event_push(205,true,now()+interval '2 hours','Text')",CV,CV,0),("save_event_push(201,true,now()+interval '2 hours','Text')",VO,VO,0),(f"save_me('Neuer','Name',9,'079 555 11 22',true,{JPG})",[],AKTIV,0),("save_notice('Titel','Text',null)",VO,VO,0),
+ ("save_page('info','{\"text\":\"x\"}')",VO,VO,0),(f"save_person({q('mitglied')},'{{white}}','{{coach}}',false)",AD,AD,0),(f"save_person({q('mitglied')},'{{black}}','{{admin}}',false)",AD,AD,0),(f"save_person({q('vorstand')},'{{black}}','{{admin,vorstand}}',false)",AD,AD,0),(f"save_person({q('global')},'{{white}}','{{}}',false)",[],GL,0),
  (f"save_push({EP%'neu'},'B'||repeat('A',86),repeat('A',22))",[],AKTIV,0),("save_role(null,'Neue Rolle',true)",GL,GL,0),("save_team(null,'Neu','verein')",AD,AD,0),("save_team('black','Schwarz','grau')",AD,AD,0),("save_thema(null,null,'Neues Thema','')",CH,CH,0),
  ("set_club_code('Neues-Passwort-1')",GL,GL,0),('set_whatsapp(false)',[],AKTIV,0),("team_stats('black',"+f"'{D(-90)}'::date"+")",[],[],CO),("team_stats('white',"+f"'{D(-90)}'::date"+")",[],[],AD),("tick_step('abc',true)",[],AKTIV,0),("update_me('Neuer Name',9)",[],AKTIV,0),
  ('event_games(203)',[],[],CO),('event_games(206)',[],[],AD),('my_season()',[],[],AKTIV),*[(f"save_games({e},'{t}','[{{\"id\":\"{SP%i}\",\"vs\":\"Neu\",\"us\":1,\"them\":0}}]'::jsonb,array['{SP%w}']::uuid[])",x,x,0) for e,t,i,w,x in ((203,'black',9,1,CO),(206,'white',9,2,AD),(203,'black',1,9,CO))],

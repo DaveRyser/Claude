@@ -1,6 +1,6 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
 import {calBtn} from './ics.js';
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,halte,v12,v13,v18,trainer,num,RED,GREEN,GOLD} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,halte,v12,v13,v18,v27,trainer,num,RED,GREEN,GOLD} from './hilfe.js';
 import {refList} from './ref.js';
 import {archive,bindArchive,loadArchive,resetArchive} from './archiv.js';
 import {paint} from './fotos.js';
@@ -60,10 +60,12 @@ const v20=()=>(S.data?.me?.db||0)>=20,rfTeams=()=>v20()?own():teams().map(t=>t.k
 // Farbe des Trainingsbalkens, nur hier in der Auswertung: ab 60 % grün, ab 40 % orange, ab 20 % gelb, darunter rot
 const ORANGE='#E2700F',AMPEL=pc=>pc>=60?GREEN:pc>=40?ORANGE:pc>=20?GOLD:RED;
 const zahl=(n,a,b)=>`${n} ${n===1?a:b}`,und=l=>l.length>1?l.slice(0,-1).join(', ')+' und '+l[l.length-1]:l.join('');
-const since=()=>S.stSpan==='saison'?iso(Date.now()).slice(0,4)+'-01-01':plus(iso(Date.now()),-28);
+// Ab Schritt 27 beginnt eine Saison, wenn ein Admin sie beginnt. Weiter zurück zählt die Datenbank auch bei «Letzte 4 Wochen» nicht.
+const since=()=>S.stSpan!=='saison'?plus(iso(Date.now()),-28):v27()?iso(S.data.me.saison.ab):iso(Date.now()).slice(0,4)+'-01-01';
+const schluessel=()=>[S.stTeam,S.stSpan,S.data?.me?.saison?.name].join('|');
 export async function loadStats(){
-  const k=S.stTeam+'|'+S.stSpan;if(!S.stTeam)return;
-  try{const d=await rpc('team_stats',{p_team:S.stTeam,p_since:since()});if(k!==S.stTeam+'|'+S.stSpan)return;S.stats={key:k,...(d||{checked:0,open:0,people:[]})};}catch(e){if(aus())toast(why(e));return;}
+  const k=schluessel();if(!S.stTeam)return;
+  try{const d=await rpc('team_stats',{p_team:S.stTeam,p_since:since()});if(k!==schluessel())return;S.stats={key:k,...(d||{checked:0,open:0,people:[]})};}catch(e){if(aus())toast(why(e));return;}
   if(S.view==='app'&&S.page==='training'&&aus())draw();
 }
 function stats(){
@@ -71,13 +73,16 @@ function stats(){
   if(!S.stTeam)return '<p style="margin:4px 2px;line-height:1.5">Du leitest noch kein Team.</p>';
   const segT=o.length>1?`<div class="seg" role="group" aria-label="Team">${o.map(k=>`<button type="button" id="st-${esc(k)}" data-st="${esc(k)}" aria-pressed="${k===S.stTeam}">${esc(teamOf(k).name.replace(/^Team /,''))}</button>`).join('')}</div>`:'';
   const segS=`<div class="seg" role="group" aria-label="Zeitraum"><button type="button" id="span-4w" data-span="4w" aria-pressed="${S.stSpan==='4w'}">Letzte 4 Wochen</button><button type="button" id="span-saison" data-span="saison" aria-pressed="${S.stSpan==='saison'}">Saison</button></div>`;
-  const st=S.stats,k=S.stTeam+'|'+S.stSpan;let body;
+  const st=S.stats,k=schluessel();let body;
   if(!st||st.key!==k){if(!S.stWait){S.stWait=1;setTimeout(()=>{S.stWait=0;loadStats();});}body='<p style="margin:4px 2px">Wird geladen …</p>';}
   else{
     const look=teamOf(S.stTeam).look,g20=v20()&&'game_open'in st,r19=(S.data.me.db||0)>=19;
     // noch nicht bestätigt: Trainings, Gamedays, Ref-Einsätze
     const offen=[[st.open,'Training','Trainings'],[g20?st.game_open:0,'Gameday','Gamedays'],[st.ref_open||0,'Ref-Einsatz','Ref-Einsätze']].filter(([n])=>n).map(([n,a,b])=>zahl(n,a,b));
-    const hint=offen.length?`Noch nicht bestätigt: ${und(offen)}. Bestätigen kannst du unten im Archiv, erst danach zählt es in der Präsenz.`:st.checked?'':'In diesem Zeitraum ist noch kein Training bestätigt.';
+    // hat die Saison erst in den letzten 4 Wochen begonnen, stehen im Archiv darunter auch Trainings, die hier nicht mehr zählen
+    const s=v27()&&S.data.me.saison,jung=s&&plus(iso(s.ab),28)>iso(Date.now());
+    const hint=[offen.length?`Noch nicht bestätigt: ${und(offen)}. Bestätigen kannst du unten im Archiv, erst danach zählt es in der Präsenz.`:st.checked?'':'In diesem Zeitraum ist noch kein Training bestätigt.',
+      jung?`Die Saison ${esc(s.name)} hat am ${DAY(s.ab,{day:'numeric'})}. ${DAY(s.ab,{month:'long'})} begonnen, gezählt wird erst seither.`:''].filter(Boolean).join(' ');
     // pro Person: oben der Balken für die Trainings, unter dem Strich die Gamedays und die Ref-Einsätze
     const rows=st.people.map(p=>{const pc=p.total?Math.round(p.there*100/p.total):null;
       const mehr=g20||r19?fill(T('st-mehr'),{LINES:(g20?fill(T('st-line'),{L:'Gameday',V:p.games_total?`${p.games} von ${p.games_total}`:'noch keiner bestätigt'}):'')

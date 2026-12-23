@@ -1,5 +1,5 @@
 // Kalender: Events nach Monat, «Wer kommt?» und Kurse. Die Karten stehen auch auf der Startseite. Die Formulare sind in formulare.js.
-import {halte,$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,list,group,main,head,back,sheet,linked} from './hilfe.js';
+import {halte,$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,leitung,list,group,main,head,back,sheet,linked} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {edit as training,manages,tiles,months} from './training.js';
 import {person,late} from './personen.js';
@@ -15,7 +15,7 @@ const hm=d=>HM(d)==='00:00'?'':', '+HM(d);
 const noon=s=>s+'T12:00Z',long=d=>`${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long'})}`;
 export const when=e=>{const a=e.starts_at,b=e.last_day&&noon(e.last_day),D=d=>DAY(d,{day:'numeric'})+'.',M=d=>DAY(d,{month:'long'});return (b?`${D(a)}${M(a)===M(b)?'':' '+M(a)} bis ${D(b)} ${M(b)}`:long(a))+hm(a);};
 const until=e=>(e.signup_until===iso(Date.now())?'heute':long(noon(e.signup_until)))+(e.signup_until===iso(e.starts_at)?hm(e.starts_at):'');
-const many=()=>boss(S.data)||mine(S.data.me).length>1; // mehrere Teams im Blick: dann steht das Team auf der Karte
+const many=()=>leitung(S.data)||mine(S.data.me).length>1; // mehrere Teams im Blick: dann steht das Team auf der Karte
 // Bild eines Events: eigenes Foto oder eines der Bilder der App, passend zu Verein oder Team
 export {pic};
 
@@ -61,9 +61,11 @@ async function cancel(id,on){
 }
 
 // ---- Seiten ----------------------------------------------------------------------------------
+// Events erstellen: Coaches für ihre Teams, Admins und Vorstand für alle
+const planen=()=>manages().length>0||leitung(S.data);
 function events(){
   const l=S.data.events;
-  return l.length?months(l,card):fill(T('soon-kalender'),{TEXT:manages().length?'Tipp oben auf das Plus, um das erste zu erstellen.':'Hier stehen bald Gamedays und andere Events.'});
+  return l.length?months(l,card):fill(T('soon-kalender'),{TEXT:planen()?'Tipp oben auf das Plus, um das erste zu erstellen.':'Hier stehen bald Gamedays und andere Events.'});
 }
 function people(e){
   const l=S.who.list,part=(t,a)=>a.length?group(`${t}: ${a.length}`,`<div class="chips gross">${tiles(a)}</div>`):'';
@@ -74,10 +76,10 @@ async function fetchPeople(e){
   try{w.list=await rpc('event_people',{p_event:e.id});if(S.who===w&&S.view==='app'&&S.page==='kalender')draw();}catch(x){w.key=null;toast(why(x));}
 }
 const jsPage=()=>({...JS,...S.kurse?.pages?.js}),txt=t=>t?fill(T('k-text'),{TEXT:linked(t)}):'';
-const admin=(...l)=>boss(S.data)?`<div style="display:flex;flex-wrap:wrap;gap:0 24px;margin:-10px 0">${l.join('')}</div>`:'';
+const admin=(...l)=>leitung(S.data)?`<div style="display:flex;flex-wrap:wrap;gap:0 24px;margin:-10px 0">${l.join('')}</div>`:'';
 function ref(){
   const p=page('ref'),need=+p.need||0,bars=teams().filter(t=>need&&Number.isInteger(p.have?.[t.key])).map(t=>fill(T('k-bar'),{NAME:esc(t.name),A:p.have[t.key],B:need,PCT:Math.max(8,Math.min(100,p.have[t.key]/need*100))})).join('');
-  const l=(S.kurse.courses||[]).map(c=>fill(T('k-kurs'),{TITLE:esc(c.title),PLACE:esc(c.place),TIME:when(c),LINK:esc(c.link),ACTS:boss(S.data)?fill(T('k-kact'),{ID:c.id}):''})).join('');
+  const l=(S.kurse.courses||[]).map(c=>fill(T('k-kurs'),{TITLE:esc(c.title),PLACE:esc(c.place),TIME:when(c),LINK:esc(c.link),ACTS:leitung(S.data)?fill(T('k-kact'),{ID:c.id}):''})).join('');
   return back('Refkurse')+main(blocks('ref')+(bars?fill(T('k-quote'),{RULE:linked(p.rule||''),BARS:bars}):'')+(l?group('Nächste Kurse',l+fill(T('k-tip'),{TEXT:'Tipp auf einen Kurs, dann öffnet sich die Anmeldung im Browser.'})):'')+admin(canEdit()?T('k-seite'):'',fill(T('k-change'),{LABEL:'Refquote ändern'})));
 }
 function js(){
@@ -95,7 +97,7 @@ export const kalender={
     if(!S.data.events)return head('Kalender')+main(boss(S.data)?T('k-alt'):fill(T('soon-kalender'),{TEXT:'Hier stehen bald Gamedays und andere Events.'}));
     const e=S.who&&find(S.who.id);if(e?.signup_until)return people(e);S.who=null;
     if(S.cal==='ref'||S.cal==='js')return S.kurse?.pages?S.cal==='ref'?ref():js():(S.cal==='ref'?back('Refkurse'):back('J+S im Flagfootball','',31))+main('<p style="margin:0">Wird geladen …</p>');
-    return head('Kalender',manages().length?T('k-plus'):'')+main(fill(T('k-seg'),{E:S.cal==='events',K:S.cal==='kurse',DL:fill(T('k-seg-dl'),{D:S.cal==='download'})})+(S.cal==='events'?events():S.cal==='download'?download():T('k-picks')));
+    return head('Kalender',planen()?T('k-plus'):'')+main(fill(T('k-seg'),{E:S.cal==='events',K:S.cal==='kurse',DL:fill(T('k-seg-dl'),{D:S.cal==='download'})})+(S.cal==='events'?events():S.cal==='download'?download():T('k-picks')));
   },
   bind(){
     if(!S.data.events)return;
@@ -103,7 +105,7 @@ export const kalender={
     $$('#app [data-cal]').forEach(b=>b.onclick=()=>{S.cal=b.dataset.cal;draw(true);if(S.cal!=='events')fetchKurse();if(S.cal==='download')loadDownload();byId('seg-'+S.cal)?.focus({preventScroll:true});});
     if(S.cal==='download'){if(!S.dl?.trainings)loadDownload();bindDownload();}
     if($('#back'))$('#back').onclick=()=>{const id=S.who?.id;if(id){S.who=null;S.ev=id;}else S.cal='kurse';draw(true);if(id)show(id);};
-    if($('#plus'))$('#plus').onclick=()=>sheet('Was möchtest du erstellen?',['training','event',boss(S.data)&&'kurs'].filter(Boolean).map(k=>fill(T('neu-'+k),{SUB:boss(S.data)?'HV, Trainingsweekend, Gameday':'Gameday, Teamessen und mehr'})).join(''),b=>({training,event:eventForm,kurs:courseForm})[b.dataset.neu]());
+    if($('#plus'))$('#plus').onclick=()=>sheet('Was möchtest du erstellen?',[manages().length&&'training','event',leitung(S.data)&&'kurs'].filter(Boolean).map(k=>fill(T('neu-'+k),{SUB:leitung(S.data)?'HV, Trainingsweekend, Gameday':'Gameday, Teamessen und mehr'})).join(''),b=>({training,event:eventForm,kurs:courseForm})[b.dataset.neu]());
     $$('#app [data-kurs]').forEach(b=>b.onclick=()=>courseForm(S.kurse.courses.find(c=>c.id===+b.dataset.kurs)));
     if($('#seite'))$('#seite').onclick=()=>pageForm(S.cal,S.cal==='ref'?page('ref'):jsPage());
     if($('#bauen'))$('#bauen').onclick=()=>editPage('ref','kalender');

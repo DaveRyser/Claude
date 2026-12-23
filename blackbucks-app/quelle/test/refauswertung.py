@@ -6,7 +6,7 @@ drin=lambda g:g.wait_for_selector('#nav:not([hidden])')
 msg=lambda g:(g.wait_for_timeout(300),g.inner_text('#msg'))[1]
 slots=lambda g,i:g.evaluate(f"[...document.querySelectorAll('.rf-gb')][{i}].innerText.split('\\n').filter(x=>/^(Head Ref|Down Judge|Line Judge|Field Judge)$/.test(x)).join(',')")
 with sync_playwright() as p:
-    b=browser(p)
+    saison_weit(); b=browser(p)
     c=phone(b); reg(c,'coach@x.ch','Ben Coach','29'); sql("update public.profiles set role='coach', roles='{coach}' where name='Ben Coach'")
     m=phone(b); reg(m,'lea@x.ch','Lea Muster','12')
     n=phone(b); reg(n,'nico@x.ch','Nico Beispiel','7')

@@ -1,5 +1,5 @@
 // Blackbucks-App: Reiter und Laden der Daten. Der Rest steht in teile/.
-import {$,$$,T,byId,ready,sb,rpc,S,TXT,reset,why,say,root,teams,mine,boss,rank,zf,coachy,privacy,trainer} from './teile/hilfe.js';
+import {$,$$,T,byId,ready,sb,rpc,S,TXT,reset,why,say,root,teams,mine,boss,rank,zf,coachy,privacy,trainer,vorstand as imVorstand} from './teile/hilfe.js';
 import {askCode} from './teile/zweifaktor.js';
 import {show,login,newPw,join,wait,removed} from './teile/anmelden.js';
 import {tutorial,due,refNeu,refTutorial} from './teile/tutorial.js';
@@ -13,17 +13,18 @@ import {bindBlocks} from './teile/bausteine.js';
 import {bindLate} from './teile/personen.js';
 import {paint,forget} from './teile/fotos.js';
 import {admin,loadFolk,loadJoin} from './teile/admin.js';
+import {vorstand,loadZahlen} from './teile/vorstand.js';
 import {loadNotes} from './teile/mitteilungen.js';
 import {refapp,refBis} from './teile/refapp.js';
 import {bindRef} from './teile/ref.js';
 import {bindSpiele} from './teile/spiele.js';
 import {sichtbar} from './teile/reiter.js';
 
-// ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin ----------------
-const PAGES={start,training,kalender,ref:refapp,ordner,info,kontakt,neu,admin},nav=$('#nav');
+// ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin, der Vorstand dazu Vorstand ----------------
+const PAGES={start,training,kalender,ref:refapp,ordner,info,kontakt,neu,vorstand,admin},nav=$('#nav');
 // Ordner: ab Schritt 9 für alle mit Zugang, davor nur der leere Platz für Coaches
 // Ref: die Ref-App für alle, sie braucht keine Datenbank
-export const darf=d=>['start','training','kalender','ref',('ordner'in d.me?d.me.ordner:coachy(d.me))&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)&&'admin'].filter(Boolean);
+export const darf=d=>['start','training','kalender','ref',('ordner'in d.me?d.me.ordner:coachy(d.me))&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)?'admin':imVorstand(d)&&'vorstand'].filter(Boolean);
 // Was davon unten steht: Ref-App, Ordner und «Neu» lassen sich im Profil ausblenden (teile/reiter.js)
 export const tabsOf=d=>darf(d).filter(k=>sichtbar(d,k));
 const keep=p=>{try{p?sessionStorage.setItem('bb-reiter',p):sessionStorage.removeItem('bb-reiter');}catch(e){}};
@@ -41,10 +42,10 @@ export function draw(top){
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
 // Einen Reiter öffnen, immer in seinem Anfangszustand: alles zugeklappt. balken: im Admin gleich diesen Balken öffnen
-export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=null;S.saN=10;S.rfm=false;S.bar=balken;
+export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=null;S.saN=10;S.rfm=false;S.ssure=null;S.bar=balken;
   // im Archiv bleibt nur offen, worin noch etwas nicht gespeichert ist
   if(p==='admin'){if(!S.arDraft[S.arOpen])S.arOpen=null;S.arAdd=S.arRm=false;}
-  if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();}if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
+  if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();}if(p==='vorstand')loadZahlen();if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&darf(S.data).includes(k))go(k);}
 
@@ -86,7 +87,7 @@ export async function load(quiet){
       // Verglichen wird mit dem, was unten steht. So geht ein Reiter, der nur für heute da war, um Mitternacht von selbst weg.
       if(nav.dataset.on===tabsOf(d).join()&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)))return paint();
     }
-    draw(!quiet);if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}
+    draw(!quiet);if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}if(S.page==='vorstand'&&!S.zahlen)loadZahlen();
   }catch(e){if(!quiet){show('err',T('t-err'));say(why(e));$('#again').onclick=()=>load();$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}}
 }
 

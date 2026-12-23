@@ -1,4 +1,4 @@
-// Mitteilungen: Admins schreiben eine Nachricht, alle sehen sie zuoberst auf der Startseite, bis sie sie wegklicken.
+// Mitteilungen: Admins und Vorstand schreiben eine Nachricht, alle sehen sie zuoberst auf der Startseite, bis sie sie wegklicken.
 // Weggeklickt wird in der Datenbank gespeichert, damit sie auch auf einem anderen Handy nicht wieder erscheint.
 import {$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,DAY,iso,linked} from './hilfe.js';
 import {draw,load} from '../app.js';
@@ -23,7 +23,7 @@ export function bindNotes(){
   });
 }
 
-// ---- Admin ----
+// ---- Admin und Vorstand ----
 const info=(n,all)=>[n.live?`Seit ${when(n.at)}`:`Vom ${when(n.at)}`,n.until?n.live?`sichtbar bis ${day(n.until)}`:`abgelaufen am ${day(n.until)}`:'sichtbar, bis du sie löschst',
   n.live?`${n.seen} von ${all} haben sie weggeklickt`:''].filter(Boolean).join(', ')+'.';
 const rows=()=>!S.notes?'<p style="margin:6px 2px;color:#5A5A54">Wird geladen …</p>':S.notes.items.length?S.notes.items.map(n=>fill(T('m-row'),{ID:n.id,TITLE:esc(n.title),INFO:esc(info(n,S.notes.people))})).join(''):T('m-none');
@@ -31,7 +31,7 @@ export const live=()=>S.notes?S.notes.items.filter(n=>n.live).length:'';
 export const noteAdmin=()=>fill(T('a-notes'),{ROWS:rows()});
 export async function loadNotes(){
   try{S.notes=await rpc('notices_admin')||{items:[],people:0};}catch(e){toast(why(e));S.notes??={items:[],people:0};}
-  if(S.view!=='app'||S.page!=='admin'||S.bar!=='notes')return;
+  if(S.view!=='app'||!['admin','vorstand'].includes(S.page)||S.bar!=='notes')return;
   // nur die Liste neu, damit ein angefangener Text im Formular bleibt
   const box=byId('n-list');if(!box)return draw();box.innerHTML=rows();const n=byId('n-notes-count');if(n)n.textContent=live();bindRows();
 }

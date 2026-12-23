@@ -18,23 +18,26 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  trTab:'list',stTeam:null,stSpan:'4w',stats:null,                                                  // Auswertung im Reiter Training
  hold:false,epoch:0,                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
  skip:false,factor:null,                             // Zwei-Faktor: «Jetzt nicht» angetippt; hat eine Authenticator-App, falls die Datenbank es nicht sagt
- ga:null,blocks:null,zfl:null,bq:'',bsure:null,dsure:null,zsure:null,gsure:null,gcode:'', // Globaladmin: offene Seite, Listen, Rückfragen
+ ga:null,blocks:null,zfl:null,bq:'',bsure:null,dsure:null,zsure:null,gsure:null,gwas:'dazu',gcode:'', // Globaladmin: offene Seite, Listen, Rückfragen
  ord:null,ordT:null,ordQ:null,oz:null,              // Trainingsordner: Inhaltsverzeichnis, Übungen je Thema, Übungen in der Prüfung, offene Seite
  notes:null,                                        // Mitteilungen im Admin
  rf:null,rfm:false,                                 // Ref-Einsätze auf der Startseite: offene Karte, auch die weiteren zeigen
  ant:null,jsure:null, // Neue Anmeldungen: Liste, Rückfrage beim Ablehnen
+ zahlen:null,ssure:null,                             // Reiter Vorstand: Zahlen zum Verein. Admin, Neue Saison: Rückfrage
  sa:null,sai:null,saK:null,saN:10,saT:null}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele, aufgeklapptes Team
 const LEER={...S};
 export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},session:S.session,view:S.view});
 
-export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_globaladmin:'Das kann nur der Globaladmin, mit dem Code aus der Authenticator-App.',gesperrt:'Diese Person ist gesperrt. Gib sie zuerst frei.',kurz:'Das Vereinspasswort braucht mindestens 8 Zeichen.',lang:'Höchstens 60 Zeichen.',
- rolle_gibt_es:'Eine Rolle mit diesem Namen gibt es schon.',rolle_weg:'Diese Rolle gibt es nicht mehr.',kein_ziel:'Das geht nur bei Admins.',code_neu:'Gib den Code aus deiner Authenticator-App nochmals ein.',schon_global:'Diese Person ist schon Globaladmin.',kein_2fa:'Diese Person hat noch keine Zwei-Faktor-Anmeldung eingerichtet.',geht_nicht:'Supabase lässt das nicht zu. Setz es im Supabase-Dashboard bei der Person zurück.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüf deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
+export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_globaladmin:'Das kann nur ein Globaladmin, mit dem Code aus der Authenticator-App.',gesperrt:'Diese Person ist gesperrt. Gib sie zuerst frei.',kurz:'Das Vereinspasswort braucht mindestens 8 Zeichen.',lang:'Höchstens 60 Zeichen.',
+ rolle_gibt_es:'Eine Rolle mit diesem Namen gibt es schon.',rolle_weg:'Diese Rolle gibt es nicht mehr.',kein_ziel:'Das geht nur bei Admins.',code_neu:'Gib den Code aus deiner Authenticator-App nochmals ein.',schon_global:'Diese Person ist schon Globaladmin.',kein_2fa:'Diese Person hat noch keine Zwei-Faktor-Anmeldung eingerichtet.',admins_voll:'Es gibt schon 2 Admins. Nimm zuerst jemandem die Rolle weg.',globals_voll:'Es gibt schon 2 Globaladmins.',nicht_global:'Diese Person ist nicht mehr Globaladmin.',
+ saison_name:'Gib der Saison einen Namen (2 bis 20 Zeichen).',saison_gibt_es:'Eine Saison mit diesem Namen gibt es schon.',saison_eben:'Die Saison hat gerade erst begonnen. Nimm sie zuerst zurück, wenn etwas nicht stimmt.',saison_fest:'Diese Saison lässt sich nicht mehr zurücknehmen.',saison_andere:'Inzwischen läuft eine andere Saison.',
+ geht_nicht:'Supabase lässt das nicht zu. Setz es im Supabase-Dashboard bei der Person zurück.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüf deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
  net:'Keine Verbindung. Prüf dein Internet und versuch es nochmals.',login:'E-Mail oder Passwort stimmt nicht.',exists:'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.',weak:'Das Passwort braucht mindestens 8 Zeichen.',rate:'Zu viele Versuche. Warte kurz und versuch es nochmals.',
  falsch:'Das Vereinspasswort stimmt nicht.',zu_viele:'Zu viele Fehlversuche. Versuch es in einer Stunde nochmals.',name:'Trag deinen Namen ein (2 bis 40 Zeichen).',number:'Die Trikotnummer geht von 0 bis 99.',
  zu_spaet:'Die Anmeldung ist geschlossen. Schreib dem Coach.',abgesagt:'Dieses Training ist abgesagt.',kein_coach:'Das kann nur ein Coach.',vorbei:'Das Training hat schon angefangen.',nicht_gefunden:'Dieses Training gibt es nicht mehr.',
  fehlt:'Füll Datum, Von und Bis aus.',zeit:'Das Ende muss nach dem Beginn liegen.',ort:'Trag einen Ort ein (2 bis 80 Zeichen).',vergangen:'Dieser Zeitpunkt ist schon vorbei.',letztes:'«Wiederholen bis» muss nach dem ersten Datum liegen.',zu_weit:'Das geht höchstens ein Jahr im Voraus.',schon_da:'Um diese Zeit gibt es schon ein Training.',
  antrag_weg:'Diese Anmeldung ist schon erledigt.',voll:'Im Moment warten zu viele Anmeldungen auf die Freigabe. Versuch es später nochmals.',konto_weg:'Dein Konto gibt es nicht mehr. Frag beim Verein nach, wenn du denkst, das sei ein Fehler.',
- kein_admin:'Das kann nur ein Admin.',person_weg:'Dieses Konto gibt es nicht mehr.',globaladmin:'Den Globaladmin kann niemand sonst ändern.',selbst:'Die Rolle Admin kannst du dir nicht selbst wegnehmen.',
+ kein_admin:'Das kann nur ein Admin.',person_weg:'Dieses Konto gibt es nicht mehr.',globaladmin:'Einen Globaladmin kann niemand sonst ändern.',selbst:'Die Rolle Admin kannst du dir nicht selbst wegnehmen.',
  telefon:'Diese Handynummer stimmt nicht. Schreib sie so: 079 555 01 24. Nummern aus dem Ausland beginnen mit +49, +43 und so weiter.',foto:'Dieses Foto lässt sich nicht verwenden. Nimm ein anderes.',
  event_weg:'Das gibt es nicht mehr.',event_abgesagt:'Dieses Event ist abgesagt.',event_recht:'Du kannst nur Events für deine Teams erstellen.',fehlt_datum:'Füll das Datum aus.',fehlt_event:'Füll Datum und Zeit aus.',titel:'Gib einen Titel ein (2 bis 60 Zeichen).',zu_weit_event:'Das geht höchstens zwei Jahre im Voraus.',
  letzter_tag:'«Letzter Tag» muss nach dem ersten liegen, höchstens 30 Tage später.',schluss_spaet:'«Anmelden bis» darf nicht nach dem Event liegen.',schluss_vorbei:'«Anmelden bis» ist schon vorbei.',text_lang:'Der Text ist zu lang.',link:'Dieser Link stimmt nicht. Kopier ihn am besten aus dem Browser.',
@@ -91,8 +94,14 @@ export const v18=()=>(S.data?.me?.db||0)>=18;
 export const v25=()=>(S.data?.me?.db||0)>=25;
 // ab Schritt 26: Globaladmin übergeben
 export const v26=()=>(S.data?.me?.db||0)>=26;
+// ab Schritt 27: neue Saison, Rolle Vorstand, höchstens zwei Admins und zwei Globaladmins, Leader in den Stats
+export const v27=()=>(S.data?.me?.db||0)>=27;
+// Der Vorstand schreibt Mitteilungen, plant Events für alle und bearbeitet die Inhalte. Mitglieder verwalten nur die Admins, die das alles auch dürfen.
+export const vorstand=d=>(d?.me?.db||0)>=27&&!!d.me.roles?.includes('vorstand'),leitung=d=>boss(d)||vorstand(d);
 // Push-Erinnerung fürs Training: ab Schritt 20 um 10:00, vorher um 11:00
 export const pushUhr=()=>(S.data?.me?.db||0)>=20?'10:00':'11:00';
+// Diese Rollen geben Rechte in der App, alle anderen stehen nur bei den Kontakten
+export const RECHTE=['coach','vorstand','ordner_verwaltung','admin'];
 export const allJobs=()=>Object.entries(JOBS).filter(([k])=>k!=='ordner_verwaltung'||v11());
 export const pickLook=on=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">Farbe</legend><div class="seg">${Object.entries(LOOK).filter(([k])=>(k!=='grau'||v10())&&(k!=='gruen'||v12())||k===on).map(([k,l])=>`<label><input type="radio" name="look" value="${k}"${k===on?' checked':''}><span><i class="dot dot-${k}" aria-hidden="true"></i>${l}</span></label>`).join('')}</div></fieldset>`;
 export const jobName=k=>JOBS[k]||S.data?.jobs?.find(j=>j.key===k)?.name||'';

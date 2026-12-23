@@ -1,5 +1,5 @@
 // Formulare des Kalenders: Event, Refkurs, Refquote und die Seite J+S
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,boss,root,v10,v12} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,leitung,root,v10,v12} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {allowed,auto,kindOf,label,picOf} from './bilder.js';
 import {manages} from './training.js';
@@ -19,9 +19,9 @@ function removable(id,done,after){
   $('#del-1').onclick=async e=>{const b=e.currentTarget;b.disabled=true;say('');try{const r=await rpc('remove_event',{p_id:id});if(r==='ok'){await after();toast(done);}else say(TXT[r]||r);}catch(x){say(why(x));}b.disabled=false;};
 }
 
-// Für wen? Ab Schritt 10 kreuzen Admins den ganzen Verein oder beliebig viele Teams an, auch beim Ändern. Coaches wählen unter ihren Teams.
+// Für wen? Ab Schritt 10 kreuzen Admins (ab Schritt 27 auch der Vorstand) den ganzen Verein oder beliebig viele Teams an, auch beim Ändern. Coaches wählen unter ihren Teams.
 export function eventForm(e){
-  const can=manages(),all=boss(S.data),now=()=>iso(Date.now()),was=e&&iso(e.starts_at),answers=e?e.yes+e.no:0,keys=all?['',...teams().map(t=>t.key)]:can;
+  const can=manages(),all=leitung(S.data),now=()=>iso(Date.now()),was=e&&iso(e.starts_at),answers=e?e.yes+e.no:0,keys=all?['',...teams().map(t=>t.key)]:can;
   const multi=v10(),cur=e?e.teams||(e.team?[e.team]:null):null,pick=multi&&keys.length>1,item=k=>({KEY:esc(k),LOOK:k?teamOf(k).look:'verein',NAME:k?esc(teamOf(k).name.replace(/^Team /,'')):'Verein'});
   const who=pick?fill(T('w-box'),{ITEMS:keys.map(k=>fill(T('w-check'),item(k))).join(''),HINT:all?T('w-hint2'):'',NOTE:e&&answers?T('w-note'):''})
     :e||keys.length<2?fill(T('e-lock'),{NAME:esc(e?cur?names(cur):'Ganzer Verein':teamOf(can[0]).name)}):fill(T('w-box'),{ITEMS:keys.map(k=>fill(T('w-item'),item(k))).join(''),HINT:all?T('w-hint'):'',NOTE:''});

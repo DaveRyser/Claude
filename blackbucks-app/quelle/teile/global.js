@@ -1,5 +1,5 @@
-// Nur für den Globaladmin: Vereinspasswort, Zwei-Faktor der Admins, eigene Rollen, Personen sperren
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,JOBS,allJobs,v11,v12,v23,v26,num,names,main,back,group,root,top} from './hilfe.js';
+// Nur für die Globaladmins (ab Schritt 27 höchstens zwei): Vereinspasswort, Zwei-Faktor der Admins, eigene Rollen, Personen sperren, die Rolle weitergeben
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,JOBS,allJobs,v11,v12,v23,v26,v27,num,names,main,back,group,root,top} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {setup,verify} from './zweifaktor.js';
@@ -7,10 +7,10 @@ import {setup,verify} from './zweifaktor.js';
 const look=p=>['black','white','verein','grau','gruen'].includes(p.look)?p.look:'verein',first=n=>String(n).split(' ')[0];
 export const codeAge=n=>n==null?'':n<=0?'Heute geändert.':n>=60?`Seit ${n} Tagen gleich. Zeit für ein neues.`:`Vor ${n===1?'1 Tag':n+' Tagen'} geändert. Ein neues in ${60-n===1?'1 Tag':60-n+' Tagen'}.`;
 // der Bereich unten im Admin
-export const globalPart=()=>fill(T('a-global'),{CODE:codeAge(S.data.me.code_age),ZF:'Zurücksetzen, wenn ein Handy weg ist',ROLLEN:'Eigene Rollen erfassen',SPERREN:v12()?'Zugang entziehen, gesperrte ganz löschen':'Zugang entziehen',GEBEN:'Jemand anderes übernimmt die Rolle'});
+export const globalPart=()=>fill(T('a-global'),{CODE:codeAge(S.data.me.code_age),ZF:'Zurücksetzen, wenn ein Handy weg ist',ROLLEN:'Eigene Rollen erfassen',SPERREN:v12()?'Zugang entziehen, gesperrte ganz löschen':'Zugang entziehen',GT:v27()?'Globaladmins':'Globaladmin übergeben',GEBEN:v27()?'Zweiten dazunehmen oder die Rolle übergeben':'Jemand anderes übernimmt die Rolle'});
 
 // ---- Unterseiten im Reiter Admin ----
-const FEST={get coach(){return v11()?'Verwaltet die Trainings und schlägt Übungen für den Ordner vor. Steht bei seinem Team auf der Startseite.':'Verwaltet die Trainings und den Ordner. Steht bei seinem Team auf der Startseite.';},admin:'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.',spielervertretung:'Steht bei seinem Team auf der Startseite, nicht bei den Kontakten.',ordner_verwaltung:'Prüft die Übungen der Coaches im Trainingsordner und gibt sie frei. Steht nirgends, auch nicht bei den Kontakten.',vorstand:'Steht bei den Kontakten unter «Vorstand», mit den Ämtern darunter.',...Object.fromEntries(['praesidium','co_praesidium','finanzen','sport'].map(k=>[k,'Amt im Vorstand. Mit dem Haken Vorstand steht es dort unter dem Namen.']))};
+const FEST={get coach(){return v11()?'Verwaltet die Trainings und schlägt Übungen für den Ordner vor. Steht bei seinem Team auf der Startseite.':'Verwaltet die Trainings und den Ordner. Steht bei seinem Team auf der Startseite.';},get admin(){return 'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.'+(v27()?' Höchstens zwei Personen, dazu höchstens zwei Globaladmins.':'');},spielervertretung:'Steht bei seinem Team auf der Startseite, nicht bei den Kontakten.',ordner_verwaltung:'Prüft die Übungen der Coaches im Trainingsordner und gibt sie frei. Steht nirgends, auch nicht bei den Kontakten.',get vorstand(){return (v27()?'Schreibt Mitteilungen, plant Events und bearbeitet die Inhalte, im eigenen Reiter «Vorstand». Verwaltet keine Mitglieder. ':'')+'Steht bei den Kontakten unter «Vorstand», mit den Ämtern darunter.';},...Object.fromEntries(['praesidium','co_praesidium','finanzen','sport'].map(k=>[k,'Amt im Vorstand. Mit dem Haken Vorstand steht es dort unter dem Namen.']))};
 const loading='<p style="margin:0">Wird geladen …</p>';
 export function subpage(){
   if(S.ga==='rollen'){
@@ -24,7 +24,15 @@ export function subpage(){
         TEXT:p.me?'Danach richtest du gleich eine neue Authenticator-App ein. Mach das, wenn du ein neues Handy hast.':`${esc(p.name)} wird auf allen Geräten abgemeldet, spätestens nach einer Stunde, und richtet danach eine neue Authenticator-App ein.`}):''});
     return back('Zwei-Faktor der Admins','',30)+main('<p style="margin:0;font-size:15.5px;line-height:1.5">Hat ein Admin das Handy verloren oder ein neues, setzt du hier die Zwei-Faktor-Anmeldung zurück.</p>'+(l?group('Admins',l.map(row).join('')):loading),24);
   }
-  // Ab Schritt 26: an einen anderen Admin, der Zwei-Faktor eingerichtet hat. Zur Sicherheit braucht es den Code nochmals.
+  // Ab Schritt 27 können es zwei sein. Jeder kann einen zweiten dazunehmen, seine Rolle übergeben oder sie dem anderen wegnehmen.
+  if(S.ga==='geben'&&v27()){
+    if(!S.zfl)return back('Globaladmins')+main(T('gl-text')+loading,24);
+    const g=S.zfl.filter(p=>p.role==='globaladmin'),a=S.zfl.filter(p=>p.role!=='globaladmin'),frei=g.length<2,row=(p,SUB,BTN,SURE)=>fill(T('pr-'+look(p)),{NUM:num(p.number),PIC:p.photo||'',NAME:esc(p.name)+(p.me?' (du)':''),SUB,STYLE:'color:#5A5A54',BTN,SURE:S.gsure===p.id?SURE:''});
+    const o=p=>({ID:p.id,NAME:esc(p.name),VOR:esc(first(p.name))}),wahl=p=>fill(T(frei?'gl-wahl':'gb-sure'),o(p));
+    return back('Globaladmins')+main(T('gl-text')+group(`Globaladmins: ${g.length} von 2`,g.map(p=>row(p,p.me?'Das bist du':'Globaladmin',p.me?'':fill(T('gl-nimm'),o(p)),p.me?'':fill(T('gl-weg'),{...o(p),DANACH:a.length<2?`${esc(first(p.name))} ist danach wieder Admin.`:`${esc(first(p.name))} ist danach auch kein Admin mehr, denn beide Plätze sind besetzt.`}))).join(''))
+      +(a.length?group('Admins',a.map(p=>row(p,p.mfa===true?'Admin':'Admin, Zwei-Faktor fehlt noch',p.mfa===true?fill(T(frei?'gl-los':'gb-los'),o(p)):'',p.mfa===true?wahl(p):'')).join('')):'')+(a.some(p=>p.mfa===true)?'':T('gl-ohne')),24);
+  }
+  // Schritt 26: an einen anderen Admin, der Zwei-Faktor eingerichtet hat. Zur Sicherheit braucht es den Code nochmals.
   if(S.ga==='geben'){
     const l=S.zfl?.filter(p=>!p.me),row=p=>{const g=p.role==='globaladmin',geht=!g&&p.mfa===true;return fill(T('pr-'+look(p)),{NUM:num(p.number),PIC:p.photo||'',NAME:esc(p.name),SUB:g?'Ist schon Globaladmin':geht?'Admin':'Admin, Zwei-Faktor fehlt noch',STYLE:'color:#5A5A54',
       BTN:geht?fill(T('gb-los'),{ID:p.id,NAME:esc(p.name)}):'',SURE:geht&&S.gsure===p.id?fill(T('gb-sure'),{NAME:esc(p.name),VOR:esc(first(p.name))}):''});};
@@ -45,7 +53,7 @@ function blockList(){
   paint();if(f)byId(f)?.focus({preventScroll:true});
   $$('#sp-list [data-sp]').forEach(b=>b.onclick=()=>{S.bsure=b.dataset.sp;blockList();byId('sp-no')?.focus();byId('sp-no')?.scrollIntoView({block:'center'});});
   if(byId('sp-no'))byId('sp-no').onclick=()=>{const id=S.bsure;S.bsure=null;blockList();byId('sp-'+id)?.focus();};
-  const set=async(id,on,b)=>{b.disabled=true;const p=S.blocks.find(x=>x.id===id);try{const r=await rpc('block_person',{p_id:id,p_on:on});toast(r==='ok'?`${p.name} ist ${on?'gesperrt':'wieder freigegeben'}.`:TXT[r]||r);S.bsure=S.dsure=null;await fetchBlocks();}catch(e){toast(why(e));b.disabled=false;}};
+  const set=async(id,on,b)=>{b.disabled=true;const p=S.blocks.find(x=>x.id===id);try{const r=await rpc('block_person',{p_id:id,p_on:on});toast(r==='ok'?`${p.name} ist ${on?'gesperrt':'wieder freigegeben'}.`:r==='ok_ohne_admin'?`${p.name} ist wieder freigegeben, aber nicht mehr Admin: Es gibt schon 2.`:TXT[r]||r);S.bsure=S.dsure=null;await fetchBlocks();}catch(e){toast(why(e));b.disabled=false;}};
   if(byId('sp-yes'))byId('sp-yes').onclick=e=>set(S.bsure,true,e.currentTarget);
   $$('#sp-list [data-dl]').forEach(b=>b.onclick=()=>{S.dsure=b.dataset.dl;S.bsure=null;blockList();byId('sp-delno')?.focus();byId('sp-delno')?.scrollIntoView({block:'center'});});
   if(byId('sp-delno'))byId('sp-delno').onclick=()=>{const id=S.dsure;S.dsure=null;blockList();byId('dl-'+id)?.focus();};
@@ -58,7 +66,7 @@ async function fetchZf(){try{S.zfl=await rpc('admins_2fa')||[];}catch(e){toast(w
 
 export function bindGlobal(){
   $$('#app [data-ga]').forEach(b=>b.onclick=()=>{const k=b.dataset.ga;hush();if(k==='code')return codeForm();if(k==='geben'&&!v26())return toast('Dafür braucht die Datenbank noch den Text von Schritt 26.');
-    S.ga=k;S.bsure=S.dsure=S.zsure=S.gsure=null;S.gcode='';if(k==='sperren')S.blocks=null;if(k==='zf'||k==='geben')S.zfl=null;draw(true);if(k==='sperren')fetchBlocks();if(k==='zf'||k==='geben')fetchZf();});
+    S.ga=k;S.bsure=S.dsure=S.zsure=S.gsure=null;S.gcode='';S.gwas='dazu';if(k==='sperren')S.blocks=null;if(k==='zf'||k==='geben')S.zfl=null;draw(true);if(k==='sperren')fetchBlocks();if(k==='zf'||k==='geben')fetchZf();});
   if(!S.ga||!top(S.data))return;
   if($('#back'))$('#back').onclick=()=>{const k=S.ga;S.ga=null;hush();draw(true);byId('g-'+k)?.focus();};
   if(S.ga==='sperren'&&byId('bq')){byId('bq').value=S.bq;byId('bq').oninput=()=>{S.bq=byId('bq').value;S.bsure=S.dsure=null;blockList();};blockList();}
@@ -74,17 +82,21 @@ export function bindGlobal(){
       }catch(x){toast(why(x));b.disabled=false;}};
   }
   if(S.ga==='geben'){
-    $$('#app [data-gb]').forEach(b=>b.onclick=()=>{S.gsure=b.dataset.gb;S.gcode='';draw();byId('gb-code')?.focus({preventScroll:true});byId('gb-code')?.closest('form').scrollIntoView({block:'center'});});
+    $$('#app [data-gb]').forEach(b=>b.onclick=()=>{S.gsure=b.dataset.gb;S.gcode='';S.gwas=b.dataset.was||'geben';draw();byId('gb-code')?.focus({preventScroll:true});byId('gb-code')?.closest('form').scrollIntoView({block:'center'});});
     if(byId('gb-no'))byId('gb-no').onclick=()=>{const id=S.gsure;S.gsure=null;draw();byId('gb-'+id)?.focus();};
     // Lädt der Admin im Hintergrund etwas nach, bleibt der angefangene Code stehen
     if(byId('gb-code')){byId('gb-code').value=S.gcode;byId('gb-code').oninput=()=>{S.gcode=byId('gb-code').value;say('');};}
+    // Zweiter Globaladmin oder Nachfolger? Der Button sagt, was passiert.
+    const vor=()=>first(S.zfl.find(x=>x.id===S.gsure)?.name||''),knopf=()=>{const s=byId('gb-yes')?.querySelector('span');if(s&&S.gwas!=='weg')s.textContent=S.gwas==='dazu'?`${vor()} dazunehmen`:`An ${vor()} übergeben`;};
+    $$('#gb-form [name=gwas]').forEach(r=>{r.checked=r.value===S.gwas;r.onchange=()=>{S.gwas=r.value;knopf();};});knopf();
     if(byId('gb-form'))byId('gb-form').onsubmit=async e=>{
       e.preventDefault();say('');const b=byId('gb-yes'),p=S.zfl.find(x=>x.id===S.gsure),c=byId('gb-code').value.replace(/\s/g,'');
       if(!/^\d{6}$/.test(c)){byId('gb-code').focus();return say('Gib die 6 Ziffern aus deiner Authenticator-App ein.');}
       b.disabled=byId('gb-no').disabled=true;
       try{
-        await verify(c);const r=await rpc('hand_over',{p_id:p.id});
-        if(r==='ok'){S.ga=S.gsure=S.zfl=null;await load();return toast(`${p.name} ist jetzt Globaladmin. Du bleibst Admin.`);}
+        await verify(c);const was=S.gwas,r=await rpc({dazu:'make_global',weg:'drop_global'}[was]||'hand_over',{p_id:p.id});
+        if(r==='ok'&&was==='geben'){S.ga=S.gsure=S.zfl=null;await load();return toast(`${p.name} ist jetzt Globaladmin. Du bleibst Admin.`);}
+        if(r==='ok'||r==='ok_ohne_admin'){S.gsure=null;S.gcode='';await fetchZf();return toast(was==='dazu'?`${p.name} ist jetzt auch Globaladmin.`:r==='ok'?`${p.name} ist nicht mehr Globaladmin, aber noch Admin.`:`${p.name} ist nicht mehr Globaladmin und auch nicht mehr Admin.`);}
         say(TXT[r]||r);if(r!=='code_neu')fetchZf();
       }catch(x){say(why(x));}
       b.disabled=byId('gb-no').disabled=false;

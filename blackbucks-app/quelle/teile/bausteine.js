@@ -1,5 +1,5 @@
-// Seiten aus Bausteinen: Info vom Verein und vom Verband, Neu im Team, Refkurse. Admins ändern sie hier selbst.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,boss,root,sheet,linked} from './hilfe.js';
+// Seiten aus Bausteinen: Info vom Verein und vom Verband, Neu im Team, Refkurse. Admins und Vorstand ändern sie hier selbst.
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,leitung,root,sheet,linked} from './hilfe.js';
 import {draw} from '../app.js';
 import {paint,shrink} from './fotos.js';
 
@@ -21,7 +21,7 @@ const START={
 };
 export const TITLE={info:'Info: Verein',verband:'Info: Verband',neu:'Neu im Team',ref:'Refkurse'};
 export const page=k=>{const d=S.kurse?.pages?.[k]||{};return {...START[k],...d,blocks:Array.isArray(d.blocks)?d.blocks:d.text?[{id:'r1',t:'text',a:'',b:d.text}]:START[k].blocks};};
-export const canEdit=()=>boss(S.data)&&'new_days'in S.data.me;
+export const canEdit=()=>leitung(S.data)&&'new_days'in S.data.me;
 
 // ---- Anzeigen ------------------------------------------------------------------------------------
 const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean),pair=x=>{const i=x.indexOf(': ');return i<0?['',x]:[x.slice(0,i),x.slice(i+2)];};

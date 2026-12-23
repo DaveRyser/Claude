@@ -67,7 +67,7 @@ with sync_playwright() as p:
     tick(m); tab(m,'start'); c_=m.locator('main article:has([data-note])'); ok('Mitglied: zuoberst auf Start',c_.count()==1 and 'Winterpause' in c_.inner_text() and 'Weihnachtszeit' in c_.inner_text() and main(m).index('Winterpause')<main(m).index('Deine Coaches')); snap(m,'z_mitteilung',True)
     tick(w); tab(w,'start'); ok('auch auf dem kleinen Handy, ohne zu breit zu werden',w.locator('[data-note]').count()==1 and w.evaluate('document.documentElement.scrollWidth<=innerWidth')); snap(w,'z_mitteilung_klein',True)
     m.locator('[data-note]').click(); m.wait_for_timeout(500); ok('weggeklickt',m.locator('[data-note]').count()==0 and sql("select count(*) from private.notice_seen")=='1'); m.reload(); drin(m); ok('bleibt weg, auch nach dem Neuladen',m.locator('[data-note]').count()==0 and 'Winterpause' not in main(m))
-    tab(a,'start'); tab(a,'admin'); a.click('#b-notes'); a.wait_for_function("document.querySelector('#n-list')?.innerText.includes('von')"); ok('Admin sieht, wie viele sie weggeklickt haben','1 von' in a.inner_text('#n-list'))
+    tab(a,'start'); tab(a,'admin'); a.click('#b-notes'); a.wait_for_function("document.querySelector('#n-list')?.innerText.includes('1 von')"); ok('Admin sieht, wie viele sie weggeklickt haben','1 von' in a.inner_text('#n-list'))
     a.click('[data-nd]'); ok('Löschen fragt nach',a.locator('[data-ny]').is_visible()); a.click('[data-nn]'); ok('Abbrechen',a.locator('[data-ny]').is_hidden()); a.click('[data-nd]'); a.click('[data-ny]'); ok('gelöscht','gelöscht' in toast(a) and sql("select count(*) from private.notices")=='0')
     tick(w); ok('auch bei den anderen weg',w.locator('[data-note]').count()==0)
     # ---- Video verkleinern ----

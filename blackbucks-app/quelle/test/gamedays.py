@@ -10,7 +10,7 @@ reihen=lambda g:g.evaluate("""[...document.querySelectorAll('main article')].fil
     strich:m&&m.tagName==='DIV'&&getComputedStyle(m).borderTopStyle==='solid'&&getComputedStyle(m).borderTopWidth==='2px'?m.innerText.replace(/\\s+/g,' '):''};})""")
 GRUEN,ORANGE,GELB,ROT='rgb(27, 122, 53)','rgb(226, 112, 15)','rgb(228, 176, 9)','rgb(194, 35, 27)'
 with sync_playwright() as p:
-    b=browser(p)
+    saison_weit(); b=browser(p)
     c=phone(b); reg(c,'coach@x.ch','Ben Coach','29'); m=phone(b); reg(m,'lea@x.ch','Lea Muster','12'); n=phone(b); reg(n,'nico@x.ch','Nico Beispiel','7')
     o=phone(b); reg(o,'ole@x.ch','Ole Probe','5'); w=phone(b); reg(w,'mia@x.ch','Mia Weiss','23','white')
     sql("update public.profiles set role='coach', roles='{coach}' where name='Ben Coach'; update public.profiles set created_at=now()-interval '90 days'")

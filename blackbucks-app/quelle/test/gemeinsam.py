@@ -34,6 +34,7 @@ MIT23=bool(os.environ.get('MIT23')) # und auf Schritt 22 gleich Schritt 23
 MIT24=bool(os.environ.get('MIT24')) # und auf Schritt 23 gleich Schritt 24
 MIT25=bool(os.environ.get('MIT25')) # und auf Schritt 24 gleich Schritt 25
 MIT26=bool(os.environ.get('MIT26')) # und auf Schritt 25 gleich Schritt 26
+MIT27=bool(os.environ.get('MIT27')) # und auf Schritt 26 gleich Schritt 27
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -58,6 +59,7 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT24 and x=='23-freigabe': step('24-anmeldung-push')
         elif MIT25 and x=='24-anmeldung-push': step('25-resultate')
         elif MIT26 and x=='25-resultate': step('26-uebergeben')
+        elif MIT27 and x=='26-uebergeben': step('27-saison')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
@@ -97,7 +99,7 @@ def out(g): tab(g,'kontakt'); (g.click('#profil'),falte(g,'konto')) if g.locator
 def tick(g): g.wait_for_timeout(8700) # so lange, bis die Liste sicher neu geladen hat
 def toast(g): g.wait_for_timeout(700); return g.inner_text('#toast')
 def tabs(g): return [x.strip() for x in g.locator('#nav button').all_inner_texts()]
-main=lambda g:g.inner_text('main'); head=lambda g:g.inner_text('#app header').replace('\n',' | ')
+main=lambda g:g.inner_text('main'); head=lambda g:g.inner_text('#app header').replace('\n',' | ').replace('\xa0',' ')
 small=lambda g:g.evaluate("[...document.querySelectorAll('button,input')].filter(b=>b.offsetParent&&!['checkbox','radio'].includes(b.type)&&b.getBoundingClientRect().height<44).map(b=>b.id+' '+b.innerText)")
 # am Formular vorbei direkt an die Schnittstelle, als die angemeldete Person
 CALL='''async([f,x])=>{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('sb-'))));const r=await fetch('/rest/v1/rpc/'+f,{method:'POST',headers:{authorization:'Bearer '+(x.anon?'':s.access_token)},body:JSON.stringify(x.anon?{}:x)});return await r.json()}'''
@@ -115,6 +117,9 @@ stale=lambda g:g.evaluate(REFRESH)!=200
 def schritt20(): return sql("select count(*) from information_schema.columns where table_schema='public' and table_name='events' and column_name='checked_at'")=='1'
 def push_uhr(): return '10:00' if schritt20() else '11:00'
 def schritt23(): return sql("select (to_regclass('private.antraege') is not null)::text")=='true'
+def schritt27(): return schritt23() and int(sql('select private.stand()'))>=27
+# Ab Schritt 27 zählt alles erst ab dem Beginn der Saison, in den Tests ist das der 1. Januar. Damit sie auch im Januar stimmen, beginnt sie hier früher.
+def saison_weit(): schritt27() and sql("update private.saisons set ab=now()-interval '200 days'")
 def schritt26(): return schritt23() and int(sql('select private.stand()'))>=26
 def schritt25(): return schritt23() and int(sql('select private.stand()'))>=25
 def schritt24(): return schritt23() and int(sql('select private.stand()'))>=24

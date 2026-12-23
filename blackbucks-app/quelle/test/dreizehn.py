@@ -1,7 +1,7 @@
 # Schritt 13: alle Coaches planen Trainings für alle Teams, Auswertung im Reiter Training (Präsenz und Archiv), klarere Texte zu WhatsApp
 from gemeinsam import *
 with sync_playwright() as p:
-    b=browser(p); send=lambda g:g.click('form [type=submit]'); drin=lambda g:g.wait_for_selector('#nav:not([hidden])')
+    saison_weit(); b=browser(p); send=lambda g:g.click('form [type=submit]'); drin=lambda g:g.wait_for_selector('#nav:not([hidden])')
     a=phone(b); aal2(a,True); reg(a,'a@x.ch','Dave Test','29'); k=phone(b); reg(k,'k@x.ch','Kim Coach','11'); m=phone(b); reg(m,'m@x.ch','Peter Test','7'); w=phone(b); reg(w,'w@x.ch','Wanda Weiss','9','white')
     sql("update public.profiles set role='globaladmin',roles='{}' where number=29; update public.profiles set role='coach',roles='{coach}' where number=11")
     sql("update public.profiles set created_at=now()-interval '90 days'")
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     ok('ohne Rolle: wirkt erst mit Rolle','Wirkt erst mit einer Rolle' in m.inner_text('label:has(#k-wa)'))
     ok('Nummer nicht doppelt','Deine Handynummer' not in m.inner_text('form'))
     ok('WhatsApp gleich unter der Nummer, vor «Dein Konto»',m.evaluate("document.querySelector('#k-wa').compareDocumentPosition(document.querySelector('#p-konto'))&Node.DOCUMENT_POSITION_FOLLOWING")>0)
-    ok('Version 30','Version 30' in m.inner_text('#p-konto')); snap(m,'dz_profil',True)
+    ok('Version 31','Version 31' in m.inner_text('#p-konto')); snap(m,'dz_profil',True)
     m.click('#close'); drin(m)
     tab(k,'kontakt'); k.click('#profil'); falte(k,'tel'); ok('Coach: Ein mit Knopf','Ein: Bei deinem Namen' in k.inner_text('label:has(#k-wa)'))
     k.locator('label:has(#k-wa)').click(); k.wait_for_timeout(1200); ok('ausgeschaltet: Text passt sofort','Aus: Kein WhatsApp-Button' in k.inner_text('label:has(#k-wa)') and sql(f"select wa::text from private.phones where user_id='{kid}'")=='false')

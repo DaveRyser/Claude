@@ -4,7 +4,7 @@
 //  Admin     Karte auf der Startseite, erst nach der Karte für Coaches und wenn Zwei-Faktor bestätigt ist
 //  Ref-App   beim ersten Öffnen des Reiters Ref
 // Danach stehen alle, die zu jemandem passen, im Profil bei «Dein Konto». Welche Folien es gibt, steht in den Listen, die Texte und Bilder in vorlagen.mjs.
-import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,v23,v26} from './hilfe.js';
+import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,v23,v26,v27} from './hilfe.js';
 import {bar,draw,load,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
 
@@ -60,7 +60,9 @@ export function coachTutorial(from){
     PUSH6:push?' Mit einer Push-Nachricht erinnerst du alle zu der Zeit, die du wählst.':'',PUSHBILD:push?T('tutc-push'):''});
 }
 export function adminTutorial(from){
-  folge('tuta-',[v23()&&'neue','leute','teams','mitteilung','archiv','inhalte',S.data.me.role==='globaladmin'&&'global'].filter(Boolean),'admin',fertig(ADMIN,from||'start'),{GEBEN:v26()?' Gibst du die Aufgabe ab, übergibst du hier den Globaladmin.':'',GEBENBILD:T(v26()?'tuta-geben':'tuta-ban')});
+  folge('tuta-',[v23()&&'neue','leute','teams','mitteilung','archiv',v27()&&'saison','inhalte',S.data.me.role==='globaladmin'&&'global'].filter(Boolean),'admin',fertig(ADMIN,from||'start'),{
+    ROLLEN:v27()?'mit der Rolle Vorstand schreibt sie Mitteilungen und plant Events, mit der Rolle Admin sieht sie auch diesen Bereich. Mehr als 2 Admins gehen nicht.':'mit der Rolle Admin sieht sie auch diesen Bereich.',
+    GEBEN:v27()?' Globaladmins können es zwei sein: Hier nimmst du jemanden dazu oder übergibst deine Rolle.':v26()?' Gibst du die Aufgabe ab, übergibst du hier den Globaladmin.':'',GEBENBILD:T(v27()?'tuta-zwei':v26()?'tuta-geben':'tuta-ban')});
 }
 
 // ---- Ref-App: einmal, wenn jemand den Reiter Ref zum ersten Mal öffnet. Danach ganz unten im Setup der Ref-App und im Profil. ----

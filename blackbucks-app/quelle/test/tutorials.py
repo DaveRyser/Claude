@@ -18,7 +18,7 @@ def folien(g,name,reiter,bild=None):
     ok(f'{name}: unten leuchtet der passende Reiter',da==reiter,da)
 M=['Start','Training','Kalender','Ref','Info','Kontakt','Kontakt']; K=['Training']*6+['Kalender','Ordner']; R=['Ref']*6
 with sync_playwright() as p:
-    b=browser(p); A=['Admin']*(6 if schritt23() else 5)
+    b=browser(p); A=['Admin']*(7 if schritt27() else 6 if schritt23() else 5)
     if schritt25(): K.insert(0,'Training') # dazu «Resultate und Stats»
     m=phone(b); signup(m,'m@x.ch'); join(m,'Mia Weiss','7'); m.wait_for_selector('#tut-go'); folien(m,'Alle',M,'tu_m'); m.click('#tut-go'); drin(m); m.wait_for_timeout(500); ok('danach auf dem Start, keine Karte','Hey Mia' in head(m) and karten(m)=='',karten(m))
     konto(m); t=m.inner_text('#p-konto'); ok('Mitglied: nur die eigenen Tutorials','Tutorial ansehen' in t and 'Tutorial der Ref-App' in t and 'Coaches' not in t and 'Admins' not in t,t); m.click('#close'); drin(m)

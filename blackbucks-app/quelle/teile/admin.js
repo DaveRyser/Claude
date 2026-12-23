@@ -1,19 +1,24 @@
-// Reiter Admin: Mitglieder, Teams, Archiv, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
+// Reiter Admin: Mitglieder, Teams, Archiv, neue Saison, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
 // Ab Schritt 8 erst nach dem Code aus der Authenticator-App.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,iso,HM,short,boss,JOBS,allJobs,teams,teamOf,names,look,main,head,sheet,zf,top,jobName,halte,v9,v10,v23,pickLook,root} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,iso,HM,short,boss,JOBS,allJobs,teams,teamOf,names,look,main,head,zf,top,jobName,halte,RECHTE,v9,v10,v23,v27,pickLook,root} from './hilfe.js';
 import {noteAdmin,bindNoteAdmin,loadNotes,live} from './mitteilungen.js';
 import {globalPart,subpage,bindGlobal} from './global.js';
 import {setup,askCode} from './zweifaktor.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {archive,bindArchive,loadArchive,zahl} from './archiv.js';
-import {canEdit,editPage} from './bausteine.js';
-import {pageForm,JS} from './formulare.js';
+import {canEdit} from './bausteine.js';
+import {zahlen,loadZahlen,inhalte} from './vorstand.js';
+import {saisonBox,bindSaison} from './neuesaison.js';
 
 const FIRST=10,sorted=d=>JSON.stringify([[...d.teams].sort(),[...d.roles].sort(),!!d.neu]);
 const now=p=>S.drafts[p.id]||was(p),was=p=>({teams:p.teams,roles:p.roles,neu:p.new_days!=null});
-const locked=(p,k)=>p.role==='globaladmin'?!p.me?TXT.globaladmin:k==='admin'?'Der Globaladmin darf immer alles.':'':p.me&&k==='admin'?TXT.selbst:'';
-const bar=(key,title,n)=>fill(T('bar-'+(S.bar===key?1:0)),{KEY:key,TITLE:title,N:n});
+// Ab Schritt 27 gibt es höchstens zwei Admins und zwei Globaladmins. Die Datenbank prüft es, hier steht es schon beim Ankreuzen.
+const anzahl=r=>(S.folk||[]).filter(p=>p.role===r).length,voll=p=>v27()&&p.role!=='admin'&&anzahl('admin')>=2;
+const locked=(p,k)=>p.role==='globaladmin'?!p.me?TXT.globaladmin:k==='admin'?'Der Globaladmin darf immer alles.':'':p.me&&k==='admin'?TXT.selbst:k==='admin'&&voll(p)&&!now(p).roles.includes('admin')?TXT.admins_voll:'';
+// Was die Rollen mit Rechten dürfen, steht klein darunter
+const DARF={coach:()=>'Plant Trainings und Gamedays',vorstand:()=>'Mitteilungen, Events und Inhalte',ordner_verwaltung:()=>'Gibt Übungen im Ordner frei',admin:()=>`Verwaltet alles, ${Math.min(anzahl('admin'),2)} von 2 vergeben`};
+export const bar=(key,title,n)=>fill(T('bar-'+(S.bar===key?1:0)),{KEY:key,TITLE:title,N:n});
 // Beim Öffnen ist alles zu. Damit nichts vergessen geht, steht am Balken, wenn darin etwas noch nicht gespeichert ist (Archiv: siehe zahl in archiv.js).
 const leute=()=>S.bar!=='people'&&Object.keys(S.drafts).length?T('bar-offen'):S.folk?S.folk.length:'';
 
@@ -25,16 +30,16 @@ export const admin={
     if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
     const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
-    return head('Admin')+main((v23()?bar('antraege','Neue Anmeldungen',badge(S.ant?S.ant.length:me.antraege))+(S.bar==='antraege'?T('a-antraege'):''):'')+bar('people','Mitglieder',leute())+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',zahl())+(S.bar==='archiv'?archive():'')+(canEdit()?T('a-inhalte'):'')
+    return head('Admin')+main((v23()?bar('antraege','Neue Anmeldungen',badge(S.ant?S.ant.length:me.antraege))+(S.bar==='antraege'?T('a-antraege'):''):'')+bar('people','Mitglieder',leute())+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',zahl())+(S.bar==='archiv'?archive():'')+bar('saison','Neue Saison',esc(me.saison?.name||''))+(S.bar==='saison'?saisonBox():'')+(v27()?bar('zahlen','Verein in Zahlen','')+(S.bar==='zahlen'?zahlen():''):'')+(canEdit()?T('a-inhalte'):'')
       +(top(S.data)?globalPart():me.role==='globaladmin'?'<p style="margin:14px 2px 0;font-size:15px;line-height:1.5;color:#5A5A54">Vereinspasswort, Zwei-Faktor, eigene Rollen und Personen sperren kommen mit dem Text von Schritt 8.</p>':''),10);
   },
   bind(){
     if($('#a-zf'))$('#a-zf').onclick=()=>zf(S.data)==='code'?askCode('admin'):setup('admin');
     bindGlobal();if(S.ga&&top(S.data))return;
-    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=null;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='antraege')loadJoin();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();});
+    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=S.ssure=null;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='antraege')loadJoin();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();if(S.bar==='zahlen')loadZahlen();});
     if(S.bar==='antraege')joinList();
-    if(S.bar==='archiv')bindArchive();if(S.bar==='notes')bindNoteAdmin();
-    if($('#inhalte'))$('#inhalte').onclick=()=>sheet('Was möchtest du ändern?',T('a-seiten'),b=>{const k=b.dataset.seite;k==='js'?pageForm('js',{...JS,...S.kurse?.pages?.js}):editPage(k,'admin');});
+    if(S.bar==='archiv')bindArchive();if(S.bar==='notes')bindNoteAdmin();if(S.bar==='saison')bindSaison();
+    if($('#inhalte'))$('#inhalte').onclick=()=>inhalte('admin');
     if($('#list')){$('#q').value=S.q;$('#q').oninput=()=>{S.q=$('#q').value;people();};people();}
     $$('[data-rm]').forEach(b=>b.onclick=()=>{if(teams().length<2)return toast(TXT.letztes_team);S.rm=b.dataset.rm;draw();byId('team-no')?.focus();});
     if($('#team-no'))$('#team-no').onclick=()=>{const k=S.rm;S.rm=null;draw();byId('rm-'+k)?.focus();};
@@ -86,6 +91,8 @@ export async function loadFolk(){
 function people(){
   const box=$('#list');if(!S.folk){box.innerHTML='<p style="margin:6px 2px;color:#5A5A54">Wird geladen …</p>';return;}
   const q=S.q.trim().toLowerCase(),hit=S.folk.filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.number??'')===q),f=document.activeElement?.id;
+  const a=anzahl('admin'),g=anzahl('globaladmin'),zu=[a>2&&`${a} Admins`,g>2&&`${g} Globaladmins`].filter(Boolean),n=byId('platz');
+  if(n){n.hidden=!v27();n.innerHTML=zu.length?`<b style="color:#C2231B">Es sind ${zu.join(' und ')}, vorgesehen sind je 2.</b> Nimm bei jemandem die Rolle weg.`:`${a} von 2 Admins, ${g} von 2 Globaladmins.`;}
   const cut=q||S.all?hit:hit.filter((p,i)=>i<FIRST||p.id===S.person||S.drafts[p.id]);
   box.innerHTML=cut.map(row).join('')+(cut.length<hit.length?fill(T('a-all'),{N:hit.length}):'')||'<p style="margin:8px 2px">Niemand gefunden.</p>';
   if(f)byId(f)?.focus({preventScroll:true});
@@ -100,10 +107,12 @@ function row(p){
   const d=now(p),g=p.role==='globaladmin',jobs=[p.new_days!=null&&'Neu',g&&'Globaladmin',...p.roles.filter(k=>!(g&&k==='admin')).map(jobName)].filter(Boolean),k=look(p.teams);
   const o={ID:p.id,NAME:esc(p.name)+(p.me?' (du)':''),MAIL:esc(p.email)};
   if(S.person!==p.id)return fill(T('p-row'),{...o,SQ:fill(T('sq-'+k),{NUM:p.number??'–',PIC:p.photo||''}),INFO:S.drafts[p.id]?T('p-dirty'):p.teams.length?esc([names(p.teams),...jobs].join(', ')):T('p-none')+(jobs.length?esc(', '+jobs.join(', ')):'')});
-  const box=(key,label,on)=>fill(T('x-'+(on?1:0)),{KEY:esc(key),LABEL:esc(label),LOCK:!!locked(p,key)});
+  const box=(key,label,on,sub)=>fill(T('x-'+(on?1:0)),{KEY:esc(key),LABEL:esc(label)+(sub?fill(T('x-sub'),{TEXT:sub}):''),LOCK:!!locked(p,key)});
+  // Ab Schritt 27 stehen die Rollen mit Rechten zuerst, mit einem Satz, was sie dürfen. Die anderen sind nur für die Kontakte.
+  const rolle=([k,l])=>box(k,k==='admin'&&g?'Globaladmin':l,k==='admin'&&g||d.roles.includes(k),v27()&&(k==='admin'&&g?'Dazu Vereinspasswort und Zwei-Faktor':DARF[k]?.())),alle=[...allJobs(),...(S.data.jobs||[]).map(j=>[j.key,j.name])];
   return fill(T('p-open'),{...o,SQ:fill(T('sq68-'+k),{NUM:p.number??'–',PIC:p.photo||''}),
     TEAMS:teams().map(t=>box('team:'+t.key,t.name,d.teams.includes(t.key))).join(''),
-    ROLES:[...allJobs(),...(S.data.jobs||[]).map(j=>[j.key,j.name])].map(([k,l])=>box(k,k==='admin'&&g?'Globaladmin':l,k==='admin'&&g||d.roles.includes(k))).join(''),
+    ROLES:v27()?fill(T('p-rollen'),{A:RECHTE.map(k=>alle.find(x=>x[0]===k)).filter(Boolean).map(rolle).join(''),B:alle.filter(([k])=>!RECHTE.includes(k)).map(rolle).join('')}):alle.map(rolle).join(''),
     NEU:'new_days'in p?fill(T('neu-'+(d.neu?1:0)),{LOCK:!!locked(p,'neu'),SUB:p.new_days!=null&&d.neu?`Noch ${p.new_days===1?'1 Tag':p.new_days+' Tage'} den Reiter «Neu».`:'Zeigt 60 Tage lang den Reiter «Neu».'}):'',SAVE:S.drafts[p.id]?T('p-save'):''});
 }
 // ankreuzen merkt sich nur die Änderung, gespeichert wird mit dem Button

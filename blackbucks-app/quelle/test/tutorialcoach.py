@@ -8,7 +8,7 @@ with sync_playwright() as p:
     for g in (a,k,m): g.reload(); drin(g); tab(g,'start'); g.wait_for_timeout(600)
     ok('Mitglied: keine Karte',m.locator('#h-coach').count()==0 and 'Hey Coach' not in main(m))
     ok('Admin ohne Rolle Coach: keine Karte',a.locator('#h-coach').count()==0)
-    N=8 if sql("select (to_regclass('private.ref_einsaetze') is not null)::text")=='true' else 7; WORT={7:'sieben',8:'acht'}[N] # Ref-Einsätze gibt es ab Schritt 18
+    REF=sql("select (to_regclass('private.ref_einsaetze') is not null)::text")=='true'; N=7+REF+schritt25(); WORT={7:'sieben',8:'acht',9:'neun'}[N] # Ref-Einsätze gibt es ab Schritt 18, Resultate ab 25
     # Kim wird Coach, wie im Admin: die Karte kommt ohne Neuladen
     sql("update public.profiles set role='coach',roles='{coach}' where number=11"); tick(k); tab(k,'start'); k.wait_for_timeout(400)
     ok('neuer Coach: Karte zuoberst auf der Startseite',k.locator('#h-coach').count()==1 and 'Hey Coach, schön, dass du da bist' in main(k) and 'Hier ein kurzes Tutorial' in main(k)); snap(k,'tc_karte',True)
@@ -18,7 +18,7 @@ with sync_playwright() as p:
     for i in range(1,N+1):
         k.click('#tut-go'); k.wait_for_timeout(300); titel.append(k.inner_text('h1')); texte.append(k.inner_text('#app')); snap(k,f'tc_{i}')
         ok(f'Folie {i}: Schritt {i} von {N}, Bild ohne Knöpfe',k.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and k.locator('.buehne button,.buehne [id]').count()==0 and k.locator('#nav[inert]').count()==1)
-    ok('Folien der Reihe nach',titel==['Trainings planen','Wer kommt?','Nach 12:00: Findet es statt?','Nachher bestätigen','Die Präsenz lesen',*(['Ref-Einsätze planen'] if N==8 else []),'Events erstellen','Der Trainingsordner'],titel)
+    ok('Folien der Reihe nach',titel==['Trainings planen','Wer kommt?','Nach 12:00: Findet es statt?','Nachher bestätigen','Die Präsenz lesen',*(['Resultate und Stats'] if schritt25() else []),*(['Ref-Einsätze planen'] if REF else []),'Events erstellen','Der Trainingsordner'],titel)
     ok('Planen: Plus, Teams, jede Woche','Plus' in texte[0] and 'Jede Woche wiederholen' in texte[0])
     ok('Wer kommt: mit Erinnerung um '+push_uhr(),'Wer kommt?' in texte[1] and 'Noch keine Antwort' in texte[1] and f'um {push_uhr()} eine Erinnerung' in texte[1])
     ok('Entscheiden: wie auf der Karte','Findet statt' in texte[2] and 'Absagen' in texte[2] and 'bis 18:00' in texte[2])

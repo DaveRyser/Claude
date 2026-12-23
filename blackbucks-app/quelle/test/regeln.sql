@@ -1483,7 +1483,7 @@ do $x$
 declare tok text; r text;
 begin
   update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', blocked_at = null where number = 2;
-  perform pg_temp.gleich('Stand 24', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '24');
+  perform pg_temp.gleich('Stand 25', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '25');
   tok := pg_temp.als(2, 'select public.abo_link(false)');
   perform pg_temp.gleich('Kalender ohne Anmeldung, mit gültigem Link: die Datei', pg_temp.als(0, format('select left(convert_from(public.kalender(%L), ''UTF8''), 17)', tok)), E'BEGIN:VCALENDAR\r\n');
   perform pg_temp.gleich('der öffentliche Schlüssel im Link stört nicht', pg_temp.als(0, format('select left(convert_from(public.kalender(apikey => ''sb_publishable_x'', t => %L), ''UTF8''), 15)', tok)), 'BEGIN:VCALENDAR');
@@ -1589,5 +1589,137 @@ begin
   -- Kalender: jedes Zeilenzeichen wird geschützt
   perform pg_temp.gleich('Zeilenzeichen', private.ics_txt(E'a\rb\r\nc\nd\\,;'), 'a\nb\nc\nd\\\,\;');
   delete from auth.users where email like '%neu23%'; delete from private.push_subs; delete from private.push_queue; delete from private.tries;
+end $x$;
+-- ---- Schritt 25: Resultate und Stats für Gamedays, eigene Seite ----
+create or replace function pg_temp.spiele(wer int, ev bigint, team text, liste text, weg text default '{}') returns text language sql as $$ select pg_temp.als(wer, format('select public.save_games(%s, %L, %L::jsonb, %L::uuid[])', coalesce(ev::text, 'null'), team, liste, weg)) $$;
+create or replace function pg_temp.g(n int) returns text language sql as $$ select '10000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0') $$;
+create or replace function pg_temp.sj(n int, vs text, us text, them text) returns text language sql as $$ select format('{"id":"%s","vs":%s,"us":%s,"them":%s}', pg_temp.g(n), to_json(vs), us, them) $$;
+create or replace function pg_temp.stat(wer int, n int, liste text, w text default 'null', s text default 'null') returns text language sql as $$ select pg_temp.als(wer, format('select public.save_game_stats(%L, %L::jsonb, %s, %s)', pg_temp.g(n), liste, w, s)) $$;
+create or replace function pg_temp.ich(wer int, was text) returns text language sql as $$ select pg_temp.als(wer, 'select (public.my_season())::jsonb #>> ' || quote_literal('{' || was || '}')) $$;
+create or replace function pg_temp.eg(wer int, ev bigint, was text) returns text language sql as $$ select pg_temp.als(wer, format('select (public.event_games(%s))::jsonb #>> %L', ev, '{' || was || '}')) $$;
+do $x$
+declare e1 bigint; e2 bigint; e3 bigint; e4 bigint; e5 bigint; e6 bigint; e7 bigint; e8 bigint; j int := extract(year from now() at time zone 'Europe/Zurich'); r text; wen int; rf bigint;
+  l text; -- eine Liste mit einer Person
+begin
+  delete from public.events; delete from private.ref_einsaetze; delete from auth.users;
+  insert into public.teams (key, name, look) values ('black', 'Team Black', 'black'), ('white', 'Team White', 'white') on conflict (key) do nothing;
+  insert into auth.users (id, email) select pg_temp.u(i)::uuid, i || '@schritt25' from generate_series(1, 9) i on conflict (id) do nothing;
+  insert into public.profiles (id, name, first_name, number, team, teams, role) select pg_temp.u(v.n)::uuid, v.name, split_part(v.name, ' ', 1), v.nr, v.teams[1], v.teams, v.rolle from (values
+    (1, 'Ben Coach', 1, array['black'], 'coach'), (2, 'Lea Muster', 12, array['black'], 'mitglied'), (3, 'Nico Beispiel', 7, array['black'], 'mitglied'), (4, 'Dave Test', 29, array['black'], 'globaladmin'),
+    (5, 'Wanda Coach', 5, array['white'], 'coach'), (6, 'Ole Probe', 7, array['white'], 'mitglied'), (7, 'Mia Weiss', 3, array['black', 'white'], 'mitglied'), (8, 'Gesperrt Probe', 8, array['black'], 'coach')) v(n, name, nr, teams, rolle)
+    on conflict (id) do update set name = excluded.name, number = excluded.number, team = excluded.team, teams = excluded.teams, role = excluded.role, blocked_at = null, roles = '{}';
+  update public.profiles set blocked_at = now() where id::text = pg_temp.u(8); delete from auth.users where id::text = pg_temp.u(9);
+  insert into public.events (kind, team, teams, title, place, starts_at) values ('gameday', 'black', '{black}', 'E1', 'Bern', now() - interval '1 hour') returning id into e1;
+  insert into public.events (kind, team, teams, title, place, starts_at) values ('gameday', 'black', '{black,white}', 'E2', 'Bern', now() - interval '2 hours') returning id into e2;
+  insert into public.events (kind, team, teams, title, place, starts_at) values ('gameday', null, null, 'E3', 'Bern', now() - interval '3 hours') returning id into e3;
+  insert into public.events (kind, team, teams, title, place, starts_at, checked_at) values ('gameday', 'black', '{black}', 'E4', 'Bern', make_timestamptz(j - 1, 6, 1, 12, 0, 0, 'Europe/Zurich'), now()) returning id into e4;
+  insert into public.events (kind, team, teams, title, place, starts_at) values ('gameday', 'black', '{black}', 'E5', 'Bern', now() + interval '1 hour') returning id into e5;
+  insert into public.events (kind, team, teams, title, place, starts_at, cancelled) values ('gameday', 'black', '{black}', 'E6', 'Bern', now() - interval '1 hour', true) returning id into e6;
+  insert into public.events (kind, team, teams, title, place, starts_at) values ('event', 'black', '{black}', 'E7', 'Bern', now() - interval '3 days') returning id into e7;
+
+  -- Wer sieht die Seite zum Eintragen, und für welche Teams?
+  perform pg_temp.gleich('Coach, eigenes Team', pg_temp.eg(1, e1, 'teams'), '["black"]'), pg_temp.gleich('Coach, Gameday von zwei Teams: nur das eigene', pg_temp.eg(1, e2, 'teams'), '["black"]'), pg_temp.gleich('Admin: beide', pg_temp.eg(4, e2, 'teams'), '["black", "white"]');
+  perform pg_temp.gleich('Coach, ganzer Verein: nur das eigene', pg_temp.eg(5, e3, 'teams'), '["white"]');
+  foreach wen in array array[2, 5, 7, 8] loop perform pg_temp.gleich('darf nicht: ' || wen, pg_temp.eg(wen, e1, 'teams'), null); end loop;
+  perform pg_temp.gleich('ohne Anmeldung', pg_temp.eg(0, e1, 'teams'), 'verboten'), pg_temp.gleich('Admin ohne Code', pg_temp.ohne_code(4, format('public.event_games(%s)::text', e1)), null);
+  perform pg_temp.gleich('vor dem Start', pg_temp.eg(1, e5, 'teams'), null), pg_temp.gleich('abgesagt', pg_temp.eg(4, e6, 'teams'), null), pg_temp.gleich('kein Gameday', pg_temp.eg(4, e7, 'teams'), null), pg_temp.gleich('gibt es nicht', pg_temp.eg(4, 0, 'teams'), null);
+  -- Leute zur Auswahl: Coaches nur ihr Team, ohne Gesperrte
+  perform pg_temp.gleich('Leute für den Coach', (select string_agg(x ->> 'number', ',' order by x ->> 'name') from jsonb_array_elements(pg_temp.eg(1, e3, 'people')::jsonb) x), '1,29,12,3,7');
+  perform pg_temp.gleich('Leute für den Admin', (select string_agg(x ->> 'number', ',' order by x ->> 'name') from jsonb_array_elements(pg_temp.eg(4, e3, 'people')::jsonb) x), '1,29,12,3,7,7,5');
+
+  -- Resultate speichern: wer darf, und was stimmt nicht?
+  perform pg_temp.gleich('Mitglied', pg_temp.spiele(2, e1, 'black', '[' || pg_temp.sj(1, 'Lions', '20', '12') || ']'), 'kein_coach'), pg_temp.gleich('Gesperrt', pg_temp.spiele(8, e1, 'black', '[]'), 'kein_coach');
+  perform pg_temp.gleich('Coach anderes Team', pg_temp.spiele(5, e1, 'black', '[' || pg_temp.sj(1, 'Lions', '20', '12') || ']'), 'event_weg'), pg_temp.gleich('fremdes Team am gemeinsamen Gameday', pg_temp.spiele(1, e2, 'white', '[' || pg_temp.sj(1, 'Lions', '20', '12') || ']'), 'event_weg');
+  perform pg_temp.gleich('Team gehört nicht dazu', pg_temp.spiele(4, e1, 'white', '[]'), 'event_weg'), pg_temp.gleich('kein Team', pg_temp.spiele(4, e1, null, '[]'), 'event_weg'), pg_temp.gleich('vor dem Start speichern', pg_temp.spiele(1, e5, 'black', '[]'), 'event_weg'), pg_temp.gleich('abgesagt speichern', pg_temp.spiele(1, e6, 'black', '[]'), 'event_weg');
+  perform pg_temp.gleich('Admin ohne Code speichert', pg_temp.ohne_code(4, format('public.save_games(%s, ''black'', ''[]'', null)', e1)), 'kein_coach');
+  foreach r in array array['null', '{}', '"x"', '5'] loop perform pg_temp.gleich('Unsinn ' || r, pg_temp.spiele(1, e1, 'black', r), 'spiel_weg'); end loop;
+  foreach r in array array['[5]', '[null]', '[{}]', '[{"id":"x","vs":"A"}]', '[{"id":"10000000-0000-4000-8000-00000000000Z","vs":"A"}]'] loop perform pg_temp.gleich('Unsinn ' || r, pg_temp.spiele(1, e1, 'black', r), 'spiel_weg'); end loop;
+  perform pg_temp.gleich('ohne Gegner', pg_temp.spiele(1, e1, 'black', '[' || pg_temp.sj(1, '  ', '1', '2') || ']'), 'gegner'), pg_temp.gleich('Gegner 41 Zeichen', pg_temp.spiele(1, e1, 'black', '[' || pg_temp.sj(1, repeat('x', 41), '1', '2') || ']'), 'gegner');
+  foreach r in array array['null', '-1', '200', '1.5', '"a"', '""', '1000', 'true', '[]'] loop
+    perform pg_temp.gleich('Punkte wir ' || r, pg_temp.spiele(1, e1, 'black', '[' || pg_temp.sj(1, 'Lions', r, '12') || ']'), 'punkte'), pg_temp.gleich('Punkte sie ' || r, pg_temp.spiele(1, e1, 'black', '[' || pg_temp.sj(1, 'Lions', '12', r) || ']'), 'punkte'); end loop;
+  perform pg_temp.gleich('ein Fehler, nichts gespeichert', pg_temp.spiele(1, e1, 'black', '[' || pg_temp.sj(1, 'Lions', '20', '12') || ',' || pg_temp.sj(2, '', '1', '2') || ']'), 'gegner'), pg_temp.gleich('zweimal dasselbe', pg_temp.spiele(1, e1, 'black', '[' || pg_temp.sj(1, 'Lions', '20', '12') || ',' || pg_temp.sj(1, 'Hawks', '1', '2') || ']'), 'spiel_weg');
+  perform pg_temp.gleich('13 Spiele', pg_temp.spiele(1, e1, 'black', '[' || (select string_agg(pg_temp.sj(k, 'G', '1', '2'), ',') from generate_series(1, 13) k) || ']'), 'spiele_viele'); perform pg_temp.gleich('noch leer', (select count(*)::text from private.spiele), '0');
+  -- speichern, nochmals schicken, ändern, löschen
+  perform pg_temp.gleich('drei Spiele', pg_temp.spiele(1, e1, 'black', '[' || pg_temp.sj(1, ' Bern   Lions ', '20', '12') || ',' || pg_temp.sj(2, 'Seagulls', '14', '14') || ',' || pg_temp.sj(3, 'Hawks', 'null', 'null') || ']'), 'ok');
+  perform pg_temp.gleich('Leerzeichen aufgeräumt', (select gegner from private.spiele where id::text = pg_temp.g(1)), 'Bern Lions');
+  perform pg_temp.gleich('nochmals dasselbe: kein zweites Spiel', pg_temp.spiele(1, e1, 'black', '[' || pg_temp.sj(1, 'Bern Lions', '20', '12') || ',' || pg_temp.sj(2, 'Seagulls', '14', '14') || ',' || pg_temp.sj(3, 'Hawks', 'null', 'null') || ']'), 'ok');
+  perform pg_temp.gleich('gespeichert', (select string_agg(gegner || ' ' || coalesce(wir::text, '-') || ':' || coalesce(sie::text, '-'), ', ' order by nr) from private.spiele), 'Bern Lions 20:12, Seagulls 14:14, Hawks -:-');
+  perform pg_temp.gleich('Text statt Zahl geht auch', pg_temp.spiele(4, e1, 'black', '[' || pg_temp.sj(1, 'Bern Lions', '20', '12') || ',' || pg_temp.sj(3, 'Hawks', '"6"', '"13"') || ']'), 'ok'); perform pg_temp.gleich('nur dieses geändert, vom Admin', (select string_agg(gegner || coalesce(wir::text, '-') || right(edited_by::text, 1), ', ' order by nr) from private.spiele), 'Bern Lions201, Seagulls141, Hawks64');
+  perform pg_temp.gleich('Bilanz', private.bilanz(e1, 'black')::text, '{1,1,1,0}'), pg_temp.gleich('Bilanz leer', private.bilanz(e2, null)::text, null);
+  perform pg_temp.gleich('zweiter Coach kennt nur sein neues Spiel', pg_temp.spiele(4, e1, 'black', '[' || pg_temp.sj(4, 'Bears', '7', '6') || ']', '{' || pg_temp.g(2) || '}'), 'ok'); perform pg_temp.gleich('die anderen bleiben', (select string_agg(gegner, ', ' order by nr) from private.spiele), 'Bern Lions, Hawks, Bears');
+  perform pg_temp.gleich('Spiel eines anderen Gamedays', pg_temp.spiele(1, e2, 'black', '[' || pg_temp.sj(1, 'Geklaut', '1', '0') || ']'), 'spiel_weg'), pg_temp.gleich('löschen über einen anderen Gameday', pg_temp.spiele(1, e2, 'black', '[]', '{' || pg_temp.g(1) || '}'), 'ok'); perform pg_temp.gleich('geht nicht', (select count(*)::text from private.spiele where event_id = e1), '3');
+  perform pg_temp.gleich('zusammen mehr als 12', pg_temp.spiele(1, e1, 'black', '[' || (select string_agg(pg_temp.sj(k, 'G', '1', '2'), ',') from generate_series(20, 29) k) || ']'), 'spiele_viele'); perform pg_temp.gleich('mit Löschen zusammen genau 12', pg_temp.spiele(1, e1, 'black', '[' || (select string_agg(pg_temp.sj(k, 'G', '1', '2'), ',') from generate_series(20, 29) k) || ']', '{' || pg_temp.g(4) || '}'), 'ok');
+  delete from private.spiele where gegner = 'G';
+
+  -- Stats: wer darf, und was stimmt nicht?
+  l := format('[{"id":"%s","td":2,"flag":4}]', pg_temp.u(2));
+  perform pg_temp.gleich('Mitglied Stats', pg_temp.stat(2, 1, l), 'kein_coach'), pg_temp.gleich('anderer Coach Stats', pg_temp.stat(5, 1, l), 'spiel_weg'), pg_temp.gleich('gibt es nicht Stats', pg_temp.stat(1, 99, l), 'spiel_weg'), pg_temp.gleich('ohne Anmeldung Stats', pg_temp.stat(0, 1, l), 'verboten');
+  foreach r in array array['null', '{}', '[5]', '[{}]', '[{"id":"x"}]', format('[{"id":"%s","td":-1}]', pg_temp.u(2)), format('[{"id":"%s","td":100}]', pg_temp.u(2)), format('[{"id":"%s","sack":"a"}]', pg_temp.u(2)), format('[{"id":"%s","int":1.5}]', pg_temp.u(2)), format('[{"id":"%1$s","td":1},{"id":"%1$s","td":1}]', pg_temp.u(2))] loop
+    perform pg_temp.gleich('Stats Unsinn ' || r, pg_temp.stat(1, 1, r), 'stats_falsch'); end loop;
+  perform pg_temp.gleich('halbes Resultat', pg_temp.stat(1, 1, l, '5'), 'stats_falsch'), pg_temp.gleich('Resultat zu gross', pg_temp.stat(1, 1, l, '200', '3'), 'stats_falsch'), pg_temp.gleich('Resultat negativ', pg_temp.stat(1, 1, l, '3', '-1'), 'stats_falsch');
+  perform pg_temp.gleich('Person aus White', pg_temp.stat(1, 1, format('[{"id":"%s","td":1}]', pg_temp.u(6))), 'stats_person'), pg_temp.gleich('auch nicht vom Admin, wenn sie nicht da war', pg_temp.stat(4, 1, format('[{"id":"%s","td":1}]', pg_temp.u(6))), 'stats_person'), pg_temp.gleich('unbekannte Person', pg_temp.stat(1, 1, format('[{"id":"%s","td":1}]', pg_temp.g(1))), 'stats_person'), pg_temp.gleich('gesperrte Person', pg_temp.stat(1, 1, format('[{"id":"%s","td":1}]', pg_temp.u(8))), 'stats_person');
+  perform pg_temp.gleich('noch keine Stats', (select count(*)::text from private.spiel_stats), '0');
+  -- speichern. Wer Stats hat, gilt als dabei. Leere Zeilen fallen weg.
+  insert into public.event_votes (event_id, user_id, coming) values (e1, pg_temp.u(2)::uuid, false), (e1, pg_temp.u(4)::uuid, true);
+  perform pg_temp.gleich('Stats speichern', pg_temp.stat(1, 1, format('[{"id":"%s","td":2,"flag":4},{"id":"%s","td":"1","int":1,"xp2":1,"xp1":3,"sack":2,"saf":1},{"id":"%s"}]', pg_temp.u(2), pg_temp.u(3), pg_temp.u(7))), 'ok');
+  perform pg_temp.gleich('gespeichert Stats', (select string_agg(format('%s:%s/%s/%s/%s/%s/%s/%s', right(user_id::text, 1), td, xp1, xp2, ints, flag, sack, saf), ' ' order by user_id) from private.spiel_stats), '2:2/0/0/0/4/0/0 3:1/3/1/1/0/2/1');
+  perform pg_temp.gleich('dabei', (select string_agg(right(user_id::text, 1), ',' order by user_id) from public.event_votes where event_id = e1 and coming), '2,3,4'), pg_temp.gleich('nicht von selbst bestätigt', (select checked_at::text from public.events where id = e1), null);
+  perform pg_temp.gleich('zurück zum Coach', pg_temp.eg(1, e1, 'games,0,stats,0')::jsonb::text, format('{"id": "%s", "td": 1, "int": 1, "saf": 1, "xp1": 3, "xp2": 1, "flag": 0, "sack": 2}', pg_temp.u(3)));
+  perform pg_temp.gleich('neue Stats ersetzen alte, mit Resultat', pg_temp.stat(4, 1, l, '21', '13'), 'ok'); perform pg_temp.gleich('ersetzt', (select string_agg(right(user_id::text, 1), ',') from private.spiel_stats), '2'), pg_temp.gleich('Resultat übernommen', (select wir || ':' || sie from private.spiele where id::text = pg_temp.g(1)), '21:13');
+  -- Wer das Team wechselt, behält seine Stats, auch wenn der Coach ihn nicht mehr sieht
+  update public.profiles set team = 'white', teams = '{white}' where id::text = pg_temp.u(2); perform pg_temp.gleich('Coach sieht ihn nicht mehr', pg_temp.eg(1, e1, 'games,0,stats'), '[]');
+  perform pg_temp.gleich('Coach speichert andere', pg_temp.stat(1, 1, format('[{"id":"%s","td":1}]', pg_temp.u(3))), 'ok'); perform pg_temp.gleich('beide da', (select string_agg(right(user_id::text, 1), ',' order by user_id) from private.spiel_stats), '2,3');
+  update public.profiles set team = 'black', teams = '{black}' where id::text = pg_temp.u(2);
+
+  -- Eigene Seite. Lea (2) hat Stats bei e1, darum zählt der Gameday, auch ohne Bestätigung. Mia (7) erst danach.
+  insert into public.event_votes (event_id, user_id, coming) values (e1, pg_temp.u(7)::uuid, true) on conflict do nothing;
+  perform pg_temp.gleich('Lea Jahr', pg_temp.ich(2, 'year'), j::text), pg_temp.gleich('Lea Record', pg_temp.ich(2, 'me,rec'), '[1, 1, 0]'), pg_temp.gleich('Lea Gamedays', pg_temp.ich(2, 'me,days') || '/' || pg_temp.ich(2, 'me,days_all'), '1/1'), pg_temp.gleich('Lea Stats', pg_temp.ich(2, 'me,stats')::jsonb::text, '{"td": 2, "int": 0, "saf": 0, "xp1": 0, "xp2": 0, "flag": 4, "sack": 0}');
+  perform pg_temp.gleich('Mia noch nichts', pg_temp.ich(7, 'me,rec') || pg_temp.ich(7, 'me,days'), '[0, 0, 0]0'); update public.events set checked_at = now() where id = e1; perform pg_temp.gleich('Mia nach der Bestätigung', pg_temp.ich(7, 'me,rec') || pg_temp.ich(7, 'me,days') || pg_temp.ich(7, 'me,stats,td'), '[1, 1, 0]10');
+  perform pg_temp.gleich('Coach selbst war nicht da', pg_temp.ich(1, 'me,rec'), '[0, 0, 0]'), pg_temp.gleich('gesperrt sieht nichts', pg_temp.ich(8, 'year'), null), pg_temp.gleich('ohne Anmeldung eigene Seite', pg_temp.ich(0, 'year'), 'verboten');
+  perform pg_temp.gleich('eigene Spiele', pg_temp.ich(2, 'me,games,0')::jsonb::text, jsonb_build_object('us', 21, 'vs', 'Bern Lions', 'day', ((now() - interval '1 hour') at time zone 'Europe/Zurich')::date, 'team', 'black', 'them', 13)::text);
+  perform pg_temp.gleich('eigene Spiele der Reihe nach', (select string_agg(x ->> 'vs', ',') from jsonb_array_elements(pg_temp.ich(2, 'me,games')::jsonb) x), 'Bern Lions,Hawks'), pg_temp.gleich('nirgends fremde Stats', (position(pg_temp.u(3) in pg_temp.als(2, 'select public.my_season()::text')) + position('Nico' in pg_temp.als(2, 'select public.my_season()::text')))::text, '0');
+  -- Gameday von zwei Teams: es zählen nur die Spiele des eigenen Teams. Wer in beiden ist, bekommt alle. Wer aushilft, das Spiel mit Stats.
+  perform pg_temp.gleich('Black', pg_temp.spiele(1, e2, 'black', '[' || pg_temp.sj(11, 'Bears', '0', '30') || ']'), 'ok'), pg_temp.gleich('White', pg_temp.spiele(5, e2, 'white', '[' || pg_temp.sj(12, 'Bulls', '12', '6') || ',' || pg_temp.sj(13, 'Eagles', '6', '6') || ']'), 'ok');
+  insert into public.event_votes (event_id, user_id, coming) select e2, pg_temp.u(k)::uuid, true from unnest(array[2, 6, 7]) k; insert into public.event_votes (event_id, user_id, coming) values (e2, pg_temp.u(3)::uuid, false); update public.events set checked_at = now() where id = e2;
+  perform pg_temp.gleich('wer nicht kam, zählt nicht', pg_temp.ich(3, 'me,days'), '1'), pg_temp.gleich('Leute aus White sieht der Coach von Black auch dann nicht, wenn sie dabei sind', (select string_agg(x ->> 'number', ',' order by x ->> 'name') from jsonb_array_elements(pg_temp.eg(1, e2, 'people')::jsonb) x), '1,29,12,3,7');
+  perform pg_temp.gleich('Lea nur Black', pg_temp.ich(2, 'me,rec'), '[1, 2, 0]'), pg_temp.gleich('Ole nur White', pg_temp.ich(6, 'me,rec'), '[1, 0, 1]'), pg_temp.gleich('Mia beide', pg_temp.ich(7, 'me,rec'), '[2, 2, 1]');
+  perform pg_temp.gleich('Ole hilft Black aus, vom Admin eingetragen', pg_temp.stat(4, 11, format('[{"id":"%s","sack":1}]', pg_temp.u(6))), 'ok'); perform pg_temp.gleich('zählt bei Ole', pg_temp.ich(6, 'me,rec'), '[1, 1, 1]');
+  insert into public.event_votes (event_id, user_id, coming) values (e1, pg_temp.u(6)::uuid, true); perform pg_temp.gleich('Aushilfe an einem Gameday, der nur Black gehört: alle Spiele', pg_temp.ich(6, 'me,rec') || pg_temp.ich(6, 'me,days'), '[2, 2, 1]2'); delete from public.event_votes where event_id = e1 and user_id::text = pg_temp.u(6);
+  perform pg_temp.gleich('Coach von White sieht die Spiele von Black nicht', (select string_agg(x ->> 'team', ',') from jsonb_array_elements(pg_temp.eg(5, e2, 'games')::jsonb) x), 'white,white');
+  -- alle Teams: Record und letzte fünf, das neuste rechts
+  perform pg_temp.gleich('Teams', (select string_agg((x ->> 'key') || (x ->> 'rec') || (x ->> 'form'), ' ') from jsonb_array_elements(pg_temp.ich(6, 'teams')::jsonb) x where x ->> 'key' in ('black', 'white')), 'black[1, 2, 0]NSN white[1, 0, 1]SU');
+  perform pg_temp.gleich('letzte Spiele, neuster Gameday zuerst', (select string_agg(x ->> 'vs', ',') from jsonb_array_elements(pg_temp.ich(6, 'games')::jsonb) x), 'Bern Lions,Hawks,Bears,Bulls,Eagles');
+  -- letzte Saison zählt nur bei «Alle Saisons», abgesagte gar nicht
+  insert into private.spiele (id, event_id, team, gegner, wir, sie) values (pg_temp.g(41)::uuid, e4, 'black', 'Alt', 40, 0), (pg_temp.g(42)::uuid, e6, 'black', 'Abgesagt', 40, 0), (pg_temp.g(43)::uuid, e1, 'black', 'Offen', null, null); insert into public.event_votes (event_id, user_id, coming) values (e4, pg_temp.u(2)::uuid, true), (e6, pg_temp.u(2)::uuid, true), (e4, pg_temp.u(3)::uuid, false);
+  insert into private.spiel_stats (spiel_id, user_id, td) values (pg_temp.g(41)::uuid, pg_temp.u(2)::uuid, 9), (pg_temp.g(43)::uuid, pg_temp.u(2)::uuid, 1);
+  perform pg_temp.gleich('ein offenes Spiel zählt nirgends', (select (x ->> 'rec') || (x ->> 'form') from jsonb_array_elements(pg_temp.ich(6, 'teams')::jsonb) x where x ->> 'key' = 'black'), '[1, 2, 0]NSN');
+  perform pg_temp.gleich('neue Saison', pg_temp.ich(2, 'me,rec') || pg_temp.ich(2, 'me,days') || '/' || pg_temp.ich(2, 'me,days_all') || ' TD ' || pg_temp.ich(2, 'me,stats,td'), '[1, 2, 0]2/3 TD 3'), pg_temp.gleich('alte Spiele stehen noch da', (select string_agg(x ->> 'vs', ',') from jsonb_array_elements(pg_temp.ich(2, 'me,games')::jsonb) x), 'Bern Lions,Hawks,Bears,Alt');
+  -- Ref-Einsätze: nur bestätigte
+  insert into private.ref_einsaetze (team, day, checked_at) values ('black', private.today() - 1, now()) returning id into rf; insert into private.ref_da (einsatz_id, user_id) values (rf, pg_temp.u(2)::uuid);
+  insert into private.ref_einsaetze (team, day) values ('black', private.today() - 1) returning id into rf; insert into private.ref_da (einsatz_id, user_id) values (rf, pg_temp.u(2)::uuid);
+  insert into private.ref_einsaetze (team, day, checked_at) values ('black', make_date(j - 1, 6, 1), now()) returning id into rf; insert into private.ref_da (einsatz_id, user_id) values (rf, pg_temp.u(2)::uuid);
+  if extract(doy from private.today()) > 1 then perform pg_temp.gleich('Ref-Einsätze', pg_temp.ich(2, 'me,refs') || '/' || pg_temp.ich(2, 'me,refs_all'), '1/2'); end if;
+
+  -- Was die App beim Öffnen bekommt: Resultate für alle, «res» nur für Coaches, die eintragen dürfen
+  perform pg_temp.gleich('Mitglied sieht Resultate', (select string_agg(y ->> 'vs', ',') from json_array_elements(pg_temp.als(2, 'select public.overview()->''events''')::json) x, json_array_elements(case when json_typeof(x -> 'games') = 'array' then x -> 'games' else '[]' end) y where (x ->> 'id')::bigint = e1), 'Bern Lions,Hawks,Offen');
+  perform pg_temp.gleich('eintragen: ' || w, (select string_agg(x ->> 'title', ',' order by x ->> 'title') from json_array_elements(pg_temp.als(w, 'select public.overview()->''events''')::json) x where x ->> 'res' = 'true'), soll) from (values (2, null), (1, 'E1,E2,E3'), (5, 'E2,E3'), (4, 'E1,E2,E3')) v(w, soll);
+  -- Archiv: Bilanz des Teams, beim Admin von allen zusammen
+  perform pg_temp.gleich('Archiv Black', (select string_agg((x ->> 'title') || (x ->> 'res'), ' ' order by x ->> 'title') from json_array_elements(pg_temp.als(1, 'select public.archive_team(''black'', 50)->''items''')::json) x where json_typeof(x -> 'res') = 'array'), 'E1[1,1,0,1] E2[0,1,0,0] E4[1,0,0,0] E6[1,0,0,0]');
+  perform pg_temp.gleich('Archiv Admin', (select x ->> 'res' from json_array_elements(pg_temp.als(4, 'select public.archive(50)->''items''')::json) x where x ->> 'title' = 'E2'), '[1,1,1,0]');
+
+  -- Nach zwei Jahren verschwindet der Gameday, die Anzahl bleibt. Was ein Coach vorher löscht, zählt nicht mehr.
+  update public.events set starts_at = now() - interval '2 years 1 day' where id = e4; update private.ref_einsaetze set day = (now() - interval '2 years 5 days')::date where id = rf;
+  insert into public.events (kind, team, teams, title, place, starts_at) values ('gameday', 'black', '{black}', 'E8', 'Bern', now() + interval '9 days') returning id into e8;
+  perform pg_temp.gleich('gemerkt nur, wer da war', (select string_agg(right(user_id::text, 1) || gamedays, ',') from private.frueher), '21');
+  perform pg_temp.gleich('alter Gameday ist weg', (select count(*)::text from public.events where id = e4), '0'), pg_temp.gleich('zählt weiter', pg_temp.ich(2, 'me,days') || '/' || pg_temp.ich(2, 'me,days_all'), '2/3'), pg_temp.gleich('Spiele sind weg', (select count(*)::text from private.spiele where event_id = e4), '0');
+  delete from private.ref_einsaetze where day < (now() - interval '2 years')::date; perform pg_temp.gleich('Ref-Einsätze zählen weiter', pg_temp.ich(2, 'me,refs_all'), '2'); delete from private.ref_einsaetze; perform pg_temp.gleich('neue gelöschte nicht', pg_temp.ich(2, 'me,refs_all'), '1');
+  perform pg_temp.gleich('Coach löscht einen Gameday', pg_temp.als(1, format('select public.remove_past(''e'', %s)', e1)), 'ok'); perform pg_temp.gleich('zählt nicht mehr', pg_temp.ich(2, 'me,days') || '/' || pg_temp.ich(2, 'me,days_all') || pg_temp.ich(2, 'me,stats,td'), '1/20'), pg_temp.gleich('Spiele und Stats weg', (select count(*)::text from private.spiele where event_id = e1) || (select count(*) from private.spiel_stats x where not exists (select 1 from private.spiele s where s.id = x.spiel_id)), '00');
+
+  -- Direkt an die Tabellen kommt niemand, auch kein Admin
+  foreach r in array array['private.spiele', 'private.spiel_stats', 'private.frueher'] loop perform pg_temp.gleich('direkt ' || r, pg_temp.als(4, 'select count(*)::text from ' || r), 'verboten'); end loop;
+  foreach r in array array['private.bilanz(1, null)::text', 'private.spiel_teams(1)::text', 'private.stand()::text'] loop perform pg_temp.gleich('intern ' || r, pg_temp.als(4, 'select ' || r), 'verboten'); end loop;
+  -- Konto löschen nimmt Stats und Anzahl mit
+  perform pg_temp.gleich('hat noch Angaben', (select count(*)::text from private.frueher where user_id::text = pg_temp.u(2)), '1'); delete from auth.users where id::text in (pg_temp.u(2), pg_temp.u(6)); perform pg_temp.gleich('nach dem Löschen nichts', (select (select count(*) from private.frueher) + (select count(*) from private.spiel_stats))::text, '0');
+  delete from public.events; delete from auth.users where email like '%@schritt25'; delete from private.spiele;
 end $x$;
 \echo Regeln: alles ok

@@ -66,7 +66,7 @@ with sync_playwright() as p:
     c.click(f'#ar-e{g4}'); c.wait_for_selector('#ar-del'); c.wait_for_timeout(200); t=c.inner_text(f'article:has(#ar-e{g4})')
     ok('abgesagt: kein Bestätigen','Dieser Gameday war abgesagt. Er zählt nicht in der Präsenz.' in t and c.locator('#ar-ok').count()==0,t)
     c.click('#ar-del'); c.wait_for_timeout(200); t=main(c)
-    ok('löschen: Rückfrage','Gameday löschen?' in t and 'Er verschwindet mit allen Anmeldungen und zählt nicht mehr in der Präsenz.' in t)
+    ok('löschen: Rückfrage','Gameday löschen?' in t and 'Er verschwindet mit allen Anmeldungen, Resultaten und Stats und zählt nicht mehr in der Präsenz.' in t)
     c.click('#ar-yes'); ok('gelöscht',toast(c)=='Gameday gelöscht.' and sql(f"select count(*) from public.events where id={g4}")=='0')
     # ---- ab Schritt 21: ein Gameday steht ab seiner Startzeit im Archiv, damit der Coach vor Ort eintragen kann ----
     if schritt21():

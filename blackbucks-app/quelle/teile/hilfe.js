@@ -22,7 +22,8 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  ord:null,ordT:null,ordQ:null,oz:null,              // Trainingsordner: Inhaltsverzeichnis, Übungen je Thema, Übungen in der Prüfung, offene Seite
  notes:null,                                        // Mitteilungen im Admin
  rf:null,                                           // Ref-Einsätze: offene Karte auf der Startseite
- ant:null,jsure:null}; // Neue Anmeldungen: Liste, Rückfrage beim Ablehnen
+ ant:null,jsure:null, // Neue Anmeldungen: Liste, Rückfrage beim Ablehnen
+ sa:null,sai:null,saK:null,saN:10}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele
 const LEER={...S};
 export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},session:S.session,view:S.view});
 
@@ -39,6 +40,8 @@ export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_
  letzter_tag:'«Letzter Tag» muss nach dem ersten liegen, höchstens 30 Tage später.',schluss_spaet:'«Anmelden bis» darf nicht nach dem Event liegen.',schluss_vorbei:'«Anmelden bis» ist schon vorbei.',text_lang:'Der Text ist zu lang.',link:'Dieser Link stimmt nicht. Kopier ihn am besten aus dem Browser.',
  team_weg:'Dieses Team gibt es nicht mehr.',teamname:'Gib einen Namen ein (2 bis 30 Zeichen).',team_gibt_es:'Ein Team mit diesem Namen gibt es schon.',genug_teams:'Mehr als 12 Teams gehen nicht.',letztes_team:'Das letzte Team kannst du nicht löschen.',
  farbe:'Wähl eine Farbe.',keine_nummer:'Du hast keine Handynummer eingetragen.',mitteilung_weg:'Diese Mitteilung gibt es nicht mehr.',bis_vorbei:'«Anzeigen bis» ist schon vorbei.',teams_leer:'Wähl mindestens ein Team oder den ganzen Verein.',teams_t:'Kreuz mindestens ein Team an.',nicht_gesperrt:'Sperr die Person zuerst. Erst dann kannst du sie löschen.',nicht_geloescht:'Löschen ging nicht. Es ist nichts gelöscht. Versuch es nochmals oder lösch die Person in Supabase bei «Authentication».',bild:'Dieses Bild gibt es nicht.',push_ungueltig:'Dieses Handy liess sich nicht für Push-Nachrichten anmelden. Versuch es nochmals.',kein_profil:'Dein Konto ist gesperrt oder hat noch kein Profil.',push_kein_geraet:'Schalte zuerst Push-Nachrichten auf diesem Handy ein.',push_warte:'Warte eine Minute bis zur nächsten Testnachricht.',push_schon:'Diese Push-Nachricht ist schon verschickt.',push_text:'Der Text der Push-Nachricht braucht 2 bis 160 Zeichen.',push_zeit:'Die Push-Nachricht muss in der Zukunft liegen.',push_spaet:'Die Push-Nachricht muss spätestens am letzten Tag des Events kommen.',
+ spiel_weg:'Dieses Spiel gibt es nicht mehr. Geh zurück und öffne den Gameday nochmals.',spiele_viele:'Höchstens 12 Spiele pro Team und Gameday.',gegner:'Gib bei jedem Spiel den Gegner ein (höchstens 40 Zeichen).',punkte:'Die Punkte sind eine Zahl von 0 bis 199.',
+ stats_falsch:'Mit den Stats stimmt etwas nicht. Pro Person und Art gehen höchstens 99.',stats_person:'Eine dieser Personen ist nicht mehr im Team. Geh zurück zu den Resultaten und öffne die Stats nochmals.',
  ref_weg:'Diesen Ref-Einsatz gibt es nicht mehr.',ref_titel:'Der Titel darf höchstens 40 Zeichen haben.',ref_ort:'Der Ort darf höchstens 80 Zeichen haben.',ref_name:'Der Name eines Spiels darf höchstens 60 Zeichen haben.',ref_kein_spiel:'Füg mindestens ein Spiel hinzu.',ref_zu_viele:'Höchstens 12 Spiele pro Ref-Einsatz.',ref_zeit:'Gib bei jedem Spiel die Zeit ein.',ref_person:'Eine der Personen ist nicht mehr im Team. Wähl jemand anderen.',ref_doppelt:'Eine Person ist zur gleichen Zeit zweimal eingeteilt.',ref_art:'Bei Junioren gibt es keinen Line Judge, bei der Liga stellt die Liga den Head Ref. Lass diese Position leer.'};
 export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_credentials')return TXT.login;if(c==='user_already_exists'||c==='email_exists')return TXT.exists;if(c==='weak_password')return TXT.weak;if(c==='otp_expired')return TXT.code_alt;if(c==='mfa_verification_failed')return 'Der Code stimmt nicht. Nimm den aktuellen aus der App.';if(c==='mfa_challenge_expired')return 'Der Code ist abgelaufen. Gib den aktuellen ein.';if(c==='insufficient_aal')return 'Gib zuerst den Code aus deiner Authenticator-App ein.';if(/^mfa_totp_(enroll|verify)_not_enabled$/.test(c))return 'Zwei-Faktor ist in Supabase ausgeschaltet. Schalte unter Authentication bei «Multi-Factor» die Authenticator-App (TOTP) ein.';if(c==='too_many_enrolled_mfa_factors')return 'Zu viele angefangene Einrichtungen. Melde dich beim Globaladmin.';if(c==='same_password')return TXT.gleich;if(c==='email_address_not_authorized'||/sending .*email/i.test(m))return TXT.mail_aus;if(c==='email_address_invalid'||c==='validation_failed'&&/email/i.test(m))return TXT.mail_falsch;if(/rate/.test(c)||e?.status===429)return TXT.rate;if(/fetch|network|load failed/i.test(m))return TXT.net;return 'Das hat nicht geklappt: '+(m||'unbekannter Fehler');};
 export const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.hidden=!t;m.style.background=bad===false?'#CDEFD4':'#FBE1DE';}};
@@ -82,6 +85,8 @@ export const v12=()=>(S.data?.me?.db||0)>=12;
 export const v13=()=>(S.data?.me?.db||0)>=13;
 // ab Schritt 18: Ref-Einsätze
 export const v18=()=>(S.data?.me?.db||0)>=18;
+// ab Schritt 25: Resultate und Stats bei Gamedays, und die eigene Seite hinter dem Tacho
+export const v25=()=>(S.data?.me?.db||0)>=25;
 // Push-Erinnerung fürs Training: ab Schritt 20 um 10:00, vorher um 11:00
 export const pushUhr=()=>(S.data?.me?.db||0)>=20?'10:00':'11:00';
 export const allJobs=()=>Object.entries(JOBS).filter(([k])=>k!=='ordner_verwaltung'||v11());

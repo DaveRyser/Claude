@@ -55,7 +55,7 @@ export const karteAuf=()=>(karte()==='admin'?adminTutorial:coachTutorial)('start
 const fertig=(k,back)=>async()=>{zu();await gesehen(k);end();S.page=back;await load();};
 export function coachTutorial(from){
   const db=S.data.me.db||0,push=db>=14;
-  folge('tutc-',['planen','wer','statt','best','praesenz',db>=18&&'ref','events','ordner'].filter(Boolean),'start',fertig(COACH,from||'start'),{PUSH1:push?` Wer Push-Nachrichten eingeschaltet hat, bekommt um ${pushUhr()} eine Erinnerung.`:'',
+  folge('tutc-',['planen','wer','statt','best','praesenz',db>=25&&'resultate',db>=18&&'ref','events','ordner'].filter(Boolean),'start',fertig(COACH,from||'start'),{PUSH1:push?` Wer Push-Nachrichten eingeschaltet hat, bekommt um ${pushUhr()} eine Erinnerung.`:'',
     PUSH6:push?' Mit einer Push-Nachricht erinnerst du alle zu der Zeit, die du wählst.':'',PUSHBILD:push?T('tutc-push'):''});
 }
 export function adminTutorial(from){

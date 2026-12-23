@@ -7,6 +7,7 @@ import {eventForm,courseForm,pageForm,JS} from './formulare.js';
 import {page,blocks,canEdit,editPage} from './bausteine.js';
 import {pic} from './bilder.js';
 import {tidy} from './fotos.js';
+import {spiele,spieleText} from './spiele.js';
 import {calBtn,download,loadDownload,bindDownload} from './ics.js';
 
 // So 21. März, 09:30 oder 10. bis 11. April, 09:00. Steht die Zeit noch nicht fest (00:00), nur das Datum.
@@ -23,7 +24,7 @@ export {pic};
 export const teamsOf=e=>e.teams||(e.team?[e.team]:null);
 function parts(e,big){
   const ts=teamsOf(e),key=ts?.find(k=>mine(S.data.me).includes(k))??e.team,sign=!!e.signup_until,vote=sign&&e.member,off=e.cancelled,v=off||!vote||e.mine==null?2:+e.mine,who=e.can||!e.member;
-  const hint=off?['abgesagt',big?'#FF9C94':RED]:!sign?null:who&&!big?[`${e.yes} dabei`]:e.open?[`${v===2?'Anmelden':'Ändern'} bis ${until(e)}`]:v===2&&vote&&e.before_start?['Anmeldung vorbei']:null;
+  const res=spieleText(e),hint=off?['abgesagt',big?'#FF9C94':RED]:res?[esc(res)]:!sign?null:who&&!big?[`${e.yes} dabei`]:e.open?[`${v===2?'Anmelden':'Ändern'} bis ${until(e)}`]:v===2&&vote&&e.before_start?['Anmeldung vorbei']:null;
   return {ID:e.id,TITLE:esc(e.title),PLACE:esc(e.place),TIME:when(e),COL:off?RED:!sign?'#000':[RED,GREEN,GOLD][v],
     TEAM:many()&&ts?fill(T('ev-team'),{NAME:esc(names(ts))}):'',HINT:hint?fill(T('ev-hint'),{TEXT:hint[0],FG:hint[1]||(big?'#D4D4CE':'inherit')}):'',
     VOTE:vote?fill(T(`${big?'gb':'g'}-${v}-${e.open?0:1}`),{ID:e.id}):'',late:vote&&!off&&!e.open&&e.before_start&&!e.can?late(key,`${e.title} am ${long(e.starts_at)}`):'',vote};
@@ -35,10 +36,10 @@ export function card(e){
   const txt=[e.about&&`<div class="ev-t">${linked(e.about)}</div>`,closes&&`<p>${closes}</p>`].filter(Boolean).join('')||(sign?'':'<p>Mehr Infos gibt es noch nicht.</p>');
   // In meinen Kalender: solange das Event nicht abgesagt und nicht vorbei ist
   const cal=!e.cancelled&&(e.last_day||iso(e.starts_at))>=iso(Date.now())?`<div style="margin-top:${sign?8:2}px">${calBtn('e'+e.id)}</div>`:'';
-  const body=open?fill(T('ev-open'),{TEXT:txt,NUMS:sign&&!e.cancelled?`<div>${fill(T('ev-nums'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait})}</div>`:'',CAL:cal,ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
+  const body=open?fill(T('ev-open'),{TEXT:txt,NUMS:sign&&!e.cancelled?`<div>${fill(T('ev-nums'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait})}</div>`:'',CAL:(e.cancelled?'':spiele(e))+cal,ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
   return fill(T('ev-'+(o.vote?1:0)),{...o,PIC:pic(e,68),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:o.late+body});
 }
-export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:pic(e,104),BODY:o.late&&`<div class="hell">${o.late}</div>`});};
+export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:pic(e,104),BODY:(o.late&&`<div class="hell">${o.late}</div>`)+(e.cancelled?'':spiele(e,true))});};
 
 const find=id=>S.data.events?.find(e=>e.id===id);
 export function bindEvents(){

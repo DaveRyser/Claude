@@ -4,7 +4,7 @@ drin=lambda g:g.wait_for_selector('#nav:not([hidden]):not([inert])')
 DONE=lambda n:sql(f"select array_to_string(done,',') from public.profiles where number={n}").split(',')
 karten=lambda g:g.evaluate("['h-coach','h-admin','h-push'].filter(i=>document.getElementById(i)).join()")
 an=lambda g:g.inner_text('#nav [aria-current]').strip()
-ZAHL={5:'fünf',6:'sechs',7:'sieben',8:'acht'}
+ZAHL={5:'fünf',6:'sechs',7:'sieben',8:'acht',9:'neun'}
 def konto(g): tab(g,'kontakt'); g.click('#profil'); falte(g,'konto')
 def frisch(g): g.reload(); drin(g); g.wait_for_timeout(600)
 # alle Folien ansehen: Fortschritt, Reiter unten, nichts abgeschnitten (der Tacho ist absichtlich angeschnitten), keine Lücken im Text
@@ -19,6 +19,7 @@ def folien(g,name,reiter,bild=None):
 M=['Start','Training','Kalender','Ref','Info','Kontakt','Kontakt']; K=['Training']*6+['Kalender','Ordner']; R=['Ref']*6
 with sync_playwright() as p:
     b=browser(p); A=['Admin']*(6 if schritt23() else 5)
+    if schritt25(): K.insert(0,'Training') # dazu «Resultate und Stats»
     m=phone(b); signup(m,'m@x.ch'); join(m,'Mia Weiss','7'); m.wait_for_selector('#tut-go'); folien(m,'Alle',M,'tu_m'); m.click('#tut-go'); drin(m); m.wait_for_timeout(500); ok('danach auf dem Start, keine Karte','Hey Mia' in head(m) and karten(m)=='',karten(m))
     konto(m); t=m.inner_text('#p-konto'); ok('Mitglied: nur die eigenen Tutorials','Tutorial ansehen' in t and 'Tutorial der Ref-App' in t and 'Coaches' not in t and 'Admins' not in t,t); m.click('#close'); drin(m)
     # ---- Ref-App: einmal pro Person, nicht pro Handy ----

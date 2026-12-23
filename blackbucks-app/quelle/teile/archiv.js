@@ -1,8 +1,9 @@
 // Archiv: vergangene Trainings und Events. Admins sehen alles im Reiter Admin, Coaches die Trainings ihrer Teams im Reiter Training unter «Auswertung».
 // Wer da war, zählt in der Statistik auf der Startseite. Ab Schritt 13 zählt ein Training in der Präsenz, sobald es bestätigt ist.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,DAY,iso,num,RED,teamOf,names,boss,trainer,v13} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,DAY,iso,num,RED,teamOf,names,boss,trainer,v13,v25} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
+import {resultate,satz} from './spiele.js';
 
 const key=x=>x.type+x.id,item=k=>S.arch?.items.find(x=>key(x)===k),was=k=>k[0]==='t'?'Training':k[0]==='r'?'Ref-Einsatz':item(k)?.kind==='gameday'?'Gameday':'Event';
 // ab Schritt 20 stehen bei den Teams auch die Gamedays: wer war da?
@@ -19,10 +20,10 @@ function body(x){
   const k=key(x),folk=S.arFolk[k],d=there(k),w=was(k);if(!folk)return '<p style="margin:0">Wird geladen …</p>';
   const yes=folk.filter(p=>d.includes(p.id)),no=folk.filter(p=>!d.includes(p.id)),list=(t,a,on)=>`<div><h3 class="gh" style="margin-top:4px">${t}: ${a.length}</h3><div class="chips">${a.map(p=>chip(p,on)).join('')}</div></div>`;
   const del=x.rm===false?`<p style="margin:0;font-size:14.5px;line-height:1.45;color:#5A5A54">Dieser Gameday gehört auch anderen Teams. Löschen kann ihn nur ein Admin.</p>`
-    :S.arRm?fill(T('ar-sure'),{WAS:w,TEXT:k[0]==='t'?'Es verschwindet mit allen Antworten und zählt nicht mehr in der Statistik. Das lässt sich nicht rückgängig machen.':ref(k)?'Er verschwindet mit allen Spielen und zählt nicht mehr bei den Ref-Einsätzen. Das lässt sich nicht rückgängig machen.':gd(k)?'Er verschwindet mit allen Anmeldungen und zählt nicht mehr in der Präsenz. Das lässt sich nicht rückgängig machen.':'Es verschwindet mit allen Antworten. Das lässt sich nicht rückgängig machen.'}):fill(T('ar-del'),{WAS:w});
+    :S.arRm?fill(T('ar-sure'),{WAS:w,TEXT:k[0]==='t'?'Es verschwindet mit allen Antworten und zählt nicht mehr in der Statistik. Das lässt sich nicht rückgängig machen.':ref(k)?'Er verschwindet mit allen Spielen und zählt nicht mehr bei den Ref-Einsätzen. Das lässt sich nicht rückgängig machen.':gd(k)?'Er verschwindet mit allen Anmeldungen, Resultaten und Stats und zählt nicht mehr in der Präsenz. Das lässt sich nicht rückgängig machen.':'Es verschwindet mit allen Antworten. Das lässt sich nicht rückgängig machen.'}):fill(T('ar-del'),{WAS:w});
   if(ref(k))return list('Gepfiffen',yes,true)+(no.length?fill(T('ar-add'),{LABEL:S.arAdd?'Fertig mit Hinzufügen':'Mitglieder hinzufügen',OPEN:S.arAdd}):'')+(S.arAdd&&no.length?list('Nicht gepfiffen',no,false):'')+(x.checked===false&&!S.arDraft[k]?T('ar-ok'):'')+del;
   if(x.cancelled)return `<p style="margin:0;font-size:15px;line-height:1.45">${w==='Training'?'Dieses Training':gd(k)?'Dieser Gameday':'Dieses Event'} war abgesagt.${k[0]==='t'?' Es zählt nicht in der Statistik.':gd(k)?' Er zählt nicht in der Präsenz.':''}</p>${del}`;
-  return list('Dabei',yes,true)+(no.length?fill(T('ar-add'),{LABEL:S.arAdd?'Fertig mit Hinzufügen':'Mitglieder hinzufügen',OPEN:S.arAdd}):'')+(S.arAdd&&no.length?list('Nicht dabei',no,false):'')+(x.checked===false&&!S.arDraft[k]?T('ar-ok'):'')+del;
+  return list('Dabei',yes,true)+(no.length?fill(T('ar-add'),{LABEL:S.arAdd?'Fertig mit Hinzufügen':'Mitglieder hinzufügen',OPEN:S.arAdd}):'')+(S.arAdd&&no.length?list('Nicht dabei',no,false):'')+(gd(k)&&v25()?fill(T('ar-res'),{TEXT:x.res?'Resultate ändern':'Resultate eintragen'}):'')+(x.checked===false&&!S.arDraft[k]?T('ar-ok'):'')+del;
 }
 export function archive(){
   if(!('new_days'in S.data.me))return fill(T('a-old'),{NR:7});
@@ -34,7 +35,7 @@ export function archive(){
     const k=key(x),on=S.arOpen===k,y=iso(x.starts_at).slice(0,4),m=DAY(x.starts_at,{month:'long'})+(y===now?'':' '+y),n=S.arDraft[k]?.length??x.yes;
     const h=m===month?'':`<h3 class="gh" style="margin:8px 2px 0">${month=m}</h3>`,look=team()?teamOf(S.stTeam).look:x.team?teamOf(x.team).look:'verein';
     return h+fill(T(`ar-${look}-${on?1:0}`),{KEY:k,DOW:DAY(x.starts_at,{weekday:'short'}),DAY:DAY(x.starts_at,{day:'numeric'}),MON:DAY(x.starts_at,{month:'short'}),TITLE:esc(x.title),
-      INFO:`${x.teams?.length>1?esc(names(x.teams)):x.team?esc(teamOf(x.team).name):'Ganzer Verein'}, ${x.cancelled?`<span style="font-weight:700;color:${RED}">abgesagt</span>`:ref(k)?`${n} ${n===1?'Ref':'Refs'}`:`${n} dabei`}${x.checked===false&&!x.cancelled?`<br><span style="font-weight:700">Noch nicht bestätigt</span>`:''}${S.arDraft[k]?`<br>${T('p-dirty')}`:''}`,BODY:on?fill(T('ar-body'),{BODY:body(x)})+(S.arDraft[k]?T('ar-save'):''):''});
+      INFO:`${x.teams?.length>1?esc(names(x.teams)):x.team?esc(teamOf(x.team).name):'Ganzer Verein'}, ${x.cancelled?`<span style="font-weight:700;color:${RED}">abgesagt</span>`:ref(k)?`${n} ${n===1?'Ref':'Refs'}`:`${n} dabei`}${x.checked===false&&!x.cancelled?`<br><span style="font-weight:700">Noch nicht bestätigt</span>`:''}${x.res&&!x.cancelled&&x.res[0]+x.res[1]+x.res[2]?`<br><span style="font-weight:700;color:#000">${satz(x.res)}</span>`:''}${S.arDraft[k]?`<br>${T('p-dirty')}`:''}`,BODY:on?fill(T('ar-body'),{BODY:body(x)})+(S.arDraft[k]?T('ar-save'):''):''});
   }).join('');
   return fill(T('a-archiv'),{INTRO:intro,ROWS:(rows||`<p style="margin:4px 2px;line-height:1.5">Noch ist nichts vorbei. Nach dem nächsten Training${team()&&(S.data.me.db||0)>=20?' oder Gameday':''} steht es hier.</p>`)+(S.arch.total>S.arch.items.length?T('f-more'):'')});
 }
@@ -56,6 +57,11 @@ export function bindArchive(){
     const id=b.dataset.da,d=there(k),n=d.includes(id)?d.filter(y=>y!==id):[...d,id],old=saved(k);
     if(n.length===old.length&&n.every(y=>old.includes(y)))delete S.arDraft[k];else S.arDraft[k]=n;draw();
   });
+  // Wer Stats hat, steht danach auch bei «Dabei», auch wenn hier noch etwas nicht gespeichert ist
+  if($('#ar-res'))$('#ar-res').onclick=e=>resultate(x.id,team()?S.stTeam:null,async neu=>{
+    if(neu){const alt=saved(k);await loadArchive();if(item(k))await folk(k);if(S.arDraft[k]){S.arDraft[k]=[...new Set([...S.arDraft[k],...saved(k).filter(y=>!alt.includes(y))])];if(here())draw();}S.arAfter?.();}
+    byId('ar-'+k)?.scrollIntoView({block:'start'});
+  },e.currentTarget);
   if($('#ar-add'))$('#ar-add').onclick=()=>{S.arAdd=!S.arAdd;draw();};
   if($('#ar-undo'))$('#ar-undo').onclick=()=>{delete S.arDraft[k];S.arAdd=false;draw();byId('ar-'+k)?.focus();};
   if($('#ar-del'))$('#ar-del').onclick=()=>{S.arRm=true;hush();draw();byId('ar-no')?.focus();};

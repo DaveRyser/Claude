@@ -69,5 +69,5 @@ with sync_playwright() as p:
     c.click('#ar-yes'); ok('gelöscht',toast(c)=='Ref-Einsatz gelöscht.' and sql("select count(*) from private.ref_einsaetze")=='0')
     # Datenschutz
     tab(m,'kontakt'); m.click('#profil'); falte(m,'konto'); m.click('[data-ds]'); m.wait_for_selector('#sheet'); d=m.inner_text('#sheet')
-    ok('Datenschutz: zwei Jahre, Coach bestätigt','Trainings, Events und Ref-Einsätze löschen wir samt den Antworten nach zwei Jahren.' in d and 'ob du laut Coach gepfiffen hast' in d and 'wie viele bestätigte Ref-Einsätze' in d)
+    ok('Datenschutz: zwei Jahre, Coach bestätigt','Trainings, Events und Ref-Einsätze löschen wir samt Antworten, Resultaten und Stats nach zwei Jahren. Pro Person bleibt nur die Anzahl der Gamedays und Ref-Einsätze.' in d and 'Deine Stats sehen nur du, die Coaches deiner Teams und die Admins.' in d and 'speichern wir daraus nur das Resultat und die Stats unserer Mitglieder, nicht den Text' in d and 'ob du laut Coach gepfiffen hast' in d and 'wie viele bestätigte Ref-Einsätze' in d)
     print('Fehler:',errs); ok('keine Fehler in der Seite',not errs,errs)

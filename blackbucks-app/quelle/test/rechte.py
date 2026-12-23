@@ -10,6 +10,7 @@ AKTIV=['mitglied','white','coach','ordner','admin1','admin_alt','admin','global1
 CO=['coach','admin','global']; AD=['admin','global']; GL=['global']; CH=['ordner']; OE=['coach','ordner','admin','global']; B=[r for r in AKTIV if r!='white']
 TAG=f"'{D(20)}'::date"; JPG="'/9j/AAAA'"; EP="'https://fcm.googleapis.com/fcm/send/%s'"
 
+SP='50000000-0000-4000-8000-%012d' # Spiele: 1 von Black, 2 von White
 WELT=f"""
 create role pruefer; create schema pruef;
 insert into auth.users (id,email) values {','.join(f"({q(r)},'{r}@x.ch')" for r in WER)};
@@ -30,6 +31,8 @@ insert into public.trainings (id,team,teams,starts_at,ends_at,place) overriding 
 insert into public.events (id,kind,teams,title,place,starts_at,signup_until,about,link) overriding system value values (201,'event','{{white}}','Nur White','Ort',now()+interval '9 days',private.today()+5,'',null),
  (202,'event',null,'Verein','Ort',now()+interval '9 days',private.today()+5,'',null),(203,'gameday','{{black}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null),
  (204,'ref',null,'Refkurs','Ort',now()+interval '9 days',null,'','https://a.ch'),(205,'event','{{black}}','Nur Black','Ort',now()+interval '9 days',private.today()+5,'',null),(206,'gameday','{{white}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null);
+insert into private.spiele (id,event_id,team,gegner,wir,sie) values ('{SP%1}',203,'black','Lions',20,12),('{SP%2}',206,'white','Hawks',6,13);
+insert into private.spiel_stats (spiel_id,user_id,td) values ('{SP%1}',{q('mitglied')},2),('{SP%2}',{q('white')},1);
 insert into private.ref_einsaetze (id,team,day,title,place,edited_by) overriding system value values (301,'black',private.today()+9,'','',{q('coach')}),(302,'black',private.today()-9,'','',{q('coach')}),(303,'white',private.today()+9,'','',null);
 insert into private.ref_spiele (id,einsatz_id,at,name,art) overriding system value values (311,301,'10:00','','normal'),(312,302,'10:00','','normal'),(313,303,'10:00','','normal');
 insert into private.ref_slots (spiel_id,pos,user_id) values (311,1,{q('mitglied')}),(311,2,{q('g_mitglied')}),(312,1,{q('mitglied')});
@@ -90,6 +93,8 @@ F=[('abo_link(true)',[],AKTIV,AKTIV),(f'add_ordner_photo({JPG})',OE,OE,0),(f"add
  ("save_page('info','{\"text\":\"x\"}')",AD,AD,0),(f"save_person({q('mitglied')},'{{white}}','{{coach}}',false)",AD,AD,0),(f"save_person({q('global')},'{{white}}','{{}}',false)",[],GL,0),
  (f"save_push({EP%'neu'},'B'||repeat('A',86),repeat('A',22))",[],AKTIV,0),("save_role(null,'Neue Rolle',true)",GL,GL,0),("save_team(null,'Neu','verein')",AD,AD,0),("save_team('black','Schwarz','grau')",AD,AD,0),("save_thema(null,null,'Neues Thema','')",CH,CH,0),
  ("set_club_code('Neues-Passwort-1')",GL,GL,0),('set_whatsapp(false)',[],AKTIV,0),("team_stats('black',"+f"'{D(-90)}'::date"+")",[],[],CO),("team_stats('white',"+f"'{D(-90)}'::date"+")",[],[],AD),("tick_step('abc',true)",[],AKTIV,0),("update_me('Neuer Name',9)",[],AKTIV,0),
+ ('event_games(203)',[],[],CO),('event_games(206)',[],[],AD),('my_season()',[],[],AKTIV),*[(f"save_games({e},'{t}','[{{\"id\":\"{SP%i}\",\"vs\":\"Neu\",\"us\":1,\"them\":0}}]'::jsonb,array['{SP%w}']::uuid[])",x,x,0) for e,t,i,w,x in ((203,'black',9,1,CO),(206,'white',9,2,AD),(203,'black',1,9,CO))],
+ *[(f"save_game_stats('{SP%i}','[{{\"id\":\"{U(p)}\",\"sack\":3}}]'::jsonb,5,6)",x,x,0) for i,p,x in ((1,'mitglied',CO),(2,'white',AD))],
  ('vote(101,true)',[],B,0),('vote(102,true)',[],['white'],0),('vote_event(202,true)',[],AKTIV,0),('vote_event(201,true)',[],['white'],0),('vote_event(205,true)',[],B,0)]
 # Den Kalender-Link und die eigenen Push-Geräte prüft test/abofunk.py und test/pushfunk.py
 EXTRA={'kalender','push_state','overview_more','overview_team'}

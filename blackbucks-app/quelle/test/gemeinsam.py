@@ -35,6 +35,7 @@ MIT24=bool(os.environ.get('MIT24')) # und auf Schritt 23 gleich Schritt 24
 MIT25=bool(os.environ.get('MIT25')) # und auf Schritt 24 gleich Schritt 25
 MIT26=bool(os.environ.get('MIT26')) # und auf Schritt 25 gleich Schritt 26
 MIT27=bool(os.environ.get('MIT27')) # und auf Schritt 26 gleich Schritt 27
+MIT28=bool(os.environ.get('MIT28')) # und auf Schritt 27 gleich Schritt 28
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -60,6 +61,7 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT25 and x=='24-anmeldung-push': step('25-resultate')
         elif MIT26 and x=='25-resultate': step('26-uebergeben')
         elif MIT27 and x=='26-uebergeben': step('27-saison')
+        elif MIT28 and x=='27-saison': step('28-saisonjahr')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
@@ -117,6 +119,7 @@ stale=lambda g:g.evaluate(REFRESH)!=200
 def schritt20(): return sql("select count(*) from information_schema.columns where table_schema='public' and table_name='events' and column_name='checked_at'")=='1'
 def push_uhr(): return '10:00' if schritt20() else '11:00'
 def schritt23(): return sql("select (to_regclass('private.antraege') is not null)::text")=='true'
+def schritt28(): return schritt23() and int(sql('select private.stand()'))>=28
 def schritt27(): return schritt23() and int(sql('select private.stand()'))>=27
 # Ab Schritt 27 zählt alles erst ab dem Beginn der Saison, in den Tests ist das der 1. Januar. Damit sie auch im Januar stimmen, beginnt sie hier früher.
 def saison_weit(): schritt27() and sql("update private.saisons set ab=now()-interval '200 days'")

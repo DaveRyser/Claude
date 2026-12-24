@@ -9,10 +9,11 @@ def konto(g): tab(g,'kontakt'); g.click('#profil'); falte(g,'konto')
 def frisch(g): g.reload(); drin(g); g.wait_for_timeout(600)
 # alle Folien ansehen: Fortschritt, Reiter unten, nichts abgeschnitten (der Tacho ist absichtlich angeschnitten), keine Lücken im Text
 VOLL="""(()=>{const k=document.querySelector('.buehne').firstElementChild,R=k.getBoundingClientRect(),aus=[];for(const e of k.children){if(getComputedStyle(e).position==='absolute')continue;const r=e.getBoundingClientRect();if(r.left<R.left-1||r.right>R.right+1||(k.children.length>1&&(r.top<R.top-1||r.bottom>R.bottom+1)))aus.push(e.textContent.trim().slice(0,30));}return aus})()"""
+TEXT={}
 def folien(g,name,reiter,bild=None):
     N=len(reiter); t0=g.inner_text('#app'); ok(f'{name}: Begrüssung nennt {ZAHL[N]} Schritte',f'{ZAHL[N]} Schritte' in t0 and '%%' not in t0,t0[:200]); da=[]
     for i in range(1,N+1):
-        g.click('#tut-go'); g.wait_for_timeout(250); t=g.inner_text('#app'); aus=g.evaluate(VOLL); da.append(an(g))
+        g.click('#tut-go'); g.wait_for_timeout(250); t=g.inner_text('#app'); TEXT[name]=TEXT.get(name,'')+t; aus=g.evaluate(VOLL); da.append(an(g))
         ok(f'{name} {i}: {g.inner_text("h1")!r}'.replace('\\n',' '),g.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and '%%' not in t and 'undefined' not in t and aus==[] and g.locator('.buehne button,.buehne [id]').count()==0 and g.locator('#nav[inert]').count()==1 and g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.inner_text('#tut-go')==('Weiter' if i<N else 'Los gehts'),(aus,t[-160:]))
         if bild: snap(g,f'{bild}{i}')
     ok(f'{name}: unten leuchtet der passende Reiter',da==reiter,da)
@@ -38,8 +39,8 @@ with sync_playwright() as p:
     a=phone(b); aal2(a,False); reg(a,'a@x.ch','Dave Test','29'); sql("update public.profiles set role='admin',roles='{coach,admin}' where number=29"); frisch(a)
     ok('ohne Zwei-Faktor: Hinweis dazu, noch keine Admin-Karte',a.locator('#h-zf').count()==1 and karten(a)=='h-coach',karten(a)); a.click('#hc-x'); a.wait_for_timeout(500); ok('Karte für Coaches weg: noch immer keine für Admins',karten(a) in ('','h-push') and 'tutcoach' in DONE(29),karten(a)); konto(a); ok('und kein Link im Profil',a.locator('#tut-admin').count()==0); a.click('#close'); drin(a)
     sql("update public.profiles set done='{}' where number=29"); aal2(a,True); a.evaluate("localStorage.removeItem('bb-zuletzt')"); out(a); login(a,'a@x.ch'); a.wait_for_timeout(600)
-    ok('mit Zwei-Faktor: zuerst nur Coach',karten(a)=='h-coach',karten(a)); a.click('#hc-go'); a.wait_for_selector('#tut-go'); folien(a,'Coach',K,'tu_c'); a.click('#tut-go'); drin(a); a.wait_for_timeout(500)
-    ok('danach die Karte für Admins, allein',karten(a)=='h-admin' and 'Hey Admin' in a.inner_text('#h-admin'),karten(a)); snap(a,'tu_karte'); a.click('#hc-go'); a.wait_for_selector('#tut-go'); ok('Admin-Tutorial',a.inner_text('h1').replace('\n',' ')=='Hey Admin, schön, dass du da bist'); folien(a,'Admin',A); ok('Admin sieht nichts vom Globaladmin','Globaladmin' not in a.inner_text('h1')); a.click('#tut-go'); drin(a); a.wait_for_timeout(500)
+    ok('mit Zwei-Faktor: zuerst nur Coach',karten(a)=='h-coach',karten(a)); a.click('#hc-go'); a.wait_for_selector('#tut-go'); folien(a,'Coach',K,'tu_c'); ok('Coach: wer die Stats sieht, stimmt mit der Datenbank überein',not schritt25() or ('Resultate und Stats sehen alle Mitglieder.' in TEXT['Coach'])==schritt28() and ('Stats nur die Person selbst' in TEXT['Coach'])!=schritt28(),TEXT['Coach'][-900:]); a.click('#tut-go'); drin(a); a.wait_for_timeout(500)
+    ok('danach die Karte für Admins, allein',karten(a)=='h-admin' and 'Hey Admin' in a.inner_text('#h-admin'),karten(a)); snap(a,'tu_karte'); a.click('#hc-go'); a.wait_for_selector('#tut-go'); ok('Admin-Tutorial',a.inner_text('h1').replace('\n',' ')=='Hey Admin, schön, dass du da bist'); folien(a,'Admin',A); ok('Admin: die Folie zur Saison passt zur Datenbank',not schritt27() or ('Sommerpause' in TEXT['Admin'])==schritt28(),TEXT['Admin'][:2500]); ok('Admin sieht nichts vom Globaladmin','Globaladmin' not in a.inner_text('h1')); a.click('#tut-go'); drin(a); a.wait_for_timeout(500)
     ok('fertig: keine Karte mehr, zurück auf dem Start',karten(a) in ('','h-push') and an(a)=='Start' and {'tutcoach','tutadmin'}<=set(DONE(29)),(karten(a),DONE(29))); frisch(a); ok('auch nach dem Neuladen',karten(a) in ('','h-push'))
     konto(a); t=a.inner_text('#p-konto'); ok('im Profil alle vier',all(x in t for x in ('Tutorial ansehen','Tutorial für Coaches','Tutorial für Admins','Tutorial der Ref-App'))); ok('gross genug',small(a)==[],small(a)); snap(a,'tu_profil'); a.click('#close'); drin(a)
     # ---- Globaladmin: eine Folie mehr ----

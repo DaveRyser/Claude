@@ -5,6 +5,14 @@
 export const ARTEN=[['td','TD','TD',6],['xp1','XP 1','XP 1',1],['xp2','XP 2','XP 2',2],['int','INT','INT',0],['flag','Flag Pull','Flag Pulls',0],['sack','Sack','Sacks',0],['saf','Safety','Safetys',2]];
 const WERT=Object.fromEntries(ARTEN.map(([k,,,p])=>[k,p]));
 export const punkte=s=>Object.entries(s).reduce((n,[k,x])=>n+(WERT[k]||0)*x,0);
+// Für die besten drei zählt auch die Verteidigung: Angriff wie auf der Anzeigetafel, dazu INT 3, Sack 2 und Flag Pull 1.
+export const NOTE={td:6,xp1:1,xp2:2,saf:2,int:3,sack:2,flag:1};
+export const note=s=>Object.entries(NOTE).reduce((n,[k,w])=>n+(s[k]||0)*w,0);
+// Die besten drei einer Liste von Leuten mit ihren Stats. Liegen auf Platz 3 mehrere gleichauf, sind alle dabei. Wer nichts hat, kommt nicht vor.
+export function beste(l){
+  const a=l.map(p=>({...p,n:note(p)})).filter(p=>p.n>0).sort((x,y)=>y.n-x.n||y.td-x.td||y.int-x.int||x.name.localeCompare(y.name,'de'));
+  return a.map(p=>({...p,platz:1+a.filter(q=>q.n>p.n).length})).filter(p=>p.platz<=3);
+}
 export const wort=(k,n)=>{const a=ARTEN.find(x=>x[0]===k);return `${n} ${n===1?a[1]:a[2]}`;};
 
 // ---- Wörter, unter denen die sieben Arten vorkommen. Länger vor kürzer. ----

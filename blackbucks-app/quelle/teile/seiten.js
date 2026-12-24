@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,privacy,pushUhr} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,abschnitt,privacy,pushUhr} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
@@ -23,7 +23,8 @@ const arc=(r,a0,a1)=>{const p=a=>[195+r*Math.cos((a-90)*Math.PI/180),296+r*Math.
 const hero=()=>{
   const m=S.data.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,d=r=>pct?arc(r,-135,-135+270*pct/100):'M0 0',count=s.total?`${s.mine} von ${s.total} ${s.total===1?'Training':'Trainings'}`:'Noch kein Training vorbei';
   // Ein Tipp auf den Tacho öffnet die eigene Seite. Das steht absichtlich nirgends.
-  return fill(T(coachy(m)?'hero-k':'hero-m'),{TACHO:v25()?T('tacho'):'',NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:ROLE[m.role],A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m)))});
+  return fill(T(coachy(m)?'hero-k':'hero-m'),{TACHO:v25()?T('tacho'):'',NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:ROLE[m.role],A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),
+    ZEIT:v28()?fill(T('ta-zeit'),{TEXT:esc(abschnitt(m.saison))}):'',TIEF:v28()?'tief':''});
 };
 // Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht
 const job=(p,keys,team)=>list(keys.filter(k=>p.roles.includes(k)).map(jobName).filter(Boolean))+(team.length?`, ${names(team)}`:'');

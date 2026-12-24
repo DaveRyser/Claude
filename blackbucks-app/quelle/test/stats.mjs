@@ -1,5 +1,5 @@
 // Liest die App Stats richtig aus Text? Eigene Schreibweisen, der Spielbericht der Ref-App, Tippfehler und Unsinn.
-import {lies,wem,zuordnen,passt,punkte,alsText,ARTEN} from '../teile/stats.js';
+import {lies,wem,zuordnen,passt,punkte,alsText,ARTEN,note,beste} from '../teile/stats.js';
 let n=0,schlecht=0;const J=JSON.stringify,ok=(was,ist,soll)=>{n++;if(J(ist)!==J(soll)){schlecht++;console.log('FEHLT',was,'\n   ist ',J(ist),'\n   soll',J(soll));}};
 const kurz=l=>l.map(p=>`${p.nr??'-'} ${p.name}: ${ARTEN.filter(([k])=>p.s[k]).map(([k])=>p.s[k]+k).join(' ')}${Object.keys(p.w).length?' wirft '+ARTEN.filter(([k])=>p.w[k]).map(([k])=>p.w[k]+k).join(' '):''}${p.unklar.length?' ? '+p.unklar.join(' ? '):''}`);
 const t=(was,text,soll,unklar=[],h)=>{const r=lies(text,h);ok(was,kurz(r.a.leute),soll);ok(was+' (unklar)',r.unklar,unklar);};
@@ -75,6 +75,14 @@ ok('und zurück',kurz(lies(txt.split('\n').slice(0,2).join('\n')).a.leute),['29 
     if(e.unklar.length||e.a.leute.some(p=>p.unklar.length)||J2(m)!==J2(Object.fromEntries(S.map(s=>[s.id,ARTEN.map(([k])=>s[k])]))))falsch=T+'\n'+J2(L)+'\n'+J2(m);
   }
   ok('gespeichert, als Text, wieder gelesen: 4000-mal gleich',falsch,''); }
+// ---- Die besten drei: Angriff wie auf der Anzeigetafel, dazu INT 3, Sack 2, Flag Pull 1 ----
+{ const p=(name,s)=>({name,td:0,xp1:0,xp2:0,int:0,flag:0,sack:0,saf:0,...s}),b=l=>beste(l).map(x=>`${x.platz} ${x.name} ${x.n}`);
+  ok('jede Art zählt richtig',ARTEN.map(([k])=>note({[k]:1})),[6,1,2,3,1,2,2]);ok('alles zusammen',note({td:2,xp1:1,xp2:1,int:1,flag:4,sack:1,saf:1}),12+1+2+3+4+2+2);ok('nichts',note({}),0);
+  ok('der Reihe nach, höchstens drei',b([p('A',{td:1}),p('B',{flag:9}),p('C',{int:2,flag:2}),p('D',{td:3}),p('E',{xp1:5})]),['1 D 18','2 B 9','3 C 8']);
+  ok('Platz 3 gleichauf: alle',b([p('A',{td:3}),p('B',{td:2}),p('C',{flag:6}),p('D',{td:1}),p('E',{int:2}),p('F',{flag:5})]),['1 A 18','2 B 12','3 D 6','3 E 6','3 C 6']);
+  ok('zwei auf Platz 1: der nächste ist Dritter',b([p('A',{td:2}),p('B',{td:2}),p('C',{td:1}),p('D',{flag:1})]),['1 A 12','1 B 12','3 C 6']);
+  ok('drei auf Platz 1',b([p('Zoë',{td:1}),p('Ada',{td:1}),p('Ole',{td:1}),p('Kim',{flag:5})]),['1 Ada 6','1 Ole 6','1 Zoë 6']);
+  ok('wer nichts hat, kommt nicht vor',b([p('A',{flag:1}),p('B',{})]),['1 A 1']);ok('niemand',b([]),[]); }
 // Unsinn darf nie abstürzen oder hängen
 let s=1;const z=()=>(s=s*48271%2147483647)/2147483647,W=['#7','#','21',' ','\n',',','TD','xp','2','geworfen','Flag','Pull','Stats A (Home)','(Away)',' : ','Lea','·',';','x','Ohne Nummer und Name: ','1','99999','<script>'];const t0=Date.now();
 for(let i=0;i<20000;i++){const u=Array.from({length:1+z()*14|0},()=>W[z()*W.length|0]).join(z()<.5?' ':'');try{const e=lies(u);for(const p of [...e.a.leute,...e.b?.leute||[]])for(const k in p.s)if(!(p.s[k]>0&&p.s[k]<20000))throw new Error('Zahl '+p.s[k]);}catch(e){schlecht++;console.log('FEHLT Unsinn',J(u),e.message);break;}}

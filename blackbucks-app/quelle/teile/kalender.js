@@ -9,6 +9,7 @@ import {pic} from './bilder.js';
 import {tidy} from './fotos.js';
 import {spiele,spieleText} from './spiele.js';
 import {calBtn,download,loadDownload,bindDownload} from './ics.js';
+import {wahlBox,bindWahl} from './mvp.js';
 
 // So 21. März, 09:30 oder 10. bis 11. April, 09:00. Steht die Zeit noch nicht fest (00:00), nur das Datum.
 const hm=d=>HM(d)==='00:00'?'':', '+HM(d);
@@ -37,7 +38,7 @@ export function card(e){
   // In meinen Kalender: solange das Event nicht abgesagt und nicht vorbei ist
   const cal=!e.cancelled&&(e.last_day||iso(e.starts_at))>=iso(Date.now())?`<div style="margin-top:${sign?8:2}px">${calBtn('e'+e.id)}</div>`:'';
   const body=open?fill(T('ev-open'),{TEXT:txt,NUMS:sign&&!e.cancelled?`<div>${fill(T('ev-nums'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait})}</div>`:'',CAL:(e.cancelled?'':spiele(e))+cal,ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
-  return fill(T('ev-'+(o.vote?1:0)),{...o,PIC:pic(e,68),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:o.late+body});
+  return fill(T('ev-'+(o.vote?1:0)),{...o,PIC:pic(e,68),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:o.late+wahlBox(e)+body});
 }
 export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:pic(e,104),BODY:(o.late&&`<div class="hell">${o.late}</div>`)+(e.cancelled?'':spiele(e,true))});};
 
@@ -52,6 +53,7 @@ export function bindEvents(){
     else if(k==='zurueck'){S.eask=null;draw();byId('en'+id)?.focus();}
     else if(k==='aendern')eventForm(find(id));
     else{b.disabled=true;cancel(id,k==='absagen');}});
+  bindWahl();
 }
 export const show=id=>byId('e'+id)?.scrollIntoView({block:'center'});
 async function answer(id,c){try{const r=await rpc('vote_event',{p_event:id,is_coming:c});if(r!=='ok')toast(TXT[r]||r);}catch(e){toast(why(e));}await load(true);}

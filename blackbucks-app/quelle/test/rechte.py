@@ -1,14 +1,14 @@
 # Wer darf was? Jede Funktion der Datenbank, mit gültigen Werten, in jeder Rolle (ab Schritt 27 auch im Vorstand), auch gesperrt, ohne Code und wartend (ab Schritt 23).
 # Geprüft wird nicht nur die Antwort, sondern ob sich in der Datenbank etwas geändert hat, bei anderen und bei einem selbst. Jeder Aufruf wird danach zurückgenommen.
 import json,sys
-from gemeinsam import sql,ok,D
+from gemeinsam import sql,ok,D,T0,dt
 ROLLEN=['konto','wartet','mitglied','white','coach','ordner','vorstand','admin1','admin_alt','admin','global1','global','g_mitglied','g_coach','g_ordner','g_vorstand','g_admin','g_global']
 WER={r:i+1 for i,r in enumerate(['konto','wartet','mitglied','white','coach','ordner','admin','global','g_mitglied','g_coach','g_ordner','g_admin','g_global','zugast','vorstand','g_vorstand'])}
 U=lambda r:"20000000-0000-4000-8000-0000000000%02d"%WER[{'admin1':'admin','admin_alt':'admin','global1':'global'}.get(r,r)]
 q=lambda r:f"'{U(r)}'::uuid"
 AKTIV=['mitglied','white','coach','ordner','vorstand','admin1','admin_alt','admin','global1','global']; ZU=['g_mitglied','g_coach','g_ordner','g_vorstand','g_admin','g_global']
 CO=['coach','admin','global']; AD=['admin','global']; VO=['vorstand','admin','global']; CV=['coach','vorstand','admin','global']; GL=['global']; CH=['ordner']; OE=['coach','ordner','admin','global']; B=[r for r in AKTIV if r!='white']
-TAG=f"'{D(20)}'::date"; JPG="'/9j/AAAA'"; EP="'https://fcm.googleapis.com/fcm/send/%s'"
+JAHR=(lambda d:d.year+(d.month>=6))(T0+dt.timedelta(20)); TAG=f"'{D(20)}'::date"; JPG="'/9j/AAAA'"; EP="'https://fcm.googleapis.com/fcm/send/%s'"
 
 SP='50000000-0000-4000-8000-%012d' # Spiele: 1 von Black, 2 von White
 WELT=f"""
@@ -21,7 +21,7 @@ insert into public.profiles (id,name,first_name,number,team,teams,role,roles,blo
  ({q('g_mitglied')},'Zu Mitglied','Zu',7,'black','{{black}}','mitglied','{{}}',now()),({q('g_coach')},'Zu Coach','Zu',8,'black','{{black}}','coach','{{coach}}',now()),
  ({q('g_ordner')},'Zu Ordner','Zu',9,'black','{{black}}','mitglied','{{ordner_verwaltung}}',now()),({q('g_admin')},'Zu Admin','Zu',10,'black','{{black}}','admin','{{admin}}',now()),
  ({q('g_global')},'Zu Global','Zu',11,'black','{{black}}','globaladmin','{{admin}}',now()),({q('vorstand')},'Vera Vorstand','Vera',13,'black','{{black}}','mitglied','{{vorstand}}',null),({q('g_vorstand')},'Zu Vorstand','Zu',14,'black','{{black}}','mitglied','{{vorstand}}',now());
-insert into private.saisons (name,ab,created_at) values ('Zwei',now()-interval '30 days',now()-interval '30 days');
+delete from private.saisons; insert into private.saisons (id,name,ab,created_at) overriding system value values (901,'2020','2020-01-01','2020-01-01'),(902,'Zwei',now()-interval '30 days',now()-interval '30 days'),(903,'2090','2090-01-01',now());
 insert into private.antraege (user_id,name,number,team) values ({q('wartet')},'Nora Neu',12,'black');
 insert into private.phones (user_id,phone,shown) select id,'+4179555'||lpad(number::text,4,'0'),true from public.profiles;
 insert into private.push_subs (user_id,endpoint,p256dh,auth) select id,'https://fcm.googleapis.com/fcm/send/'||id,'B'||repeat('A',86),repeat('A',22) from public.profiles;
@@ -31,7 +31,7 @@ insert into public.trainings (id,team,teams,starts_at,ends_at,place) overriding 
  (103,'black','{{black}}',now()-interval '3 days',now()-interval '3 days' + interval '2 hours','Ort'),(104,'white','{{white}}',now()-interval '4 days',now()-interval '4 days' + interval '2 hours','Ort');
 insert into public.events (id,kind,teams,title,place,starts_at,signup_until,about,link) overriding system value values (201,'event','{{white}}','Nur White','Ort',now()+interval '9 days',private.today()+5,'',null),
  (202,'event',null,'Verein','Ort',now()+interval '9 days',private.today()+5,'',null),(203,'gameday','{{black}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null),
- (204,'ref',null,'Refkurs','Ort',now()+interval '9 days',null,'','https://a.ch'),(205,'event','{{black}}','Nur Black','Ort',now()+interval '9 days',private.today()+5,'',null),(206,'gameday','{{white}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null);
+ (204,'ref',null,'Refkurs','Ort',now()+interval '9 days',null,'','https://a.ch'),(205,'event','{{black}}','Nur Black','Ort',now()+interval '9 days',private.today()+5,'',null),(206,'gameday','{{white}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null),(207,'hv',null,'HV','Ort',now()+interval '9 days',null,'',null);
 insert into private.spiele (id,event_id,team,gegner,wir,sie) values ('{SP%1}',203,'black','Lions',20,12),('{SP%2}',206,'white','Hawks',6,13);
 insert into private.spiel_stats (spiel_id,user_id,td) values ('{SP%1}',{q('mitglied')},2),('{SP%2}',{q('white')},1);
 insert into private.ref_einsaetze (id,team,day,title,place,edited_by) overriding system value values (301,'black',private.today()+9,'','',{q('coach')}),(302,'black',private.today()-9,'','',{q('coach')}),(303,'white',private.today()+9,'','',null);
@@ -45,7 +45,7 @@ insert into private.photos (id,owner,data) values ('30000000-0000-4000-8000-0000
 insert into private.photos (id,ordner,data) values ('30000000-0000-4000-8000-000000000002',true,{JPG}); update private.eintraege set bild='30000000-0000-4000-8000-000000000002' where id=501;
 insert into public.pages (key,data) values ('info','{{}}') on conflict do nothing; update private.club set ordner_code='123456';
 insert into storage.objects (bucket_id,name,metadata) values ('ordner','{'0'*8}-0000-4000-8000-000000000001.mp4','{{"size":1000}}'),('kalender',{q('mitglied')}::text||'/abcdefgh1.ics','{{"size":10}}');
-select setval(pg_get_serial_sequence(t,'id'),9000) from unnest(array['public.trainings','public.events','private.ref_einsaetze','private.ref_spiele','private.themen','private.eintraege','private.notices','private.push_queue','private.push_subs']) t;
+select setval(pg_get_serial_sequence(t,'id'),9000) from unnest(array['public.trainings','public.events','private.ref_einsaetze','private.ref_spiele','private.themen','private.eintraege','private.notices','private.push_queue','private.push_subs','private.saisons']) t;
 -- Fingerabdruck aller Tabellen: alles, und alles ohne die eigenen Zeilen
 create function pruef.fp(p_ich uuid) returns text[] language plpgsql as $$
 declare t record; r text[] := array['','']; a text; f text; begin
@@ -77,7 +77,11 @@ F=[('abo_link(true)',[],AKTIV,AKTIV),(f'add_ordner_photo({JPG})',OE,OE,0),(f"add
  ('cancel_event(205,true)',CV,CV,0),('cancel_event(201,true)',VO,VO,0),('cancel_event(202,true)',VO,VO,0),('cancel_event(203,true)',CO,CO,0),('cancel_event(206,true)',AD,AD,0),('club_numbers()',[],[],VO),(f"change_training(101,{TAG},'19:00','20:00','Ort')",CO,CO,0),(f"change_training_for(101,'{{black}}',{TAG},'19:00','20:00','Ort')",CO,CO,0),
  ('courses()',[],[],AKTIV),("decide(101,'abgesagt')",CO,CO,0),('delete_me()',None,AKTIV+['konto','wartet'],0),(f"delete_person({q('g_mitglied')})",GL,GL,0),(f"delete_person({q('mitglied')})",[],[],0),
  (f"delete_push({EP%U('mitglied')})",[],['mitglied'],0),('dismiss_notice(601)',[],AKTIV,0),('event_people(202)',[],[],AKTIV),('event_people(201)',[],[],['white','vorstand','admin','global']),('event_people(205)',[],[],B),
- (f"hand_over({q('admin')})",GL,GL,0),(f"hand_over({q('mitglied')})",[],[],0),(f"hand_over({q('g_admin')})",[],[],0),(f"hand_over({q('global')})",[],[],0),(f"make_global({q('admin')})",GL,GL,0),(f"make_global({q('mitglied')})",[],[],0),(f"make_global({q('g_admin')})",[],[],0),(f"drop_global({q('g_global')})",GL,GL,0),(f"drop_global({q('global')})",[],[],0),(f"drop_global({q('admin')})",[],[],0),("start_season('Neu')",AD,AD,0),("undo_season('Zwei')",[],[],0),
+ (f"hand_over({q('admin')})",GL,GL,0),(f"hand_over({q('mitglied')})",[],[],0),(f"hand_over({q('g_admin')})",[],[],0),(f"hand_over({q('global')})",[],[],0),(f"make_global({q('admin')})",GL,GL,0),(f"make_global({q('mitglied')})",[],[],0),(f"make_global({q('g_admin')})",[],[],0),(f"drop_global({q('g_global')})",GL,GL,0),(f"drop_global({q('global')})",[],[],0),(f"drop_global({q('admin')})",[],[],0),
+ # Saison und MVP: eintragen nur Admins, ansehen alle. Wählen darf, wer im Team ist, auch ein Admin ohne Code, aber niemand sich selbst. Während der Wahl trägt niemand einen MVP von Hand ein.
+ (f"save_season(null,'{JAHR}',{TAG},{TAG}+10,null,null,null,null)",AD,AD,0),(f"save_season(902,'Zwei','{D(-25)}',null,null,null,null,null)",AD,AD,0),('remove_season(903)',AD,AD,0),('remove_season(902)',[],[],0),('seasons()',[],[],AKTIV),('season(901)',[],[],AKTIV),('season(902)',[],[],AKTIV),('season(903)',[],[],0),
+ (f"save_awards(901,'black','[{{\"platz\":1,\"id\":\"{U('mitglied')}\"}}]')",AD,AD,0),(f"save_awards(901,'black','[{{\"platz\":0,\"id\":\"{U('mitglied')}\"}}]')",[],[],0),(f"save_awards(902,'black','[{{\"platz\":1,\"id\":\"{U('mitglied')}\"}}]')",[],[],0),
+ ('mvp_ballot()',[],[],AKTIV),(f"vote_mvp('black',{q('mitglied')})",[r for r in B if r!='mitglied'],[r for r in B if r!='mitglied'],0),(f"vote_mvp('white',{q('white')})",[],[],0),(f"vote_mvp('black',{q('white')})",[],[],0),
  (f"join_accept({q('wartet')})",AD,AD,0),(f"join_reject({q('wartet')})",AD,AD,0),(f"join_reject({q('mitglied')})",[],[],0),('join_requests()',[],[],AD),("join_club('nur-fuer-den-test','Neu Person',9,'black')",['konto'],['konto'],0),("join_club('falsch','Neu Person',9,'black')",[],['konto'],0),
  ('new_ordner_code()',OE,OE,OE),('notices_admin()',[],[],VO),("open_ordner('123456')",[],[r for r in AKTIV if r not in OE],0),('ordner()',[],[],OE),('ordner_offen()',[],[],['coach','ordner']),('ordner_thema(401)',[],[],OE),
  ("overview()->'trainings'",[],[],AKTIV),("overview_more(9)->'contacts'",[],[],AKTIV),("overview_team('white',9)->'trainings'",[],[],AKTIV),("overview()->'coaches'",[],[],B),("overview()->'notices'",[],[],AKTIV),('people()',[],[],AD),
@@ -146,3 +150,13 @@ for z in aus.split('\n'):
     if darf!=(r in wer): schlecht.append((n,r,'darf' if darf else 'darf nicht',e))
 for x in schlecht[:20]: print('  ',*x)
 ok(f'{len(S)} direkte Zugriffe auf Speicher und Tabellen in {len(ROLLEN)+1} Rollen: genau die richtigen dürfen',not schlecht,len(schlecht))
+
+# Die Wahl ist geheim. Zwei Welten, in denen gleich viele gewählt haben, aber jemand anderen: Dann muss jede Antwort in jeder Rolle gleich sein.
+# Was auch ohne Unterschied jedes Mal anders ist (neue Links, neue Codes), zählt dabei nicht.
+def antworten(kandidat):
+    sql(f"delete from private.mvp_da; delete from private.mvp_stimmen; select pruef.als({q('coach')},'aal2',0,'select 1'); set role authenticated; select set_config('request.jwt.claim.sub','{U('coach')}',false); select public.vote_mvp('black',{q(kandidat)}); reset role")
+    assert sql(f"select string_agg(kandidat::text,',') from private.mvp_stimmen where n>0")==U(kandidat)
+    return sql('\\set ON_ERROR_STOP 0\n'+'\n'.join("select %d||'~%s~'||replace(pruef.als(%s,'%s',%d,$q$select (%s)::text$q$),E'\\n',' ');"%(i,r,'null' if r=='ohne' else q(r),*art.get(r,('aal2',0)),'public.'+F[i][0]) for i,r in teile)).split('\n')
+eins,nochmals,zwei=antworten('mitglied'),antworten('mitglied'),antworten('ordner')
+anders=[(a[:200],c[:200]) for a,b,c in zip(eins,nochmals,zwei) if a==b and a!=c]
+ok(f'die Wahl ist geheim: {len(eins)} Antworten sind gleich, egal wen jemand gewählt hat',len(eins)==len(nochmals)==len(zwei)==len(teile) and not anders,anders[:4])

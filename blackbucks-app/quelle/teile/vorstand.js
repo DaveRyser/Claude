@@ -1,11 +1,13 @@
-// Reiter Vorstand (ab Schritt 27): Zahlen zum Verein, Mitteilungen schreiben, Events planen, Inhalte bearbeiten.
+// Reiter Vorstand (ab Schritt 27): Zahlen zum Verein, Mitteilungen schreiben, Events planen, Inhalte bearbeiten, ab Schritt 28 auch die Saisons anschauen.
 // Mitglieder, Teams und das Archiv verwalten nur die Admins. Sie haben statt diesem den Reiter Admin, dort stehen die Zahlen im Balken «Verein in Zahlen».
-import {$,$$,T,byId,esc,fill,rpc,S,why,toast,teamOf,main,head,halte,sheet} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,why,toast,teamOf,main,head,halte,sheet,v28} from './hilfe.js';
 import {draw} from '../app.js';
 import {bar} from './admin.js';
 import {noteAdmin,bindNoteAdmin,loadNotes,live} from './mitteilungen.js';
 import {canEdit,editPage} from './bausteine.js';
 import {eventForm,pageForm,JS} from './formulare.js';
+import {saisonTeil,bindSaisons} from './saisons.js';
+import {loadJahre} from './jahre.js';
 
 // ---- Zahlen: vier Kacheln, wie Flaggen an einem Gurt, und die Teams als Balken in ihrer Farbe ----
 const geplant=n=>n?`${n} geplant`:'keine geplant';
@@ -26,10 +28,10 @@ export async function loadZahlen(){
 export const inhalte=von=>sheet('Was möchtest du ändern?',T('a-seiten'),b=>{const k=b.dataset.seite;k==='js'?pageForm('js',{...JS,...S.kurse?.pages?.js}):editPage(k,von);});
 
 export const vorstand={
-  html:()=>head('Vorstand')+main(zahlen()+T('v-event')+bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():'')+(canEdit()?T('a-inhalte'):''),10),
+  html:()=>head('Vorstand')+main(zahlen()+T('v-event')+bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():'')+(v28()?bar('saison','Saison',esc(S.data.me.saison?.name||''))+(S.bar==='saison'?saisonTeil(false):''):'')+(canEdit()?T('a-inhalte'):''),10),
   bind(){
     $('#v-event').onclick=()=>eventForm();
-    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='notes')loadNotes();});
-    if(S.bar==='notes')bindNoteAdmin();
+    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.ja=S.jt=S.jk=null;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='notes')loadNotes();if(S.bar==='saison')loadJahre();});
+    if(S.bar==='notes')bindNoteAdmin();if(S.bar==='saison')bindSaisons();
     if($('#inhalte'))$('#inhalte').onclick=()=>inhalte('vorstand');
   }};

@@ -5,6 +5,8 @@ export const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(
 export const T=id=>(byId('tpl-'+id)||byId('tpl-'+id.replace(/^(tm|sq|pr|person|tile|ar)-[a-z]+/,'$1-verein'))).innerHTML;
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export const fill=(h,o)=>h.replace(/%%(\w+)%%/g,(m,k)=>o[k]??'');
+// Ein Platzhalter steht immer in Anführungszeichen, sonst macht der Browser ihn beim Lesen der Seite klein. Darum wird data-aus erst hier zu «disabled».
+export const aus=(h,ja)=>h.replace(/ data-aus="[^"]*"/,ja?' disabled':'');
 export const ready=CONFIG.url&&CONFIG.key,sb=ready&&createClient(CONFIG.url,CONFIG.key);
 export const rpc=async(f,a)=>{const {data,error}=await sb.rpc(f,a);if(error)throw error;return data;};
 
@@ -24,13 +26,18 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  rf:null,rfm:false,                                 // Ref-Einsätze auf der Startseite: offene Karte, auch die weiteren zeigen
  ant:null,jsure:null, // Neue Anmeldungen: Liste, Rückfrage beim Ablehnen
  zahlen:null,ssure:null,                             // Reiter Vorstand: Zahlen zum Verein. Admin, Neue Saison: Rückfrage
+ jl:null,jd:{},jw:null,ja:null,jt:null,jk:null,// Saisons (ab Schritt 28): Liste, Übersicht pro Saison, offenes Jahr, offenes Team, offene Kategorie
+ mw:null,mk:{},                                      // Wahl des MVP: Wahlzettel, angetippte Person pro Team
  sa:null,sai:null,saK:null,saN:10,saT:null}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele, aufgeklapptes Team
 const LEER={...S};
-export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},session:S.session,view:S.view});
+export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},jd:{},mk:{},session:S.session,view:S.view});
 
 export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_globaladmin:'Das kann nur ein Globaladmin, mit dem Code aus der Authenticator-App.',gesperrt:'Diese Person ist gesperrt. Gib sie zuerst frei.',kurz:'Das Vereinspasswort braucht mindestens 8 Zeichen.',lang:'Höchstens 60 Zeichen.',
  rolle_gibt_es:'Eine Rolle mit diesem Namen gibt es schon.',rolle_weg:'Diese Rolle gibt es nicht mehr.',kein_ziel:'Das geht nur bei Admins.',code_neu:'Gib den Code aus deiner Authenticator-App nochmals ein.',schon_global:'Diese Person ist schon Globaladmin.',kein_2fa:'Diese Person hat noch keine Zwei-Faktor-Anmeldung eingerichtet.',admins_voll:'Es gibt schon 2 Admins. Nimm zuerst jemandem die Rolle weg.',globals_voll:'Es gibt schon 2 Globaladmins.',nicht_global:'Diese Person ist nicht mehr Globaladmin.',
  saison_name:'Gib der Saison einen Namen (2 bis 20 Zeichen).',saison_gibt_es:'Eine Saison mit diesem Namen gibt es schon.',saison_eben:'Die Saison hat gerade erst begonnen. Nimm sie zuerst zurück, wenn etwas nicht stimmt.',saison_fest:'Diese Saison lässt sich nicht mehr zurücknehmen.',saison_andere:'Inzwischen läuft eine andere Saison.',
+ saison_gibts_nicht:'Diese Saison gibt es nicht mehr.',saison_jahr:'Gib das Jahr mit vier Ziffern ein, zum Beispiel 2027.',saison_start:'Trag ein, wann die Offseason beginnt.',saison_folge:'Die Daten müssen der Reihe nach kommen: Jeder Abschnitt beginnt nach dem davor.',saison_passt:'Diese Daten passen nicht zum Jahr der Saison. Prüf, ob überall das richtige Jahr steht.',saison_reihe:'Die Saisons müssen der Reihe nach beginnen. Prüf den Start der Offseason.',saison_luecke:'Dann würde keine Saison mehr laufen. Diese muss schon begonnen haben.',saison_laeuft:'Die Saison läuft noch. MVP und beste Spieler gibt es erst, wenn die nächste begonnen hat.',
+ ehrung_falsch:'Mit diesen Angaben stimmt etwas nicht. Geh zurück und versuch es nochmals.',ehrung_doppelt:'Unter den besten drei kann jede Person nur einmal stehen.',mvp_gewaehlt:'Das Team hat seinen MVP gewählt. Das lässt sich nicht ändern.',mvp_laeuft:'Die Wahl des MVP läuft noch. Von Hand geht es erst nach der HV, falls das Team niemanden wählt.',
+ mvp_zu:'Die Wahl ist nicht mehr offen.',mvp_schon:'Du hast schon gewählt.',mvp_hv:'Melde dich zuerst für die HV an.',mvp_team:'Du kannst nur in deinem eigenen Team wählen.',mvp_selbst:'Dich selbst kannst du nicht wählen.',mvp_person:'Diese Person steht nicht mehr zur Wahl.',
  geht_nicht:'Supabase lässt das nicht zu. Setz es im Supabase-Dashboard bei der Person zurück.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüf deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
  net:'Keine Verbindung. Prüf dein Internet und versuch es nochmals.',login:'E-Mail oder Passwort stimmt nicht.',exists:'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.',weak:'Das Passwort braucht mindestens 8 Zeichen.',rate:'Zu viele Versuche. Warte kurz und versuch es nochmals.',
  falsch:'Das Vereinspasswort stimmt nicht.',zu_viele:'Zu viele Fehlversuche. Versuch es in einer Stunde nochmals.',name:'Trag deinen Namen ein (2 bis 40 Zeichen).',number:'Die Trikotnummer geht von 0 bis 99.',
@@ -96,6 +103,12 @@ export const v25=()=>(S.data?.me?.db||0)>=25;
 export const v26=()=>(S.data?.me?.db||0)>=26;
 // ab Schritt 27: neue Saison, Rolle Vorstand, höchstens zwei Admins und zwei Globaladmins, Leader in den Stats
 export const v27=()=>(S.data?.me?.db||0)>=27;
+// ab Schritt 28: Saison mit Abschnitten, Übersicht pro Jahr für alle, MVP und die geheime Wahl
+export const v28=()=>(S.data?.me?.db||0)>=28;
+// So heissen die Abschnitte einer Saison. Die Saison selbst kommt zweimal vor, vor und nach der Sommerpause.
+export const PHASE={off:'Offseason',pre:'Preseason',saison:'Saison',pause:'Sommerpause',weiter:'Saison',playoffs:'Playoffs'};
+// «Offseason 2027». Ohne Abschnitte (die erste Saison) «Saison 2026». Ein Name, der kein Jahr ist, hätte im Tacho nicht neben jedem Abschnitt Platz.
+export const abschnitt=s=>!s?'':!s.phase?'Saison '+s.name:PHASE[s.phase]+(/^\d{4}$/.test(s.name)?' '+s.name:'');
 // Der Vorstand schreibt Mitteilungen, plant Events für alle und bearbeitet die Inhalte. Mitglieder verwalten nur die Admins, die das alles auch dürfen.
 export const vorstand=d=>(d?.me?.db||0)>=27&&!!d.me.roles?.includes('vorstand'),leitung=d=>boss(d)||vorstand(d);
 // Push-Erinnerung fürs Training: ab Schritt 20 um 10:00, vorher um 11:00

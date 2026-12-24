@@ -8,7 +8,7 @@ const skript=async(entryPoints,mehr={})=>(await build({entryPoints,bundle:true,m
 // und mit Supabase. Käme trotz allem fremder Code in die Seite, liefe er nicht.
 const csp=(js,sb='')=>[`default-src 'none'`,`script-src 'sha256-${summe(js,'base64')}'`,`style-src 'unsafe-inline'`,`img-src 'self' data: blob:`,`font-src 'self'`,
   `connect-src 'self'${sb}`,`media-src 'self' blob:${sb}`,`worker-src 'self'`,`manifest-src 'self'`,`frame-src 'none'`,`object-src 'none'`,`base-uri 'none'`,`form-action 'none'`].join('; ');
-const seite=({js,sb,titel,kopf,stil,koerper,tpl})=>`<!doctype html><html lang="de-CH" data-stand="%%STAND%%"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp(js,sb)}"><title>${titel}</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="${titel}"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">${kopf}
+const seite=({js,sb,titel,kopf,stil,koerper,tpl,icon='icon-192.png'})=>`<!doctype html><html lang="de-CH" data-stand="%%STAND%%"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp(js,sb)}"><title>${titel}</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="${titel}"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="${icon}">${kopf}
 <style>${stil}</style></head>
 <body><div id="app"></div>${koerper}<div id="toast" role="status" hidden></div>${Object.entries(tpl).map(([k,h])=>`<template id="tpl-${k}">${h}</template>`).join('\n')}<script>${js}</script></body></html>`;
 
@@ -36,9 +36,12 @@ const seite=({js,sb,titel,kopf,stil,koerper,tpl})=>`<!doctype html><html lang="d
   if(/supabase|sb_publishable/i.test(js))throw new Error('Die Ref-App für alle darf nichts von der Datenbank enthalten.');
   const tpl=Object.fromEntries(Object.entries(vorlagen(VERSION,true)).filter(([k])=>/^(sheet$|r[ai]-|tutr-)/.test(k)).map(([k,h])=>[k,h.replaceAll('#E4B009',ROT)]));
   const stil=css.split('\n').filter(l=>l.startsWith('/*R*/')).map(l=>l.slice(5)).join('\n').replace('../blackbucks/archivo.woff2','archivo.woff2')+'\n'+fs.readFileSync('refapp/rot.css','utf8');
-  const doc=seite({js,titel:'Ref-App',kopf:'<link rel="apple-touch-icon" href="icon-180.png">',stil,koerper:'',tpl}),BILDER=['icon-192.png','icon-512.png','icon-maskable-512.png','icon-180.png'];
-  const rest=['manifest.webmanifest',...BILDER],stand=summe(doc+rest.map(f=>summe(fs.readFileSync('refapp/'+f),'hex')).join(),'hex').slice(0,10);
+  const BILDER=['icon-192.png','icon-512.png','icon-maskable-512.png','icon-180.png'];
+  // Hinter jedem Icon steht eine Prüfsumme: Ändert sich das Bild, ändert sich die Adresse, und kein Handy nimmt noch das alte aus seinem Speicher.
+  const icon=n=>n+'?'+summe(fs.readFileSync('refapp/'+n),'hex').slice(0,8),manifest=BILDER.slice(0,3).reduce((m,n)=>m.replace(`"${n}"`,`"${icon(n)}"`),fs.readFileSync('refapp/manifest.webmanifest','utf8'));
+  const doc=seite({js,titel:'Ref-App',kopf:`<link rel="apple-touch-icon" href="${icon('icon-180.png')}">`,icon:icon('icon-192.png'),stil,koerper:'',tpl});
+  const rest=['manifest.webmanifest',...BILDER],stand=summe(doc+manifest+BILDER.map(icon).join(),'hex').slice(0,10);
   fs.mkdirSync(ref,{recursive:true});fs.writeFileSync(ref+'/index.html',doc.replace('%%STAND%%',()=>stand));
-  for(const f of rest)fs.copyFileSync('refapp/'+f,ref+'/'+f);fs.copyFileSync('../../blackbucks/archivo.woff2',ref+'/archivo.woff2');
+  fs.writeFileSync(ref+'/manifest.webmanifest',manifest);for(const f of BILDER)fs.copyFileSync('refapp/'+f,ref+'/'+f);fs.copyFileSync('../../blackbucks/archivo.woff2',ref+'/archivo.woff2');
   fs.writeFileSync(ref+'/sw.js',fs.readFileSync('refapp/sw.js','utf8').replace("'ref-app-%%STAND%%',DATEIEN=%%DATEIEN%%",()=>`'ref-app-${stand}',DATEIEN=${JSON.stringify(['./','archivo.woff2',...rest])}`));
 }

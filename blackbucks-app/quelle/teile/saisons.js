@@ -1,6 +1,6 @@
 // Balken «Saison» (ab Schritt 28): wo wir gerade stehen und die Abschnitte mit ihren Daten. Eintragen und ändern können alle Admins.
-// Balken «Alle Saisons»: die Jahre mit Teams und Stats. Was vor der laufenden Saison liegt, bearbeitet nur ein Globaladmin. Admins und Vorstand sehen das Gleiche ohne Buttons.
-import {$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,sheet,root,DAY,iso,weekday,PHASE,abschnitt,top} from './hilfe.js';
+// Balken «Alle Saisons»: die Jahre mit Teams und Stats. Was vor der laufenden Saison liegt, bearbeiten nur Globaladmins und ab Schritt 30 Sportverantwortliche. Admins und Vorstand sehen das Gleiche ohne Buttons.
+import {$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,sheet,root,DAY,iso,weekday,PHASE,abschnitt,chef,v30} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {jahre,bindJahre,loadJahre} from './jahre.js';
 
@@ -22,14 +22,14 @@ export function saisonTeil(admin){
       +(s.phase==='playoffs'&&!plan.length?fill(T('zs-ende'),{NAME:esc(s.name),NEU:naechstes()}):'')+(plan.length?'':T('zs-neu'))+fill(T('zs-aendern'),{NAME:esc(s.name)})
       :plan.map(p=>`<p class="fein">Die Saison ${esc(p.name)} beginnt am ${tag(p.ab)}.</p>`).join('')}</div>`;
 }
-export const alleTeil=()=>!S.jl?warten:`<div class="zs-l">${jahre(top(S.data))}${top(S.data)?T('zs-frueher'):'<p class="fein" style="margin:0 2px">Alte Saisons bearbeitet nur ein Globaladmin.</p>'}</div>`;
+export const alleTeil=()=>!S.jl?warten:`<div class="zs-l">${jahre(chef(S.data))}${chef(S.data)?T('zs-frueher'):`<p class="fein" style="margin:0 2px">${v30()?'Alte Saisons bearbeiten nur Globaladmins und Sportverantwortliche.':'Alte Saisons bearbeitet nur ein Globaladmin.'}</p>`}</div>`;
 export function bindSaisons(){
   if(!S.jl)return;
   if($('#s-neu'))$('#s-neu').onclick=()=>seasonForm(null);
   if($('#s-edit'))$('#s-edit').onclick=()=>seasonForm(laeuft());
   if($('#s-frueher'))$('#s-frueher').onclick=()=>seasonForm(null,true);
   document.querySelectorAll('#app [data-plan]').forEach(b=>b.onclick=()=>seasonForm(S.jl.find(s=>s.id===+b.dataset.plan)));
-  if(S.bar==='saisons')bindJahre(top(S.data));
+  if(S.bar==='saisons')bindJahre(chef(S.data));
 }
 // ---- Eintragen und ändern: das Jahr und sechs Startdaten. Leer heisst «noch offen». ----
 // frueher: eine Saison von vor der laufenden, zum Beispiel um ihren MVP nachzutragen. Von ihr braucht es nur den Start.
@@ -62,7 +62,7 @@ function seasonForm(s,frueher){
     const n=f.jahr.value.trim(),d=FELD.map(([k])=>f[k].value);
     // Eine Saison mit eigenem Namen aus Schritt 27 kann ihn behalten oder ein Jahr bekommen
     if(!/^\d{4}$/.test(n)&&n!==s?.name)return say(TXT.saison_jahr);if(!d[0])return say(vorbei?'Trag ein, wann die Saison begonnen hat.':TXT.saison_start);if(falsch())return say(falsch());
-    if(davor()&&!top(S.data))return say('Eine frühere Saison trägt nur ein Globaladmin ein.');
+    if(davor()&&!chef(S.data))return say(v30()?'Eine frühere Saison tragen nur Globaladmins und Sportverantwortliche ein.':'Eine frühere Saison trägt nur ein Globaladmin ein.');
     const l=d.filter(Boolean);if(l.some((x,i)=>i&&x<=l[i-1]))return say(TXT.saison_folge);
     // Beginnt sie sofort, stehen alle wieder auf 0. Das fragt die App nochmals nach.
     if(!s&&!davor()&&d[0]<=iso(Date.now()))return sheet(`Saison ${esc(n)} beginnen?`,fill(T('zs-sure'),{NAME:esc(n),ALT:esc(alt.name),AB:lang(d[0])}),b=>b.id==='s-yes'&&sichern());

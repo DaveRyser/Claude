@@ -1,19 +1,20 @@
 // Die eigene Seite (ab Schritt 25): Record, Gamedays, Ref-Einsätze, Trainings und Stats, dazu alle Teams. Man kommt nur mit einem Tipp auf den Tacho hierher.
 // Bis Schritt 27 sehen eigene Stats nur die Person selbst und die Coaches des Teams. Ab Schritt 28 stehen bei «Teams» die Stats aller Teams, für alle (teile/jahre.js).
-import {$,$$,T,byId,esc,fill,rpc,S,why,toast,num,names,mine,main,group,halte,teams,teamOf,v27,v28} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,why,toast,num,names,mine,main,group,halte,teams,teamOf,v27,v28,v30} from './hilfe.js';
 import {draw} from '../app.js';
 import {satz,zeile} from './spiele.js';
 import {ARTEN} from './stats.js';
 import {ausgeblendet} from './reiter.js';
 import {gesehen} from './tutorial.js';
-import {jahre,bindJahre,loadJahre,meinMvp,record,mitPfeil,tag} from './jahre.js';
+import {jahre,bindJahre,loadJahre,aeltere,meinMvp,record,mitPfeil,tag} from './jahre.js';
+import {geschichte,loadHalle} from './halle.js';
 
 // Was sich an den Resultaten von heute geändert hat, lädt die Seite von selbst nach
 const stand=()=>JSON.stringify([(S.data.events||[]).map(e=>e.games||0),S.data.stats,S.data.me.saison?.name,mine(S.data.me)]);
 async function holen(){
   const k=S.saK=stand();
   try{const d=await rpc('my_season');if(S.saK===k&&d)S.sai=d;}catch(e){S.saK=null;if(S.sa){if(!S.sai&&S.view==='app'){S.sa=null;draw(true);}toast(why(e));}return;} // ohne Verbindung zurück auf den Start
-  if(v28()&&S.sa==='teams')return loadJahre(); // zeichnet selbst, sobald beides da ist
+  if(v28()&&['teams','mehr'].includes(S.sa))return loadJahre(); // zeichnet selbst, sobald beides da ist
   if(S.sa&&S.view==='app'&&S.page==='start')draw();
 }
 // Wer einmal hier war, bekommt im Profil den Schalter für «Meine Stats»
@@ -45,13 +46,18 @@ function alle(d){
       EXP:on,BODY:on?`<div class="sa-sp">${liste(l.slice(0,S.saN),d.year)}${l.length>S.saN?T('f-more'):''}</div>`:''});}).join('')}</div>`
     +(d.games.length?'':'<p class="fein">Noch sind keine Resultate eingetragen.</p>');
 }
+// «Mehr» ganz unten bei «Teams»: Hall of Fame, Ehrenmitglieder und alle Saisons (teile/halle.js). Vor Schritt 30 nur, wenn es mehr als drei Saisons gibt.
+const mehr=()=>v28()&&S.jl&&(v30()||aeltere())?T('sa-mehr'):'';
 export const saison={
   html(){
+    if(S.sa==='mehr')return geschichte.html();
     const m=S.data.me,d=S.sai,seg=`<div class="seg" role="group" aria-label="Ansicht"><button type="button" id="sa-ich" data-sa="ich" aria-pressed="${S.sa==='ich'}">Ich</button><button type="button" id="sa-teams" data-sa="teams" aria-pressed="${S.sa==='teams'}">Teams</button></div>`;
-    return fill(T('sa-kopf'),{NAME:esc(m.name),SIZE:m.name.length>20?22:28,SUB:esc([mine(m).length>2?'Mehrere Teams':names(mine(m)),d&&'Saison\u00a0'+d.year].filter(Boolean).join(', ')),NUM:m.number==null?'':num(m.number)})+main(seg+(d?S.sa==='ich'?ich(d):v28()?jahre():alle(d):'<p style="margin:0">Wird geladen …</p>'),20);
+    return fill(T('sa-kopf'),{NAME:esc(m.name),SIZE:m.name.length>20?22:28,SUB:esc([mine(m).length>2?'Mehrere Teams':names(mine(m)),d&&'Saison\u00a0'+d.year].filter(Boolean).join(', ')),NUM:m.number==null?'':num(m.number),MVP:S.data.mvp?T('sa-mvp'):''})+main(seg+(d?S.sa==='ich'?ich(d):v28()?jahre()+mehr():alle(d):'<p style="margin:0">Wird geladen …</p>'),20);
   },
   bind(){
     if(S.saK!==stand())holen();
+    if(S.sa==='mehr')return geschichte.bind();
+    if(byId('sa-mehr'))byId('sa-mehr').onclick=()=>{S.sa='mehr';S.ja=S.jt=S.jk=null;draw(true);loadHalle();byId('back')?.focus({preventScroll:true});};
     byId('sa-zu').onclick=()=>{S.sa=null;draw(true);byId('tacho')?.focus({preventScroll:true});};
     $$('#app [data-sa]').forEach(b=>b.onclick=()=>{S.sa=b.dataset.sa;S.saN=10;S.saT=S.ja=S.jt=S.jk=null;draw();if(v28()&&S.sa==='teams')loadJahre();byId('sa-'+S.sa)?.focus({preventScroll:true});});
     $$('#app [data-sat]').forEach(b=>b.onclick=()=>halte(b,()=>{const k=b.dataset.sat;S.saT=S.saT===k?null:k;S.saN=10;draw();}));

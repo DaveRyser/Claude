@@ -50,7 +50,7 @@ with sync_playwright() as p:
     # zurück zu den Trainings
     k.click('#seg-list'); k.wait_for_timeout(500); ok('zurück zu den Trainings',k.locator(f'#v{t_}-1').count()==1 or 'Neufeld' in main(k))
     # Admin-Archiv zeigt bestätigt
-    tab(a,'admin'); a.click('#b-archiv'); a.wait_for_timeout(1500); ok('Admin-Archiv: noch nicht bestätigt sichtbar','Noch nicht bestätigt' in main(a))
+    tab(a,'admin'); a.click('#b-archiv'); a.wait_for_timeout(1500); ok('auch im Admin stehen zuerst drei',a.locator('[data-ar]').count()==3,a.locator('[data-ar]').count()); a.click('#more'); a.wait_for_timeout(900); ok('Admin-Archiv: noch nicht bestätigt sichtbar','Noch nicht bestätigt' in main(a))
     # ---- WhatsApp: klarer Text ----
     sql("insert into private.phones (user_id, phone, shown, wa) select id, '+41774213609', true, true from public.profiles where number in (7, 11) on conflict (user_id) do update set phone=excluded.phone")
     for g in (m,k): g.reload(); drin(g)
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     ok('ohne Rolle: wirkt erst mit Rolle','Wirkt erst mit einer Rolle' in m.inner_text('label:has(#k-wa)'))
     ok('Nummer nicht doppelt','Deine Handynummer' not in m.inner_text('form'))
     ok('WhatsApp gleich unter der Nummer, vor «Dein Konto»',m.evaluate("document.querySelector('#k-wa').compareDocumentPosition(document.querySelector('#p-konto'))&Node.DOCUMENT_POSITION_FOLLOWING")>0)
-    ok('Version 33','Version 33' in m.inner_text('#p-konto')); snap(m,'dz_profil',True)
+    ok('Version 34','Version 34' in m.inner_text('#p-konto')); snap(m,'dz_profil',True)
     m.click('#close'); drin(m)
     tab(k,'kontakt'); k.click('#profil'); falte(k,'tel'); ok('Coach: Ein mit Knopf','Ein: Bei deinem Namen' in k.inner_text('label:has(#k-wa)'))
     k.locator('label:has(#k-wa)').click(); k.wait_for_timeout(1200); ok('ausgeschaltet: Text passt sofort','Aus: Kein WhatsApp-Button' in k.inner_text('label:has(#k-wa)') and sql(f"select wa::text from private.phones where user_id='{kid}'")=='false')

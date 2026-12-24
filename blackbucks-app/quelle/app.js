@@ -43,7 +43,7 @@ export function draw(top){
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
 // Einen Reiter öffnen, immer in seinem Anfangszustand: alles zugeklappt. balken: im Admin gleich diesen Balken öffnen
-export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=null;S.ja=S.jt=S.jk=S.jx=null;S.saN=10;S.rfm=false;S.ssure=null;S.bar=balken;
+export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=null;S.ja=S.jt=S.jk=S.jx=null;S.saN=10;S.rfm=S.jm=S.kr=false;S.ssure=null;S.bar=balken;
   // im Archiv bleibt nur offen, worin noch etwas nicht gespeichert ist
   if(p==='admin'){if(!S.arDraft[S.arOpen])S.arOpen=null;S.arAdd=S.arRm=false;}
   if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();if(['saison','saisons'].includes(S.bar)&&v28())loadJahre();}if(p==='vorstand')loadZahlen();if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}

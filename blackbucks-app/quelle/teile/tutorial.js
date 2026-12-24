@@ -4,7 +4,7 @@
 //  Admin     Karte auf der Startseite, erst nach der Karte für Coaches und wenn Zwei-Faktor bestätigt ist
 //  Ref-App   beim ersten Öffnen des Reiters Ref
 // Danach stehen alle, die zu jemandem passen, im Profil bei «Dein Konto». Welche Folien es gibt, steht in den Listen, die Texte und Bilder in vorlagen.mjs.
-import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,v23,v26,v27,v28,v29} from './hilfe.js';
+import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,chef,v23,v26,v27,v28,v29,v30} from './hilfe.js';
 import {bar,draw,load,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
 
@@ -60,8 +60,9 @@ export function coachTutorial(from){
     PUSH6:push?' Mit einer Push-Nachricht erinnerst du alle zu der Zeit, die du wählst.':'',PUSHBILD:push?T('tutc-push'):'',WER:v28()?'Resultate und Stats sehen alle Mitglieder.':'Resultate sehen alle, Stats nur die Person selbst und die Coaches.'});
 }
 export function adminTutorial(from){
-  folge('tuta-',[v23()&&'neue','leute','teams','mitteilung','archiv',v28()?'jahr':v27()&&'saison','inhalte',...S.data.me.role==='globaladmin'?['global',v29()&&'alt']:[]].filter(Boolean),'admin',fertig(ADMIN,from||'start'),{
-    ROLLEN:v27()?'mit der Rolle Vorstand schreibt sie Mitteilungen und plant Events, mit der Rolle Admin sieht sie auch diesen Bereich. Mehr als 2 Admins gehen nicht.':'mit der Rolle Admin sieht sie auch diesen Bereich.',
+  folge('tuta-',[v23()&&'neue','leute','teams','mitteilung','archiv',v28()?'jahr':v27()&&'saison','inhalte',S.data.me.role==='globaladmin'&&'global',v29()&&chef(S.data)&&'alt',S.data.me.role==='globaladmin'&&v30()&&'halle'].filter(Boolean),'admin',fertig(ADMIN,from||'start'),{
+    ROLLEN:v27()?'mit der Rolle Vorstand schreibt sie Mitteilungen und plant Events, mit der Rolle Admin sieht sie auch diesen Bereich. Mehr als 2 Admins gehen nicht.'+(v30()?' Wer Sportverantwortlich ist, hat die gleichen Rechte. Diese Rolle gibt nur ein Globaladmin.':''):'mit der Rolle Admin sieht sie auch diesen Bereich.',
+    OHNETEAM:v30()?' Wer sein Team noch nicht kennt, hat «Noch offen» gewählt. Teil die Person danach bei «Mitglieder» ein.':'',NURDU:v30()?'du':'nur du',AUCHSPV:v30()?' Das können nur Globaladmins und Sportverantwortliche.':'',
     GEBEN:v27()?' Globaladmins können es zwei sein: Hier nimmst du jemanden dazu oder übergibst deine Rolle.':v26()?' Gibst du die Aufgabe ab, übergibst du hier den Globaladmin.':'',GEBENBILD:T(v27()?'tuta-zwei':v26()?'tuta-geben':'tuta-ban')});
 }
 

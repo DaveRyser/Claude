@@ -1,5 +1,5 @@
 // Nur für die Globaladmins (ab Schritt 27 höchstens zwei): Vereinspasswort, Zwei-Faktor der Admins, eigene Rollen, Personen sperren, die Rolle weitergeben
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,JOBS,allJobs,v11,v12,v23,v26,v27,num,names,main,back,group,root,top} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,JOBS,allJobs,v11,v12,v23,v26,v27,v30,num,names,main,back,group,root,top} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {setup,verify} from './zweifaktor.js';
@@ -10,7 +10,10 @@ export const codeAge=n=>n==null?'':n<=0?'Heute geändert.':n>=60?`Seit ${n} Tage
 export const globalPart=()=>fill(T('a-global'),{CODE:codeAge(S.data.me.code_age),ZF:'Zurücksetzen, wenn ein Handy weg ist',ROLLEN:'Eigene Rollen erfassen',SPERREN:v12()?'Zugang entziehen, gesperrte ganz löschen':'Zugang entziehen',GT:v27()?'Globaladmins':'Globaladmin übergeben',GEBEN:v27()?'Zweiten dazunehmen oder die Rolle übergeben':'Jemand anderes übernimmt die Rolle'});
 
 // ---- Unterseiten im Reiter Admin ----
-const FEST={get coach(){return v11()?'Verwaltet die Trainings und schlägt Übungen für den Ordner vor. Steht bei seinem Team auf der Startseite.':'Verwaltet die Trainings und den Ordner. Steht bei seinem Team auf der Startseite.';},get admin(){return 'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.'+(v27()?' Höchstens zwei Personen, dazu höchstens zwei Globaladmins.':'');},spielervertretung:'Steht bei seinem Team auf der Startseite, nicht bei den Kontakten.',ordner_verwaltung:'Prüft die Übungen der Coaches im Trainingsordner und gibt sie frei. Steht nirgends, auch nicht bei den Kontakten.',get vorstand(){return (v27()?'Schreibt Mitteilungen, plant Events und bearbeitet die Inhalte, im eigenen Reiter «Vorstand». Verwaltet keine Mitglieder. ':'')+'Steht bei den Kontakten unter «Vorstand», mit den Ämtern darunter.';},...Object.fromEntries(['praesidium','co_praesidium','finanzen','sport'].map(k=>[k,'Amt im Vorstand. Mit dem Haken Vorstand steht es dort unter dem Namen.']))};
+const AMT='Amt im Vorstand. Mit dem Haken Vorstand steht es dort unter dem Namen.';
+const FEST={get coach(){return v11()?'Verwaltet die Trainings und schlägt Übungen für den Ordner vor. Steht bei seinem Team auf der Startseite.':'Verwaltet die Trainings und den Ordner. Steht bei seinem Team auf der Startseite.';},get admin(){return 'Verwaltet Mitglieder, Teams und Inhalte. Braucht Zwei-Faktor.'+(v27()?' Höchstens zwei Personen, dazu höchstens zwei Globaladmins.':'');},get spielervertretung(){return 'Steht bei seinem Team auf der Startseite, nicht bei den Kontakten.'+(v30()?' Sieht bei Kontakt ganz unten die Spielervertretung aller Teams. Mit dem Haken Vorstand steht unter dem eigenen Namen «Vorstand SP».':'');},ordner_verwaltung:'Prüft die Übungen der Coaches im Trainingsordner und gibt sie frei. Steht nirgends, auch nicht bei den Kontakten.',get vorstand(){return (v27()?'Schreibt Mitteilungen, plant Events und bearbeitet die Inhalte, im eigenen Reiter «Vorstand». Verwaltet keine Mitglieder. ':'')+'Steht bei den Kontakten unter «Vorstand», mit den Ämtern darunter.';},...Object.fromEntries(['praesidium','co_praesidium','finanzen'].map(k=>[k,AMT])),get sport(){return v30()?'Hat die gleichen Rechte wie ein Admin und bearbeitet dazu die alten Saisons. Braucht Zwei-Faktor. Geben und wegnehmen kann diese Rolle nur ein Globaladmin. Unter dem eigenen Namen steht «Vorstand SPV».':AMT;}};
+// Wer Sportverantwortlich und nicht zugleich Admin ist, steht in den Listen mit dieser Rolle (ab Schritt 30)
+const amt=p=>p.platz===false&&p.spv?'Sportverantwortlich':'Admin';
 const loading='<p style="margin:0">Wird geladen …</p>';
 export function subpage(){
   if(S.ga==='rollen'){
@@ -19,7 +22,7 @@ export function subpage(){
       +group('Feste Rollen',allJobs().map(([k,l])=>r(l,FEST[k]||'Steht bei den Kontakten')).join(''))+'<p style="margin:0;font-size:15px;line-height:1.5;color:#5A5A54">Eine Rolle gibst du einer Person oben im Admin bei «Mitglieder». Eigene Rollen geben keine Rechte.</p>',24);
   }
   if(S.ga==='zf'){
-    const l=S.zfl,row=p=>fill(T('pr-'+look(p)),{NUM:num(p.number),PIC:p.photo||'',NAME:esc(p.name)+(p.me?' (du)':''),SUB:p.mfa?'Eingerichtet':p.mfa===false?'Noch nicht eingerichtet':'Unbekannt',STYLE:p.mfa?'font-weight:700;color:#1B7A35':'color:#5A5A54',
+    const l=S.zfl,row=p=>fill(T('pr-'+look(p)),{NUM:num(p.number),PIC:p.photo||'',NAME:esc(p.name)+(p.me?' (du)':''),SUB:(p.role==='admin'&&amt(p)!=='Admin'?'Sportverantwortlich, ':'')+(p.mfa?'Eingerichtet':p.mfa===false?'Noch nicht eingerichtet':'Unbekannt'),STYLE:p.mfa?'font-weight:700;color:#1B7A35':'color:#5A5A54',
       BTN:p.mfa?fill(T('za-reset'),{ID:p.id,NAME:esc(p.name)}):'',SURE:S.zsure===p.id?fill(T('za-sure'),{TITLE:p.me?'Bei dir zurücksetzen?':`Bei ${esc(first(p.name))} zurücksetzen?`,
         TEXT:p.me?'Danach richtest du gleich eine neue Authenticator-App ein. Mach das, wenn du ein neues Handy hast.':`${esc(p.name)} wird auf allen Geräten abgemeldet, spätestens nach einer Stunde, und richtet danach eine neue Authenticator-App ein.`}):''});
     return back('Zwei-Faktor der Admins','',30)+main('<p style="margin:0;font-size:15.5px;line-height:1.5">Hat ein Admin das Handy verloren oder ein neues, setzt du hier die Zwei-Faktor-Anmeldung zurück.</p>'+(l?group('Admins',l.map(row).join('')):loading),24);
@@ -29,8 +32,8 @@ export function subpage(){
     if(!S.zfl)return back('Globaladmins')+main(T('gl-text')+loading,24);
     const g=S.zfl.filter(p=>p.role==='globaladmin'),a=S.zfl.filter(p=>p.role!=='globaladmin'),frei=g.length<2,row=(p,SUB,BTN,SURE)=>fill(T('pr-'+look(p)),{NUM:num(p.number),PIC:p.photo||'',NAME:esc(p.name)+(p.me?' (du)':''),SUB,STYLE:'color:#5A5A54',BTN,SURE:S.gsure===p.id?SURE:''});
     const o=p=>({ID:p.id,NAME:esc(p.name),VOR:esc(first(p.name))}),wahl=p=>fill(T(frei?'gl-wahl':'gb-sure'),o(p));
-    return back('Globaladmins')+main(T('gl-text')+group(`Globaladmins: ${g.length} von 2`,g.map(p=>row(p,p.me?'Das bist du':'Globaladmin',p.me?'':fill(T('gl-nimm'),o(p)),p.me?'':fill(T('gl-weg'),{...o(p),DANACH:a.length<2?`${esc(first(p.name))} ist danach wieder Admin.`:`${esc(first(p.name))} ist danach auch kein Admin mehr, denn beide Plätze sind besetzt.`}))).join(''))
-      +(a.length?group('Admins',a.map(p=>row(p,p.mfa===true?'Admin':'Admin, Zwei-Faktor fehlt noch',p.mfa===true?fill(T(frei?'gl-los':'gb-los'),o(p)):'',p.mfa===true?wahl(p):'')).join('')):'')+(a.some(p=>p.mfa===true)?'':T('gl-ohne')),24);
+    return back('Globaladmins')+main(T('gl-text')+group(`Globaladmins: ${g.length} von 2`,g.map(p=>row(p,p.me?'Das bist du':'Globaladmin',p.me?'':fill(T('gl-nimm'),o(p)),p.me?'':fill(T('gl-weg'),{...o(p),DANACH:p.spv?`${esc(first(p.name))} behält als «Sportverantwortlich» die Rechte eines Admins.`:a.filter(x=>x.platz!==false).length<2?`${esc(first(p.name))} ist danach wieder Admin.`:`${esc(first(p.name))} ist danach auch kein Admin mehr, denn beide Plätze sind besetzt.`}))).join(''))
+      +(a.length?group('Admins',a.map(p=>row(p,amt(p)+(p.mfa===true?'':', Zwei-Faktor fehlt noch'),p.mfa===true?fill(T(frei?'gl-los':'gb-los'),o(p)):'',p.mfa===true?wahl(p):'')).join('')):'')+(a.some(p=>p.mfa===true)?'':T('gl-ohne')),24);
   }
   // Schritt 26: an einen anderen Admin, der Zwei-Faktor eingerichtet hat. Zur Sicherheit braucht es den Code nochmals.
   if(S.ga==='geben'){
@@ -96,7 +99,7 @@ export function bindGlobal(){
       try{
         await verify(c);const was=S.gwas,r=await rpc({dazu:'make_global',weg:'drop_global'}[was]||'hand_over',{p_id:p.id});
         if(r==='ok'&&was==='geben'){S.ga=S.gsure=S.zfl=null;await load();return toast(`${p.name} ist jetzt Globaladmin. Du bleibst Admin.`);}
-        if(r==='ok'||r==='ok_ohne_admin'){S.gsure=null;S.gcode='';await fetchZf();return toast(was==='dazu'?`${p.name} ist jetzt auch Globaladmin.`:r==='ok'?`${p.name} ist nicht mehr Globaladmin, aber noch Admin.`:`${p.name} ist nicht mehr Globaladmin und auch nicht mehr Admin.`);}
+        if(r==='ok'||r==='ok_ohne_admin'){S.gsure=null;S.gcode='';await fetchZf();return toast(was==='dazu'?`${p.name} ist jetzt auch Globaladmin.`:r==='ok'?`${p.name} ist nicht mehr Globaladmin, ${p.spv?'behält aber die Rechte eines Admins':'aber noch Admin'}.`:`${p.name} ist nicht mehr Globaladmin und auch nicht mehr Admin.`);}
         say(TXT[r]||r);if(r!=='code_neu')fetchZf();
       }catch(x){say(why(x));}
       b.disabled=byId('gb-no').disabled=false;

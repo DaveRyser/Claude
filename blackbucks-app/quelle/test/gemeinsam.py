@@ -37,6 +37,7 @@ MIT26=bool(os.environ.get('MIT26')) # und auf Schritt 25 gleich Schritt 26
 MIT27=bool(os.environ.get('MIT27')) # und auf Schritt 26 gleich Schritt 27
 MIT28=bool(os.environ.get('MIT28')) # und auf Schritt 27 gleich Schritt 28
 MIT29=bool(os.environ.get('MIT29')) # und auf Schritt 28 gleich Schritt 29
+MIT30=bool(os.environ.get('MIT30')) # und auf Schritt 29 gleich Schritt 30
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -64,12 +65,15 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT27 and x=='26-uebergeben': step('27-saison')
         elif MIT28 and x=='27-saison': step('28-saisonjahr')
         elif MIT29 and x=='28-saisonjahr': step('29-alte-saisons')
+        elif MIT30 and x=='29-alte-saisons': step('30-hall-of-fame')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
     g=b.new_context(viewport={'width':w,'height':h},has_touch=True,device_scale_factor=2,locale='de-CH',timezone_id=zone).new_page(); g.on('pageerror',lambda e:errs.append(str(e))); g.on('console',lambda m:errs.append(m.text) if 'Content Security Policy' in m.text else None); g.goto(B+'blackbucks-app/'); g.wait_for_timeout(500); return g
 def snap(g,n,full=False): g.wait_for_timeout(250); g.screenshot(path=f'{n}.png',full_page=full); assert g.evaluate('document.documentElement.scrollWidth<=innerWidth'),n
-def signup(g,m): g.click('#to-signup'); g.fill('#email',m); g.fill('#pw','sicher-12345'); g.click('#ds-ok + i'); g.click('[type=submit]'); g.wait_for_selector('#code')
+def signup(g,m): g.click('#to-signup'); g.fill('#email',m); g.fill('#pw','sicher-12345'); g.click('#ds-ok + i'); gelesen(g); g.click('[type=submit]'); g.wait_for_selector('#code')
+def gelesen(g): # der Datenschutz ist offen: bis ganz unten scrollen, dann ist der Haken gesetzt
+    g.wait_for_selector('#ds-weiter'); g.evaluate("document.querySelector('.sheet').scrollTo(0,1e6)"); g.wait_for_function("document.querySelector('#ds-ok').checked"); g.click('#ds-weiter'); g.wait_for_selector('#sheet',state='detached')
 def join(g,n,z,t='black',c='nur-fuer-den-test'): g.fill('#code',c); g.fill('#name',n); g.fill('#number',z); g.locator(f'label:has(input[value="{t}"])').click(); g.click('[type=submit]'); frei(g)
 # Ab Schritt 23 wartet, wer das Vereinspasswort eingegeben hat, auf die Freigabe. Die Tests geben gleich selbst frei, ausser sie prüfen genau das (test/freigabe.py).
 def frei(g):
@@ -123,6 +127,7 @@ def push_uhr(): return '10:00' if schritt20() else '11:00'
 def schritt23(): return sql("select (to_regclass('private.antraege') is not null)::text")=='true'
 def schritt28(): return schritt23() and int(sql('select private.stand()'))>=28
 def schritt29(): return schritt23() and int(sql('select private.stand()'))>=29
+def schritt30(): return schritt23() and int(sql('select private.stand()'))>=30
 def schritt27(): return schritt23() and int(sql('select private.stand()'))>=27
 # Ab Schritt 27 zählt alles erst ab dem Beginn der Saison, in den Tests ist das der 1. Januar. Damit sie auch im Januar stimmen, beginnt sie hier früher.
 def saison_weit(): schritt27() and sql("update private.saisons set ab=now()-interval '200 days'")

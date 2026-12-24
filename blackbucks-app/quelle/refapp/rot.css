@@ -1,0 +1,7 @@
+/* Ref-App für alle: schwarz und weiss wie in der Vereins-App, statt Gold Rot. Auf Schwarz ist die Schrift etwas heller, damit man sie auch in der Sonne liest. */
+:root{--nav:0px;--ak:#E1251B;--ak-t:#fff;--ak-h:#FF5A4F;--ak-b:#fff;--muenze:radial-gradient(circle at 35% 30%,#FF8A7E,#E1251B 55%,#8E120C)}
+html{scroll-padding:16px}body{background:#000}
+.ra-main{padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
+.nacht>div{padding-bottom:calc(env(safe-area-inset-bottom) + 22px)!important}
+.ra-td-b small{opacity:1}
+.ra .ra-red{color:#FF8A80}

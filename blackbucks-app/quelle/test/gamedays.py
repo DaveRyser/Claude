@@ -32,6 +32,7 @@ with sync_playwright() as p:
     # ---- Präsenz ----
     tab(c,'training'); c.click('#seg-aus'); c.wait_for_timeout(1500); t=main(c)
     ok('Hinweis: zwei Gamedays offen',re.search(r'Noch nicht bestätigt: 2 Gamedays\. Bestätigen kannst du unten im Archiv',t) is not None,t[:600])
+    ok('Präsenz: zuerst drei Personen, die anderen mit einem Tipp',[x['name'].split(' ')[0] for x in reihen(c)]==['Lea','Nico','Ole'] and c.inner_text('#st-alle')=='Alle 4 anzeigen',c.inner_text('#st-alle')); snap(c,'gd_drei'); c.click('#st-alle'); c.wait_for_timeout(300); ok('und wieder weniger',c.inner_text('#st-alle')=='Weniger anzeigen')
     r=reihen(c); ok('sortiert nach Trainings: Lea, Nico, Ole, Ben',[x['name'].split(' ')[0] for x in r]==['Lea','Nico','Ole','Ben'],[x['name'] for x in r])
     ok('Ampel: ab 60 grün, ab 40 orange, ab 20 gelb, darunter rot',[x['farbe'] for x in r]==[GRUEN,ORANGE,GELB,ROT],[x['farbe'] for x in r])
     ok('Lea: Training oben, unter dem Strich Gameday und Ref-Einsatz','Training: 4 von 5' in r[0]['text'] and r[0]['strich']=='Gameday: noch keiner bestätigt Ref-Einsatz: 1-mal'

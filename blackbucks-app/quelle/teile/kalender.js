@@ -1,5 +1,5 @@
 // Kalender: Events nach Monat, «Wer kommt?» und Kurse. Die Karten stehen auch auf der Startseite. Die Formulare sind in formulare.js.
-import {halte,$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,leitung,list,group,main,head,back,sheet,linked} from './hilfe.js';
+import {halte,$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,coachy,leitung,list,group,main,head,back,sheet,linked} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {edit as training,manages,tiles,months} from './training.js';
 import {person,late} from './personen.js';
@@ -19,6 +19,8 @@ const until=e=>(e.signup_until===iso(Date.now())?'heute':long(noon(e.signup_unti
 const many=()=>leitung(S.data)||mine(S.data.me).length>1; // mehrere Teams im Blick: dann steht das Team auf der Karte
 // Bild eines Events: eigenes Foto oder eines der Bilder der App, passend zu Verein oder Team
 export {pic};
+// Mitglieder sehen nur, wer dabei ist. Wer abgesagt oder nicht geantwortet hat, sehen Coaches, Admins und Vorstand (ab Schritt 30 schickt die Datenbank es den anderen gar nicht).
+const siehtAlle=()=>coachy(S.data.me)||leitung(S.data);
 
 // Was auf jeder Karte gleich ist, ob klein oder gross
 // die Teams eines Events. Leer heisst ganzer Verein. Vor Schritt 10 gibt es nur eines.
@@ -37,7 +39,7 @@ export function card(e){
   const txt=[e.about&&`<div class="ev-t">${linked(e.about)}</div>`,closes&&`<p>${closes}</p>`].filter(Boolean).join('')||(sign?'':'<p>Mehr Infos gibt es noch nicht.</p>');
   // In meinen Kalender: solange das Event nicht abgesagt und nicht vorbei ist
   const cal=!e.cancelled&&(e.last_day||iso(e.starts_at))>=iso(Date.now())?`<div style="margin-top:${sign?8:2}px">${calBtn('e'+e.id)}</div>`:'';
-  const body=open?fill(T('ev-open'),{TEXT:txt,NUMS:sign&&!e.cancelled?`<div>${fill(T('ev-nums'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait})}</div>`:'',CAL:(e.cancelled?'':spiele(e))+cal,ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
+  const body=open?fill(T('ev-open'),{TEXT:txt,NUMS:sign&&!e.cancelled?fill(T(siehtAlle()?'ev-nums':'ev-wer'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait}):'',CAL:(e.cancelled?'':spiele(e))+cal,ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
   return fill(T('ev-'+(o.vote?1:0)),{...o,PIC:pic(e,68),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:o.late+wahlBox(e)+body});
 }
 export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:pic(e,104),BODY:(o.late&&`<div class="hell">${o.late}</div>`)+(e.cancelled?'':spiele(e,true))});};
@@ -70,8 +72,8 @@ function events(){
   return l.length?months(l,card):fill(T('soon-kalender'),{TEXT:planen()?'Tipp oben auf das Plus, um das erste zu erstellen.':'Hier stehen bald Gamedays und andere Events.'});
 }
 function people(e){
-  const l=S.who.list,part=(t,a)=>a.length?group(`${t}: ${a.length}`,`<div class="chips gross">${tiles(a)}</div>`):'';
-  return back('Wer kommt?',`${esc(e.title)}${e.last_day?',':' am'} ${when(e)}`)+main(l?part('Dabei',l.filter(p=>p.coming===true))+part('Nicht dabei',l.filter(p=>p.coming===false))+part('Noch keine Antwort',l.filter(p=>p.coming==null)):'<p style="margin:0">Wird geladen …</p>');
+  const l=S.who.list?.filter(p=>siehtAlle()||p.coming===true),part=(t,a)=>a.length?group(`${t}: ${a.length}`,`<div class="chips gross">${tiles(a)}</div>`):'';
+  return back('Wer kommt?',`${esc(e.title)}${e.last_day?',':' am'} ${when(e)}`)+main(l?part('Dabei',l.filter(p=>p.coming===true))+part('Nicht dabei',l.filter(p=>p.coming===false))+part('Noch keine Antwort',l.filter(p=>p.coming==null))||'<p style="margin:0;line-height:1.5">Noch hat sich niemand angemeldet.</p>':'<p style="margin:0">Wird geladen …</p>');
 }
 async function fetchPeople(e){
   const w=S.who,key=[e.yes,e.no,e.wait].join();if(w.key===key)return;w.key=key;

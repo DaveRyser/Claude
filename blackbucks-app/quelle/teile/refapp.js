@@ -1,12 +1,14 @@
 // Ref-App: eigener Reiter für alle. Münzwurf, Uhr mit Halbzeiten und Timeouts, Punkte, Stats, Fouls und Einstellungen.
+// Der gleiche Code läuft auch als eigene App ohne Konto (refapp/). Was dort anders ist, steht in REF: hilfe.js hier, refapp/hilfe.js dort.
 // Alles bleibt auf diesem Handy (localStorage), nichts geht an die Datenbank. Die Uhr rechnet mit der Uhrzeit, nicht mit Ticks:
 // Sie stimmt auch, wenn das Handy kurz gesperrt war oder die App neu geladen hat.
-import {$$,T,byId,esc,S,toast,sheet,shut,DAY} from './hilfe.js';
+import {$$,T,byId,esc,S,REF,toast,sheet,shut,DAY} from './hilfe.js';
 import {draw} from '../app.js';
 import {refTutorial} from './tutorial.js';
+import {qr,teilen,refLink} from './qr.js';
 
-const KEY='bb-ref',MAXT=99*6e4+59e3;
-const DEF={a:'Team A',b:'Team B',fa:'gelb',fb:'weiss',min:20,halves:2,warn:2,tos:2,toLen:60,sound:true};
+const KEY=REF.key,MAXT=99*6e4+59e3;
+const DEF={a:'Team A',b:'Team B',fa:REF.home,fb:'weiss',min:20,halves:2,warn:2,tos:2,toLen:60,sound:true};
 const neu=(set=DEF,fouls=[])=>({v:1,set:{...set},half:1,left:set.min*6e4,run:false,t0:0,warned:false,tor:null,log:[],fouls,
   coin:{call:'a',say:'kopf',res:null,win:null,choice:null,ez:null,wahl2:null,dreh:false},tab:'uhr',stT:'a',fc:'10',q:''});
 function lesen(){
@@ -74,9 +76,9 @@ function start(){
 }
 function stopp(){st.left=rest();st.run=false;save();sperre(false);neuZeichnen();}
 function verschieben(ms){
-  const r=Math.min(MAXT,Math.max(0,rest()+ms));st.left=r;if(st.run)st.t0=Date.now();
+  const war=rest()<=0,r=Math.min(MAXT,Math.max(0,rest()+ms));st.left=r;if(st.run)st.t0=Date.now();
   if(r>st.set.warn*6e4)st.warned=false;save();zeigen();
-  if(st.run&&r<=0)schritt();
+  if(st.run&&r<=0)schritt();else if(war!==(r<=0))neuZeichnen(); // am Spielende steht statt «Start» der Spielbericht
 }
 function setzen(){
   sheet('Zeit setzen',`${feld('Minuten und Sekunden','ra-zeit','text',mmss(rest()),'inputmode="numeric" placeholder="12:30" autocomplete="off"')}${knopf('Übernehmen','ok','gold')}`,b=>{
@@ -265,6 +267,9 @@ async function kopieren(){
   catch(e){sheet('Spielbericht',`<div class="ra-sin"><label for="ra-ber">Markieren und kopieren</label><textarea id="ra-ber" rows="10" readonly>${esc(txt)}</textarea></div>`);byId('ra-ber')?.select();}
 }
 
+// WhatsApp öffnet sich mit dem Bericht als Text, dort wählt man, wer ihn bekommt
+const perWhatsApp=()=>`<a class="ra-go ra-wa" id="ra-wa" href="https://wa.me/?text=${encodeURIComponent(bericht())}" target="_blank" rel="noopener">${T('ri-wa')}<span>Über WhatsApp teilen</span></a>`;
+
 // ---- Münzwurf ----
 const WAHL={angriff:'Angriff',verteidigung:'Verteidigung',seite:'Seite'};
 let grad=0,wirft=false;
@@ -282,7 +287,7 @@ function wahl(v){if(st.coin.choice!==v){st.coin.ez=null;st.coin.wahl2=null;}st.c
 // ---- Seitenwahl: Wählt der Gewinner Angriff oder Verteidigung, wählt das andere Team die Endzone, die es in der 1. Halbzeit verteidigt ----
 // Die zwei Enden heissen 1 und 2. Ohne Drehen ist Ende 1 links. «Feld drehen» dreht nur das Bild, damit es zu deinem Platz am Feld passt.
 const FARBEN=[['gelb','Gelb','#E4B009'],['weiss','Weiss','#FFFFFF'],['schwarz','Schwarz','#161616'],['rot','Rot','#D2302A'],['blau','Blau','#2563C9'],['gruen','Grün','#46B556'],['orange','Orange','#F07C1B'],['violett','Violett','#7B4BC4']];
-const farbe=t=>(FARBEN.find(f=>f[0]===st.set['f'+t])||FARBEN[t==='a'?0:1])[2];
+const farbe=t=>(FARBEN.find(f=>f[0]===st.set['f'+t])||FARBEN.find(f=>f[0]===DEF['f'+t]))[2];
 const hell=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>150;};
 // Wer wählt die Endzone, wer greift an? Bei «Angriff» oder «Verteidigung» wählt das andere Team die Endzone.
 // Bei «Seite» wählt der Gewinner die Endzone, und das andere Team danach Angriff oder Verteidigung.
@@ -351,7 +356,7 @@ const feld=(l,i,type,v,x='')=>`<div class="ra-sin"><label for="${i}">${esc(l)}</
 const seg=(n,items,on,label,cls='')=>`<div class="ra-seg${cls?' '+cls:''}" role="group" aria-label="${esc(label)}">${items.map(([v,l])=>`<button type="button" id="ra-${n}-${v}" data-${n}="${v}" aria-pressed="${v===on}">${l}</button>`).join('')}</div>`;
 const ein=(l,i,v,x)=>`<div class="ra-in"><label for="${i}">${l}</label><input id="${i}" value="${esc(v)}" autocomplete="off" ${x}></div>`;
 // Trikotfarbe: färbt bei der Seitenwahl die Endzonen
-const farbwahl=t=>{const on=st.set['f'+t]||(t==='a'?'gelb':'weiss');return `<fieldset class="ra-fw"><legend>Farbe ${t==='a'?'Home':'Away'}</legend><div>${FARBEN.map(([k,l,h])=>`<label title="${l}"><input type="radio" name="ra-f${t}" value="${k}"${k===on?' checked':''} aria-label="${l}"><span style="background:${h}"></span></label>`).join('')}</div></fieldset>`;};
+const farbwahl=t=>{const on=st.set['f'+t]||DEF['f'+t];return `<fieldset class="ra-fw"><legend>Farbe ${t==='a'?'Home':'Away'}</legend><div>${FARBEN.map(([k,l,h])=>`<label title="${l}"><input type="radio" name="ra-f${t}" value="${k}"${k===on?' checked':''} aria-label="${l}"><span style="background:${h}"></span></label>`).join('')}</div></fieldset>`;};
 
 const SEITE={
   uhr(){
@@ -362,7 +367,7 @@ const SEITE={
       <div class="ra-g3">${[['xp1','XP 1','+1'],['xp2','XP 2','+2'],['saf','Safety','+2']].map(([k,l,s])=>`<button type="button" class="ra-b ra-s" id="ra-${k}-${t}" data-k="${k}" data-t="${t}">${l}<small>${s}</small></button>`).join('')}</div>
       <div class="ra-g3">${[['int','INT'],['flag','Flag Pull'],['sack','Sack']].map(([k,l])=>`<button type="button" class="ra-b ra-s" id="ra-${k}-${t}" data-k="${k}" data-t="${t}">${l}</button>`).join('')}</div></div>`).join('');
     return `<section class="ra-box ra-clock" aria-label="Uhr"><div class="ra-big" id="ra-big">${mmss(rest())}</div><p class="ra-sub">${st.half}. Halbzeit von ${st.set.halves}${warn}</p>
-      ${st.run?'<button type="button" class="ra-go ra-stop" id="ra-stop">Stopp</button>':'<button type="button" class="ra-go" id="ra-start">Start</button>'}
+      ${st.run?'<button type="button" class="ra-go ra-stop" id="ra-stop">Stopp</button>':st.half>=st.set.halves&&rest()<=0&&st.log.length?perWhatsApp():'<button type="button" class="ra-go" id="ra-start">Start</button>'}
       <div class="ra-g4">${[[-60,'−1:00','Eine Minute weniger'],[-10,'−0:10','10 Sekunden weniger'],[10,'+0:10','10 Sekunden mehr'],[60,'+1:00','Eine Minute mehr']].map(([d,l,a])=>`<button type="button" class="ra-b" data-dt="${d}" aria-label="${a}">${l}</button>`).join('')}</div>
       <div class="ra-g2"><button type="button" class="ra-b" id="ra-set">Zeit setzen</button><button type="button" class="ra-b" id="ra-next">Nächste Halbzeit</button></div></section>
       <section class="ra-box"><h2>Timeouts</h2><div class="ra-g2">${to}</div></section>
@@ -383,7 +388,7 @@ const SEITE={
     const rest=ohne?`<p class="ra-st">Ohne Nummer und Name: ${esc(zeilen(ohne).join(' · '))}</p>`:'';
     const log=st.log.length?`<ol class="ra-log">${[...st.log].reverse().map(e=>`<li><time>${e.half}. HZ ${esc(e.uhr)}</time><span>${esc(text(e))}</span></li>`).join('')}</ol>`:'<p class="ra-st">Noch keine Einträge.</p>';
     return `<section class="ra-box"><h2>Stats</h2>${seg('stt',[['a',`${esc(name('a'))} · ${punkte('a')}`],['b',`${esc(name('b'))} · ${punkte('b')}`]],t,'Team')}${kacheln}${rest}</section>
-      <section class="ra-box"><h2>Spielprotokoll</h2>${log}<button type="button" class="ra-b" id="ra-copy">${T('ri-copy')}Spielbericht kopieren</button></section>`;
+      <section class="ra-box"><h2>Spielprotokoll</h2>${log}${perWhatsApp()}<button type="button" class="ra-b" id="ra-copy">${T('ri-copy')}Spielbericht kopieren</button></section>`;
   },
   fouls(){
     return `<section class="ra-box"><h2>Fouls</h2>${seg('fc',KAT,st.q.trim()?'':st.fc,'Strafe')}<div class="ra-q">${T('ri-search')}<input id="ra-q" type="search" value="${esc(st.q)}" placeholder="Foul suchen …" aria-label="Foul suchen" autocomplete="off" enterkeyhint="search"></div>
@@ -399,7 +404,9 @@ const SEITE={
       <button type="button" class="ra-go" id="ra-save">Speichern</button><button type="button" class="ra-b" id="ra-neustart">Uhr mit diesen Werten neu starten</button></section>
       <section class="ra-box"><h2>Neues Spiel</h2><p class="ra-st">Die Daten der Ref-App bleiben nur auf diesem Handy gespeichert.</p>
       <button type="button" class="ra-b" id="ra-neu">${T('ri-neu')}Neues Spiel</button><button type="button" class="ra-b" id="ra-fstd">Foul-Liste auf Standard</button><button type="button" class="ra-b ra-red" id="ra-alles">Alles zurücksetzen</button></section>
-      <button type="button" class="ra-link" id="ra-tut">Tutorial ansehen</button>`;
+      ${REF.alle?`<section class="ra-box"><h2>App weitergeben</h2><p class="ra-st">Andere Refs scannen den Code, dann ist die App offen.</p><div class="ra-qr">${qr(refLink())}</div><button type="button" class="ra-b" id="ra-teilen">${T('ri-teilen')}Link weitergeben</button></section>${navigator.standalone||matchMedia('(display-mode: standalone)').matches?'':`
+      <section class="ra-box"><h2>Auf den Home-Bildschirm</h2><p class="ra-st"><b>iPhone:</b> Tippe in Safari auf «Teilen», dann auf «Zum Home-Bildschirm».<br><b>Android:</b> Tippe in Chrome auf die drei Punkte, dann auf «App installieren» oder «Zum Startbildschirm hinzufügen».<br>Öffne sie dort einmal mit Internet. Danach geht sie auch ohne.</p></section>`}`:''}
+      <button type="button" class="ra-link" id="ra-tut">Tutorial ansehen</button>${REF.fuss?`<p class="ra-sub">${esc(REF.fuss)}</p>`:''}`;
   },
 };
 
@@ -442,7 +449,7 @@ export const refapp={
     // Setup
     on('ra-save',()=>{st.set=lies();if(!st.run&&st.left>st.set.min*6e4)st.left=st.set.min*6e4;save();draw();toast('Gespeichert.');});
     on('ra-neustart',()=>frage('Uhr neu starten?',`Die Uhr springt auf ${lies().min}:00, die laufende Zeit ist weg. Punkte und Protokoll bleiben.`,'Ja, neu starten',()=>{st.set=lies();st.left=st.set.min*6e4;st.run=false;st.warned=false;save();sperre(false);draw();toast('Die Uhr ist bereit.');}));
-    on('ra-neu',()=>spielNeu(lies()));on('ra-tut',()=>refTutorial());
+    on('ra-neu',()=>spielNeu(lies()));on('ra-tut',()=>refTutorial());on('ra-teilen',()=>teilen('Ref-App',refLink(),toast));
     on('ra-fstd',()=>frage('Foul-Liste auf Standard?','Deine eigenen Fouls verschwinden. Die Standard-Liste bleibt.','Ja, eigene Fouls löschen',()=>{st.fouls=[];save();draw();toast('Foul-Liste ist wieder Standard.');},'rot'));
     on('ra-alles',()=>frage('Alles zurücksetzen?','Teams, eigene Fouls, Einstellungen, Punkte, Stats und Protokoll: Alles auf diesem Handy ist danach weg.','Ja, alles zurücksetzen',()=>{st=neu();try{localStorage.removeItem(KEY);}catch(e){}save();sperre(false);draw(true);toast('Alles zurückgesetzt.');},'rot'));
     laufen();zeigen();

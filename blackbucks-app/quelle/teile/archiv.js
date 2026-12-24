@@ -17,7 +17,7 @@ const saved=k=>(S.arFolk[k]||[]).filter(p=>p.there).map(p=>p.id),there=k=>S.arDr
 const chip=(p,on)=>`<button type="button" class="chip" id="da-${p.id}" data-da="${p.id}" aria-label="${esc(p.name)} ${on?'entfernen':'hinzufügen'}"><b data-foto="${p.photo||''}">${num(p.number)}</b><span>${esc(p.name)}</span>${T(on?'ar-x':'ar-plus')}</button>`;
 // Was am Balken im Admin steht: die Anzahl, oder solange er zu ist der Hinweis, dass noch etwas nicht gespeichert ist
 export const zahl=()=>S.arCtx!=='admin'||!S.arch?'':S.bar!=='archiv'&&Object.keys(S.arDraft).length?T('bar-offen'):S.arch.total;
-export function resetArchive(many){S.arch=null;S.arCtx=null;S.arOpen=null;S.arFolk={};S.arDraft={};S.arAdd=S.arRm=false;S.arMany=many;}
+export function resetArchive(){S.arch=null;S.arCtx=null;S.arOpen=null;S.arFolk={};S.arDraft={};S.arAdd=S.arRm=false;S.arMany=3;}
 function body(x){
   const k=key(x),folk=S.arFolk[k],d=there(k),w=was(k);if(!folk)return '<p style="margin:0">Wird geladen …</p>';
   const yes=folk.filter(p=>d.includes(p.id)),no=folk.filter(p=>!d.includes(p.id)),list=(t,a,on)=>`<div><h3 class="gh" style="margin-top:4px">${t}: ${a.length}</h3><div class="chips">${a.map(p=>chip(p,on)).join('')}</div></div>`;
@@ -31,7 +31,7 @@ export function archive(){
   if(!('new_days'in S.data.me))return fill(T('a-old'),{NR:7});
   const intro=team()?(S.data.me.db||0)>=20?'Trag nach, wer da war oder gepfiffen hat, und bestätige jedes Training, jeden Gameday und jeden Ref-Einsatz. Erst dann zählt es in der Präsenz.'+(boss(S.data)?'':' Du siehst nur die Leute deiner Teams.')
     :(S.data.me.db||0)>=19?'Trag nach, wer da war oder gepfiffen hat, und bestätige jedes Training und jeden Ref-Einsatz. Erst dann zählt es in der Präsenz.':'Trag nach, wer da war, und bestätige jedes Training. Erst dann zählt es in der Präsenz.':'Vergangene Trainings und Events. Trag nach, wer da war. Bei Trainings zählt das in der Statistik auf der Startseite.';
-  if(!S.arch||S.arCtx!==ctx()){if(S.arCtx!==ctx()&&!S.arWait){S.arWait=1;S.arMany=team()?3:10;setTimeout(()=>{S.arWait=0;loadArchive();});}return fill(T('a-archiv'),{INTRO:intro,ROWS:'<p style="margin:4px 2px">Wird geladen …</p>'});}
+  if(!S.arch||S.arCtx!==ctx()){if(S.arCtx!==ctx()&&!S.arWait){S.arWait=1;S.arMany=3;setTimeout(()=>{S.arWait=0;loadArchive();});}return fill(T('a-archiv'),{INTRO:intro,ROWS:'<p style="margin:4px 2px">Wird geladen …</p>'});}
   let month='';const now=iso(Date.now()).slice(0,4);
   const rows=S.arch.items.map(x=>{
     const k=key(x),on=S.arOpen===k,y=iso(x.starts_at).slice(0,4),m=DAY(x.starts_at,{month:'long'})+(y===now?'':' '+y),n=S.arDraft[k]?.length??x.yes;
@@ -42,7 +42,7 @@ export function archive(){
   return fill(T('a-archiv'),{INTRO:intro,ROWS:(rows||`<p style="margin:4px 2px;line-height:1.5">Noch ist nichts vorbei. Nach dem nächsten Training${team()&&(S.data.me.db||0)>=20?' oder Gameday':''} steht es hier.</p>`)+(S.arch.total>S.arch.items.length?T('f-more'):'')});
 }
 export async function loadArchive(){
-  const c=ctx();if(S.arCtx!==c)S.arMany=team()?3:10;
+  const c=ctx();if(S.arCtx!==c)S.arMany=3;
   if(team()?!(trainer(S.data)&&v13()&&S.stTeam):!boss(S.data)||!('new_days'in S.data.me))return;
   try{const a=team()?await rpc('archive_team',{p_team:S.stTeam,how_many:S.arMany}):await rpc('archive',{how_many:S.arMany});if(ctx()!==c)return;if(S.arCtx!==c){S.arOpen=null;S.arFolk={};S.arDraft={};}S.arch=a||{total:0,items:[]};S.arCtx=c;for(const k in S.arDraft)if(!item(k))delete S.arDraft[k];}catch(e){if(here())toast(why(e));return;}
   if(here()||S.view==='app'&&S.page==='admin'&&S.bar!=='people')draw();else if(byId('n-archiv-count'))byId('n-archiv-count').innerHTML=zahl();

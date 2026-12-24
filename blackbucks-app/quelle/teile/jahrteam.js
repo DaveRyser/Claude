@@ -1,4 +1,4 @@
-// Balken «Alle Saisons» (ab Schritt 29): Was der Globaladmin bei einem Team in einem bestimmten Jahr ändert. Admins und Vorstand sehen das Gleiche ohne diese Buttons.
+// Balken «Alle Saisons» (ab Schritt 29): Was Globaladmins und ab Schritt 30 Sportverantwortliche bei einem Team in einem bestimmten Jahr ändern. Admins und Vorstand sehen das Gleiche ohne diese Buttons.
 // In jeder Saison: Stats und beste Spieler ein- und ausschalten. In alten Saisons dazu Record, Name, Farbe, MVP, löschen, zurückholen und Teams dazunehmen, die es heute nicht mehr gibt.
 import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,root,halte,pickLook,v29} from './hilfe.js';
 import {draw} from '../app.js';

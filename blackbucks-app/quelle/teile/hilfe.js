@@ -1,12 +1,7 @@
-// Gemeinsame Helfer: Seite zeichnen, Meldungen, Datum, Verbindung zu Supabase
+// Gemeinsame Helfer der Vereins-App: Verbindung zu Supabase, was die App gerade weiss, Meldungen, Teams und Rollen. Was es ohne Datenbank braucht, steht in basis.js.
 import {createClient} from '@supabase/supabase-js';
-export const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=$('#app'),byId=i=>document.getElementById(i);
-// Eine Teamfarbe, die erst eine spätere Version kennt, erscheint wie der Verein, statt dass die Seite hängen bleibt.
-export const T=id=>(byId('tpl-'+id)||byId('tpl-'+id.replace(/^(tm|sq|pr|person|tile|ar)-[a-z]+/,'$1-verein'))).innerHTML;
-export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-export const fill=(h,o)=>h.replace(/%%(\w+)%%/g,(m,k)=>o[k]??'');
-// Ein Platzhalter steht immer in Anführungszeichen, sonst macht der Browser ihn beim Lesen der Seite klein. Darum wird data-aus erst hier zu «disabled».
-export const aus=(h,ja)=>h.replace(/ data-aus="[^"]*"/,ja?' disabled':'');
+import {$,$$,root,byId,T,esc,fill,DAY,sheet} from './basis.js';
+export * from './basis.js';
 export const ready=CONFIG.url&&CONFIG.key,sb=ready&&createClient(CONFIG.url,CONFIG.key);
 export const rpc=async(f,a)=>{const {data,error}=await sb.rpc(f,a);if(error)throw error;return data;};
 
@@ -16,7 +11,7 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  cal:'events',ev:null,eask:null,who:null,kurse:null, // Kalender: offenes Event, Rückfrage, «Wer kommt?», Kurse
  inf:'info',                                        // Info: Verein oder Verband
  folk:null,person:null,drafts:{},bar:null,q:'',all:false,rm:null,
- arch:null,arMany:10,arOpen:null,arFolk:{},arDraft:{},arAdd:false,arRm:false,arCtx:null,arAfter:null, // Archiv
+ arch:null,arMany:3,arOpen:null,arFolk:{},arDraft:{},arAdd:false,arRm:false,arCtx:null,arAfter:null, // Archiv
  trTab:'list',stTeam:null,stSpan:'4w',stats:null,                                                  // Auswertung im Reiter Training
  hold:false,epoch:0,                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
  skip:false,factor:null,                             // Zwei-Faktor: «Jetzt nicht» angetippt; hat eine Authenticator-App, falls die Datenbank es nicht sagt
@@ -27,6 +22,8 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  ant:null,jsure:null, // Neue Anmeldungen: Liste, Rückfrage beim Ablehnen
  zahlen:null,ssure:null,                             // Reiter Vorstand: Zahlen zum Verein. Admin, Neue Saison: Rückfrage
  jl:null,jd:{},jw:null,ja:null,jt:null,jk:null,jx:null,// Saisons (ab Schritt 28): Liste, Übersicht pro Saison, offenes Jahr, offenes Team, offene Kategorie, Team mit der Frage «löschen?»
+ jm:false,hl:null,                                   // Alle Saisons: auch die älteren zeigen. Hall of Fame und Ehrenmitglieder (ab Schritt 30, teile/halle.js)
+ stAll:false,kr:false,                               // Auswertung: alle Personen zeigen. Kontakt: Spielervertretung aller Teams aufgeklappt
  mw:null,mk:{},                                      // Wahl des MVP: Wahlzettel, angetippte Person pro Team
  sa:null,sai:null,saK:null,saN:10,saT:null}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele, aufgeklapptes Team
 const LEER={...S};
@@ -37,6 +34,7 @@ export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_
  saison_name:'Gib der Saison einen Namen (2 bis 20 Zeichen).',saison_gibt_es:'Eine Saison mit diesem Namen gibt es schon.',saison_eben:'Die Saison hat gerade erst begonnen. Nimm sie zuerst zurück, wenn etwas nicht stimmt.',saison_fest:'Diese Saison lässt sich nicht mehr zurücknehmen.',saison_andere:'Inzwischen läuft eine andere Saison.',
  saison_gibts_nicht:'Diese Saison gibt es nicht mehr.',saison_jahr:'Gib das Jahr mit vier Ziffern ein, zum Beispiel 2027.',saison_start:'Trag ein, wann die Offseason beginnt.',saison_folge:'Die Daten müssen der Reihe nach kommen: Jeder Abschnitt beginnt nach dem davor.',saison_passt:'Diese Daten passen nicht zum Jahr der Saison. Prüf, ob überall das richtige Jahr steht.',saison_reihe:'Die Saisons müssen der Reihe nach beginnen. Prüf den Start der Offseason.',saison_luecke:'Dann würde keine Saison mehr laufen. Diese muss schon begonnen haben.',saison_laeuft:'Die Saison läuft noch. MVP und beste Spieler gibt es erst, wenn die nächste begonnen hat.',
  record_falsch:'Beim Record gehen ganze Zahlen von 0 bis 99.',ehrung_falsch:'Mit diesen Angaben stimmt etwas nicht. Geh zurück und versuch es nochmals.',ehrung_doppelt:'Unter den besten drei kann jede Person nur einmal stehen.',mvp_gewaehlt:'Das Team hat seinen MVP gewählt. Das lässt sich nicht ändern.',mvp_laeuft:'Die Wahl des MVP läuft noch. Von Hand geht es erst nach der HV, falls das Team niemanden wählt.',
+ hall_weg:'Diesen Eintrag gibt es nicht mehr.',hall_voll:'Mehr als 200 Einträge gehen nicht.',hall_jahr:'Dieses Jahr stimmt nicht. Schreib es mit vier Ziffern, zum Beispiel 2019.',hall_schon:'Diese Person steht hier schon.',sport:'Diese Rolle gibt und nimmt nur ein Globaladmin.',
  mvp_zu:'Die Wahl ist nicht mehr offen.',mvp_schon:'Du hast schon gewählt.',mvp_hv:'Melde dich zuerst für die HV an.',mvp_team:'Du kannst nur in deinem eigenen Team wählen.',mvp_selbst:'Dich selbst kannst du nicht wählen.',mvp_person:'Diese Person steht nicht mehr zur Wahl.',
  geht_nicht:'Supabase lässt das nicht zu. Setz es im Supabase-Dashboard bei der Person zurück.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüf deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
  net:'Keine Verbindung. Prüf dein Internet und versuch es nochmals.',login:'E-Mail oder Passwort stimmt nicht.',exists:'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.',weak:'Das Passwort braucht mindestens 8 Zeichen.',rate:'Zu viele Versuche. Warte kurz und versuch es nochmals.',
@@ -55,15 +53,9 @@ export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_
  ref_weg:'Diesen Ref-Einsatz gibt es nicht mehr.',ref_titel:'Der Titel darf höchstens 40 Zeichen haben.',ref_ort:'Der Ort darf höchstens 80 Zeichen haben.',ref_name:'Der Name eines Spiels darf höchstens 60 Zeichen haben.',ref_kein_spiel:'Füg mindestens ein Spiel hinzu.',ref_zu_viele:'Höchstens 12 Spiele pro Ref-Einsatz.',ref_zeit:'Gib bei jedem Spiel die Zeit ein.',ref_person:'Eine der Personen ist nicht mehr im Team. Wähl jemand anderen.',ref_doppelt:'Eine Person ist zur gleichen Zeit zweimal eingeteilt.',ref_art:'Bei Junioren gibt es keinen Line Judge, bei der Liga stellt die Liga den Head Ref. Lass diese Position leer.'};
 export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_credentials')return TXT.login;if(c==='user_already_exists'||c==='email_exists')return TXT.exists;if(c==='weak_password')return TXT.weak;if(c==='otp_expired')return TXT.code_alt;if(c==='mfa_verification_failed')return 'Der Code stimmt nicht. Nimm den aktuellen aus der App.';if(c==='mfa_challenge_expired')return 'Der Code ist abgelaufen. Gib den aktuellen ein.';if(c==='insufficient_aal')return 'Gib zuerst den Code aus deiner Authenticator-App ein.';if(/^mfa_totp_(enroll|verify)_not_enabled$/.test(c))return 'Zwei-Faktor ist in Supabase ausgeschaltet. Schalte unter Authentication bei «Multi-Factor» die Authenticator-App (TOTP) ein.';if(c==='too_many_enrolled_mfa_factors')return 'Zu viele angefangene Einrichtungen. Melde dich beim Globaladmin.';if(c==='same_password')return TXT.gleich;if(c==='email_address_not_authorized'||/sending .*email/i.test(m))return TXT.mail_aus;if(c==='email_address_invalid'||c==='validation_failed'&&/email/i.test(m))return TXT.mail_falsch;if(/rate/.test(c)||e?.status===429)return TXT.rate;if(/fetch|network|load failed/i.test(m))return TXT.net;return 'Das hat nicht geklappt: '+(m||'unbekannter Fehler');};
 export const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.hidden=!t;m.style.background=bad===false?'#CDEFD4':'#FBE1DE';}};
-export const toast=t=>{const b=$('#toast');b.textContent=t;b.hidden=false;clearTimeout(b.t);b.t=setTimeout(()=>b.hidden=true,3500);};
-export const hush=()=>{$('#toast').hidden=true;};
-// Klappt etwas auf, geht oft etwas anderes darüber zu. Das Angetippte bleibt trotzdem am gleichen Ort auf dem Bildschirm.
-export const halte=(b,tu)=>{const y=()=>byId(b.id)?.getBoundingClientRect().top,war=y();tu();const ist=y();if(war!=null&&ist!=null)scrollBy(0,ist-war);};
 // Formular abschicken: Button sperren, Fehler anzeigen
 export const submit=run=>{$('form').onsubmit=async e=>{e.preventDefault();const b=$('form [type=submit]');say('');b.disabled=true;try{await run(Object.fromEntries(new FormData(e.target)));}catch(x){say(why(x));}finally{b.disabled=false;}};};
 
-// Datum, immer Schweizer Zeit. Kalendertage als 2026-12-22.
-export const DAY=(d,o)=>new Intl.DateTimeFormat('de-CH',{timeZone:'Europe/Zurich',...o}).format(new Date(d)).replace(/\.$/,''),HM=d=>DAY(d,{hour:'2-digit',minute:'2-digit'});
 export const iso=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
 export const plus=(s,n)=>{const d=new Date(s+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
 export const weekday=s=>DAY(s+'T12:00Z',{weekday:'long'}),short=s=>{const d=s+'T12:00Z';return `${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'short'})}`;};
@@ -107,16 +99,27 @@ export const v27=()=>(S.data?.me?.db||0)>=27;
 export const v28=()=>(S.data?.me?.db||0)>=28;
 // ab Schritt 29: Teams in alten Saisons bearbeiten, nur für Globaladmins
 export const v29=()=>(S.data?.me?.db||0)>=29;
+// ab Schritt 30: Sportverantwortliche haben die Rechte eines Admins und bearbeiten alte Saisons, Hall of Fame, Spielervertretung aller Teams bei Kontakt
+export const v30=()=>(S.data?.me?.db||0)>=30;
 // So heissen die Abschnitte einer Saison. Die Saison selbst kommt zweimal vor, vor und nach der Sommerpause.
 export const PHASE={off:'Offseason',pre:'Preseason',saison:'Saison',pause:'Sommerpause',weiter:'Saison',playoffs:'Playoffs'};
 // «Offseason 2027». Ohne Abschnitte (die erste Saison) «Saison 2026». Ein Name, der kein Jahr ist, hätte im Tacho nicht neben jedem Abschnitt Platz.
 export const abschnitt=s=>!s?'':!s.phase?'Saison '+s.name:PHASE[s.phase]+(/^\d{4}$/.test(s.name)?' '+s.name:'');
 // Der Vorstand schreibt Mitteilungen, plant Events für alle und bearbeitet die Inhalte. Mitglieder verwalten nur die Admins, die das alles auch dürfen.
 export const vorstand=d=>(d?.me?.db||0)>=27&&!!d.me.roles?.includes('vorstand'),leitung=d=>boss(d)||vorstand(d);
+// Alte Saisons bearbeiten Globaladmins, ab Schritt 30 auch Sportverantwortliche
+export const chef=d=>top(d)||v30()&&boss(d)&&!!d.me.roles?.includes('sport');
+// Was unter dem eigenen Namen steht, auf der Startseite und bei Kontakt. Sportverantwortliche gehören zum Vorstand (SPV), eine Spielervertretung im Vorstand heisst SP.
+export const titel=m=>{
+  const r=k=>!!m.roles?.includes(k);if(m.role==='globaladmin')return ROLE.globaladmin;
+  return r('sport')?'Vorstand SPV':m.role==='admin'?ROLE.admin:[ROLE[m.role],r('vorstand')&&(r('spielervertretung')?'Vorstand SP':'Vorstand')].filter(Boolean).join(', ');
+};
 // Push-Erinnerung fürs Training: ab Schritt 20 um 10:00, vorher um 11:00
 export const pushUhr=()=>(S.data?.me?.db||0)>=20?'10:00':'11:00';
 // Diese Rollen geben Rechte in der App, alle anderen stehen nur bei den Kontakten
-export const RECHTE=['coach','vorstand','ordner_verwaltung','admin'];
+export const rechte=()=>['coach','vorstand','ordner_verwaltung',...v30()?['sport']:[],'admin'];
+// Die Ref-App in dieser App. Die Ref-App für alle (refapp/) hat hier ihre eigenen Werte: Die beiden teilen sich den Speicher des Browsers nicht.
+export const REF={key:'bb-ref',home:'gelb',alle:false};
 export const allJobs=()=>Object.entries(JOBS).filter(([k])=>k!=='ordner_verwaltung'||v11());
 export const pickLook=on=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">Farbe</legend><div class="seg">${Object.entries(LOOK).filter(([k])=>(k!=='grau'||v10())&&(k!=='gruen'||v12())||k===on).map(([k,l])=>`<label><input type="radio" name="look" value="${k}"${k===on?' checked':''}><span><i class="dot dot-${k}" aria-hidden="true"></i>${l}</span></label>`).join('')}</div></fieldset>`;
 export const jobName=k=>JOBS[k]||S.data?.jobs?.find(j=>j.key===k)?.name||'';
@@ -124,22 +127,15 @@ export const jobName=k=>JOBS[k]||S.data?.jobs?.find(j=>j.key===k)?.name||'';
 export const coachy=m=>!!ROLE[m?.role]&&(m.role==='coach'||!('aal'in m)||m.aal==='aal2');
 // Wer Trainings aller Teams plant und das Team oben wählt: Admins, ab Schritt 13 auch alle Coaches
 export const trainer=d=>!!d?.me&&(boss(d)||(d.me.db||0)>=13&&coachy(d.me));
-export const pickTeam=(legend,keys,on)=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">${legend}</legend><div class="seg">${keys.map(k=>`<label><input type="radio" name="team" value="${esc(k)}"${k===on?' checked':''}><span>${esc(teamOf(k).name)}</span></label>`).join('')}</div></fieldset>`;
+// offen: dazu «Noch offen», für alle, die noch nicht wissen, wo sie spielen
+export const pickTeam=(legend,keys,on,offen)=>`<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:14.5px;font-weight:700;padding:0 0 6px">${legend}</legend><div class="seg">${keys.map(k=>`<label><input type="radio" name="team" value="${esc(k)}"${k===on?' checked':''}><span>${esc(teamOf(k).name)}</span></label>`).join('')}${offen?'<label><input type="radio" name="team" value=""><span>Noch offen</span></label>':''}</div></fieldset>`;
 export const group=(title,items)=>fill(T('group'),{TITLE:title,ITEMS:items}),main=(body,gap=28)=>fill(T('main'),{BODY:body,GAP:gap});
 export const head=(title,action='',sub='',size='36px')=>fill(T(coachy(S.data.me)?'head-k':'head-m'),{TITLE:title,ACTION:action,SUB:sub,HSIZE:size});
 export const back=(title,sub='',size=34,action='')=>fill(T(coachy(S.data.me)?'back-k':'back-m'),{TITLE:title,SUB:sub,SIZE:size,ACTION:action});
 
 export const num=n=>n??'–',RED='#C2231B',GREEN='#1B7A35',GOLD='#E4B009';
 
-// Auswahl, die von unten über die Seite kommt. Schliesst mit X, Esc, einem Tipp daneben oder nach der Auswahl.
-export function sheet(title,body,pick){
-  shut();hush();const o=document.createElement('div'),from=document.activeElement?.id;o.id='sheet';o.innerHTML=fill(T('sheet'),{TITLE:title,BODY:body});document.body.append(o);root.inert=$('#nav').inert=true;
-  const close=()=>{shut();from&&byId(from)?.focus({preventScroll:true});};
-  o.onclick=e=>{const b=e.target.closest('button,a');if(e.target===o||b?.dataset.close)close();else if(b&&pick){close();pick(b);}};
-  o.onkeydown=e=>{if(e.key==='Escape')close();};o.querySelector('[data-close]').focus({preventScroll:true});
-}
 // Datenschutz: liegt über der Seite, damit nichts verloren geht, was schon eingetippt ist
 export const privacy=()=>$$('#app [data-ds]').forEach(b=>b.onclick=()=>sheet('Datenschutz',T('ds')));
-export const shut=()=>{byId('sheet')?.remove();root.inert=$('#nav').inert=false;};
 // Text von Mitgliedern: harmlos machen, Adressen im Internet werden zu Links
 export const linked=t=>esc(t).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);

@@ -19,8 +19,18 @@ export function login(m='',note=false){
   $('#anmelde-info').onclick=()=>sheet('So funktioniert die Anmeldung',T('anmelde-info'));
 }
 function signup(){
-  // Wer ein Konto erstellt, bestätigt den Datenschutz. Supabase speichert dazu, welche Fassung es war.
-  form('t-signup',{},async f=>{if(f.pw.length<8)return say(TXT.weak);if(!f.ds)return say('Bestätige zuerst, dass du den Datenschutz gelesen hast.');seen();const {data:d,error}=await sb.auth.signUp({email:mail(f),password:f.pw,options:{data:{datenschutz:DS_STAND}}});if(error)throw error;if(d.user?.identities?.length===0)return say(TXT.exists);if(!d.session)confirm(mail(f));});
+  // Wer ein Konto erstellt, liest den Datenschutz. Ist er ganz unten angekommen, setzt die App den Haken. Supabase speichert dazu, welche Fassung es war.
+  form('t-signup',{},async f=>{if(f.pw.length<8)return say(TXT.weak);if(!f.ds){lesen();return;}seen();const {data:d,error}=await sb.auth.signUp({email:mail(f),password:f.pw,options:{data:{datenschutz:DS_STAND}}});if(error)throw error;if(d.user?.identities?.length===0)return say(TXT.exists);if(!d.session)confirm(mail(f));});
+  const box=byId('ds-ok');let gelesen=false;
+  function lesen(){
+    byId('ds-ok').focus({preventScroll:true}); // beim Schliessen geht es hier weiter
+    sheet('Datenschutz',T('ds-oben')+T('ds')+T('ds-ende'));const s=$('.sheet');
+    const unten=()=>{if(gelesen||s.scrollHeight-s.scrollTop-s.clientHeight>40)return;gelesen=box.checked=true;byId('ds-hin').hidden=true;say('');};
+    s.addEventListener('scroll',unten,{passive:true});requestAnimationFrame(unten); // passt alles auf den Bildschirm, gibt es nichts zu scrollen
+  }
+  byId('ds-lesen').onclick=lesen;
+  // Den Haken von Hand setzen geht erst, wenn der Text gelesen ist. Vorher öffnet er ihn.
+  box.onclick=e=>{if(box.checked&&!gelesen){e.preventDefault();lesen();}};
   $('#to-login').onclick=()=>login();
 }
 // Das neue Konto bestätigen. Das braucht es erst, wenn «Confirm email» in Supabase eingeschaltet ist.
@@ -63,9 +73,11 @@ export async function pwReset(b){
   newPw(m,send,()=>draw(true));
 }
 export function join(){
-  const keys=teams().map(t=>t.key);
-  form('t-join',{TEAM:pickTeam('Team',keys,keys[0])},async f=>{const n=f.name.trim(),z=f.number.trim();if(n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);
-    const r=await rpc('join_club',{code:f.code,my_name:n,my_number:z?+z:null,my_team:f.team});
+  // Ab Schritt 30 geht es auch ohne Team. Dann ist nichts vorgewählt, sonst landet jemand aus Versehen im ersten.
+  const keys=teams().map(t=>t.key),offen=!!S.data?.offen;
+  form('t-join',{TEAM:pickTeam('Team',keys,offen?null:keys[0],offen),OFFEN:offen?T('team-offen'):''},async f=>{const n=f.name.trim(),z=f.number.trim();if(n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);
+    if(f.team==null)return say('Wähl dein Team oder «Noch offen».');
+    const r=await rpc('join_club',{code:f.code,my_name:n,my_number:z?+z:null,my_team:f.team||null});
     if(r==='konto_weg')return removed();
     // «wartet»: ab Schritt 23 gibt zuerst ein Admin die Person frei. Das Tutorial kommt danach.
     if(r!=='ok'&&r!=='wartet')return say(TXT[r]||r);
@@ -75,7 +87,7 @@ export function join(){
 // Wartet auf die Freigabe: nur dieser Bildschirm. Die App schaut alle 8 Sekunden nach und geht nach der Freigabe von selbst weiter.
 export function wait(){
   const a=S.data.antrag;
-  show('wartet',fill(T('wartet'),{NAME:esc(a.name),INFO:esc([a.number!=null&&'Nummer '+a.number,names([a.team])].filter(Boolean).join(', '))}));
+  show('wartet',fill(T('wartet'),{NAME:esc(a.name),INFO:esc([a.number!=null&&'Nummer '+a.number,a.team?names([a.team]):'Team noch offen'].filter(Boolean).join(', '))}));
   document.body.classList.add('dunkel');
   $('#out').onclick=()=>sb.auth.signOut({scope:'local'});
   const ask=v=>{$('#w-sure').hidden=!v;$('#w-links').hidden=v;$(v?'#w-no':'#w-weg').focus();if(v)$('#w-sure').scrollIntoView({block:'nearest'});};

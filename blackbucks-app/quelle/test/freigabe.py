@@ -30,7 +30,7 @@ with sync_playwright() as p:
     ok('Warnungen','Jemand mit diesem Namen ist schon dabei' in k('q@x.ch').inner_text() and 'gesperrte Person heisst gleich' in k('z@x.ch').inner_text() and 'Achtung' not in k('n@x.ch').inner_text()); snap(a,'fr_drei',True); ok('alle Buttons gross genug',small(a)==[],small(a))
     g=phone(b,320,640); login(g,'a@x.ch'); tab(g,'admin'); g.click('#b-antraege'); g.wait_for_selector('#ant-list article'); snap(g,'fr_drei_320',True); g.close()
     # ---- Freigeben: das Handy der Person geht von selbst weiter ----
-    k('n@x.ch').locator('[data-jy]').click(); ok('freigegeben','Nina Neu ist dabei.' in toast(a)); a.wait_for_timeout(500); ok('nur noch zwei in der Liste',a.locator('#ant-list article').count()==2 and nr(a)=='2')
+    k('n@x.ch').locator('[data-jy]').click(); t=toast(a); ok('freigegeben, ohne Hinweis zum Team',t=='Nina Neu ist dabei.',t); a.wait_for_timeout(500); ok('nur noch zwei in der Liste',a.locator('#ant-list article').count()==2 and nr(a)=='2')
     n.wait_for_selector('#tut-weg',timeout=12000); ok('Nina sieht das Tutorial, ohne etwas zu tun','Nina' in app(n)); skip(n); ok('und ist in der App','Hey Nina' in head(n) and call(n,'overview')['me']['team']=='black'); snap(n,'fr_drin')
     a.click('#b-people'); a.wait_for_selector('#list article'); ok('steht bei den Mitgliedern',a.locator('#list article',has_text='Nina Neu').count()==1); a.click('#b-antraege'); a.wait_for_selector('#ant-list article')
     # ---- Ablehnen: mit Rückfrage, Konto weg ----

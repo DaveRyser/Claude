@@ -18,10 +18,11 @@ export function card(t){
   // Ab Schritt 12 kann ein Training mehreren Teams gehören. Die Farbe ist die des eigenen Teams, sonst die des ersten.
   const m=S.data.me,yes=t.people.filter(p=>p.coming===true),no=t.people.filter(p=>p.coming===false),wait=t.people.filter(p=>p.coming==null),n=yes.length,coach=coachy(m),ts=t.teams||[t.team||m.team];
   const key=ts.find(k=>k===S.team)||ts.find(k=>mine(m).includes(k))||ts[0];
-  const st=ST[t.status]||(t.open?'open':n>=10?'on':'wait'),v=t.member===false?'x':st==='off'?2:t.mine===true?1:t.mine===false?0:2,can=coach&&t.before_start&&('can'in t?t.can:manages().includes(key)),form='total'in S.data;
+  const st=ST[t.status]||(t.open?'open':n>=10?'on':'wait'),v=t.member===false?'x':st==='off'?2:t.mine===true?1:t.mine===false?0:2,plant=coach&&('can'in t?t.can:manages().includes(key)),can=plant&&t.before_start,form='total'in S.data;
   // Zugeklappt steht nur das Training da. Ein Tipp darauf klappt auf: wer kommt, und für Coaches ändern und absagen.
+  // Mitglieder sehen nur, wer dabei ist. Wer abgesagt oder nicht geantwortet hat, sehen Coaches und Admins (ab Schritt 30 schickt die Datenbank es den anderen gar nicht).
   const mehr=st!=='off'||coach,offen=mehr&&S.tr===t.id,zeigt=S.open===t.id;
-  const d={ID:t.id,TR:offen,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:zeigt,WHO:zeigt?`<div class="who">${chips(yes,'Dabei')}${chips(no,'Nicht dabei')}${chips(wait,'Noch keine Antwort')}</div>${t.status!=='abgesagt'&&t.before_start!==false?`<div class="cal" style="margin-top:10px">${calBtn('t'+t.id)}</div>`:''}`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
+  const d={ID:t.id,TR:offen,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:zeigt,WHO:zeigt?`<div class="who">${chips(yes,'Dabei')}${plant?chips(no,'Nicht dabei')+chips(wait,'Noch keine Antwort'):n?'':'<p class="fein" style="margin:12px 2px 0">Noch hat niemand zugesagt.</p>'}</div>${t.status!=='abgesagt'&&t.before_start!==false?`<div class="cal" style="margin-top:10px">${calBtn('t'+t.id)}</div>`:''}`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
   d.CHEV=T(offen?'ev-up':'ev-down');
   d.TILE=fill(T('tile-'+teamOf(key).look),d);d.DATE=`${d.DOW} ${d.DAY}. ${d.MON}`;
   const early=t.closes_at&&iso(t.closes_at)!==iso(t.starts_at)&&DAY(t.closes_at,{weekday:'short'});
@@ -84,16 +85,18 @@ function stats(){
     const hint=[offen.length?`Noch nicht bestätigt: ${und(offen)}. Bestätigen kannst du unten im Archiv, erst danach zählt es in der Präsenz.`:st.checked?'':'In diesem Zeitraum ist noch kein Training bestätigt.',
       jung?`Die Saison ${esc(s.name)} hat am ${DAY(s.ab,{day:'numeric'})}. ${DAY(s.ab,{month:'long'})} begonnen, gezählt wird erst seither.`:''].filter(Boolean).join(' ');
     // pro Person: oben der Balken für die Trainings, unter dem Strich die Gamedays und die Ref-Einsätze
-    const rows=st.people.map(p=>{const pc=p.total?Math.round(p.there*100/p.total):null;
+    // Drei Personen, die anderen mit einem Tipp. So ist das Archiv darunter gleich zu sehen.
+    const alle=S.stAll||st.people.length<4?st.people:st.people.slice(0,3),rest=st.people.length-alle.length;
+    const rows=alle.map(p=>{const pc=p.total?Math.round(p.there*100/p.total):null;
       const mehr=g20||r19?fill(T('st-mehr'),{LINES:(g20?fill(T('st-line'),{L:'Gameday',V:p.games_total?`${p.games} von ${p.games_total}`:'noch keiner bestätigt'}):'')
         +(r19?fill(T('st-line'),{L:'Ref-Einsatz',V:p.refs?`${p.refs}-mal`:'keiner'}):'')}):'';
       return fill(T('st-row'),{NAME:`${esc(p.name)} <span style="font-weight:600;color:#6B6B66">${num(p.number)}</span>`,W:pc??0,COL:pc==null?'#DDDCD6':AMPEL(pc),EDGE:'',PCT:pc==null?'–':pc+' %',LABEL:pc==null?'Noch nichts':pc+' Prozent',
         TXT:fill(T('st-line'),{L:'Training',V:p.total?`${p.there} von ${p.total}`:'noch keins bestätigt'}),MEHR:mehr,PIC:fill(T('sq68-'+look),{NUM:num(p.number),PIC:p.photo||''})});}).join('');
-    body=(hint?fill(T('st-hint'),{TEXT:hint}):'')+(rows||'<p style="margin:4px 2px">Im Team ist noch niemand.</p>');
+    body=(hint?fill(T('st-hint'),{TEXT:hint}):'')+(rows||'<p style="margin:4px 2px">Im Team ist noch niemand.</p>')+(rest?fill(T('st-alle'),{TEXT:`Alle ${st.people.length} anzeigen`}):S.stAll&&st.people.length>3?fill(T('st-alle'),{TEXT:'Weniger anzeigen'}):'');
   }
   return segT+group('Präsenz',segS+body)+group('Archiv',archive());
 }
-function openAus(){S.trTab='aus';S.stats=null;resetArchive(3);S.arAfter=()=>{S.stats=null;loadStats();};draw();}
+function openAus(){S.trTab='aus';S.stats=null;S.stAll=false;resetArchive();S.arAfter=()=>{S.stats=null;loadStats();};draw();}
 
 export const training={
   html(){
@@ -112,7 +115,8 @@ export const training={
     if($('#plus'))$('#plus').onclick=()=>edit();
     $$('[data-trtab]').forEach(b=>b.onclick=()=>{const t=b.dataset.trtab;if(t===S.trTab)return;if(t==='aus')openAus();else{S.trTab=t==='ref'?'ref':'list';draw();}byId('seg-'+t)?.focus();});
     if(aus()){
-      $$('[data-st]').forEach(b=>b.onclick=()=>{if(b.dataset.st===S.stTeam)return;S.stTeam=b.dataset.st;S.stats=null;resetArchive(3);draw();byId('st-'+S.stTeam)?.focus();});
+      $$('[data-st]').forEach(b=>b.onclick=()=>{if(b.dataset.st===S.stTeam)return;S.stTeam=b.dataset.st;S.stats=null;S.stAll=false;resetArchive();draw();byId('st-'+S.stTeam)?.focus();});
+      if($('#st-alle'))$('#st-alle').onclick=()=>{S.stAll=!S.stAll;draw();if(!S.stAll)byId('st-alle')?.scrollIntoView({block:'center'});};
       $$('[data-span]').forEach(b=>b.onclick=()=>{if(b.dataset.span===S.stSpan)return;S.stSpan=b.dataset.span;draw();byId('span-'+S.stSpan)?.focus();});
       bindArchive();paint();return;
     }

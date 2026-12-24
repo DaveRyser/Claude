@@ -36,7 +36,8 @@ with sync_playwright() as p:
     tab(l,'start'); tick(l); ok('Lea: ohne Neuladen Globaladmin, mit der Karte fürs Tutorial','Globaladmin' in head(l) and l.locator('#h-admin').count()==1,head(l)); l.click('#hc-go'); l.wait_for_selector('#tut-go')
     while 'Nur für dich als Globaladmin' not in l.inner_text('h1'): l.click('#tut-go'); l.wait_for_timeout(200)
     t=l.inner_text('#app'); ok('die Folie für Globaladmins nennt den zweiten','Globaladmins können es zwei sein' in t and 'Zweiten dazunehmen oder übergeben' in t,t); snap(l,'ga_folie')
-    if schritt29(): l.click('#tut-go'); l.wait_for_timeout(300); ok('die letzte ist die zu den alten Saisons','Alte Saisons' in l.inner_text('h1') and l.inner_text('#tut-go')=='Los gehts',l.inner_text('h1'))
+    if schritt29(): l.click('#tut-go'); l.wait_for_timeout(300); ok('danach die zu den alten Saisons','Alte Saisons' in l.inner_text('h1') and l.inner_text('#tut-go')==('Weiter' if schritt30() else 'Los gehts'),l.inner_text('h1'))
+    if schritt30(): l.click('#tut-go'); l.wait_for_timeout(300); ok('zuletzt die Hall of Fame','Hall of Fame' in l.inner_text('h1') and l.inner_text('#tut-go')=='Los gehts',l.inner_text('h1'))
     l.click('#tut-go'); drin(l)
     # ---- Zu zweit: ein dritter geht nicht, übergeben schon ----
     app(7); frisch(a,'admin'); oeffnen(a); ok('beide Plätze besetzt: bei Nico steht nur «Übergeben»',zeilen(a)[1]=='Admins | 7 Nico Beispiel Admin Übergeben',zeilen(a)); a.locator('[data-gb="'+I(7)+'"]').click(); a.wait_for_selector('#gb-form'); ok('Rückfrage nur fürs Übergeben','Globaladmin an Nico Beispiel übergeben?' in a.inner_text('#gb-form') and a.locator('.wahl').count()==0,a.inner_text('#gb-form')); a.click('#gb-no'); a.wait_for_timeout(200)

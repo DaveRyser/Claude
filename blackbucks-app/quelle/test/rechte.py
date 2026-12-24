@@ -1,13 +1,13 @@
-# Wer darf was? Jede Funktion der Datenbank, mit gültigen Werten, in jeder Rolle (ab Schritt 27 auch im Vorstand), auch gesperrt, ohne Code und wartend (ab Schritt 23).
+# Wer darf was? Jede Funktion der Datenbank, mit gültigen Werten, in jeder Rolle (ab Schritt 27 auch im Vorstand, ab Schritt 30 auch als Sportverantwortliche), auch gesperrt, ohne Code und wartend (ab Schritt 23).
 # Geprüft wird nicht nur die Antwort, sondern ob sich in der Datenbank etwas geändert hat, bei anderen und bei einem selbst. Jeder Aufruf wird danach zurückgenommen.
 import json,sys
 from gemeinsam import sql,ok,D,T0,dt
-ROLLEN=['konto','wartet','mitglied','white','coach','ordner','vorstand','admin1','admin_alt','admin','global1','global','g_mitglied','g_coach','g_ordner','g_vorstand','g_admin','g_global']
-WER={r:i+1 for i,r in enumerate(['konto','wartet','mitglied','white','coach','ordner','admin','global','g_mitglied','g_coach','g_ordner','g_admin','g_global','zugast','vorstand','g_vorstand'])}
-U=lambda r:"20000000-0000-4000-8000-0000000000%02d"%WER[{'admin1':'admin','admin_alt':'admin','global1':'global'}.get(r,r)]
+ROLLEN=['konto','wartet','mitglied','white','coach','ordner','vorstand','admin1','admin_alt','admin','sport1','sport','global1','global','g_mitglied','g_coach','g_ordner','g_vorstand','g_admin','g_sport','g_global']
+WER={r:i+1 for i,r in enumerate(['konto','wartet','mitglied','white','coach','ordner','admin','global','g_mitglied','g_coach','g_ordner','g_admin','g_global','zugast','vorstand','g_vorstand','sport','g_sport'])}
+U=lambda r:"20000000-0000-4000-8000-0000000000%02d"%WER[{'admin1':'admin','admin_alt':'admin','sport1':'sport','global1':'global'}.get(r,r)]
 q=lambda r:f"'{U(r)}'::uuid"
-AKTIV=['mitglied','white','coach','ordner','vorstand','admin1','admin_alt','admin','global1','global']; ZU=['g_mitglied','g_coach','g_ordner','g_vorstand','g_admin','g_global']
-CO=['coach','admin','global']; AD=['admin','global']; VO=['vorstand','admin','global']; CV=['coach','vorstand','admin','global']; GL=['global']; CH=['ordner']; OE=['coach','ordner','admin','global']; B=[r for r in AKTIV if r!='white']
+AKTIV=['mitglied','white','coach','ordner','vorstand','admin1','admin_alt','admin','sport1','sport','global1','global']; ZU=['g_mitglied','g_coach','g_ordner','g_vorstand','g_admin','g_sport','g_global']
+CO=['coach','admin','sport','global']; AD=['admin','sport','global']; VO=['vorstand','admin','sport','global']; CV=['coach','vorstand','admin','sport','global']; GL=['global']; SA=['sport','global']; CH=['ordner']; OE=['coach','ordner','admin','sport','global']; B=[r for r in AKTIV if r!='white']
 JAHR=(lambda d:d.year+(d.month>=6))(T0+dt.timedelta(20)); TAG=f"'{D(20)}'::date"; JPG="'/9j/AAAA'"; EP="'https://fcm.googleapis.com/fcm/send/%s'"
 
 SP='50000000-0000-4000-8000-%012d' # Spiele: 1 von Black, 2 von White
@@ -15,12 +15,13 @@ WELT=f"""
 create role pruefer; create schema pruef;
 insert into auth.users (id,email) values {','.join(f"({q(r)},'{r}@x.ch')" for r in WER)};
 insert into public.profiles (id,name,first_name,number,team,teams,role,roles,blocked_at) values
- ({q('mitglied')},'Mia Weiss','Mia',1,'black','{{black}}','mitglied','{{}}',null),({q('white')},'Ole Probe','Ole',2,'white','{{white}}','mitglied','{{}}',null),
+ ({q('mitglied')},'Mia Weiss','Mia',1,'black','{{black}}','mitglied','{{spielervertretung}}',null),({q('white')},'Ole Probe','Ole',2,'white','{{white}}','mitglied','{{}}',null),
  ({q('coach')},'Ben Coach','Ben',3,'black','{{black}}','coach','{{coach}}',null),({q('ordner')},'Ordnerin','Ordnerin',4,'black','{{black}}','mitglied','{{ordner_verwaltung}}',null),
  ({q('admin')},'Lea Muster','Lea',5,'black','{{black}}','admin','{{admin}}',null),({q('global')},'Nico Beispiel','Nico',6,'black','{{black}}','globaladmin','{{admin}}',null),
  ({q('g_mitglied')},'Zu Mitglied','Zu',7,'black','{{black}}','mitglied','{{}}',now()),({q('g_coach')},'Zu Coach','Zu',8,'black','{{black}}','coach','{{coach}}',now()),
  ({q('g_ordner')},'Zu Ordner','Zu',9,'black','{{black}}','mitglied','{{ordner_verwaltung}}',now()),({q('g_admin')},'Zu Admin','Zu',10,'black','{{black}}','admin','{{admin}}',now()),
- ({q('g_global')},'Zu Global','Zu',11,'black','{{black}}','globaladmin','{{admin}}',now()),({q('vorstand')},'Vera Vorstand','Vera',13,'black','{{black}}','mitglied','{{vorstand}}',null),({q('g_vorstand')},'Zu Vorstand','Zu',14,'black','{{black}}','mitglied','{{vorstand}}',now());
+ ({q('g_global')},'Zu Global','Zu',11,'black','{{black}}','globaladmin','{{admin}}',now()),({q('vorstand')},'Vera Vorstand','Vera',13,'black','{{black}}','mitglied','{{vorstand}}',null),({q('g_vorstand')},'Zu Vorstand','Zu',14,'black','{{black}}','mitglied','{{vorstand}}',now()),
+ ({q('sport')},'Sina Sport','Sina',15,'black','{{black}}','admin','{{sport}}',null),({q('g_sport')},'Zu Sport','Zu',16,'black','{{black}}','admin','{{sport}}',now());
 delete from private.saisons; insert into private.saisons (id,name,ab,created_at) overriding system value values (901,'2020','2020-01-01','2020-01-01'),(902,'Zwei',now()-interval '30 days',now()-interval '30 days'),(903,'2090','2090-01-01',now()),(904,'2018','2017-12-01',now());
 update private.saisons set mvp_zu='2020-07-01' where id=904; -- die Wahl von damals ist längst ausgezählt
 insert into private.saison_teams (saison_id,team,weg) values (901,'white',true);
@@ -33,7 +34,8 @@ insert into public.trainings (id,team,teams,starts_at,ends_at,place) overriding 
  (103,'black','{{black}}',now()-interval '3 days',now()-interval '3 days' + interval '2 hours','Ort'),(104,'white','{{white}}',now()-interval '4 days',now()-interval '4 days' + interval '2 hours','Ort');
 insert into public.events (id,kind,teams,title,place,starts_at,signup_until,about,link) overriding system value values (201,'event','{{white}}','Nur White','Ort',now()+interval '9 days',private.today()+5,'',null),
  (202,'event',null,'Verein','Ort',now()+interval '9 days',private.today()+5,'',null),(203,'gameday','{{black}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null),
- (204,'ref',null,'Refkurs','Ort',now()+interval '9 days',null,'','https://a.ch'),(205,'event','{{black}}','Nur Black','Ort',now()+interval '9 days',private.today()+5,'',null),(206,'gameday','{{white}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null),(207,'hv',null,'HV','Ort',now()+interval '9 days',null,'',null);
+ (204,'ref',null,'Refkurs','Ort',now()+interval '9 days',null,'','https://a.ch'),(205,'event','{{black}}','Nur Black','Ort',now()+interval '9 days',private.today()+5,'',null),(206,'gameday','{{white}}','Spiel','Ort',now()-interval '9 days',private.today()-10,'',null),(207,'hv',null,'HV','Ort',now()+interval '9 days',null,'',null),(208,'event',null,'Nur Absagen','Ort',now()+interval '9 days',private.today()+5,'',null);
+insert into public.votes (training_id,user_id,coming) values (101,{q('ordner')},false); insert into public.event_votes (event_id,user_id,coming) values (201,{q('white')},true),(202,{q('white')},true),(205,{q('ordner')},true),(208,{q('ordner')},false);
 insert into private.spiele (id,event_id,team,gegner,wir,sie) values ('{SP%1}',203,'black','Lions',20,12),('{SP%2}',206,'white','Hawks',6,13);
 insert into private.spiel_stats (spiel_id,user_id,td) values ('{SP%1}',{q('mitglied')},2),('{SP%2}',{q('white')},1);
 insert into private.ref_einsaetze (id,team,day,title,place,edited_by) overriding system value values (301,'black',private.today()+9,'','',{q('coach')}),(302,'black',private.today()-9,'','',{q('coach')}),(303,'white',private.today()+9,'','',null);
@@ -45,9 +47,10 @@ insert into private.notices (id,title,text) overriding system value values (601,
 insert into private.roles (key,name,contact) values ('xabcdefg','Rolle',true);
 insert into private.photos (id,owner,data) values ('30000000-0000-4000-8000-000000000001',{q('mitglied')},{JPG}); update public.profiles set photo='30000000-0000-4000-8000-000000000001' where id={q('mitglied')};
 insert into private.photos (id,ordner,data) values ('30000000-0000-4000-8000-000000000002',true,{JPG}); update private.eintraege set bild='30000000-0000-4000-8000-000000000002' where id=501;
+insert into private.photos (id,data) values ('30000000-0000-4000-8000-000000000003',{JPG}); insert into private.hall (id,art,name,jahr,photo) overriding system value values (701,'fame','Max Alt',2001,'30000000-0000-4000-8000-000000000003'); insert into private.hall (id,art,user_id) overriding system value values (702,'ehren',{q('white')});
 insert into public.pages (key,data) values ('info','{{}}') on conflict do nothing; update private.club set ordner_code='123456';
 insert into storage.objects (bucket_id,name,metadata) values ('ordner','{'0'*8}-0000-4000-8000-000000000001.mp4','{{"size":1000}}'),('kalender',{q('mitglied')}::text||'/abcdefgh1.ics','{{"size":10}}');
-select setval(pg_get_serial_sequence(t,'id'),9000) from unnest(array['public.trainings','public.events','private.ref_einsaetze','private.ref_spiele','private.themen','private.eintraege','private.notices','private.push_queue','private.push_subs','private.saisons']) t;
+select setval(pg_get_serial_sequence(t,'id'),9000) from unnest(array['public.trainings','public.events','private.ref_einsaetze','private.ref_spiele','private.themen','private.eintraege','private.notices','private.push_queue','private.push_subs','private.saisons','private.hall']) t;
 -- Fingerabdruck aller Tabellen: alles, und alles ohne die eigenen Zeilen
 create function pruef.fp(p_ich uuid) returns text[] language plpgsql as $$
 declare t record; r text[] := array['','']; a text; f text; begin
@@ -78,15 +81,17 @@ F=[('abo_link(true)',[],AKTIV,AKTIV),(f'add_ordner_photo({JPG})',OE,OE,0),(f"add
  ("archive_team('black',5)",[],[],CO),("archive_team('white',5)",[],[],AD),('be_new(true)',[],AKTIV,0),('block_list()',[],[],GL),(f"block_person({q('white')},true)",GL,GL,0),(f"block_person({q('g_mitglied')},false)",GL,GL,0),
  ('cancel_event(205,true)',CV,CV,0),('cancel_event(201,true)',VO,VO,0),('cancel_event(202,true)',VO,VO,0),('cancel_event(203,true)',CO,CO,0),('cancel_event(206,true)',AD,AD,0),('club_numbers()',[],[],VO),(f"change_training(101,{TAG},'19:00','20:00','Ort')",CO,CO,0),(f"change_training_for(101,'{{black}}',{TAG},'19:00','20:00','Ort')",CO,CO,0),
  ('courses()',[],[],AKTIV),("decide(101,'abgesagt')",CO,CO,0),('delete_me()',None,AKTIV+['konto','wartet'],0),(f"delete_person({q('g_mitglied')})",GL,GL,0),(f"delete_person({q('mitglied')})",[],[],0),
- (f"delete_push({EP%U('mitglied')})",[],['mitglied'],0),('dismiss_notice(601)',[],AKTIV,0),('event_people(202)',[],[],AKTIV),('event_people(201)',[],[],['white','vorstand','admin','global']),('event_people(205)',[],[],B),
- (f"hand_over({q('admin')})",GL,GL,0),(f"hand_over({q('mitglied')})",[],[],0),(f"hand_over({q('g_admin')})",[],[],0),(f"hand_over({q('global')})",[],[],0),(f"make_global({q('admin')})",GL,GL,0),(f"make_global({q('mitglied')})",[],[],0),(f"make_global({q('g_admin')})",[],[],0),(f"drop_global({q('g_global')})",GL,GL,0),(f"drop_global({q('global')})",[],[],0),(f"drop_global({q('admin')})",[],[],0),
- # Saison und MVP: Die laufende und die nächste tragen Admins ein, was vorbei ist, nur ein Globaladmin (ab Schritt 29). Ansehen alle. Wählen darf, wer im Team ist, auch ein Admin ohne Code, aber niemand sich selbst. Während der Wahl trägt niemand einen MVP von Hand ein.
- ("save_season(901,'2020','2020-01-02',null,null,null,null,null)",GL,GL,0),("save_season(null,'2019','2018-12-01',null,null,null,null,null)",GL,GL,0),('remove_season(904)',GL,GL,0),("save_season_team(901,'black','Team Nacht','grau',5,2,0)",GL,GL,0),("save_season_team(901,null,'Team Früher','grau',null,null,null)",GL,GL,0),("save_season_team(902,'black','Team Nacht','grau',5,2,0)",[],[],0),
- ("drop_season_team(901,'black',true)",GL,GL,0),("drop_season_team(901,'white',false)",GL,GL,0),("show_season_team(901,'black','stats',false)",GL,GL,0),("show_season_team(902,'black','beste',false)",GL,GL,0),("show_season_team(903,'black','beste',false)",[],[],0),
+ (f"delete_push({EP%U('mitglied')})",[],['mitglied'],0),('dismiss_notice(601)',[],AKTIV,0),('event_people(202)',[],[],AKTIV),('event_people(201)',[],[],['white','vorstand','admin','sport','global']),('event_people(205)',[],[],B),('event_people(208)',[],[],CV),("overview()->'trainings'->0->'people'",[],[],CO),("overview()->'reps'",[],[],['mitglied']+AD),
+ (f"hand_over({q('admin')})",GL,GL,0),(f"hand_over({q('mitglied')})",[],[],0),(f"hand_over({q('g_admin')})",[],[],0),(f"hand_over({q('global')})",[],[],0),(f"make_global({q('admin')})",GL,GL,0),(f"make_global({q('mitglied')})",[],[],0),(f"make_global({q('g_admin')})",[],[],0),(f"drop_global({q('g_global')})",GL,GL,0),(f"drop_global({q('global')})",[],[],0),(f"drop_global({q('admin')})",[],[],0),(f"hand_over({q('sport')})",GL,GL,0),(f"make_global({q('sport')})",GL,GL,0),
+ # Hall of Fame: sehen alle, eintragen nur ein Globaladmin
+ ('hall_list()',[],[],AKTIV),("save_hall(null,'fame',null,'Vera Vorbild',2019,'','')",GL,GL,0),(f"save_hall(null,'fame',{q('mitglied')},null,null,'',{JPG})",GL,GL,0),("save_hall(701,'ehren',null,'Max Alt',null,'','')",GL,GL,0),('remove_hall(702)',GL,GL,0),("photos(array['30000000-0000-4000-8000-000000000003']::uuid[])",[],[],AKTIV),
+ # Saison und MVP: Die laufende und die nächste tragen Admins ein, was vorbei ist, nur ein Globaladmin (ab Schritt 29) oder Sportverantwortliche (ab Schritt 30). Ansehen alle. Wählen darf, wer im Team ist, auch ein Admin ohne Code, aber niemand sich selbst. Während der Wahl trägt niemand einen MVP von Hand ein.
+ ("save_season(901,'2020','2020-01-02',null,null,null,null,null)",SA,SA,0),("save_season(null,'2019','2018-12-01',null,null,null,null,null)",SA,SA,0),('remove_season(904)',SA,SA,0),("save_season_team(901,'black','Team Nacht','grau',5,2,0)",SA,SA,0),("save_season_team(901,null,'Team Früher','grau',null,null,null)",SA,SA,0),("save_season_team(902,'black','Team Nacht','grau',5,2,0)",[],[],0),
+ ("drop_season_team(901,'black',true)",SA,SA,0),("drop_season_team(901,'white',false)",SA,SA,0),("show_season_team(901,'black','stats',false)",SA,SA,0),("show_season_team(902,'black','beste',false)",SA,SA,0),("show_season_team(903,'black','beste',false)",[],[],0),
  (f"save_season(null,'{JAHR}',{TAG},{TAG}+10,null,null,null,null)",AD,AD,0),(f"save_season(902,'Zwei','{D(-25)}',null,null,null,null,null)",AD,AD,0),('remove_season(903)',AD,AD,0),('remove_season(902)',[],[],0),('seasons()',[],[],AKTIV),('season(901)',[],[],AKTIV),('season(902)',[],[],AKTIV),('season(903)',[],[],0),
- (f"save_awards(901,'black','[{{\"platz\":1,\"id\":\"{U('mitglied')}\"}}]')",GL,GL,0),(f"save_awards(901,'black','[{{\"platz\":0,\"id\":\"{U('mitglied')}\"}}]')",[],[],0),(f"save_awards(902,'black','[{{\"platz\":1,\"id\":\"{U('mitglied')}\"}}]')",[],[],0),
+ (f"save_awards(901,'black','[{{\"platz\":1,\"id\":\"{U('mitglied')}\"}}]')",SA,SA,0),(f"save_awards(901,'black','[{{\"platz\":0,\"id\":\"{U('mitglied')}\"}}]')",[],[],0),(f"save_awards(902,'black','[{{\"platz\":1,\"id\":\"{U('mitglied')}\"}}]')",[],[],0),
  ('mvp_ballot()',[],[],AKTIV),(f"vote_mvp('black',{q('mitglied')})",[r for r in B if r!='mitglied'],[r for r in B if r!='mitglied'],0),(f"vote_mvp('white',{q('white')})",[],[],0),(f"vote_mvp('black',{q('white')})",[],[],0),
- (f"join_accept({q('wartet')})",AD,AD,0),(f"join_reject({q('wartet')})",AD,AD,0),(f"join_reject({q('mitglied')})",[],[],0),('join_requests()',[],[],AD),("join_club('nur-fuer-den-test','Neu Person',9,'black')",['konto'],['konto'],0),("join_club('falsch','Neu Person',9,'black')",[],['konto'],0),
+ (f"join_accept({q('wartet')})",AD,AD,0),(f"join_reject({q('wartet')})",AD,AD,0),(f"join_reject({q('mitglied')})",[],[],0),('join_requests()',[],[],AD),("join_club('nur-fuer-den-test','Neu Person',9,'black')",['konto'],['konto'],0),("join_club('falsch','Neu Person',9,'black')",[],['konto'],0),("join_club('nur-fuer-den-test','Neu Person',9,null)",['konto'],['konto'],0),("join_club('nur-fuer-den-test','Neu Person',9,'nix')",[],[],0),
  ('new_ordner_code()',OE,OE,OE),('notices_admin()',[],[],VO),("open_ordner('123456')",[],[r for r in AKTIV if r not in OE],0),('ordner()',[],[],OE),('ordner_offen()',[],[],['coach','ordner']),('ordner_thema(401)',[],[],OE),
  ("overview()->'trainings'",[],[],AKTIV),("overview_more(9)->'contacts'",[],[],AKTIV),("overview_team('white',9)->'trainings'",[],[],AKTIV),("overview()->'coaches'",[],[],B),("overview()->'notices'",[],[],AKTIV),('people()',[],[],AD),
  ("photos(array['30000000-0000-4000-8000-000000000001']::uuid[])",[],[],AKTIV),("photos(array['30000000-0000-4000-8000-000000000002']::uuid[])",[],[],OE),('push_test()',[],AKTIV,0),
@@ -100,7 +105,7 @@ F=[('abo_link(true)',[],AKTIV,AKTIV),(f'add_ordner_photo({JPG})',OE,OE,0),(f"add
  *[(f"save_event_for({ev(ts,i)})",w,w,0) for ts,i,w in (("'{black}'",'null',CV),("'{white}'",'null',VO),('null','null',VO),("'{black}'",205,CV),("'{white}'",201,VO),("'{black}'",201,VO),("'{black}'",203,CO),("'{white}'",206,AD))],
  (f"save_event_pic({ev(chr(39)+'{black}'+chr(39))},'event-black')",CV,CV,0),(f"save_event_pic({ev(chr(39)+'{white}'+chr(39))},'event-white')",VO,VO,0),
  ("save_event_push(205,true,now()+interval '2 hours','Text')",CV,CV,0),("save_event_push(201,true,now()+interval '2 hours','Text')",VO,VO,0),(f"save_me('Neuer','Name',9,'079 555 11 22',true,{JPG})",[],AKTIV,0),("save_notice('Titel','Text',null)",VO,VO,0),
- ("save_page('info','{\"text\":\"x\"}')",VO,VO,0),(f"save_person({q('mitglied')},'{{white}}','{{coach}}',false)",AD,AD,0),(f"save_person({q('mitglied')},'{{black}}','{{admin}}',false)",AD,AD,0),(f"save_person({q('vorstand')},'{{black}}','{{admin,vorstand}}',false)",AD,AD,0),(f"save_person({q('global')},'{{white}}','{{}}',false)",[],GL,0),
+ ("save_page('info','{\"text\":\"x\"}')",VO,VO,0),(f"save_person({q('mitglied')},'{{white}}','{{coach}}',false)",AD,AD,0),(f"save_person({q('mitglied')},'{{black}}','{{admin}}',false)",AD,AD,0),(f"save_person({q('vorstand')},'{{black}}','{{admin,vorstand}}',false)",AD,AD,0),(f"save_person({q('global')},'{{white}}','{{}}',false)",[],GL,0),(f"save_person({q('mitglied')},'{{black}}','{{sport}}',false)",GL,GL,0),(f"save_person({q('sport')},'{{black}}','{{}}',false)",GL,GL,0),(f"save_person({q('sport')},'{{white}}','{{sport}}',false)",['admin','global'],AD,0),(f"block_person({q('sport')},true)",GL,GL,0),(f"reset_2fa({q('sport')})",GL,GL,0),
  (f"save_push({EP%'neu'},'B'||repeat('A',86),repeat('A',22))",[],AKTIV,0),("save_role(null,'Neue Rolle',true)",GL,GL,0),("save_team(null,'Neu','verein')",AD,AD,0),("save_team('black','Schwarz','grau')",AD,AD,0),("save_thema(null,null,'Neues Thema','')",CH,CH,0),
  ("set_club_code('Neues-Passwort-1')",GL,GL,0),('set_whatsapp(false)',[],AKTIV,0),("team_stats('black',"+f"'{D(-90)}'::date"+")",[],[],CO),("team_stats('white',"+f"'{D(-90)}'::date"+")",[],[],AD),("tick_step('abc',true)",[],AKTIV,0),("update_me('Neuer Name',9)",[],AKTIV,0),
  ('event_games(203)',[],[],CO),('event_games(206)',[],[],AD),('my_season()',[],[],AKTIV),*[(f"save_games({e},'{t}','[{{\"id\":\"{SP%i}\",\"vs\":\"Neu\",\"us\":1,\"them\":0}}]'::jsonb,array['{SP%w}']::uuid[])",x,x,0) for e,t,i,w,x in ((203,'black',9,1,CO),(206,'white',9,2,AD),(203,'black',1,9,CO))],
@@ -112,7 +117,7 @@ EXTRA={'kalender','push_state','overview_more','overview_team'}
 namen=set(sql("select string_agg(distinct p.proname,',') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and has_function_privilege('authenticated',p.oid,'execute')").split(','))
 drin={f.split('(')[0] for f,*_ in F}|EXTRA
 ok('jede aufrufbare Funktion kommt vor',namen==drin,sorted(namen^drin))
-art={'admin1':('aal1',0),'global1':('aal1',0),'admin_alt':('aal2',13*3600)}
+art={'admin1':('aal1',0),'sport1':('aal1',0),'global1':('aal1',0),'admin_alt':('aal2',13*3600)}
 teile=[(i,r) for i in range(len(F)) for r in ROLLEN+['ohne']]
 erg={}
 aus=sql('\\set ON_ERROR_STOP 0\n'+'\n'.join("select %d||'~%s~'||replace(pruef.als(%s,'%s',%d,$q$select (%s)::text$q$),E'\\n',' ');"%(i,r,'null' if r=='ohne' else q(r),*art.get(r,('aal2',0)),'public.'+F[i][0]) for i,r in teile))
@@ -143,7 +148,7 @@ S=[('Video hochladen',f"with x as (insert into storage.objects (bucket_id,name) 
  ('andere Datei in den eigenen Ordner',f"with x as (insert into storage.objects (bucket_id,name) values ('kalender',{ich}||'/seite.html') returning 1) select count(*) from x",[],1),
  ('fremde Kalender-Dateien ansehen',"select count(*) from storage.objects where bucket_id='kalender'",['mitglied'],0),('fremde Kalender-Dateien löschen',"with x as (delete from storage.objects where bucket_id='kalender' returning 1) select count(*) from x",['mitglied'],1),
  ('Dateien umhängen',"with x as (update storage.objects set name='weg' returning 1) select count(*) from x",[],1),
- ('Trainings direkt',"select count(*) from public.trainings where team='white'",['white','coach','admin','global'],0),('Teamnamen direkt',"select count(*) from public.teams",ROLLEN,0)]
+ ('Trainings direkt',"select count(*) from public.trainings where team='white'",['white','coach','admin','sport','global'],0),('Teamnamen direkt',"select count(*) from public.teams",ROLLEN,0)]
 tab=sql("select string_agg(n.nspname||'.'||c.relname,',' order by 1) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r','v','m') and n.nspname||'.'||c.relname not in ('public.trainings','public.teams')").split(',')
 S+=[(f'{t} direkt lesen',f'select count(*) from {t}',[],0) for t in tab]+[(f'{t} direkt ändern',f'with x as (delete from {t} returning 1) select count(*) from x',[],1) for t in tab+['public.trainings','public.teams']]
 aus=sql('\n'.join("select %d||'~%s~'||replace(pruef.als(%s,'%s',%d,$q$%s$q$),E'\\n',' ');"%(i,r,'null' if r=='ohne' else q(r),*art.get(r,('aal2',0)),x[1]) for i,x in enumerate(S) for r in ROLLEN+['ohne']))

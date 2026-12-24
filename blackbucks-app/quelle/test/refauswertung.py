@@ -53,7 +53,7 @@ with sync_playwright() as p:
     ok('Vorschlag: wer eingeteilt war und nicht abgesagt hat','Gepfiffen: 2' in t and 'Lea' in t and 'Nico' in t and 'Mia' not in t,t)
     snap(c,'rf19_archiv',True)
     c.click('#ar-ok'); c.wait_for_timeout(1500); ok('bestätigt',sql(f"select (checked_at is not null)::text||(select count(*) from private.ref_da where einsatz_id={rid}) from private.ref_einsaetze where id={rid}")=='true2')
-    t=main(c); ok('Präsenz: 1 Ref-Einsatz bei Lea und Nico, kein Hinweis mehr',t.count('Ref-Einsatz: 1-mal')==2 and re.search(r'Noch nicht bestätigt: [^.]*Ref-Einsatz',t) is None,t[:900])
+    c.click('#st-alle'); c.wait_for_timeout(300); t=main(c); ok('Präsenz: 1 Ref-Einsatz bei Lea und Nico, kein Hinweis mehr',t.count('Ref-Einsatz: 1-mal')==2 and re.search(r'Noch nicht bestätigt: [^.]*Ref-Einsatz',t) is None,t[:900])
     rows=c.locator('main article:has-text("Training")').all_inner_texts()
     ok('bei Mia nichts',any('Mia' in r and 'Ref-Einsatz: keiner' in r for r in rows),rows)
     # nachtragen: Mia hat doch gepfiffen

@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,ROLE,JOBS,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,abschnitt,privacy,pushUhr} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,JOBS,titel,halte,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,v30,abschnitt,privacy,pushUhr} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
@@ -15,6 +15,7 @@ import {chooser,paint} from './fotos.js';
 import {page,blocks,canEdit} from './bausteine.js';
 import {saison,auf} from './saison.js';
 import {kennt,tutorial,karte,karteWeg,karteAuf,coachTutorial,adminTutorial,refTutorial} from './tutorial.js';
+import {qr,teilen,refLink} from './qr.js';
 import {state as pushState,on as pushOn,off as pushOff,test as pushTest,later as pushLater,leave,v14} from './push.js';
 
 const first=m=>m.first_name||m.name.split(' ')[0];
@@ -23,7 +24,7 @@ const arc=(r,a0,a1)=>{const p=a=>[195+r*Math.cos((a-90)*Math.PI/180),296+r*Math.
 const hero=()=>{
   const m=S.data.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,d=r=>pct?arc(r,-135,-135+270*pct/100):'M0 0',count=s.total?`${s.mine} von ${s.total} ${s.total===1?'Training':'Trainings'}`:'Noch kein Training vorbei';
   // Ein Tipp auf den Tacho öffnet die eigene Seite. Das steht absichtlich nirgends.
-  return fill(T(coachy(m)?'hero-k':'hero-m'),{TACHO:v25()?T('tacho'):'',NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:ROLE[m.role],A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),
+  return fill(T(coachy(m)?'hero-k':'hero-m'),{TACHO:v25()?T('tacho'):'',NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:titel(m),PT:titel(m)?4:11,A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),
     ZEIT:v28()?fill(T('ta-zeit'),{TEXT:esc(abschnitt(m.saison))}):'',TIEF:v28()?'tief':''});
 };
 // Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht
@@ -117,14 +118,14 @@ export const start={
 
 // Kontakte kommen von selbst aus den Rollen. Coaches und Spielervertretung stehen bei ihrem Team auf der Startseite.
 // Vorstand: alle mit dem Haken Vorstand, darunter ihre Ämter im Vorstand. Verantwortliche: alle anderen Aufgaben, auch eigene Rollen.
-// Wer beides hat, steht in beiden Gruppen. Ein Amt ohne den Haken Vorstand zählt bei den Verantwortlichen.
+// Wer beides hat, steht in beiden Gruppen. Ein Amt ohne den Haken Vorstand zählt bei den Verantwortlichen. Sportverantwortliche gehören ab Schritt 30 immer zum Vorstand.
 // Admins stehen nicht bei Kontakt. Ab Schritt 15 schickt die Datenbank einen Globaladmin mit (global), als Ansprechperson für die App.
 const AMT=['praesidium','co_praesidium','finanzen','sport'],JOB=['material','hudl','js'],GA='globaladmin';
 const own=(p,keys)=>keys.filter(k=>p.roles.includes(k)),order=(l,of,keys)=>l.map((p,i)=>[p,i,keys.indexOf(of(p)[0])+1||99]).sort((a,b)=>a[2]-b[2]||a[1]-b[1]).map(x=>x[0]);
 function parts(){
   const l=S.data.contacts||[],keys=[...AMT,...JOB,...(S.data.jobs||[]).filter(j=>j.contact).map(j=>j.key)];
-  const amt=p=>own(p,AMT),jobs=p=>[...own(p,keys).filter(k=>!AMT.includes(k)||!p.roles.includes('vorstand')),...p.global?[GA]:[]],name=k=>k===GA?'Globaladmin (App)':jobName(k);
-  const vor=order(l.filter(p=>p.roles.includes('vorstand')),amt,AMT),ver=order(l.filter(p=>jobs(p).length),jobs,[...keys,GA]).map(p=>person(p,list(jobs(p).map(name))));
+  const imV=p=>p.roles.includes('vorstand')||v30()&&p.roles.includes('sport'),amt=p=>own(p,AMT),jobs=p=>[...own(p,keys).filter(k=>!AMT.includes(k)||!imV(p)),...p.global?[GA]:[]],name=k=>k===GA?'Globaladmin (App)':jobName(k);
+  const vor=order(l.filter(imV),amt,AMT),ver=order(l.filter(p=>jobs(p).length),jobs,[...keys,GA]).map(p=>person(p,list(jobs(p).map(name))));
   return (vor.length?group('Vorstand',vor.map(p=>person(p,list(amt(p).map(jobName)))).join('')):'')+(ver.length?group('Verantwortliche',ver.join('')):'');
 }
 // Unter «Dein Konto»: Handynummer, WhatsApp ein und aus, Nummer ganz löschen
@@ -145,13 +146,17 @@ function bindTel(after){
   byId('k-del').onclick=()=>box(true);byId('k-delno').onclick=()=>box(false);
   byId('k-delyes').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('remove_phone');if(r!=='ok'){toast(TXT[r]||r);b.disabled=false;return;}toast('Deine Handynummer ist gelöscht.');after?.();await load(true);}catch(x){toast(why(x));b.disabled=false;}};
 }
+// Ganz unten zum Aufklappen: die Spielervertretung aller Teams (ab Schritt 30). Die Datenbank schickt sie nur an die Spielervertreter selbst und an Admins,
+// alle anderen haben ihre eigenen auf der Startseite.
+const vertreter=()=>{const l=S.data.reps;return !l?'':`<div style="display:flex;flex-direction:column;gap:10px">${fill(T('bar-'+(S.kr?1:0)),{KEY:'reps',TITLE:'Spielervertretung',N:l.length})}${!S.kr?'':`<p class="fein" style="margin:0 2px">Von allen Teams. Das sehen nur die Spielervertretung und die Admins.</p>${l.map(p=>person(p,names(p.teams)||'Noch kein Team')).join('')||'<p style="margin:0 2px">Noch hat niemand diese Rolle.</p>'}`}</div>`;};
 export const kontakt={
   html(){
-    const d=S.data,m=d.me,info=[names(mine(m))||'Noch kein Team',ROLE[m.role]].filter(Boolean).join(', '),all=d.contacts?parts():'';
-    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),PIC:m.photo||'',EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!all?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt.</p>`:'')+all+codeBox()+(d.teams?'':fill(T('k-konto'),{TEL:telBox()})));
+    const d=S.data,m=d.me,info=[names(mine(m))||'Noch kein Team',titel(m)].filter(Boolean).join(', '),all=d.contacts?parts():'';
+    return head('Kontakt')+main(fill(T('k-me'),{NAME:esc(m.name),INFO:esc(info),NUM:num(m.number),PIC:m.photo||'',EDIT:d.teams?T('k-edit'):''})+(d.contacts&&!all?`<p style="margin:0;font-size:15.5px;line-height:1.5;color:#5A5A54">Vorstand und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt.</p>`:'')+all+codeBox()+(d.teams?'':fill(T('k-konto'),{TEL:telBox()}))+vertreter());
   },
   bind(){
     if($('#profil'))$('#profil').onclick=profil;bindCode();bindTel();
+    if($('#b-reps'))$('#b-reps').onclick=e=>{halte(e.currentTarget,()=>{S.kr=!S.kr;draw();});if(S.kr&&byId('b-reps').getBoundingClientRect().top>innerHeight*.55)scrollBy({top:innerHeight*.35,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
     if($('#tut'))$('#tut').onclick=()=>tutorial('kontakt');if($('#out'))$('#out').onclick=logout;if($('#pw-neu'))$('#pw-neu').onclick=e=>pwReset(e.currentTarget);
   }};
 
@@ -160,7 +165,7 @@ export function profil(){
   // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Push-Nachrichten und Dein Konto
   S.view='form';hush();const falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
   root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
-    +falte('reiter','Reiter unten',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Push-Nachrichten',v14()?T('p-push'):'')+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
+    +falte('reiter','Reiter unten',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Push-Nachrichten',v14()?T('p-push'):'')+falte('refqr','Ref-App für alle',fill(T('p-refqr'),{QR:qr(refLink()),LINK:esc(refLink()),ZEIGE:esc(refLink().replace(/^https?:\/\//,'').replace(/\/$/,''))}))+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#f-tel').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
@@ -169,7 +174,7 @@ export function profil(){
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();paint();privacy();
-  const von=S.page;$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();bindStats();bindPush();
+  const von=S.page;$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();bindStats();bindPush();$('#rq-teilen').onclick=()=>teilen('Ref-App',refLink(),toast);
   bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{

@@ -31,7 +31,7 @@ export const vorstand={
   html:()=>head('Vorstand')+main(zahlen()+T('v-event')+bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():'')+(v28()?bar('saison','Saison',esc(S.data.me.saison?.name||''))+(S.bar==='saison'?saisonTeil(false):'')+bar('saisons','Alle Saisons','')+(S.bar==='saisons'?alleTeil():''):'')+(canEdit()?T('a-inhalte'):''),10),
   bind(){
     $('#v-event').onclick=()=>eventForm();
-    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.ja=S.jt=S.jk=S.jx=null;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='notes')loadNotes();if(['saison','saisons'].includes(S.bar))loadJahre();});
+    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.ja=S.jt=S.jk=S.jx=null;S.jm=false;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='notes')loadNotes();if(['saison','saisons'].includes(S.bar))loadJahre();});
     if(S.bar==='notes')bindNoteAdmin();if(['saison','saisons'].includes(S.bar))bindSaisons();
     if($('#inhalte'))$('#inhalte').onclick=()=>inhalte('vorstand');
   }};

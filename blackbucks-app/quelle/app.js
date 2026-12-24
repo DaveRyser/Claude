@@ -43,10 +43,10 @@ export function draw(top){
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
 // Einen Reiter öffnen, immer in seinem Anfangszustand: alles zugeklappt. balken: im Admin gleich diesen Balken öffnen
-export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=null;S.ja=S.jt=S.jk=null;S.saN=10;S.rfm=false;S.ssure=null;S.bar=balken;
+export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=null;S.ja=S.jt=S.jk=S.jx=null;S.saN=10;S.rfm=false;S.ssure=null;S.bar=balken;
   // im Archiv bleibt nur offen, worin noch etwas nicht gespeichert ist
   if(p==='admin'){if(!S.arDraft[S.arOpen])S.arOpen=null;S.arAdd=S.arRm=false;}
-  if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();if(S.bar==='saison'&&v28())loadJahre();}if(p==='vorstand')loadZahlen();if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
+  if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();if(['saison','saisons'].includes(S.bar)&&v28())loadJahre();}if(p==='vorstand')loadZahlen();if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&darf(S.data).includes(k))go(k);}
 
@@ -86,7 +86,8 @@ export async function load(quiet){
       if(S.view!=='app')return;
       if(S.page==='admin'&&S.ant&&d.me.antraege!=null&&d.me.antraege!==S.ant.length)loadJoin();
       // Verglichen wird mit dem, was unten steht. So geht ein Reiter, der nur für heute da war, um Mitternacht von selbst weg.
-      if(nav.dataset.on===tabsOf(d).join()&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)))return paint();
+      // Ist gerade eine Auswahlliste offen, wartet das Neuzeichnen, sonst ginge sie einem unter dem Finger zu.
+      if(nav.dataset.on===tabsOf(d).join()&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)||document.activeElement?.closest?.('#app select')))return paint();
     }
     draw(!quiet);if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}if(S.page==='vorstand'&&!S.zahlen)loadZahlen();
   }catch(e){if(!quiet){show('err',T('t-err'));say(why(e));$('#again').onclick=()=>load();$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}}

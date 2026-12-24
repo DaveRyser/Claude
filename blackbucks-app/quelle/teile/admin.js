@@ -1,6 +1,6 @@
-// Reiter Admin: Mitglieder, Teams, Archiv, neue Saison, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
+// Reiter Admin: Mitglieder, Teams, Archiv, Saison, alle Saisons, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
 // Ab Schritt 8 erst nach dem Code aus der Authenticator-App.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,iso,HM,short,boss,JOBS,allJobs,teams,teamOf,names,look,main,head,zf,top,jobName,halte,RECHTE,v9,v10,v23,v27,v28,pickLook,root} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,iso,HM,short,boss,JOBS,allJobs,teams,teamOf,names,look,main,head,zf,top,jobName,halte,RECHTE,v9,v10,v23,v27,v28,v29,pickLook,root} from './hilfe.js';
 import {noteAdmin,bindNoteAdmin,loadNotes,live} from './mitteilungen.js';
 import {globalPart,subpage,bindGlobal} from './global.js';
 import {setup,askCode} from './zweifaktor.js';
@@ -8,9 +8,9 @@ import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {archive,bindArchive,loadArchive,zahl} from './archiv.js';
 import {canEdit} from './bausteine.js';
-import {zahlen,loadZahlen,inhalte} from './vorstand.js';
+import {inhalte} from './vorstand.js';
 import {saisonBox,bindSaison} from './neuesaison.js';
-import {saisonTeil,bindSaisons} from './saisons.js';
+import {saisonTeil,alleTeil,bindSaisons} from './saisons.js';
 import {loadJahre} from './jahre.js';
 
 const FIRST=10,sorted=d=>JSON.stringify([[...d.teams].sort(),[...d.roles].sort(),!!d.neu]);
@@ -31,16 +31,16 @@ export const admin={
     if(z==='code'||z==='einrichten')return head('Admin')+main(fill(T('a-zf'),z==='code'?{TITLE:'Code eingeben',TEXT:'Admin-Sachen gehen erst nach dem Code aus deiner Authenticator-App.'}:{TITLE:'Zwei-Faktor einrichten',TEXT:'Als Admin siehst du Daten aller Mitglieder. Darum braucht es neben dem Passwort einen Code aus einer App. Dauert zwei Minuten.'}));
     if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
-    const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
-    return head('Admin')+main((v23()?bar('antraege','Neue Anmeldungen',badge(S.ant?S.ant.length:me.antraege))+(S.bar==='antraege'?T('a-antraege'):''):'')+bar('people','Mitglieder',leute())+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',zahl())+(S.bar==='archiv'?archive():'')+bar('saison',v28()?'Saison':'Neue Saison',esc(me.saison?.name||''))+(S.bar==='saison'?v28()?saisonTeil(true):saisonBox():'')+(v27()?bar('zahlen','Verein in Zahlen','')+(S.bar==='zahlen'?zahlen():''):'')+(canEdit()?T('a-inhalte'):'')
+    const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''}${v29()?' In den alten Saisons bleibt es stehen.':''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
+    return head('Admin')+main((v23()?bar('antraege','Neue Anmeldungen',badge(S.ant?S.ant.length:me.antraege))+(S.bar==='antraege'?T('a-antraege'):''):'')+bar('people','Mitglieder',leute())+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',zahl())+(S.bar==='archiv'?archive():'')+bar('saison',v28()?'Saison':'Neue Saison',esc(me.saison?.name||''))+(S.bar==='saison'?v28()?saisonTeil(true):saisonBox():'')+(v28()?bar('saisons','Alle Saisons','')+(S.bar==='saisons'?alleTeil():''):'')+(canEdit()?T('a-inhalte'):'')
       +(top(S.data)?globalPart():me.role==='globaladmin'?'<p style="margin:14px 2px 0;font-size:15px;line-height:1.5;color:#5A5A54">Vereinspasswort, Zwei-Faktor, eigene Rollen und Personen sperren kommen mit dem Text von Schritt 8.</p>':''),10);
   },
   bind(){
     if($('#a-zf'))$('#a-zf').onclick=()=>zf(S.data)==='code'?askCode('admin'):setup('admin');
     bindGlobal();if(S.ga&&top(S.data))return;
-    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=S.ssure=S.ja=S.jt=S.jk=null;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='antraege')loadJoin();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();if(S.bar==='zahlen')loadZahlen();if(S.bar==='saison'&&v28())loadJahre();});
+    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=S.ssure=S.ja=S.jt=S.jk=S.jx=null;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='antraege')loadJoin();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();if(['saison','saisons'].includes(S.bar)&&v28())loadJahre();});
     if(S.bar==='antraege')joinList();
-    if(S.bar==='archiv')bindArchive();if(S.bar==='notes')bindNoteAdmin();if(S.bar==='saison')v28()?bindSaisons():bindSaison();
+    if(S.bar==='archiv')bindArchive();if(S.bar==='notes')bindNoteAdmin();if(S.bar==='saison')v28()?bindSaisons():bindSaison();if(S.bar==='saisons')bindSaisons();
     if($('#inhalte'))$('#inhalte').onclick=()=>inhalte('admin');
     if($('#list')){$('#q').value=S.q;$('#q').oninput=()=>{S.q=$('#q').value;people();};people();}
     $$('[data-rm]').forEach(b=>b.onclick=()=>{if(teams().length<2)return toast(TXT.letztes_team);S.rm=b.dataset.rm;draw();byId('team-no')?.focus();});

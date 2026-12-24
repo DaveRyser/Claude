@@ -34,8 +34,10 @@ with sync_playwright() as p:
     a.click('#gb-yes'); ok('ohne Code',msg(a)=='Gib die 6 Ziffern aus deiner Authenticator-App ein.',msg(a)); a.fill('#gb-code','000000'); a.click('#gb-yes'); a.wait_for_timeout(800); ok('falscher Code','stimmt nicht' in msg(a) and rollen()=='Dave globaladmin, Lea admin, Nico admin',msg(a)); a.fill('#gb-code',totp(a,'dave@x.ch')); a.keyboard.press('Enter'); weiter(a)
     ok('Lea ist dazugekommen, Dave bleibt',rollen()=='Dave globaladmin, Lea globaladmin, Nico admin' and a.inner_text('#toast')=='Lea Muster ist jetzt auch Globaladmin.' and zeilen(a)[0]=='Globaladmins: 2 von 2 | 29 Dave Test (du) Das bist du | 12 Lea Muster Globaladmin Wegnehmen',(rollen(),a.inner_text('#toast'),zeilen(a)))
     tab(l,'start'); tick(l); ok('Lea: ohne Neuladen Globaladmin, mit der Karte fürs Tutorial','Globaladmin' in head(l) and l.locator('#h-admin').count()==1,head(l)); l.click('#hc-go'); l.wait_for_selector('#tut-go')
-    while l.locator('#tut-go:has-text("Los gehts")').count()==0: l.click('#tut-go'); l.wait_for_timeout(200)
-    t=l.inner_text('#app'); ok('letzte Folie nennt den zweiten Globaladmin','Globaladmins können es zwei sein' in t and 'Zweiten dazunehmen oder übergeben' in t,t); snap(l,'ga_folie'); l.click('#tut-go'); drin(l)
+    while 'Nur für dich als Globaladmin' not in l.inner_text('h1'): l.click('#tut-go'); l.wait_for_timeout(200)
+    t=l.inner_text('#app'); ok('die Folie für Globaladmins nennt den zweiten','Globaladmins können es zwei sein' in t and 'Zweiten dazunehmen oder übergeben' in t,t); snap(l,'ga_folie')
+    if schritt29(): l.click('#tut-go'); l.wait_for_timeout(300); ok('die letzte ist die zu den alten Saisons','Alte Saisons' in l.inner_text('h1') and l.inner_text('#tut-go')=='Los gehts',l.inner_text('h1'))
+    l.click('#tut-go'); drin(l)
     # ---- Zu zweit: ein dritter geht nicht, übergeben schon ----
     app(7); frisch(a,'admin'); oeffnen(a); ok('beide Plätze besetzt: bei Nico steht nur «Übergeben»',zeilen(a)[1]=='Admins | 7 Nico Beispiel Admin Übergeben',zeilen(a)); a.locator('[data-gb="'+I(7)+'"]').click(); a.wait_for_selector('#gb-form'); ok('Rückfrage nur fürs Übergeben','Globaladmin an Nico Beispiel übergeben?' in a.inner_text('#gb-form') and a.locator('.wahl').count()==0,a.inner_text('#gb-form')); a.click('#gb-no'); a.wait_for_timeout(200)
     ok('auch direkt geht kein dritter',call(a,'make_global',p_id=I(7))=='globals_voll')

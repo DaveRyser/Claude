@@ -37,7 +37,7 @@ export async function resultate(id,team,nach,b){
   if(n!==laeuft||S.view!=='app')return;
   if(!d?.teams?.length){if(b)b.disabled=false;return toast(TXT.event_weg);}
   const wer=S.session?.user?.id,vorher=F&&F.id===id&&F.wer===wer&&offen()?F:null;
-  F={id,wer,titel:d.title,bestaetigt:d.checked,teams:d.teams,leute:d.people,nach,g:{},team:[team,...mine(S.data.me),d.teams[0]].find(k=>d.teams.includes(k)),sicher:false,weg:false,ohne:false,neu:false};
+  F={id,wer,titel:d.title,bestaetigt:d.checked,teams:d.teams,leute:d.people,nach,g:{},team:[team,...mine(S.data.me),d.teams[0]].find(k=>d.teams.includes(k)),sicher:false,weg:false,ohne:false,neu:false,aus:d.ohne||[]};
   for(const k of d.teams){
     const l=F.g[k]=d.games.filter(g=>g.team===k).map(aus);
     for(const v of vorher?.g[k]||[]){if(!geaendert(v)&&v.text==null)continue;const g=l.find(g=>g.id===v.id);if(g)Object.assign(g,{vs:v.vs,us:v.us,them:v.them,text:v.text});else if(!v.alt)l.push(v);}
@@ -52,7 +52,7 @@ const blatt=(titel,sub,body,cta)=>{S.view='form';hush();root.innerHTML=fill(T('s
 const zurueck=async()=>{const {nach,neu}=F;F=null;draw(true);if(neu)await load(true);await nach?.(neu);};
 function zeig(oben=true){
   const seg=F.teams.length>1?`<div class="seg" role="group" aria-label="Team">${F.teams.map(k=>`<button type="button" id="spt-${esc(k)}" data-spt="${esc(k)}" aria-pressed="${k===F.team}">${esc(kurz(k))}</button>`).join('')}</div>`:'';
-  blatt('Resultate',`${F.titel}, ${teamOf(F.team).name}`,seg+'<div id="sp-games" class="sp-games"></div>'+T('sp-add'),'Speichern');if(oben)scrollTo(0,0);
+  blatt('Resultate',`${F.titel}, ${teamOf(F.team).name}`,seg+'<div id="sp-games" class="sp-games"></div>'+T('sp-add')+(F.aus.includes(F.team)?`<p class="fein" id="sp-aus">Stats sind bei ${esc(teamOf(F.team).name)} ausgeschaltet. Einschalten kann sie ein Globaladmin im Admin bei «Alle Saisons».</p>`:''),'Speichern');if(oben)scrollTo(0,0);
   malen();
   $$('[data-spt]').forEach(b=>b.onclick=()=>{lesen();F.team=b.dataset.spt;zeig();byId('spt-'+F.team)?.focus({preventScroll:true});});
   byId('sp-add').onclick=()=>{lesen();if(spielListe().length>=12)return say(TXT.spiele_viele);spielListe().push(neu());malen();feld('vs-'+(spielListe().length-1)).focus();};
@@ -70,8 +70,8 @@ function zeig(oben=true){
   });
 }
 function malen(){
-  byId('sp-games').innerHTML=spielListe().map((g,i)=>fill(T('sp-g'),{N:i+1,I:i,LINK:fill(T('sp-link'),{I:i,TEXT:g.text!=null?'Stats fertig machen':g.stats.length?'Stats ändern':'Stats eintragen'})})).join('');
-  spielListe().forEach((g,i)=>{feld('vs-'+i).value=g.vs;feld('us-'+i).value=g.us;feld('th-'+i).value=g.them;byId('sps-'+i).hidden=!g.vs.trim();});
+  byId('sp-games').innerHTML=spielListe().map((g,i)=>fill(T('sp-g'),{N:i+1,I:i,LINK:F.aus.includes(F.team)?'':fill(T('sp-link'),{I:i,TEXT:g.text!=null?'Stats fertig machen':g.stats.length?'Stats ändern':'Stats eintragen'})})).join('');
+  spielListe().forEach((g,i)=>{feld('vs-'+i).value=g.vs;feld('us-'+i).value=g.us;feld('th-'+i).value=g.them;if(byId('sps-'+i))byId('sps-'+i).hidden=!g.vs.trim();});
   $$('#sp-games [data-sps]').forEach(b=>b.onclick=async()=>{lesen();const g=spielListe()[+b.dataset.sps];b.disabled=true;let gut=false;
     try{gut=await speichern();if(gut)await abgleich();}catch(x){gut=false;say(why(x));}
     b.disabled=false;if(gut&&S.view==='form'&&byId('sp-games'))text(g);});

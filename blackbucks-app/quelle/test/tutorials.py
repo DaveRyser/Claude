@@ -4,7 +4,7 @@ drin=lambda g:g.wait_for_selector('#nav:not([hidden]):not([inert])')
 DONE=lambda n:sql(f"select array_to_string(done,',') from public.profiles where number={n}").split(',')
 karten=lambda g:g.evaluate("['h-coach','h-admin','h-push'].filter(i=>document.getElementById(i)).join()")
 an=lambda g:g.inner_text('#nav [aria-current]').strip()
-ZAHL={5:'fünf',6:'sechs',7:'sieben',8:'acht',9:'neun'}
+ZAHL={5:'fünf',6:'sechs',7:'sieben',8:'acht',9:'neun',10:'zehn'}
 def konto(g): tab(g,'kontakt'); g.click('#profil'); falte(g,'konto')
 def frisch(g): g.reload(); drin(g); g.wait_for_timeout(600)
 # alle Folien ansehen: Fortschritt, Reiter unten, nichts abgeschnitten (der Tacho ist absichtlich angeschnitten), keine Lücken im Text
@@ -21,6 +21,7 @@ M=['Start','Training','Kalender','Ref','Info','Kontakt','Kontakt']; K=['Training
 with sync_playwright() as p:
     b=browser(p); A=['Admin']*(7 if schritt27() else 6 if schritt23() else 5)
     if schritt25(): K.insert(0,'Training') # dazu «Resultate und Stats»
+    GA=['Admin']*(2 if schritt29() else 1) # die Folien, die nur ein Globaladmin sieht
     m=phone(b); signup(m,'m@x.ch'); join(m,'Mia Weiss','7'); m.wait_for_selector('#tut-go'); folien(m,'Alle',M,'tu_m'); m.click('#tut-go'); drin(m); m.wait_for_timeout(500); ok('danach auf dem Start, keine Karte','Hey Mia' in head(m) and karten(m)=='',karten(m))
     konto(m); t=m.inner_text('#p-konto'); ok('Mitglied: nur die eigenen Tutorials','Tutorial ansehen' in t and 'Tutorial der Ref-App' in t and 'Coaches' not in t and 'Admins' not in t,t); m.click('#close'); drin(m)
     # ---- Ref-App: einmal pro Person, nicht pro Handy ----
@@ -44,8 +45,8 @@ with sync_playwright() as p:
     ok('fertig: keine Karte mehr, zurück auf dem Start',karten(a) in ('','h-push') and an(a)=='Start' and {'tutcoach','tutadmin'}<=set(DONE(29)),(karten(a),DONE(29))); frisch(a); ok('auch nach dem Neuladen',karten(a) in ('','h-push'))
     konto(a); t=a.inner_text('#p-konto'); ok('im Profil alle vier',all(x in t for x in ('Tutorial ansehen','Tutorial für Coaches','Tutorial für Admins','Tutorial der Ref-App'))); ok('gross genug',small(a)==[],small(a)); snap(a,'tu_profil'); a.click('#close'); drin(a)
     # ---- Globaladmin: eine Folie mehr ----
-    sql("update public.profiles set role='globaladmin',roles='{}',done='{}' where number=29"); frisch(a); tab(a,'start'); ok('Globaladmin ohne Rolle Coach: gleich die Karte für Admins',karten(a)=='h-admin',karten(a)); a.click('#hc-go'); a.wait_for_selector('#tut-go'); folien(a,'Globaladmin',A+['Admin'],'tu_a'); ok('mit Folie für den Globaladmin','Globaladmin' in a.inner_text('h1')); a.click('#tut-weg'); drin(a); a.wait_for_timeout(500); ok('Überspringen zählt auch',karten(a) in ('','h-push') and 'tutadmin' in DONE(29))
+    sql("update public.profiles set role='globaladmin',roles='{}',done='{}' where number=29"); frisch(a); tab(a,'start'); ok('Globaladmin ohne Rolle Coach: gleich die Karte für Admins',karten(a)=='h-admin',karten(a)); a.click('#hc-go'); a.wait_for_selector('#tut-go'); folien(a,'Globaladmin',A+GA,'tu_a'); ok('mit Folie für den Globaladmin, ab Schritt 29 dazu eine zu den alten Saisons',a.inner_text('h1')==('Alte Saisons' if schritt29() else 'Nur für dich als Globaladmin') and 'Nur für dich als Globaladmin' in TEXT['Globaladmin'] and ('schaltest du sie dort aus' in TEXT['Globaladmin'])==schritt29(),a.inner_text('h1')); a.click('#tut-weg'); drin(a); a.wait_for_timeout(500); ok('Überspringen zählt auch',karten(a) in ('','h-push') and 'tutadmin' in DONE(29))
     # ---- kleines Handy ----
     s=phone(b,320,568); sql("update public.profiles set roles='{coach}' where number=29"); login(s,'a@x.ch'); s.wait_for_timeout(500)
-    for i,n,l in (('#tut','Alle',M),('#tut-coach','Coach',K),('#tut-admin','Admin',A+['Admin']),('#tut-ref','Ref-App',R)): konto(s); s.click(i); s.wait_for_selector('#tut-go'); folien(s,'320 '+n,l,f'tu320_{n[0]}'); s.click('#tut-go'); drin(s); s.wait_for_timeout(500); ok(f'320 {n}: zurück bei Kontakt',an(s)=='Kontakt')
+    for i,n,l in (('#tut','Alle',M),('#tut-coach','Coach',K),('#tut-admin','Admin',A+GA),('#tut-ref','Ref-App',R)): konto(s); s.click(i); s.wait_for_selector('#tut-go'); folien(s,'320 '+n,l,f'tu320_{n[0]}'); s.click('#tut-go'); drin(s); s.wait_for_timeout(500); ok(f'320 {n}: zurück bei Kontakt',an(s)=='Kontakt')
     ok('keine Fehler in der Konsole',not errs,errs[:5]); b.close()

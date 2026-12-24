@@ -25,6 +25,8 @@ with sync_playwright() as p:
         g.locator('header').screenshot(path=f'au_tacho_{w}.png'); g.context.close()
     ok('Teamname: überall Platz zum Ring und zum Rand',knapp==[],knapp)
     # ---- Trainings zugeklappt ----
+    # Am Nachmittag ist das Training von heute schon geschlossen. Dann geht es mit dem nächsten.
+    sql("update public.trainings set starts_at=starts_at+interval '7 days 1 hour',ends_at=ends_at+interval '7 days 1 hour' where private.closes_at(starts_at)<=now()+interval '10 minutes'")
     sql("update public.profiles set teams='{black}',team='black' where number=12; insert into public.votes(training_id,user_id,coming) select t.id,p.id,true from public.trainings t,public.profiles p where 'black'=any(t.teams) and t.starts_at>now() and p.number=29")
     for g,name in ((m,'Mitglied'),(c,'Coach')):
         frisch(g); ok(f'{name}, Start: kein weisser Balken',g.locator('[data-tr]').count()==1 and g.locator('[data-who]').count()==0 and 'Wer kommt?' not in main(g) and ' dabei' not in main(g).split('Nächste Events')[0].replace('Bist du dabei',''),main(g)[:300]); i=g.get_attribute('[data-tr]','data-tr')

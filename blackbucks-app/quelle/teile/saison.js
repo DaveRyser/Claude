@@ -33,7 +33,7 @@ function meineStats(m){
 function ich(d){
   const m=d.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,n=m.rec.reduce((a,b)=>a+b,0);
   return meinMvp(m.mvp)+`<div class="sa-l">${karte('Mein Record',n?satz(m.rec):'Noch keine Spiele',record(m.rec))}${karte('Gamedays','Alle Saisons: '+m.days_all,m.days)}${karte('Ref-Einsätze','Alle Saisons: '+m.refs_all,m.refs)}${karte('Trainings',s.total?`${v27()?'Diese Saison':'Letzte 12 Monate'}: ${s.mine} von ${s.total}`:v27()?'Diese Saison noch keines vorbei':'Noch keines vorbei',s.total?pct+'%':'–')}</div>`
-    +(ausgeblendet(S.data,'stats')?'':meineStats(m))
+    +(ausgeblendet(S.data,'stats')||m.stats_aus?'':meineStats(m))
     +group('Meine Spiele',m.games.length?`<div>${liste(m.games.slice(0,S.saN),d.year,new Set(m.games.map(g=>g.team)).size>1)}</div>${m.games.length>S.saN?T('f-more'):''}`:'<p class="fein">Hier stehen deine Spiele, sobald ein Coach die Resultate einträgt und bestätigt, dass du da warst.</p>');
 }
 // Pro Team eine Karte mit der Bilanz. Ein Tipp darauf klappt die Spiele auf, immer nur bei einem Team.

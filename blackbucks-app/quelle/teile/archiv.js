@@ -4,6 +4,7 @@ import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,DAY,iso,num,RED,teamOf,nam
 import {draw,load} from '../app.js';
 import {paint} from './fotos.js';
 import {resultate,satz} from './spiele.js';
+import {erledigt} from './kontrolle.js';
 
 const key=x=>x.type+x.id,item=k=>S.arch?.items.find(x=>key(x)===k),was=k=>k[0]==='t'?'Training':k[0]==='r'?'Ref-Einsatz':item(k)?.kind==='gameday'?'Gameday':'Event';
 // ab Schritt 20 stehen bei den Teams auch die Gamedays: wer war da?
@@ -13,16 +14,20 @@ const ref=k=>k[0]==='r';
 // Wo das Archiv gerade steht: im Admin oder bei einem Team im Reiter Training
 const team=()=>S.page==='training',ctx=()=>team()?'t:'+S.stTeam:'admin';
 const here=()=>S.view==='app'&&(S.page==='admin'&&S.bar==='archiv'||team()&&S.trTab==='aus');
-const saved=k=>(S.arFolk[k]||[]).filter(p=>p.there).map(p=>p.id),there=k=>S.arDraft[k]||saved(k),load1=k=>rpc('archive_people',{p_type:k[0],p_id:+k.slice(1)});
-const chip=(p,on)=>`<button type="button" class="chip" id="da-${p.id}" data-da="${p.id}" aria-label="${esc(p.name)} ${on?'entfernen':'hinzufügen'}"><b data-foto="${p.photo||''}">${num(p.number)}</b><span>${esc(p.name)}</span>${T(on?'ar-x':'ar-plus')}</button>`;
+const saved=k=>(S.arFolk[k]||[]).filter(p=>p.there).map(p=>p.id),there=k=>S.arDraft[k]||saved(k);
+export const load1=k=>rpc('archive_people',{p_type:k[0],p_id:+k.slice(1)});
+const chip=(p,on,pre)=>`<button type="button" class="chip" id="${pre+p.id}" data-da="${p.id}" aria-label="${esc(p.name)} ${on?'entfernen':'hinzufügen'}"><b data-foto="${p.photo||''}">${num(p.number)}</b><span>${esc(p.name)}</span>${T(on?'ar-x':'ar-plus')}</button>`;
+// Eine Liste mit Namen, zum Wegnehmen (on) oder Hinzufügen. Die Startseite für Coaches braucht sie auch, mit eigenen Kennungen (pre), weil dort mehrere Trainings stehen können.
+export const namen=(t,a,on,pre='da-')=>`<div><h3 class="gh" style="margin-top:4px">${t}: ${a.length}</h3><div class="chips">${a.map(p=>chip(p,on,pre)).join('')}</div></div>`;
 // Was am Balken im Admin steht: die Anzahl, oder solange er zu ist der Hinweis, dass noch etwas nicht gespeichert ist
 export const zahl=()=>S.arCtx!=='admin'||!S.arch?'':S.bar!=='archiv'&&Object.keys(S.arDraft).length?T('bar-offen'):S.arch.total;
 export function resetArchive(){S.arch=null;S.arCtx=null;S.arOpen=null;S.arFolk={};S.arDraft={};S.arAdd=S.arRm=false;S.arMany=3;}
+export const WEG='Es verschwindet mit allen Antworten und zählt nicht mehr in der Statistik. Das lässt sich nicht rückgängig machen.';
 function body(x){
   const k=key(x),folk=S.arFolk[k],d=there(k),w=was(k);if(!folk)return '<p style="margin:0">Wird geladen …</p>';
-  const yes=folk.filter(p=>d.includes(p.id)),no=folk.filter(p=>!d.includes(p.id)),list=(t,a,on)=>`<div><h3 class="gh" style="margin-top:4px">${t}: ${a.length}</h3><div class="chips">${a.map(p=>chip(p,on)).join('')}</div></div>`;
+  const yes=folk.filter(p=>d.includes(p.id)),no=folk.filter(p=>!d.includes(p.id)),list=namen;
   const del=x.rm===false?`<p style="margin:0;font-size:14.5px;line-height:1.45;color:#5A5A54">Dieser Gameday gehört auch anderen Teams. Löschen kann ihn nur ein Admin.</p>`
-    :S.arRm?fill(T('ar-sure'),{WAS:w,TEXT:k[0]==='t'?'Es verschwindet mit allen Antworten und zählt nicht mehr in der Statistik. Das lässt sich nicht rückgängig machen.':ref(k)?'Er verschwindet mit allen Spielen und zählt nicht mehr bei den Ref-Einsätzen. Das lässt sich nicht rückgängig machen.':gd(k)?'Er verschwindet mit allen Anmeldungen, Resultaten und Stats und zählt nicht mehr in der Präsenz. Das lässt sich nicht rückgängig machen.':'Es verschwindet mit allen Antworten. Das lässt sich nicht rückgängig machen.'}):fill(T('ar-del'),{WAS:w});
+    :S.arRm?fill(T('ar-sure'),{WAS:w,TEXT:k[0]==='t'?WEG:ref(k)?'Er verschwindet mit allen Spielen und zählt nicht mehr bei den Ref-Einsätzen. Das lässt sich nicht rückgängig machen.':gd(k)?'Er verschwindet mit allen Anmeldungen, Resultaten und Stats und zählt nicht mehr in der Präsenz. Das lässt sich nicht rückgängig machen.':'Es verschwindet mit allen Antworten. Das lässt sich nicht rückgängig machen.'}):fill(T('ar-del'),{WAS:w});
   if(ref(k))return list('Gepfiffen',yes,true)+(no.length?fill(T('ar-add'),{LABEL:S.arAdd?'Fertig mit Hinzufügen':'Mitglieder hinzufügen',OPEN:S.arAdd}):'')+(S.arAdd&&no.length?list('Nicht gepfiffen',no,false):'')+(x.checked===false&&!S.arDraft[k]?T('ar-ok'):'')+del;
   if(x.cancelled)return `<p style="margin:0;font-size:15px;line-height:1.45">${w==='Training'?'Dieses Training':gd(k)?'Dieser Gameday':'Dieses Event'} war abgesagt.${k[0]==='t'?' Es zählt nicht in der Statistik.':gd(k)?' Er zählt nicht in der Präsenz.':''}</p>${del}`;
   return list('Dabei',yes,true)+(no.length?fill(T('ar-add'),{LABEL:S.arAdd?'Fertig mit Hinzufügen':'Mitglieder hinzufügen',OPEN:S.arAdd}):'')+(S.arAdd&&no.length?list('Nicht dabei',no,false):'')+(gd(k)&&v25()?fill(T('ar-res'),{TEXT:x.res?'Resultate ändern':'Resultate eintragen'}):'')+(x.checked===false&&!S.arDraft[k]?T('ar-ok'):'')+del;
@@ -51,6 +56,9 @@ async function folk(k){
   try{S.arFolk[k]=await load1(k);}catch(e){S.arOpen=null;toast(why(e));}
   if(here())draw();
 }
+// Was gespeichert wird: nur die eigenen Änderungen (von alt zu d) auf den neuesten Stand angewendet. So überschreiben sich zwei Admins oder Coaches nicht gegenseitig.
+export const mischen=async(k,alt,d)=>{const jetzt=(await load1(k)||[]).filter(p=>p.there).map(p=>p.id);
+  return {p_type:k[0],p_id:+k.slice(1),p_people:[...new Set([...jetzt,...d.filter(y=>!alt.includes(y))])].filter(y=>d.includes(y)||!alt.includes(y))};};
 export function bindArchive(){
   $$('#app [data-ar]').forEach(b=>b.onclick=()=>{const k=b.dataset.ar;halte(b,()=>{S.arOpen=S.arOpen===k?null:k;S.arAdd=S.arRm=false;draw();});if(S.arOpen)folk(k);});
   if($('#more'))$('#more').onclick=e=>{e.currentTarget.disabled=true;S.arMany+=team()?10:20;loadArchive();};
@@ -68,10 +76,8 @@ export function bindArchive(){
   if($('#ar-undo'))$('#ar-undo').onclick=()=>{delete S.arDraft[k];S.arAdd=false;draw();byId('ar-'+k)?.focus();};
   if($('#ar-del'))$('#ar-del').onclick=()=>{S.arRm=true;hush();draw();byId('ar-no')?.focus();};
   if($('#ar-no'))$('#ar-no').onclick=()=>{S.arRm=false;draw();byId('ar-del')?.focus();};
-  const run=(b,f,a,txt,then)=>async()=>{$(b).disabled=true;try{const r=await rpc(f,await a());toast(r==='ok'?txt:TXT[r]||r);if(r==='ok'||r==='event_weg'||r==='nicht_gefunden'||r==='ref_weg')then();await loadArchive();if(item(k))await folk(k);S.arAfter?.();await load(true);}catch(e){toast(why(e));if($(b))$(b).disabled=false;}};
-  // Nur die eigenen Änderungen auf den neuesten Stand anwenden. So überschreiben sich zwei Admins oder Coaches nicht gegenseitig.
-  const mix=async()=>{const alt=saved(k),d=there(k),jetzt=(await load1(k)||[]).filter(p=>p.there).map(p=>p.id);
-    return {p_type:k[0],p_id:+k.slice(1),p_people:[...new Set([...jetzt,...d.filter(y=>!alt.includes(y))])].filter(y=>d.includes(y)||!alt.includes(y))};};
+  const run=(b,f,a,txt,then)=>async()=>{$(b).disabled=true;try{const r=await rpc(f,await a());toast(r==='ok'?txt:TXT[r]||r);if(r==='ok'||r==='event_weg'||r==='nicht_gefunden'||r==='ref_weg'){then();if(k[0]==='t')erledigt(+k.slice(1));}await loadArchive();if(item(k))await folk(k);S.arAfter?.();await load(true);}catch(e){toast(why(e));if($(b))$(b).disabled=false;}};
+  const mix=()=>mischen(k,saved(k),there(k));
   if($('#ar-save'))$('#ar-save').onclick=run('#ar-save','save_archive',mix,'Gespeichert.',()=>{delete S.arDraft[k];S.arAdd=false;});
   if($('#ar-ok'))$('#ar-ok').onclick=run('#ar-ok','save_archive',mix,'Bestätigt.',()=>{S.arAdd=false;});
   if($('#ar-yes'))$('#ar-yes').onclick=run('#ar-yes','remove_past',()=>({p_type:k[0],p_id:+k.slice(1)}),`${was(k)} gelöscht.`,()=>{delete S.arDraft[k];S.arOpen=null;S.arRm=false;});

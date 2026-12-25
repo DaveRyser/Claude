@@ -7,6 +7,7 @@ import {codeBox,bindCode} from './ordner.js';
 import {draw,load,go,bar,darf,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
 import {card} from './training.js';
+import {kontrolle,kontrolleBis,bindKontrolle} from './kontrolle.js';
 import {card as event,bigCard} from './kalender.js';
 import {refCard,startRefs,beginn,meine} from './ref.js';
 import {person,tel} from './personen.js';
@@ -98,8 +99,11 @@ export const start={
     if(S.sa&&v25())return saison.html();
     const d=S.data,t=d.next!==undefined?d.next:d.trainings.find(t=>t.member!==false),my=mine(d.me),ev=(d.events||[]).filter(e=>e.member),g=ev.find(e=>e.kind==='gameday'&&!e.cancelled);
     // Kommt ein Gameday vor dem nächsten Training, steht er gross zuoberst
-    const big=g&&(!t||new Date(g.starts_at)<new Date(t.starts_at))?g:null,more=ev.filter(e=>e!==big);
-    const body=big?group(today(big.starts_at)?'Heute':'Als Nächstes',bigCard(big)):t?group(today(t.starts_at)?'Heute':'Nächstes Training',card(t)):`<p style="margin:0;line-height:1.5">${my.length?'Im Moment ist kein Training geplant.':'Du bist noch in keinem Team. Ein Admin teilt dich ein.'}</p>`;
+    const erst=g&&(!t||new Date(g.starts_at)<new Date(t.starts_at))?g:t;
+    // Coaches: Nach dem Training nimmt «Anwesenheit kontrollieren» diesen Platz ein. Ist in dieser Zeit schon Anmeldeschluss fürs nächste Training
+    // oder beginnt der Gameday, stehen beide da. Ein Gameday, der Platz macht, steht unten bei «Nächste Events».
+    const ko=kontrolle(),platz=!ko||erst&&new Date(erst.closes_at||erst.starts_at)<kontrolleBis(),big=platz&&erst===g?g:null,more=ev.filter(e=>e!==big);
+    const body=!platz?'':big?group(today(big.starts_at)?'Heute':'Als Nächstes',bigCard(big)):t?group(today(t.starts_at)?'Heute':'Nächstes Training',card(t)):`<p style="margin:0;line-height:1.5">${my.length?'Im Moment ist kein Training geplant.':'Du bist noch in keinem Team. Ein Admin teilt dich ein.'}</p>`;
     // Coaches und Spielervertretung des eigenen Teams. Wer beides ist, steht bei den Coaches.
     const tm=p=>my.length>1?p.teams.filter(k=>my.includes(k)):[],near=d.coaches||[];
     const coaches=near.filter(p=>p.roles.includes('coach')).map(p=>person(p,job(p,['coach','spielervertretung'],tm(p)))).join('');
@@ -109,13 +113,14 @@ export const start={
     const alle=[...more.map(e=>({t:new Date(e.starts_at).getTime(),h:()=>event(e)})),...startRefs().map(r=>({t:beginn(r),ref:true,frage:meine(r).some(x=>x.s.answer==null),h:()=>refCard(r)}))].sort((a,b)=>a.t-b.t);
     const drei=[...alle.filter(x=>x.frage),...alle.filter(x=>!x.frage)].slice(0,3),rest=alle.filter(x=>x.ref&&!drei.includes(x));
     const next=alle.filter(x=>drei.includes(x)||S.rfm&&rest.includes(x)).map(x=>x.h()).join('')+(rest.length?fill(T('rf-rest'),{TEXT:S.rfm?'Weniger anzeigen':rest.length===1?'1 weiterer Ref-Einsatz':rest.length+' weitere Ref-Einsätze'}):'');
-    return hero()+main(notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr(),MEHR:pushMehr()}):'')+body+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
+    return hero()+main(notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr(),MEHR:pushMehr()}):'')+body.replace('<section','<section id="naechstes"')+ko+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
   bind(){if(S.sa&&v25())return saison.bind();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>go('admin','antraege');if($('#rf-rest'))$('#rf-rest').onclick=()=>{S.rfm=!S.rfm;draw();};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};
     if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};
     if($('#hc-go'))$('#hc-go').onclick=karteAuf;
-    if($('#hc-x'))$('#hc-x').onclick=()=>{karteWeg();draw();};}};
+    if($('#hc-x'))$('#hc-x').onclick=()=>{karteWeg();draw();};
+    bindKontrolle();}};
 
 // Kontakte kommen von selbst aus den Rollen. Coaches und Spielervertretung stehen bei ihrem Team auf der Startseite.
 // Vorstand: alle mit dem Haken Vorstand, darunter ihre Ämter im Vorstand. Verantwortliche: alle anderen Aufgaben, auch eigene Rollen.

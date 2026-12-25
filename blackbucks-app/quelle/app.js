@@ -20,6 +20,7 @@ import {refapp,refBis} from './teile/refapp.js';
 import {bindRef} from './teile/ref.js';
 import {bindSpiele} from './teile/spiele.js';
 import {sichtbar} from './teile/reiter.js';
+import {kontrolleLaden} from './teile/kontrolle.js';
 
 // ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin, der Vorstand dazu Vorstand ----------------
 const PAGES={start,training,kalender,ref:refapp,ordner,info,kontakt,neu,vorstand,admin},nav=$('#nav');
@@ -43,7 +44,7 @@ export function draw(top){
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
 // Einen Reiter öffnen, immer in seinem Anfangszustand: alles zugeklappt. balken: im Admin gleich diesen Balken öffnen
-export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=null;S.ja=S.jt=S.jk=S.jx=null;S.saN=10;S.rfm=S.jm=S.kr=false;S.ssure=null;S.bar=balken;
+export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=null;S.ja=S.jt=S.jk=S.jx=S.koAdd=S.koRm=null;S.saN=10;S.rfm=S.jm=S.kr=false;S.ssure=null;S.bar=balken;
   // im Archiv bleibt nur offen, worin noch etwas nicht gespeichert ist
   if(p==='admin'){if(!S.arDraft[S.arOpen])S.arOpen=null;S.arAdd=S.arRm=false;}
   if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();if(['saison','saisons'].includes(S.bar)&&v28())loadJahre();}if(p==='vorstand')loadZahlen();if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
@@ -69,6 +70,8 @@ export async function load(quiet){
       // die erste Liste enthält alle eigenen Teams, Admins sehen aber immer eines allein
       if(old?old!==S.team:mine(d.me).length!==1){d=await team();if(gone())return;}
     }
+    // Coaches: Trainings der letzten 24 Stunden, die noch niemand bestätigt hat, für die Startseite
+    if(d.me&&!d.me.blocked){const ko=await kontrolleLaden(d,gone);if(gone())return;if(ko)d.ko=ko;}
     const first=!S.data?.me;S.data=d;
     if(!d.me){
       // ab Schritt 23: Das Konto gibt es nicht mehr (abgelehnt), oder die Person wartet auf die Freigabe
@@ -124,7 +127,7 @@ else{
   const fresh=async first=>{
     try{
       const r=await fetch(`stand-${document.documentElement.dataset.stand}.txt`,{method:'HEAD',cache:'no-store'});
-      const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value)||refBis()>Date.now();
+      const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft,...S.koDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value)||refBis()>Date.now();
       if(r.status!==404||busy||!(LIVEV.includes(S.view)||first))return;
       if(Date.now()-(+sessionStorage.getItem('bb-neu')||0)<6e4)return;
       sessionStorage.setItem('bb-neu',Date.now());await fetch(location.href,{cache:'reload'});location.reload();

@@ -12,6 +12,7 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  inf:'info',                                        // Info: Verein oder Verband
  folk:null,person:null,drafts:{},bar:null,q:'',all:false,rm:null,
  arch:null,arMany:3,arOpen:null,arFolk:{},arDraft:{},arAdd:false,arRm:false,arCtx:null,arAfter:null, // Archiv
+ ko:null,koNr:0,koDraft:{},koAdd:null,koRm:null,                                                    // Startseite für Coaches: Anwesenheit kontrollieren (teile/kontrolle.js)
  trTab:'list',stTeam:null,stSpan:'4w',stats:null,                                                  // Auswertung im Reiter Training
  hold:false,epoch:0,                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
  skip:false,factor:null,                             // Zwei-Faktor: «Jetzt nicht» angetippt; hat eine Authenticator-App, falls die Datenbank es nicht sagt
@@ -27,7 +28,7 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  mw:null,mk:{},                                      // Wahl des MVP: Wahlzettel, angetippte Person pro Team
  sa:null,sai:null,saK:null,saN:10,saT:null}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele, aufgeklapptes Team
 const LEER={...S};
-export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},jd:{},mk:{},session:S.session,view:S.view});
+export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},koDraft:{},jd:{},mk:{},session:S.session,view:S.view});
 
 export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_globaladmin:'Das kann nur ein Globaladmin, mit dem Code aus der Authenticator-App.',gesperrt:'Diese Person ist gesperrt. Gib sie zuerst frei.',kurz:'Das Vereinspasswort braucht mindestens 8 Zeichen.',lang:'Höchstens 60 Zeichen.',
  rolle_gibt_es:'Eine Rolle mit diesem Namen gibt es schon.',rolle_weg:'Diese Rolle gibt es nicht mehr.',kein_ziel:'Das geht nur bei Admins.',code_neu:'Gib den Code aus deiner Authenticator-App nochmals ein.',schon_global:'Diese Person ist schon Globaladmin.',kein_2fa:'Diese Person hat noch keine Zwei-Faktor-Anmeldung eingerichtet.',admins_voll:'Es gibt schon 2 Admins. Nimm zuerst jemandem die Rolle weg.',globals_voll:'Es gibt schon 2 Globaladmins.',nicht_global:'Diese Person ist nicht mehr Globaladmin.',

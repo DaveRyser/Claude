@@ -178,6 +178,8 @@ lauf aufgeraeumt 2-coach 3-trainings 4-rollen 5-teams 6-kalender 7-verein 8-sich
 bis(){ echo 2-coach 3-trainings 4-rollen 5-teams; local s; for s in "${KETTE[@]}"; do echo "$s"; [[ $s != "$1"-* ]] || break; done; }
 lauf dabei $(bis 29); lauf halle $(bis 29); lauf spv $(bis 29); lauf refalle $(bis 30)
 for t in altesaison saisonjahr mvpwahl saison vorstand globaladmins tutorials leiste spiele gamedays refauswertung dreizehn freigabe aufgeraeumt vierzehn schutz; do lauf $t $(bis 30); done
+# Startseite für Coaches: «Anwesenheit kontrollieren». Das braucht keinen eigenen Schritt und geht mit jeder Datenbank ab Schritt 13.
+for s in 13 19 22 29 30; do lauf kontrolle $(bis $s); done
 # die älteren Tests nochmals, diesmal von Anfang an mit Schritt 7
 if [ -z "$NUR" ]; then
   export MIT7=1

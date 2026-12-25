@@ -22,7 +22,7 @@ with sync_playwright() as p:
     ok('Planen: Plus, Teams, jede Woche','Plus' in texte[0] and 'Jede Woche wiederholen' in texte[0])
     ok('Wer kommt: mit Erinnerung um '+push_uhr(),'Wer kommt?' in texte[1] and 'Noch keine Antwort' in texte[1] and f'um {push_uhr()} eine Erinnerung' in texte[1])
     ok('Entscheiden: wie auf der Karte','Findet statt' in texte[2] and 'Absagen' in texte[2] and 'bis 18:00' in texte[2])
-    ok('Archiv: Auswertung und Bestätigen','Auswertung' in texte[3] and 'einen Gameday oder einen Ref-Einsatz' in texte[3] and 'So war es, bestätigen' in texte[3])
+    ok('Nachher: zuerst auf der Startseite, später im Archiv','auf deiner Startseite 24 Stunden lang «Anwesenheit kontrollieren»' in texte[3] and '«Auswertung» im Archiv' in texte[3] and 'Gamedays und Ref-Einsätze' in texte[3] and 'So war es, bestätigen' in texte[3])
     ok('Präsenz: 4 Wochen oder Saison, Ampel, Gamedays und Ref-Einsätze, nur Bestätigtes','Letzte 4 Wochen' in texte[4] and 'Ab 60 Prozent ist der Balken grün' in texte[4] and 'Gamedays und die Ref-Einsätze' in texte[4] and 'Es zählt nur, was bestätigt ist.' in texte[4])
     ok('Kalender: Push-Nachricht, danach Ordner mit Code und Freigabe','Push-Nachricht' in texte[-2] and 'Code' in texte[-1] and 'freigibt' in texte[-1] and k.inner_text('#tut-go')=='Los geht’s')
     ok('Reiter unten passend',k.locator('#n-ordner[aria-current=page]').count()==1)

@@ -1,7 +1,7 @@
 // Was beide Apps brauchen, die Vereins-App und die Ref-App für alle (refapp/): Seite zeichnen, Hinweis, Fenster von unten, Datum. Ohne Datenbank.
 export const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=$('#app'),byId=i=>document.getElementById(i);
 // Eine Teamfarbe, die erst eine spätere Version kennt, erscheint wie der Verein, statt dass die Seite hängen bleibt.
-export const T=id=>(byId('tpl-'+id)||byId('tpl-'+id.replace(/^(tm|sq|pr|person|tile|ar)-[a-z]+/,'$1-verein'))).innerHTML;
+export const T=id=>(byId('tpl-'+id)||byId('tpl-'+id.replace(/^(tm|sq|pr|person|tile|ar|ko)-[a-z]+/,'$1-verein'))).innerHTML;
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export const fill=(h,o)=>h.replace(/%%(\w+)%%/g,(m,k)=>o[k]??'');
 // Ein Platzhalter steht immer in Anführungszeichen, sonst macht der Browser ihn beim Lesen der Seite klein. Darum wird data-aus erst hier zu «disabled».

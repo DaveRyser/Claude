@@ -17,10 +17,10 @@ def folien(g,name,reiter,bild=None):
         ok(f'{name} {i}: {g.inner_text("h1")!r}'.replace('\\n',' '),g.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and '%%' not in t and 'undefined' not in t and aus==[] and g.locator('.buehne button,.buehne [id]').count()==0 and g.locator('#nav[inert]').count()==1 and g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.inner_text('#tut-go')==('Weiter' if i<N else 'Los geht’s'),(aus,t[-160:]))
         if bild: snap(g,f'{bild}{i}')
     ok(f'{name}: unten leuchtet der passende Reiter',da==reiter,da)
-M=['Start','Training','Kalender','Ref','Info','Kontakt','Kontakt']; K=['Training']*6+['Kalender','Ordner']; R=['Ref']*6
+M=['Start','Training','Kalender','Ref','Info','Kontakt','Kontakt']; K=['Training']*3+['Start']+['Training']*2+['Kalender','Ordner']; R=['Ref']*6
 with sync_playwright() as p:
     b=browser(p); A=['Admin']*(7 if schritt27() else 6 if schritt23() else 5)
-    if schritt25(): K.insert(0,'Training') # dazu «Resultate und Stats»
+    if schritt25(): K.insert(5,'Training') # dazu «Resultate und Stats»
     GA=['Admin']*(3 if schritt30() else 2 if schritt29() else 1) # die Folien, die nur ein Globaladmin sieht
     m=phone(b); signup(m,'m@x.ch'); join(m,'Mia Weiss','7'); m.wait_for_selector('#tut-go'); folien(m,'Alle',M,'tu_m'); m.click('#tut-go'); drin(m); m.wait_for_timeout(500); ok('danach auf dem Start, keine Karte','Hey Mia' in head(m) and karten(m)=='',karten(m))
     konto(m); t=m.inner_text('#p-konto'); ok('Mitglied: nur die eigenen Tutorials','Tutorial ansehen' in t and 'Tutorial der Ref-App' in t and 'Coaches' not in t and 'Admins' not in t,t); m.click('#close'); drin(m)

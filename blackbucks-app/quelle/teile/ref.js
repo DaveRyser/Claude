@@ -91,7 +91,7 @@ export async function refForm(r,team){
   const opts=(g,i)=>{const cur=g.slots[i],l=cur&&!leute.some(p=>p.id===cur)?[{id:cur,name:g.names[i]||'Nicht mehr im Team',number:null},...leute]:leute;
     return '<option value="">Offen</option>'+l.map(p=>`<option value="${esc(p.id)}"${p.id===cur?' selected':''}>${esc(p.name)}${p.number!=null?' '+p.number:''}</option>`).join('');};
   const state=(g,i)=>{if(!g.slots[i]||g.slots[i]!==g.was[i])return g.slots[i]&&r?fill(T('rf-st'),{FG:'#5A5A54',TEXT:'Neu eingeteilt: bekommt eine Push-Nachricht'}):'';
-    const a=g.ans[i];return fill(T('rf-st'),a===true?{FG:GREEN,TEXT:'Hat zugesagt'}:a===false?{FG:RED,TEXT:'Hat abgesagt. Teil jemand anderen ein.'}:{FG:'#5A5A54',TEXT:'Noch keine Antwort'});};
+    const a=g.ans[i];return fill(T('rf-st'),a===true?{FG:GREEN,TEXT:'Hat zugesagt'}:a===false?{FG:RED,TEXT:'Hat abgesagt. Teile jemand anderen ein.'}:{FG:'#5A5A54',TEXT:'Noch keine Antwort'});};
   const read=()=>F.games.forEach((g,gi)=>{if(!f['at-'+gi])return;g.at=f['at-'+gi].value;g.name=f['nm-'+gi].value;if(f['art-'+gi])g.art=f['art-'+gi].value;
     g.slots=POS.map((p,i)=>frei(g.art,i+1)&&f[`sl-${gi}-${i}`]?f[`sl-${gi}-${i}`].value||null:null);});
   const paint=()=>{

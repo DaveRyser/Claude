@@ -37,7 +37,7 @@ function halleForm(h){
   const zurueck=()=>{S.view='app';draw(true);const z=byId(h?'hf-'+h.id:'hf-neu')||byId('hf-neu');z?.scrollIntoView({block:'center'});z?.focus({preventScroll:true});};
   const leute=S.folk||[],opt=p=>`<option value="${p.id}">${esc(p.name)}</option>`;
   S.view='form';hush();root.innerHTML=fill(T('t-halle'),{TITLE:h?'Eintrag ändern':'Person hinzufügen',CTA:h?'Speichern':'Hinzufügen',DELETE:h?T('del-halle'):'',
-    WER:h?h.konto?fill(T('e-person'),{NAME:esc(h.name)}):'':fill(T('hf-wer'),{OPTIONS:`<option value="">Wähl eine Person</option><option value="name">Jemand, der nicht in der App ist</option>${leute.length?`<optgroup label="Mitglieder">${leute.map(opt).join('')}</optgroup>`:''}`})});
+    WER:h?h.konto?fill(T('e-person'),{NAME:esc(h.name)}):'':fill(T('hf-wer'),{OPTIONS:`<option value="">Wähle eine Person</option><option value="name">Jemand, der nicht in der App ist</option>${leute.length?`<optgroup label="Mitglieder">${leute.map(opt).join('')}</optgroup>`:''}`})});
   scrollTo(0,0);$('#close').onclick=zurueck;
   const f=$('form').elements,wer=()=>leute.find(p=>p.id===f.hwer?.value),fremd=()=>h?!h.konto:f.hwer.value==='name';
   f.art.value=h?.art||'fame';f.hname.value=h&&!h.konto?h.name:'';f.hjahr.value=h?h.jahr??'':iso(Date.now()).slice(0,4);f.hinfo.value=h?.info||'';
@@ -55,7 +55,7 @@ function halleForm(h){
   if(f.hwer)f.hwer.onchange=()=>{person();if(fremd())f.hname.focus();};
   submit(async()=>{
     const n=f.hname.value.replace(/\s+/g,' ').trim(),j=f.hjahr.value.trim(),p=wer();
-    if(!h&&!f.hwer.value)return say('Wähl zuerst eine Person.');if(fremd()&&(n.length<2||n.length>40))return say('Schreib den Namen aus (2 bis 40 Zeichen).');if(j&&!/^\d{4}$/.test(j))return say(TXT.hall_jahr);
+    if(!h&&!f.hwer.value)return say('Wähle zuerst eine Person.');if(fremd()&&(n.length<2||n.length>40))return say('Schreib den Namen aus (2 bis 40 Zeichen).');if(j&&!/^\d{4}$/.test(j))return say(TXT.hall_jahr);
     const r=await rpc('save_hall',{p_id:h?.id??null,p_art:f.art.value,p_user:p?.id??null,p_name:fremd()?n:null,p_jahr:j?+j:null,p_info:f.hinfo.value.trim(),p_photo:neu?cut.data():weg?'':null});
     if(r!=='ok')return say(r==='name'?'Schreib den Namen aus (2 bis 40 Zeichen).':TXT[r]||r);
     await loadHalle();toast(h?'Gespeichert.':`${p?.name||n} ist eingetragen.`);zurueck();

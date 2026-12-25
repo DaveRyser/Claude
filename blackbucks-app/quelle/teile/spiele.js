@@ -1,6 +1,6 @@
 // Resultate und Stats nach einem Gameday (ab Schritt 25). Coaches kommen vom Archiv und am Spieltag von der Gameday-Karte hierher.
 // Drei Seiten hintereinander: Resultate (mehrere Spiele), Stats als Text zu einem Spiel, und die Vorschau, bevor etwas gespeichert wird.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,root,back,num,teamOf,mine,GREEN,RED,v25} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,root,back,num,teamOf,mine,GREEN,RED,v25,v30} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {lies,wem,zuordnen,punkte,wort,alsText,ARTEN} from './stats.js';
 
@@ -52,7 +52,7 @@ const blatt=(titel,sub,body,cta)=>{S.view='form';hush();root.innerHTML=fill(T('s
 const zurueck=async()=>{const {nach,neu}=F;F=null;draw(true);if(neu)await load(true);await nach?.(neu);};
 function zeig(oben=true){
   const seg=F.teams.length>1?`<div class="seg" role="group" aria-label="Team">${F.teams.map(k=>`<button type="button" id="spt-${esc(k)}" data-spt="${esc(k)}" aria-pressed="${k===F.team}">${esc(kurz(k))}</button>`).join('')}</div>`:'';
-  blatt('Resultate',`${F.titel}, ${teamOf(F.team).name}`,seg+'<div id="sp-games" class="sp-games"></div>'+T('sp-add')+(F.aus.includes(F.team)?`<p class="fein" id="sp-aus">Stats sind bei ${esc(teamOf(F.team).name)} ausgeschaltet. Einschalten kann sie ein Globaladmin im Admin bei «Alle Saisons».</p>`:''),'Speichern');if(oben)scrollTo(0,0);
+  blatt('Resultate',`${F.titel}, ${teamOf(F.team).name}`,seg+'<div id="sp-games" class="sp-games"></div>'+T('sp-add')+(F.aus.includes(F.team)?`<p class="fein" id="sp-aus">Stats sind bei ${esc(teamOf(F.team).name)} ausgeschaltet. Einschalten ${v30()?'können sie Globaladmins und Sportverantwortliche':'kann sie ein Globaladmin'} im Admin bei «Alle Saisons».</p>`:''),'Speichern');if(oben)scrollTo(0,0);
   malen();
   $$('[data-spt]').forEach(b=>b.onclick=()=>{lesen();F.team=b.dataset.spt;zeig();byId('spt-'+F.team)?.focus({preventScroll:true});});
   byId('sp-add').onclick=()=>{lesen();if(spielListe().length>=12)return say(TXT.spiele_viele);spielListe().push(neu());malen();feld('vs-'+(spielListe().length-1)).focus();};
@@ -65,7 +65,7 @@ function zeig(oben=true){
     if(!await speichern())return;
     // Geschriebene Stats, die noch niemand geprüft hat, gehen nicht still verloren
     const g=F.teams.flatMap(k=>F.g[k].filter(g=>g.text!=null).map(g=>[k,F.g[k].indexOf(g)+1]))[0];
-    if(g&&!F.ohne){F.ohne=true;return say(`Die Resultate sind gespeichert, die Stats von ${F.teams.length>1?teamOf(g[0]).name+', ':''}Spiel ${g[1]} noch nicht. Tippe auf «Stats fertig machen», oder nochmals auf «Speichern», um sie wegzulassen.`);}
+    if(g&&!F.ohne){F.ohne=true;return say(`Die Resultate sind gespeichert, die Stats von ${F.teams.length>1?teamOf(g[0]).name+', ':''}Spiel ${g[1]} noch nicht. Tippe auf «Stats fertig machen» oder nochmals auf «Speichern», um sie wegzulassen.`);}
     const {nach,bestaetigt}=F;F=null;await load();await nach?.(true);toast(!bestaetigt?'Gespeichert. Bestätige im Archiv noch, wer da war.':'Gespeichert.');
   });
 }
@@ -90,7 +90,7 @@ async function speichern(){
     if(!vs)return halt('Wie heisst der Gegner?','vs-');
     if((us||them)&&!(gut(us)&&gut(them)))return halt(us&&them?'Die Punkte sind eine Zahl von 0 bis 199.':'Es fehlen die Punkte von einem Team.',gut(us)?'th-':'us-');
   }
-  if(!F.neu&&!F.teams.some(k=>F.g[k].some(g=>g.alt||!leer(g)))){say('Trag zuerst ein Spiel ein.');return false;}
+  if(!F.neu&&!F.teams.some(k=>F.g[k].some(g=>g.alt||!leer(g)))){say('Trage zuerst ein Spiel ein.');return false;}
   // Wer alle Felder leert, löscht das Spiel. Hängen Stats daran, fragt die App zuerst.
   const mit=F.teams.flatMap(k=>F.g[k].filter(g=>g.alt&&leer(g)&&g.stats.length));
   if(mit.length&&!F.sicher){F.sicher=true;say('Mit dem Spiel verschwinden auch seine Stats. Tippe nochmals auf «Speichern», um es zu löschen.');return false;}
@@ -115,7 +115,7 @@ function text(g,was){
   submit(async()=>{
     // Heisst jemand mit dieser Nummer wirklich so, ist es ein Name und keine Art, zum Beispiel der Nachname Sack
     const r=lies(f.value,(nr,w)=>F.leute.some(p=>p.number===nr&&p.name.toLowerCase().split(/[\s-]+/).includes(w.toLowerCase())));
-    if(!f.value.trim()&&!g.stats.length)return say('Schreib zuerst die Stats oder füg den Spielbericht ein.');
+    if(!f.value.trim()&&!g.stats.length)return say('Schreib zuerst die Stats oder füge den Spielbericht ein.');
     if(f.value.trim()&&!f.value.includes('#')&&!r.bericht)return say('Schreib vor jede Nummer ein #, zum Beispiel: #7 Muster 2 TD, 1 INT');
     pruefen(g,r,f.value);
   });
@@ -167,7 +167,7 @@ function pruefen(g,r,roh){
     if(offen){byId('sp-w-'+offen.i)?.focus();return say(`Wähle bei ${[offen.p.nr!=null?'#'+offen.p.nr:'',offen.p.name].filter(Boolean).join(' ')} noch aus, wer das ist.`);}
     const m=new Map();for(const x of zeigbar){if(x.jetzt==='weg')continue;const z=m.get(x.jetzt)||{id:x.jetzt};for(const [k] of ARTEN)z[k]=(z[k]||0)+(x.p.s[k]||0);m.set(x.jetzt,z);}
     const stats=[...m.values()];if(stats.some(z=>ARTEN.some(([k])=>z[k]>99)))return say(TXT.stats_falsch);
-    if(!stats.length&&!ihr&&!g.stats.length)return say('Hier ist nichts zum Speichern. Tippe auf «Text ändern».');
+    if(!stats.length&&!ihr&&!g.stats.length)return say('Hier gibt es nichts zu speichern. Tippe auf «Text ändern».');
     const r=await rpc('save_game_stats',{p_game:g.id,p_stats:stats,p_wir:ihr?ihr[0]:null,p_sie:ihr?ihr[1]:null});if(r!=='ok')return say(TXT[r]||r);
     const alte=g.stats.length;F.neu=true;delete g.text;g.stats=stats;if(ihr){g.us=String(ihr[0]);g.them=String(ihr[1]);g.alt=JSON.stringify(wert(g));}F.leute.forEach(p=>{if(m.has(p.id))p.there=true;});
     if(S.view==='form')zeig();else load(true); // inzwischen auf einen anderen Reiter getippt

@@ -20,7 +20,7 @@ export function wahlBox(e){
     LEUTE:l?fill(T('mw-wahl'),{OPTIONS:'<option value="">Person auswählen</option>'+l.map(x=>`<option value="${x.id}"${x===p?' selected':''}>${esc(x.name)}${x.number!=null?' '+x.number:''}</option>`).join('')}):'<p>Wird geladen …</p>',
     GO:l?fill(aus(T('mw-go'),!p),{TEAM:esc(t.key),TEXT:goText(p)}):''});
 }
-const goText=p=>p?`${esc(p.name)} wählen`:'Wähl zuerst eine Person aus';
+const goText=p=>p?`${esc(p.name)} wählen`:'Wähle zuerst eine Person aus';
 export function bindWahl(){
   if($('#mw-neue'))$('#mw-neue').onclick=()=>go('admin','saison');
   const e=S.data.events?.find(kannWaehlen);if(!e||!byId('mw'))return;

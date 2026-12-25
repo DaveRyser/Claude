@@ -14,7 +14,7 @@ def folien(g,name,reiter,bild=None):
     N=len(reiter); t0=g.inner_text('#app'); ok(f'{name}: Begrüssung nennt {ZAHL[N]} Schritte',f'{ZAHL[N]} Schritte' in t0 and '%%' not in t0,t0[:200]); da=[]
     for i in range(1,N+1):
         g.click('#tut-go'); g.wait_for_timeout(250); t=g.inner_text('#app'); TEXT[name]=TEXT.get(name,'')+t; aus=g.evaluate(VOLL); da.append(an(g))
-        ok(f'{name} {i}: {g.inner_text("h1")!r}'.replace('\\n',' '),g.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and '%%' not in t and 'undefined' not in t and aus==[] and g.locator('.buehne button,.buehne [id]').count()==0 and g.locator('#nav[inert]').count()==1 and g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.inner_text('#tut-go')==('Weiter' if i<N else 'Los gehts'),(aus,t[-160:]))
+        ok(f'{name} {i}: {g.inner_text("h1")!r}'.replace('\\n',' '),g.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and '%%' not in t and 'undefined' not in t and aus==[] and g.locator('.buehne button,.buehne [id]').count()==0 and g.locator('#nav[inert]').count()==1 and g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.inner_text('#tut-go')==('Weiter' if i<N else 'Los geht’s'),(aus,t[-160:]))
         if bild: snap(g,f'{bild}{i}')
     ok(f'{name}: unten leuchtet der passende Reiter',da==reiter,da)
 M=['Start','Training','Kalender','Ref','Info','Kontakt','Kontakt']; K=['Training']*6+['Kalender','Ordner']; R=['Ref']*6

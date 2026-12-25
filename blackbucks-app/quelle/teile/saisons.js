@@ -61,7 +61,7 @@ function seasonForm(s,frueher){
   submit(async()=>{
     const n=f.jahr.value.trim(),d=FELD.map(([k])=>f[k].value);
     // Eine Saison mit eigenem Namen aus Schritt 27 kann ihn behalten oder ein Jahr bekommen
-    if(!/^\d{4}$/.test(n)&&n!==s?.name)return say(TXT.saison_jahr);if(!d[0])return say(vorbei?'Trag ein, wann die Saison begonnen hat.':TXT.saison_start);if(falsch())return say(falsch());
+    if(!/^\d{4}$/.test(n)&&n!==s?.name)return say(TXT.saison_jahr);if(!d[0])return say(vorbei?'Trage ein, wann die Saison begonnen hat.':TXT.saison_start);if(falsch())return say(falsch());
     if(davor()&&!chef(S.data))return say(v30()?'Eine frühere Saison tragen nur Globaladmins und Sportverantwortliche ein.':'Eine frühere Saison trägt nur ein Globaladmin ein.');
     const l=d.filter(Boolean);if(l.some((x,i)=>i&&x<=l[i-1]))return say(TXT.saison_folge);
     // Beginnt sie sofort, stehen alle wieder auf 0. Das fragt die App nochmals nach.

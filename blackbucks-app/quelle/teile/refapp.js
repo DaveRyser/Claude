@@ -71,7 +71,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(s
 laufen();
 
 function start(){
-  if(rest()<=0)return toast('Die Zeit ist abgelaufen. Setz sie neu oder wechsle zur nächsten Halbzeit.');
+  if(rest()<=0)return toast('Die Zeit ist abgelaufen. Setze sie neu oder wechsle zur nächsten Halbzeit.');
   ton();st.run=true;st.t0=Date.now();save();laufen();sperre(true);neuZeichnen();
 }
 function stopp(){st.left=rest();st.run=false;save();sperre(false);neuZeichnen();}
@@ -176,17 +176,17 @@ const FOULS=[
   ['5l','Loss of 5 Yards mit LOD','Illegal hand-off','Illegale Ballübergabe','5 Yards','Spot Foul',19],
   ['5l','Loss of 5 Yards mit LOD','Illegal forward pass','Illegaler Vorwärtspass','5 Yards','Spot Foul',35],
   ['5l','Loss of 5 Yards mit LOD','Illegal backward pass','Illegaler Rückwärtspass','5 Yards','Spot Foul',35],
-  ['5l','Loss of 5 Yards mit LOD','Backward pass batted forward by passing team','Rückwärtspass vom passenden Team nach vorne geschlagen','5 Yards','Spot Foul',19],
+  ['5l','Loss of 5 Yards mit LOD','Backward pass batted forward by passing team','Rückwärtspass vom werfenden Team nach vorne geschlagen','5 Yards','Spot Foul',19],
   ['5l','Loss of 5 Yards mit LOD','Jumping or Diving','Springen oder Hechten','5 Yards','Spot Foul',51],
   ['5l','Loss of 5 Yards mit LOD','Flag guarding','Flagge schützen','5 Yards','Spot Foul',52],
   ['5','Loss of 5 Yards','Illegal snap','Illegaler Snap','5 Yards','Dead Ball',19],
   ['5','Loss of 5 Yards','Delay of game','Spielverzögerung','5 Yards','Dead Ball',21],
   ['5','Loss of 5 Yards','Encroachment, false start','Übertritt, Fehlstart','5 Yards','Dead Ball',19],
-  ['5','Loss of 5 Yards','Illegal Shift, illegal motion','Illegale Formation / Bewegung','5 Yards','Scrimmage Line',19],
+  ['5','Loss of 5 Yards','Illegal Shift, illegal motion','Illegaler Shift, illegale Bewegung','5 Yards','Scrimmage Line',19],
   ['5','Loss of 5 Yards','Offside, disconcerting signals, illegal blitzer signal','Offside, störende Signale, illegales Blitzer-Signal','5 Yards','Dead Ball',18],
   ['5','Loss of 5 Yards','Illegal blitz','Illegaler Blitz','5 Yards','Scrimmage Line',18],
   ['5','Loss of 5 Yards','Shielding','Abschirmen','5 Yards','Basic Spot',43],
-  ['5','Loss of 5 Yards','Illegal flag pull','Illegaler Flaggenzug','5 Yards','Basic Spot',52],
+  ['5','Loss of 5 Yards','Illegal flag pull','Illegales Flaggenziehen','5 Yards','Basic Spot',52],
   ['5','Loss of 5 Yards','Illegal kicking a pass','Illegales Kicken eines Passes','5 Yards','Basic Spot',19],
   ['5','Loss of 5 Yards','Illegal participation','Illegale Teilnahme','5 Yards','Scrimmage Line',22],
   ['5','Loss of 5 Yards','Side line interference','Behinderung von der Seitenlinie','5 Yards','Scrimmage Line',27],
@@ -215,7 +215,7 @@ function foul(id){
   const zeit=mmss(rest()),hz=st.half,gegen=g=>g.querySelector('[name=ra-ft]:checked')?.value;
   const teams=`<fieldset class="ra-fs"><legend>Foul gegen</legend><div class="seg">${['a','b'].map(t=>`<label><input type="radio" name="ra-ft" id="ra-ft-${t}" value="${t}"><span>${esc(name(t))}</span></label>`).join('')}</div></fieldset>`;
   const g=formular(f.en,`<p class="ra-st">${esc(f.de)}<br><b>${esc(f.yds)}</b>${f.spot?` · ${esc(f.spot)}`:''}${f.sig!==''&&f.sig!=null?` · Signal ${esc(f.sig)}`:''}</p>${teams}${personFelder('ra-f','Wer hat das Foul begangen?')}`,'Foul notieren',g=>{
-    const t=gegen(g);if(t!=='a'&&t!=='b')return 'Wähl zuerst das Team, gegen das das Foul geht.';
+    const t=gegen(g);if(t!=='a'&&t!=='b')return 'Wähle zuerst das Team, gegen das das Foul geht.';
     eintrag('foul',t,{uhr:zeit,half:hz,txt:f.en,yds:f.yds,...person(g,'ra-f')});toast(`${text(st.log[st.log.length-1])}.`);
   },false);
   if(!g)return;

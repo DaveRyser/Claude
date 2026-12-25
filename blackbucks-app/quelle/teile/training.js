@@ -83,7 +83,7 @@ function stats(){
     // hat die Saison erst in den letzten 4 Wochen begonnen, stehen im Archiv darunter auch Trainings, die hier nicht mehr zählen
     const s=v27()&&S.data.me.saison,jung=s&&plus(iso(s.ab),28)>iso(Date.now());
     const hint=[offen.length?`Noch nicht bestätigt: ${und(offen)}. Bestätigen kannst du unten im Archiv, erst danach zählt es in der Präsenz.`:st.checked?'':'In diesem Zeitraum ist noch kein Training bestätigt.',
-      jung?`Die Saison ${esc(s.name)} hat am ${DAY(s.ab,{day:'numeric'})}. ${DAY(s.ab,{month:'long'})} begonnen, gezählt wird erst seither.`:''].filter(Boolean).join(' ');
+      jung?`Die Saison ${esc(s.name)} hat am ${DAY(s.ab,{day:'numeric'})}. ${DAY(s.ab,{month:'long'})} begonnen, gezählt wird erst ab dann.`:''].filter(Boolean).join(' ');
     // pro Person: oben der Balken für die Trainings, unter dem Strich die Gamedays und die Ref-Einsätze
     // Drei Personen, die anderen mit einem Tipp. So ist das Archiv darunter gleich zu sehen.
     const alle=S.stAll||st.people.length<4?st.people:st.people.slice(0,3),rest=st.people.length-alle.length;
@@ -136,7 +136,7 @@ export function edit(t){
     :t||can.length<2?fill(T('e-lock'),{NAME:esc(teamOf(t?t.team||S.data.me.team:can[0]).name)}):pickTeam('Für welches Team?',can,S.team&&can.includes(S.team)?S.team:can[0]),CTA:t?'Speichern':'Veröffentlichen',SUB:later?T('e-sub'):'',REPEAT:t?'':T('e-rep'),DELETE:t?fill(T('e-del'),{ONE:later?'Nur dieses Training':'Endgültig löschen',ALL:later?fill(T('e-all'),{ALLTXT:later===1?'Dieses und das spätere der Serie':`Dieses und die ${later} späteren der Serie`}):''}):''});scrollTo(0,0);
   if(multi){
     const on=cur||[S.team&&all.includes(S.team)?S.team:all[0]],box=()=>$$('[name=teams]');box().forEach(x=>x.checked=on.includes(x.value));
-    box().forEach(x=>x.onchange=()=>{const n=byId('h-teams');if(n){const now=box().filter(y=>y.checked).map(y=>y.value).sort().join(),txt=now===[...on].sort().join()?'':'Andere Teams: Wer danach nicht mehr eingeladen ist, verliert seine Antwort.';n.textContent=txt;n.hidden=!txt;}});
+    box().forEach(x=>x.onchange=()=>{const n=byId('h-teams');if(n){const now=box().filter(y=>y.checked).map(y=>y.value).sort().join(),txt=now===[...on].sort().join()?'':'Andere Teams gewählt: Die Antworten von allen, die nicht mehr eingeladen sind, werden gelöscht.';n.textContent=txt;n.hidden=!txt;}});
   }
   const f=$('form').elements,cta=$('form [type=submit] span'),weeks=()=>f.rep?.checked&&f.last.value>=f.day.value&&f.day.value?Math.floor((new Date(f.last.value)-new Date(f.day.value))/6048e5)+1:1;
   f.day.min=today;f.day.value=was||plus(today,1);f.from.value=o?HM(o.starts_at):'19:30';f.to.value=o?HM(o.ends_at):'21:00';f.place.value=o?o.place:'';

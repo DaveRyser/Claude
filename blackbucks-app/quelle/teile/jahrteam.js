@@ -12,7 +12,7 @@ export function werkzeug(t,d){
     ?fill(T('jt-sure'),{NAME:esc(von(t).name),JAHR:esc(d.name),TEXT:t.eigen?`Alles, was bei diesem Team für die Saison ${esc(d.name)} steht, wird gelöscht. Das lässt sich nicht rückgängig machen.`:`Record, MVP, beste Spieler und Stats dieses Teams verschwinden bei allen aus der Saison ${esc(d.name)}. Gamedays und Resultate bleiben im Archiv, und du kannst das Team hier wieder zurückholen.`})
     :`<div class="jt-mehr">${v29()?T('jt-edit'):''}${T('jt-hand')}${v29()?T('jt-weg'):''}</div>`;
   // Aus nichts lassen sich keine besten drei rechnen: Ohne Stats braucht es sie von Hand
-  const sub=t.stats===false&&t.beste!==false&&!t.best.length?'Ohne Stats rechnet die App sie nicht aus. Trag sie von Hand ein.':'';
+  const sub=t.stats===false&&t.beste!==false&&!t.best.length?'Ohne Stats rechnet die App sie nicht aus. Trage sie von Hand ein.':'';
   return (v29()?fill(T('jt-sch'),{SUB:sub,WANN:d.jetzt?'Gilt ab dieser Saison, auch für die nächsten.':`Gilt nur für die Saison ${esc(d.name)}.`}):'')+mehr;
 }
 // ---- Unter den Teams eines alten Jahres: gelöschte zurückholen, andere dazunehmen ----

@@ -10,7 +10,7 @@ export function refTutorial(ersteMal){
   S.view='tut';hush();document.body.classList.add('dunkel');
   const fertig=()=>{try{localStorage.setItem(GESEHEN,'1');}catch(e){}draw(true);$('.ra-tabs [aria-pressed=true]')?.focus({preventScroll:true});};
   const zeig=h=>{root.innerHTML=h;scrollTo(0,0);$('#tut-weg').onclick=fertig;};
-  const folie=n=>{zeig(fill(T('tutr-'+FOLIEN[n-1]),{SCHRITT:leiste(n),WEITER:n<FOLIEN.length?'Weiter':'Los gehts'}));$('#tut-go').onclick=n<FOLIEN.length?()=>folie(n+1):fertig;$('#tut-go').focus({preventScroll:true});};
+  const folie=n=>{zeig(fill(T('tutr-'+FOLIEN[n-1]),{SCHRITT:leiste(n),WEITER:n<FOLIEN.length?'Weiter':'Los geht’s'}));$('#tut-go').onclick=n<FOLIEN.length?()=>folie(n+1):fertig;$('#tut-go').focus({preventScroll:true});};
   if(ersteMal!==true)return folie(1);
   zeig(fill(T('tutr-0'),{N:'sechs'}));$('#tut-go').onclick=()=>folie(1);
 }

@@ -2,7 +2,7 @@
 import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,names,pickTeam,privacy,sheet} from './hilfe.js';
 import {bar,load,seen,draw} from '../app.js';
 import {verify} from './zweifaktor.js';
-export const DS_STAND='Dezember 2026';
+export const DS_STAND='25. Dezember 2026';
 
 export const show=(v,h)=>{S.view=v;shut();bar();document.body.classList.remove('dunkel');root.innerHTML=h;scrollTo(0,0);privacy();};
 const form=(v,o,run)=>{show(v,fill(T(v),o));submit(run);};
@@ -14,7 +14,7 @@ const again=run=>{$('#nochmals').onclick=async e=>{const b=e.currentTarget;b.dis
 export function login(m='',note=false){
   form('t-login',{},async f=>{seen();const {error}=await sb.auth.signInWithPassword({email:mail(f),password:f.pw});if(error?.code==='email_not_confirmed')return confirm(mail(f));if(error)throw error;});
   if(typeof m==='string')byId('email').value=m;
-  if(note===true)say('Zur Sicherheit abgemeldet: Die App war 10 Minuten nicht in Gebrauch. Melde dich wieder an.',false);
+  if(note===true)say('Zur Sicherheit abgemeldet: Du hast die App 10 Minuten nicht benutzt. Melde dich wieder an.',false);
   $('#to-signup').onclick=signup;$('#to-forgot').onclick=()=>forgot(byId('email').value.trim());
   $('#anmelde-info').onclick=()=>sheet('So funktioniert die Anmeldung',T('anmelde-info'));
 }
@@ -24,7 +24,7 @@ function signup(){
   const box=byId('ds-ok');let gelesen=false;
   function lesen(){
     byId('ds-ok').focus({preventScroll:true}); // beim Schliessen geht es hier weiter
-    sheet('Datenschutz',T('ds-oben')+T('ds')+T('ds-ende'));const s=$('.sheet');
+    sheet('Datenschutz\u00aderklärung',T('ds-oben')+T('ds')+T('ds-ende'));const s=$('.sheet');
     const unten=()=>{if(gelesen||s.scrollHeight-s.scrollTop-s.clientHeight>40)return;gelesen=box.checked=true;byId('ds-hin').hidden=true;say('');};
     s.addEventListener('scroll',unten,{passive:true});requestAnimationFrame(unten); // passt alles auf den Bildschirm, gibt es nichts zu scrollen
   }
@@ -76,7 +76,7 @@ export function join(){
   // Ab Schritt 30 geht es auch ohne Team. Dann ist nichts vorgewählt, sonst landet jemand aus Versehen im ersten.
   const keys=teams().map(t=>t.key),offen=!!S.data?.offen;
   form('t-join',{TEAM:pickTeam('Team',keys,offen?null:keys[0],offen),OFFEN:offen?T('team-offen'):''},async f=>{const n=f.name.trim(),z=f.number.trim();if(n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);
-    if(f.team==null)return say('Wähl dein Team oder «Noch offen».');
+    if(f.team==null)return say('Wähle dein Team oder «Noch offen».');
     const r=await rpc('join_club',{code:f.code,my_name:n,my_number:z?+z:null,my_team:f.team||null});
     if(r==='konto_weg')return removed();
     // «wartet»: ab Schritt 23 gibt zuerst ein Admin die Person frei. Das Tutorial kommt danach.

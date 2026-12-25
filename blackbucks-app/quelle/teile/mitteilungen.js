@@ -49,7 +49,7 @@ export function bindNoteAdmin(){
     b.disabled=true;
     try{
       const r=await rpc('save_notice',{p_title:t,p_text:byId('ntext').value,p_until:bis});
-      if(r.r!=='ok')say(r.r==='zu_viele'?'Es sind schon 10 Mitteilungen sichtbar. Lösch zuerst eine.':r.r==='zu_weit'?'Höchstens ein Jahr im Voraus.':r.r==='titel'?'Gib einen Titel ein (2 bis 60 Zeichen).':TXT[r.r]||r.r);
+      if(r.r!=='ok')say(r.r==='zu_viele'?'Es sind schon 10 Mitteilungen sichtbar. Lösche zuerst eine.':r.r==='zu_weit'?'Höchstens ein Jahr im Voraus.':r.r==='titel'?'Gib einen Titel ein (2 bis 60 Zeichen).':TXT[r.r]||r.r);
       else{f.reset();toast('Gesendet. Alle sehen die Mitteilung auf der Startseite.');await loadNotes();load(true);}
     }catch(x){say(why(x));}
     b.disabled=false;

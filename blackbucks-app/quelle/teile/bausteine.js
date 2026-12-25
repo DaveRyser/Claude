@@ -8,7 +8,7 @@ const z=(...a)=>a.join('\n');
 const START={
  info:{blocks:[]},
  verband:{blocks:[
-  {id:'v1',t:'text',a:'Wer ist der SAFV?',b:'Der Schweizerische American Football Verband ist der Dachverband für American Football und Flag Football in der Schweiz. Er organisiert die Schweizer Meisterschaft.'},
+  {id:'v1',t:'text',a:'Wer ist der SAFV?',b:'Der Schweizerische American Football Verband (SAFV) ist der Dachverband für American Football und Flagfootball in der Schweiz. Er organisiert die Schweizer Meisterschaft.'},
   {id:'v2',t:'text',a:'Lizenz',b:'Für Spiele der Schweizer Meisterschaft brauchst du eine gültige Lizenz vom Verband. Vor jedem Spiel wird sie kontrolliert.'},
   {id:'v3',t:'text',a:'Regeln',b:'Gespielt wird nach den Regeln der IFAF, dem internationalen Verband. Was in der Schweiz anders ist, steht im Spielreglement vom SAFV.'},
   {id:'v4',t:'link',a:'Refkurse',b:'Pflicht für alle bei uns',url:'app:ref'}]},

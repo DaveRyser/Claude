@@ -28,7 +28,7 @@ const lines=s=>String(s||'').split('\n').map(x=>x.trim().replace(/^(\d{1,2}[.)]|
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const TEXT={titel:'Gib einen Titel ein (2 bis 60 Zeichen).',name:'Gib einen Namen ein (2 bis 60 Zeichen).',thema_weg:'Dieses Thema gibt es nicht mehr.',eintrag_weg:'Diese Übung gibt es nicht mehr.',
   hat_kapitel:'Ein Thema mit Kapiteln kann selbst kein Kapitel sein.',video:'Der Link zum Video stimmt nicht. Er muss mit https:// beginnen.',zu_viel:'Zu viel auf einmal: höchstens 30 Schritte und 20 Materialien, je eine Zeile.',
-  zu_viele:'Der Ordner ist voll. Lösche zuerst etwas.',text_lang:'Der Text ist zu lang.',foto:'Dieses Bild geht nicht. Nimm ein Foto im Format JPEG oder PNG.',kein_coach:'Das können nur Coaches und Admins.',
+  zu_viele:'Der Ordner ist voll. Lösche zuerst etwas.',text_lang:'Der Text ist zu lang.',foto:'Dieses Bild lässt sich nicht verwenden. Nimm ein Foto im Format JPEG oder PNG.',kein_coach:'Das können nur Coaches und Admins.',
   keine_verwaltung:'Das kann nur die Verwaltung des Ordners.',zu_viele_offen:'Du hast schon 30 Übungen in der Prüfung. Warte, bis sie geprüft sind.'};
 const msg=r=>TEXT[r]||TXT[r]||r;
 
@@ -62,7 +62,7 @@ function toc(){
   const code=o.edit?fill(T('o-code'),{CODE:o.code?o.code.replace(/(\d{3})(\d{3})/,'$1 $2'):'–'}):'';
   // Rotes Feld «New»: es warten Übungen von Coaches auf die Prüfung
   const neu=pruef()&&chef()&&n?fill(T('o-new'),{N:n,LABEL:`${n} neue ${many(n)} prüfen`}):'',plus=o.edit?T('o-plus'):'';
-  return head('Trainingsordner',neu&&plus?`<div style="display:flex;gap:8px">${neu}${plus}</div>`:neu||plus,o.edit?'':'Trainiere für dich. Bearbeiten können nur Coaches.',neu?WIDE2:WIDE)
+  return head('Trainingsordner',neu&&plus?`<div style="display:flex;gap:8px">${neu}${plus}</div>`:neu||plus,o.edit?'':'Zum Trainieren für dich. Neue Übungen schlagen die Coaches vor.',neu?WIDE2:WIDE)
     +main(code+(rows?list(rows):`<p style="margin:0;line-height:1.5">${chef()?'Noch leer. Tippe oben auf das Plus und erstelle das erste Thema.':'Hier stehen bald Übungen.'}</p>`),18);
 }
 function topic(t){
@@ -79,7 +79,7 @@ function entry(e,q){
   const mat=e.material.map(m=>{const x=/^(\d{1,3})\s*(?:x|×)?\s+(.+)$/i.exec(m);return fill(T('o-mat'),{N:x?x[1]:'',TEXT:esc(x?x[2]:m)});}).join('');
   // In der Prüfung: oben, dass sie noch nicht im Ordner steht, unten Freigeben und Ändern für die Verwaltung, Löschen für alle
   const info=q?fill(T('o-qinfo'),{TITLE:'Wird geprüft',TEXT:esc(chef()?`Von ${e.von||'einem Coach'} am ${am(e.am)} eingereicht. Sie steht erst im Ordner, wenn du sie freigibst.`
-    :`Eingereicht am ${am(e.am)}. Sie steht im Ordner, sobald die Verwaltung des Ordners sie freigibt. Ändern geht nicht mehr, löschen schon.`)}):'';
+    :`Eingereicht am ${am(e.am)}. Sie steht im Ordner, sobald die Verwaltung des Ordners sie freigibt. Ändern kannst du sie nicht mehr, nur noch löschen.`)}):'';
   return back(esc(e.titel),esc(thema(e.thema)?.name||''),size(e.titel),!q&&chef()?T('o-pen'):'')+main(info+media
     +(e.kurz?sec('Kurzbeschrieb',para(e.kurz)):'')+(e.text?sec('Durchführung',para(e.text)):'')
     +(e.schritte.length?sec('Ablauf',`<ol style="margin:0;padding:0;display:flex;flex-direction:column;gap:10px">${e.schritte.map((s,i)=>{const m=/^([^:]{2,60}):\s+([\s\S]+)$/.exec(s);return m?fill(T('o-step2'),{N:i+1,TITLE:esc(m[1]),BODY:esc(m[2])}):fill(T('o-step'),{N:i+1,TEXT:esc(s)});}).join('')}</ol>`):'')
@@ -93,8 +93,8 @@ const qrow=e=>{const t=thema(e.thema),w=t?(t.parent!=null?`${thema(t.parent)?.na
 const qtitle=n=>chef()?'Übungen prüfen':n===1?'Prüfung deiner Übung':'Prüfung deiner Übungen';
 function queue(){
   const l=S.ordQ,c=chef(),title=qtitle(l?.length);
-  const intro=c?'Hier stehen die Übungen der Coaches. Schau sie an, ändere sie wenn nötig und gib sie frei. Erst dann stehen sie im Ordner.'
-    :'Die Verwaltung des Ordners schaut diese Übungen an und gibt sie frei. Erst dann stehen sie im Ordner. Ändern geht nicht mehr, löschen schon.';
+  const intro=c?'Hier stehen die Übungen der Coaches. Schau sie an, ändere sie, wenn nötig, und gib sie frei. Erst dann stehen sie im Ordner.'
+    :'Die Verwaltung des Ordners schaut diese Übungen an und gibt sie frei. Erst dann stehen sie im Ordner. Ändern kannst du sie nicht mehr, nur noch löschen.';
   const body=!l?failed.has('q')?T('o-again'):'<p style="margin:0">Wird geladen …</p>'
     :`<p style="margin:0;font-size:16px;line-height:1.5">${intro}</p>`+(l.length?list(l.map(qrow).join('')):`<p style="margin:0;line-height:1.5;font-weight:700">${c?'Alles geprüft. Neue Übungen von Coaches erscheinen hier.':'Alle deine Übungen sind geprüft.'}</p>`);
   return back(title,'Trainingsordner',size(title))+main(body,18);
@@ -156,7 +156,7 @@ export const ordner={
 async function play(){
   const e=cur(),b=byId('o-play');b.disabled=true;
   const {data,error}=await sb.storage.from(B).createSignedUrl(e.video,3600);
-  if(error||!data?.signedUrl){b.disabled=false;return toast('Das Video lässt sich gerade nicht laden. Versuch es nochmals.');}
+  if(error||!data?.signedUrl){b.disabled=false;return toast('Das Video lässt sich gerade nicht laden. Versuche es nochmals.');}
   const v=document.createElement('video');v.id='o-vid';v.controls=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=data.signedUrl;
   v.style.cssText='display:block;width:100%;aspect-ratio:16/10;border-radius:18px;background:#000';b.replaceWith(v);v.play().catch(()=>{});
 }
@@ -219,11 +219,11 @@ function videoInfo(file){
 }
 async function upload(file,over){
   const ext=over?.ext||(file.name.split('.').pop()||'').toLowerCase(),typ=over?.type||(Object.values(TYP).includes(file.type)?file.type:TYP[ext]);
-  if(!typ)throw {message:'Dieses Videoformat geht nicht. Nimm ein Video im Format MP4 oder MOV.'};
+  if(!typ)throw {message:'Dieses Videoformat wird nicht unterstützt. Nimm ein Video im Format MP4 oder MOV.'};
   const name=`${uuid()}.${Object.keys(TYP).find(k=>TYP[k]===typ)}`;
   const {error}=await sb.storage.from(B).upload(name,await file.arrayBuffer(),{contentType:typ,upsert:false});
-  if(error){const s=+(error.statusCode||error.status);throw {message:s===413?`Das Video ist grösser als ${MB} MB. Kürze es oder nimm es in 1080p auf.`:s===415?'Dieses Videoformat geht nicht. Nimm MP4 oder MOV.'
-    :s===403?'Das Video liess sich nicht hochladen. Entweder ist der Speicher für Videos voll, oder du darfst hier nichts hochladen. Frag den Globaladmin.':'Das Video liess sich nicht hochladen. Prüf dein Internet und versuch es nochmals.'};}
+  if(error){const s=+(error.statusCode||error.status);throw {message:s===413?`Das Video ist grösser als ${MB} MB. Kürze es oder nimm es in 1080p auf.`:s===415?'Dieses Videoformat wird nicht unterstützt. Nimm MP4 oder MOV.'
+    :s===403?'Das Video liess sich nicht hochladen. Entweder ist der Speicher für Videos voll, oder du darfst hier nichts hochladen. Frag den Globaladmin.':'Das Video liess sich nicht hochladen. Prüfe deine Internetverbindung und versuche es nochmals.'};}
   return name;
 }
 // Solange das Video kleiner wird und hochlädt: ein Fenster über allem, mit Vorschau, Fortschritt und «Abbrechen»
@@ -260,9 +260,9 @@ function entryForm(e){
   byId('o-vpick').onclick=()=>byId('o-vfile').click();byId('o-ppick').onclick=()=>byId('o-pfile').click();
   byId('o-vlinkbtn').onclick=()=>{byId('o-vlinkbox').hidden=false;byId('ovlink').focus();};
   byId('o-vfile').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;say('');
-    if(!small(file)&&file.size>MB*1048576)return say(`Das Video ist grösser als ${MB} MB. Kürze es oder lade es auf Hudl hoch und füg den Link ein.`);
+    if(!small(file)&&file.size>MB*1048576)return say(`Das Video ist grösser als ${MB} MB. Kürze es oder lade es auf Hudl hoch und füge den Link ein.`);
     vid.file=file;vid.path=null;vid.dauer=null;vid.poster=null;showV();const i=await videoInfo(file);if(vid.file!==file)return;vid.dauer=i.dauer;vid.poster=i.poster;
-    if(small(file)&&i.dauer>MAXSEC){vid.file=null;vid.dauer=vid.poster=null;showV();return say(`Das Video ist länger als ${MAXSEC/60} Minuten. Kürze es in der Fotos-App oder lade es auf Hudl hoch und füg den Link ein.`);}
+    if(small(file)&&i.dauer>MAXSEC){vid.file=null;vid.dauer=vid.poster=null;showV();return say(`Das Video ist länger als ${MAXSEC/60} Minuten. Kürze es in der Fotos-App oder lade es auf Hudl hoch und füge den Link ein.`);}
     showV();};
   byId('o-pfile').onchange=async ev=>{const file=ev.target.files[0];ev.target.value='';if(!file)return;say('');
     try{const r=await shrink(file,1400,380000);pic.data=r.data;pic.src=r.src;pic.id=null;showP();}catch(x){say(TEXT.foto);}};
@@ -282,7 +282,7 @@ function entryForm(e){
         if(job){
           try{const r=await job.done;if(r.blob.size>4096&&r.blob.size<file.size&&await plays(r.blob)){up=r.blob;over=r;}}
           catch(x){if(x?.name==='AbortError')return say('Abgebrochen. Das Video ist noch nicht gespeichert.');}
-          if(up===file&&file.size>MB*1048576)return say(`Das Video liess sich auf diesem Handy nicht verkleinern und ist grösser als ${MB} MB. Kürze es in der Fotos-App oder lade es auf Hudl hoch und füg den Link ein.`);
+          if(up===file&&file.size>MB*1048576)return say(`Das Video liess sich auf diesem Handy nicht verkleinern und ist grösser als ${MB} MB. Kürze es in der Fotos-App oder lade es auf Hudl hoch und füge den Link ein.`);
           job.up();
         }else say('Das Video wird hochgeladen. Das kann eine Minute dauern …',false);
         neu=await upload(up,over);

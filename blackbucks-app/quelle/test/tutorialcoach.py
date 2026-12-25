@@ -11,7 +11,7 @@ with sync_playwright() as p:
     REF=sql("select (to_regclass('private.ref_einsaetze') is not null)::text")=='true'; N=7+REF+schritt25(); WORT={7:'sieben',8:'acht',9:'neun'}[N] # Ref-Einsätze gibt es ab Schritt 18, Resultate ab 25
     # Kim wird Coach, wie im Admin: die Karte kommt ohne Neuladen
     sql("update public.profiles set role='coach',roles='{coach}' where number=11"); tick(k); tab(k,'start'); k.wait_for_timeout(400)
-    ok('neuer Coach: Karte zuoberst auf der Startseite',k.locator('#h-coach').count()==1 and 'Hey Coach, schön, dass du da bist' in main(k) and 'Hier ein kurzes Tutorial' in main(k)); snap(k,'tc_karte',True)
+    ok('neuer Coach: Karte zuoberst auf der Startseite',k.locator('#h-coach').count()==1 and 'Hey Coach, schön, dass du da bist' in main(k) and 'Dieses kurze Tutorial zeigt dir' in main(k)); snap(k,'tc_karte',True)
     k.click('#hc-go'); k.wait_for_selector('#tut-go')
     ok('Begrüssung: Anzahl Schritte, später im Profil','Hey Coach, schön, dass du da bist' in k.inner_text('#app') and f'{WORT} Schritte' in k.inner_text('#app') and 'Profil' in k.inner_text('#app')); snap(k,'tc_0')
     titel,texte=[],[]
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     ok('Entscheiden: wie auf der Karte','Findet statt' in texte[2] and 'Absagen' in texte[2] and 'bis 18:00' in texte[2])
     ok('Archiv: Auswertung und Bestätigen','Auswertung' in texte[3] and 'einen Gameday oder einen Ref-Einsatz' in texte[3] and 'So war es, bestätigen' in texte[3])
     ok('Präsenz: 4 Wochen oder Saison, Ampel, Gamedays und Ref-Einsätze, nur Bestätigtes','Letzte 4 Wochen' in texte[4] and 'Ab 60 Prozent ist der Balken grün' in texte[4] and 'Gamedays und die Ref-Einsätze' in texte[4] and 'Es zählt nur, was bestätigt ist.' in texte[4])
-    ok('Kalender: Push-Nachricht, danach Ordner mit Code und Freigabe','Push-Nachricht' in texte[-2] and 'Code' in texte[-1] and 'freigibt' in texte[-1] and k.inner_text('#tut-go')=='Los gehts')
+    ok('Kalender: Push-Nachricht, danach Ordner mit Code und Freigabe','Push-Nachricht' in texte[-2] and 'Code' in texte[-1] and 'freigibt' in texte[-1] and k.inner_text('#tut-go')=='Los geht’s')
     ok('Reiter unten passend',k.locator('#n-ordner[aria-current=page]').count()==1)
     k.click('#tut-go'); drin(k); k.wait_for_timeout(900)
     ok('fertig: zurück auf Start, Karte weg, gemerkt',k.locator('#h-coach').count()==0 and k.locator('#nav[inert]').count()==0 and 'tutcoach' in DONE(11).split(','),(k.locator('#h-coach').count(),k.locator('#nav[inert]').count(),DONE(11)))

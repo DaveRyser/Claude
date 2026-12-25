@@ -113,4 +113,8 @@ Die **Ref-App für alle** (`refapp/`, online unter `…/ref-app/`) ist der gleic
 
 Die Tests dazu sind `test/dabei.py`, `test/halle.py`, `test/spv.py` und `test/refalle.py`. Der letzte liest den QR-Code mit `zxing-cpp`.
 
+Version 35 braucht keinen neuen Datenbank-Schritt. Alle **Texte** der App und der vier Tutorials sind durchgesehen: Aufforderungen mit «-e» («Wähle», «Öffne»), keine Umgangssprache in Fehlermeldungen, ein Wort pro Sache («Button», «Push-Nachricht», «Zwei-Faktor»). Die **Datenschutzerklärung** (`ds` in `vorlagen.mjs`) ist neu geschrieben, nach dem Schweizer Datenschutzgesetz. Sie nennt nur, was die App wirklich speichert. Ihr Datum steht als `DS_STAND` in `teile/anmelden.js`, `vorlagen.mjs` liest es von dort. Kommt eine neue Art von Daten, ein neuer Anbieter oder jemand Neues dazu, der etwas sieht, gehört das in die Erklärung, mit neuem Datum und einer Mitteilung in der App.
+
+Dazu gehört: Wer sein Konto löscht, dessen Kalender-Datei im Speicher löscht die App vorher auch (`leeren` in `teile/ics.js`). Lange Titel wie «Trainingsweekend» trennt der Kalender an einer passenden Stelle, statt in den Pfeil zu laufen (`teile/kalender.js`).
+
 Der Testserver liest die Werte seit Version 29 wie Supabase aus dem JSON (`json_to_record`), nach den Typen der Funktion. Vorher kam eine leere Liste bei einem `jsonb`-Wert falsch an.

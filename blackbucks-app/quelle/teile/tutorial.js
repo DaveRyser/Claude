@@ -4,7 +4,7 @@
 //  Admin     Karte auf der Startseite, erst nach der Karte für Coaches und wenn Zwei-Faktor bestätigt ist
 //  Ref-App   beim ersten Öffnen des Reiters Ref
 // Danach stehen alle, die zu jemandem passen, im Profil bei «Dein Konto». Welche Folien es gibt, steht in den Listen, die Texte und Bilder in vorlagen.mjs.
-import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,chef,v23,v26,v27,v28,v29,v30} from './hilfe.js';
+import {$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,chef,v23,v25,v26,v27,v28,v29,v30} from './hilfe.js';
 import {bar,draw,load,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
 
@@ -21,7 +21,7 @@ const leiste=(n,N)=>`<div role="img" aria-label="Schritt ${n} von ${N}" class="s
 function folge(pre,ids,tab,done,txt={},gruss){
   S.view='tut';hush();document.body.classList.add('dunkel');const N=ids.length;
   const los=fokus=>{$('#tut-weg').onclick=done;if(fokus)$('#tut-go').focus({preventScroll:true});};
-  const step=n=>{const h=fill(T(pre+ids[n-1]),{...txt,SCHRITT:leiste(n,N),WEITER:n<N?'Weiter':'Los gehts'});show(h,h.match(/data-tab="(\w+)"/)[1]);$('#tut-go').onclick=n<N?()=>step(n+1):done;los(true);};
+  const step=n=>{const h=fill(T(pre+ids[n-1]),{...txt,SCHRITT:leiste(n,N),WEITER:n<N?'Weiter':'Los geht’s'});show(h,h.match(/data-tab="(\w+)"/)[1]);$('#tut-go').onclick=n<N?()=>step(n+1):done;los(true);};
   const first=()=>{show(fill(T(pre+'0'),{...txt,N:ZAHL[N],...gruss?.html()}),tab);gruss?.bind(first);$('#tut-go').onclick=()=>step(1);los(!gruss);};
   first();
 }
@@ -36,7 +36,7 @@ export function tutorial(from){
     if(neu!==was)try{const r=await rpc('be_new',{p_on:neu});if(r!=='ok')toast(TXT[r]||r);else if(neu&&ausgeblendet(S.data,'neu'))await zeige('neu',true);}catch(e){toast(why(e));}
     end();S.page=neu&&!was?'neu':back;await load();
   };
-  folge('tut-',['start','training','kalender','ref','info','kontakt','profil'],'start',done,{},{
+  folge('tut-',['start','training','kalender','ref','info','kontakt','profil'],'start',done,{TACHO:v25()?' Tippst du darauf, siehst du deine Saison und die Resultate aller Teams.':''},{
     html:()=>({NAME:esc(m.first_name||m.name.split(' ')[0]),NEU:can?T('tut-neu-'+(neu?1:0)):''}),
     bind:again=>{if($('#bin-neu'))$('#bin-neu').onclick=()=>{neu=!neu;again();$('#bin-neu').focus();};}});
 }
@@ -61,9 +61,9 @@ export function coachTutorial(from){
 }
 export function adminTutorial(from){
   folge('tuta-',[v23()&&'neue','leute','teams','mitteilung','archiv',v28()?'jahr':v27()&&'saison','inhalte',S.data.me.role==='globaladmin'&&'global',v29()&&chef(S.data)&&'alt',S.data.me.role==='globaladmin'&&v30()&&'halle'].filter(Boolean),'admin',fertig(ADMIN,from||'start'),{
-    ROLLEN:v27()?'mit der Rolle Vorstand schreibt sie Mitteilungen und plant Events, mit der Rolle Admin sieht sie auch diesen Bereich. Mehr als 2 Admins gehen nicht.'+(v30()?' Wer Sportverantwortlich ist, hat die gleichen Rechte. Diese Rolle gibt nur ein Globaladmin.':''):'mit der Rolle Admin sieht sie auch diesen Bereich.',
-    OHNETEAM:v30()?' Wer sein Team noch nicht kennt, hat «Noch offen» gewählt. Teil die Person danach bei «Mitglieder» ein.':'',NURDU:v30()?'du':'nur du',AUCHSPV:v30()?' Das können nur Globaladmins und Sportverantwortliche.':'',
-    GEBEN:v27()?' Globaladmins können es zwei sein: Hier nimmst du jemanden dazu oder übergibst deine Rolle.':v26()?' Gibst du die Aufgabe ab, übergibst du hier den Globaladmin.':'',GEBENBILD:T(v27()?'tuta-zwei':v26()?'tuta-geben':'tuta-ban')});
+    ROLLEN:v27()?'mit der Rolle Vorstand schreibt sie Mitteilungen und plant Events, mit der Rolle Admin sieht sie auch diesen Bereich. Mehr als 2 Admins sind nicht möglich.'+(v30()?' Die Rolle «Sportverantwortlich» hat die gleichen Rechte. Vergeben kann sie nur ein Globaladmin.':''):'mit der Rolle Admin sieht sie auch diesen Bereich.',
+    OHNETEAM:v30()?' Wer sein Team noch nicht kennt, hat «Noch offen» gewählt. Teile die Person danach bei «Mitglieder» ein.':'',NURDU:v30()?'du':'nur du',AUCHSPV:v30()?' Das können nur Globaladmins und Sportverantwortliche.':'',
+    GEBEN:v27()?' Es kann zwei Globaladmins geben: Hier nimmst du jemanden dazu oder übergibst deine Rolle.':v26()?' Gibst du die Aufgabe ab, übergibst du hier den Globaladmin.':'',GEBENBILD:T(v27()?'tuta-zwei':v26()?'tuta-geben':'tuta-ban')});
 }
 
 // ---- Ref-App: einmal, wenn jemand den Reiter Ref zum ersten Mal öffnet. Danach ganz unten im Setup der Ref-App und im Profil. ----

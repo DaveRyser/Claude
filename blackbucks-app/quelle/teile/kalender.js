@@ -28,14 +28,15 @@ export const teamsOf=e=>e.teams||(e.team?[e.team]:null);
 function parts(e,big){
   const ts=teamsOf(e),key=ts?.find(k=>mine(S.data.me).includes(k))??e.team,sign=!!e.signup_until,vote=sign&&e.member,off=e.cancelled,v=off||!vote||e.mine==null?2:+e.mine,who=e.can||!e.member;
   const res=spieleText(e),hint=off?['abgesagt',big?'#FF9C94':RED]:res?[esc(res)]:!sign?null:who&&!big?[`${e.yes} dabei`]:e.open?[`${v===2?'Anmelden':'Ändern'} bis ${until(e)}`]:v===2&&vote&&e.before_start?['Anmeldung vorbei']:null;
-  return {ID:e.id,TITLE:esc(e.title),PLACE:esc(e.place),TIME:when(e),COL:off?RED:!sign?'#000':[RED,GREEN,GOLD][v],
+  // Lange Wörter wie «Trainingsweekend» brauchen eine Stelle, an der sie getrennt werden dürfen, sonst liegt der Pfeil daneben auf dem Wort
+  return {ID:e.id,TITLE:esc(e.title).replace(/(Trainings|Vereins|Mitglieder|Helfer|Sommer|Winter|Saison)(?=[a-zäöü]{5})/g,'$1&shy;'),PLACE:esc(e.place),TIME:when(e),COL:off?RED:!sign?'#000':[RED,GREEN,GOLD][v],
     TEAM:many()&&ts?fill(T('ev-team'),{NAME:esc(names(ts))}):'',HINT:hint?fill(T('ev-hint'),{TEXT:hint[0],FG:hint[1]||(big?'#D4D4CE':'inherit')}):'',
     VOTE:vote?fill(T(`${big?'gb':'g'}-${v}-${e.open?0:1}`),{ID:e.id}):'',late:vote&&!off&&!e.open&&e.before_start&&!e.can?late(key,`${e.title} am ${long(e.starts_at)}`):'',vote};
 }
 export function card(e){
   const o=parts(e),open=S.ev===e.id,sign=!!e.signup_until;
   const acts=e.can&&S.eask!==e.id?['ev-edit',e.cancelled?'ev-undo':e.before_start&&'ev-cancel'].filter(Boolean).map(k=>fill(T(k),o)).join(''):'';
-  const closes=!sign||e.cancelled||!e.before_start?'':e.open?e.can||!e.member?`Anmelden geht bis ${until(e)}.`:'':'Die Anmeldung ist geschlossen.';
+  const closes=!sign||e.cancelled||!e.before_start?'':e.open?e.can||!e.member?`Die Anmeldung ist offen bis ${until(e)}.`:'':'Die Anmeldung ist geschlossen.';
   const txt=[e.about&&`<div class="ev-t">${linked(e.about)}</div>`,closes&&`<p>${closes}</p>`].filter(Boolean).join('')||(sign?'':'<p>Mehr Infos gibt es noch nicht.</p>');
   // In meinen Kalender: solange das Event nicht abgesagt und nicht vorbei ist
   const cal=!e.cancelled&&(e.last_day||iso(e.starts_at))>=iso(Date.now())?`<div style="margin-top:${sign?8:2}px">${calBtn('e'+e.id)}</div>`:'';
@@ -69,7 +70,7 @@ async function cancel(id,on){
 const planen=()=>manages().length>0||leitung(S.data);
 function events(){
   const l=S.data.events;
-  return l.length?months(l,card):fill(T('soon-kalender'),{TEXT:planen()?'Tipp oben auf das Plus, um das erste zu erstellen.':'Hier stehen bald Gamedays und andere Events.'});
+  return l.length?months(l,card):fill(T('soon-kalender'),{TEXT:planen()?'Tippe oben auf das Plus, um das erste zu erstellen.':'Hier stehen bald Gamedays und andere Events.'});
 }
 function people(e){
   const l=S.who.list?.filter(p=>siehtAlle()||p.coming===true),part=(t,a)=>a.length?group(`${t}: ${a.length}`,`<div class="chips gross">${tiles(a)}</div>`):'';
@@ -84,7 +85,7 @@ const admin=(...l)=>leitung(S.data)?`<div style="display:flex;flex-wrap:wrap;gap
 function ref(){
   const p=page('ref'),need=+p.need||0,bars=teams().filter(t=>need&&Number.isInteger(p.have?.[t.key])).map(t=>fill(T('k-bar'),{NAME:esc(t.name),A:p.have[t.key],B:need,PCT:Math.max(8,Math.min(100,p.have[t.key]/need*100))})).join('');
   const l=(S.kurse.courses||[]).map(c=>fill(T('k-kurs'),{TITLE:esc(c.title),PLACE:esc(c.place),TIME:when(c),LINK:esc(c.link),ACTS:leitung(S.data)?fill(T('k-kact'),{ID:c.id}):''})).join('');
-  return back('Refkurse')+main(blocks('ref')+(bars?fill(T('k-quote'),{RULE:linked(p.rule||''),BARS:bars}):'')+(l?group('Nächste Kurse',l+fill(T('k-tip'),{TEXT:'Tipp auf einen Kurs, dann öffnet sich die Anmeldung im Browser.'})):'')+admin(canEdit()?T('k-seite'):'',fill(T('k-change'),{LABEL:'Refquote ändern'})));
+  return back('Refkurse')+main(blocks('ref')+(bars?fill(T('k-quote'),{RULE:linked(p.rule||''),BARS:bars}):'')+(l?group('Nächste Kurse',l+fill(T('k-tip'),{TEXT:'Tippe auf einen Kurs, dann öffnet sich die Anmeldung im Browser.'})):'')+admin(canEdit()?T('k-seite'):'',fill(T('k-change'),{LABEL:'Refquote ändern'})));
 }
 function js(){
   const p=jsPage(),pts=(p.points||[]).filter(a=>a[0]||a[1]),l=(S.data.contacts||[]).filter(c=>c.roles.includes('js'));

@@ -16,6 +16,7 @@ import {page,blocks,canEdit} from './bausteine.js';
 import {saison,auf} from './saison.js';
 import {kennt,tutorial,karte,karteWeg,karteAuf,coachTutorial,adminTutorial,refTutorial} from './tutorial.js';
 import {qr,teilen,refLink} from './qr.js';
+import {leeren} from './ics.js';
 import {state as pushState,on as pushOn,off as pushOff,test as pushTest,later as pushLater,leave,v14} from './push.js';
 
 const first=m=>m.first_name||m.name.split(' ')[0];
@@ -30,14 +31,14 @@ const hero=()=>{
 // Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht
 const job=(p,keys,team)=>list(keys.filter(k=>p.roles.includes(k)).map(jobName).filter(Boolean))+(team.length?`, ${names(team)}`:'');
 // Hinweise ganz oben: jemand wartet auf die Freigabe, Zwei-Faktor fehlt noch, Vereinspasswort ist alt
-const hints=()=>{const d=S.data,n=d.me.code_age,a=d.me.antraege;return (a?fill(T('h-antrag'),{TITLE:a===1?'Neue Anmeldung':`${a} neue Anmeldungen`,TEXT:a===1?'Jemand wartet auf deine Freigabe.':'Sie warten auf deine Freigabe.'}):'')+(zf(d)==='einrichten'?fill(T('h-zf'),{TITLE:'Zwei-Faktor einrichten',TEXT:'Ohne geht im Admin nichts mehr. Dauert zwei Minuten.'}):'')+(top(d)&&n>=60?fill(T('h-code'),{TITLE:'Neues Vereinspasswort',TEXT:`Das jetzige gilt seit ${n} Tagen. Zeit für ein neues.`}):'');};
+const hints=()=>{const d=S.data,n=d.me.code_age,a=d.me.antraege;return (a?fill(T('h-antrag'),{TITLE:a===1?'Neue Anmeldung':`${a} neue Anmeldungen`,TEXT:a===1?'Jemand wartet auf deine Freigabe.':'Sie warten auf deine Freigabe.'}):'')+(zf(d)==='einrichten'?fill(T('h-zf'),{TITLE:'Zwei-Faktor einrichten',TEXT:'Ohne Zwei-Faktor bleibt der Bereich Admin geschlossen. Das Einrichten dauert zwei Minuten.'}):'')+(top(d)&&n>=60?fill(T('h-code'),{TITLE:'Neues Vereinspasswort',TEXT:`Das jetzige gilt seit ${n} Tagen. Zeit für ein neues.`}):'');};
 const today=d=>iso(d)===iso(Date.now());
 // Abmelden: auf diesem Handy kommen danach keine Push-Nachrichten mehr für dieses Konto
 export const logout=async()=>{await leave().catch(()=>{});sb.auth.signOut({scope:'local'});};
 const PUSHTXT={blockiert:'Push-Nachrichten sind für diese App blockiert. Erlaube sie in den Einstellungen des Handys bei «Mitteilungen», dann schalte sie hier ein.',
   ios:'Auf dem iPhone geht das nur, wenn die App auf dem Home-Bildschirm liegt (ab iOS 16.4). Öffne sie dort und schalte es hier ein.',
-  nicht:'Auf diesem Gerät oder in diesem Browser gehen keine Push-Nachrichten.',warte:'Push-Nachrichten sind noch nicht eingerichtet. Das macht der Globaladmin in Supabase.',
-  abgelehnt:'Ohne deine Erlaubnis gehen keine Push-Nachrichten.'};
+  nicht:'Auf diesem Gerät oder in diesem Browser sind keine Push-Nachrichten möglich.',warte:'Push-Nachrichten sind noch nicht eingerichtet. Das macht der Globaladmin in Supabase.',
+  abgelehnt:'Ohne deine Erlaubnis kann die App keine Push-Nachrichten schicken.'};
 // Was ausser der Erinnerung ans Training noch kommt: im Profil und auf der Karte am Start gleich. Bei einer neuen Anmeldung bekommen alle Admins eine Nachricht.
 const pushMehr=()=>`Dazu kommen Nachrichten zu Events${(S.data.me.db||0)>=18?' und Ref-Einsätzen':''}.${rank(S.data)&&v23()?' Als Admin erfährst du auch, wenn sich jemand neu anmeldet.':''}`;
 // Im Profil: Push-Nachrichten auf diesem Handy
@@ -60,7 +61,7 @@ const tage=n=>n===0?'nur noch heute':n===1?'noch 1 Tag lang':`noch ${n} Tage lan
 const REITER={
   ref:['Ref-App',on=>on?'Ein: Unten gibt es den Reiter «Ref».':'Aus: Tippst du bei einem Ref-Einsatz auf «Ref-App öffnen», ist der Reiter an diesem Tag wieder da.'],
   ordner:['Trainingsordner',on=>on?'Ein: Unten gibt es den Reiter «Ordner».':'Aus: Die Übungen bleiben da. Schalte den Reiter wieder ein, wenn du sie brauchst.'],
-  neu:['Neu im Team',on=>on?`Ein: Unten gibt es den Reiter «Neu», ${tage(S.data?.me?.new_days)}.`:`Aus: Wieder einschalten geht ${tage(S.data?.me?.new_days)}.`]};
+  neu:['Neu im Team',on=>on?`Ein: Unten gibt es den Reiter «Neu», ${tage(S.data?.me?.new_days)}.`:`Aus: Du kannst ihn ${tage(S.data?.me?.new_days)} wieder einschalten.`]};
 const reiterBox=()=>Array.isArray(S.data.me.done)?fill(T('p-reiter'),{ROWS:darf(S.data).filter(k=>REITER[k]).map(k=>fill(T('p-reiter-sw'),{KEY:k,TITLE:REITER[k][0],SUB:REITER[k][1](!ausgeblendet(S.data,k))})).join('')}):'';
 // Im Profil: «Meine Stats» auf der eigenen Seite zeigen oder nicht. Die Seite ist versteckt, darum steht der Schalter erst da,
 // wenn jemand sie gefunden hat (saison in profiles.done), und bei Admins immer.
@@ -132,7 +133,7 @@ function parts(){
 // Ab Schritt 15 steht ein Globaladmin als Ansprechperson für die App bei Kontakt: für ihn wirken Nummer und WhatsApp wie mit einer Rolle
 const listed=()=>!!S.data.contacts?.some(p=>p.me&&p.global);
 const hasRole=m=>!!m.roles?.some(r=>r!=='ordner_verwaltung'&&(r!=='admin'||m.role!=='globaladmin'))||listed();
-const waText=on=>!hasRole(S.data.me)?'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann erscheint bei deinem Namen ein WhatsApp-Button, damit man dir direkt schreiben kann.':on?'Ein: Bei deinem Namen, bei Kontakt und auf der Startseite, ist ein WhatsApp-Button. So kann man dir direkt schreiben.':'Aus: Kein WhatsApp-Button bei deinem Namen. Über die App kann dir niemand auf WhatsApp schreiben.';
+const waText=on=>!hasRole(S.data.me)?'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann erscheint bei deinem Namen ein WhatsApp-Button, damit man dir direkt schreiben kann.':on?'Ein: Bei deinem Namen steht ein WhatsApp-Button, bei Kontakt und auf der Startseite. So kann man dir direkt schreiben.':'Aus: Kein WhatsApp-Button bei deinem Namen. Über die App kann dir niemand auf WhatsApp schreiben.';
 function telBox(){
   const m=S.data.me;if(!v10())return '';if(!m.phone)return T('k-notel');
   // Im Profil steht die Nummer schon im Feld darüber, bei Kontakt (ältere Datenbank) steht sie hier
@@ -164,7 +165,7 @@ export function profil(){
   const m=S.data.me,neu=!!S.data.events,f1=first(m),job=hasRole(m);if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
   // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Push-Nachrichten und Dein Konto
   S.view='form';hush();const falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
-  root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button geht trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
+  root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button funktioniert trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
     +falte('reiter','Reiter unten',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Push-Nachrichten',v14()?T('p-push'):'')+falte('refqr','Ref-App für alle',fill(T('p-refqr'),{QR:qr(refLink()),LINK:esc(refLink()),ZEIGE:esc(refLink().replace(/^https?:\/\//,'').replace(/\/$/,''))}))+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#f-tel').hidden=true;$('#alt').hidden=false;}
@@ -184,7 +185,7 @@ export function profil(){
   });
   const ask=v=>{$('#sure').hidden=!v;$('#del').hidden=v;$(v?'#no-del':'#del').focus({preventScroll:true});if(v)$('#sure').scrollIntoView({block:'center'});};
   $('#del').onclick=()=>ask(true);$('#no-del').onclick=()=>ask(false);
-  $('#yes-del').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await rpc('delete_me');if(r==='gesperrt')return load();await sb.auth.signOut({scope:'local'});toast('Konto gelöscht');}catch(x){say(why(x));b.disabled=false;}};
+  $('#yes-del').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await leeren();const r=await rpc('delete_me');if(r==='gesperrt')return load();await sb.auth.signOut({scope:'local'});toast('Konto gelöscht.');}catch(x){say(why(x));b.disabled=false;}};
 }
 export const bindProfil=()=>$$('#app [data-profil]').forEach(b=>b.onclick=profil);
 // Seiten aus Bausteinen. Der Stift ist nur für Admins da.
@@ -193,7 +194,7 @@ const stand=k=>{const d=S.kurse?.updated?.[k];return d?fill(T('stand'),{TEXT:`St
 export const info={
   html(){
     const k=S.inf,b=page(k).blocks.length;
-    return head('Info',pen(k))+main(fill(T('i-seg'),{A:k==='info',B:k==='verband'})+(b?blocks(k)+stand(k):S.kurse?fill(T('soon-info'),{TEXT:canEdit()?'Tipp oben auf den Stift und schreib das Wichtigste auf.':'Hier steht bald alles Wichtige vom Verein.'}):'<p style="margin:0">Wird geladen …</p>'));
+    return head('Info',pen(k))+main(fill(T('i-seg'),{A:k==='info',B:k==='verband'})+(b?blocks(k)+stand(k):S.kurse?fill(T('soon-info'),{TEXT:canEdit()?'Tippe oben auf den Stift und schreib das Wichtigste auf.':'Hier steht bald alles Wichtige vom Verein.'}):'<p style="margin:0">Wird geladen …</p>'));
   },
   bind(){$$('#app [data-inf]').forEach(b=>b.onclick=()=>{S.inf=b.dataset.inf;draw(true);byId('seg-'+S.inf)?.focus({preventScroll:true});});}};
 // Neumitglieder haben diesen Reiter 60 Tage lang

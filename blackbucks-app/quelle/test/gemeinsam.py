@@ -107,7 +107,7 @@ def out(g): tab(g,'kontakt'); (g.click('#profil'),falte(g,'konto')) if g.locator
 def tick(g): g.wait_for_timeout(8700) # so lange, bis die Liste sicher neu geladen hat
 def toast(g): g.wait_for_timeout(700); return g.inner_text('#toast')
 def tabs(g): return [x.strip() for x in g.locator('#nav button').all_inner_texts()]
-main=lambda g:g.inner_text('main'); head=lambda g:g.inner_text('#app header').replace('\n',' | ').replace('\xa0',' ')
+main=lambda g:g.inner_text('main').replace('\xad',''); head=lambda g:g.inner_text('#app header').replace('\n',' | ').replace('\xa0',' ')
 small=lambda g:g.evaluate("[...document.querySelectorAll('button,input')].filter(b=>b.offsetParent&&!['checkbox','radio'].includes(b.type)&&b.getBoundingClientRect().height<44).map(b=>b.id+' '+b.innerText)")
 # am Formular vorbei direkt an die Schnittstelle, als die angemeldete Person
 CALL='''async([f,x])=>{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('sb-'))));const r=await fetch('/rest/v1/rpc/'+f,{method:'POST',headers:{authorization:'Bearer '+(x.anon?'':s.access_token)},body:JSON.stringify(x.anon?{}:x)});return await r.json()}'''

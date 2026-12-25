@@ -61,7 +61,7 @@ with sync_playwright() as p:
     m.click('#seg-download'); m.wait_for_selector('#dl-go'); n0=m.locator('[data-dl]').count()
     tr=int(sql("select count(*) from public.trainings where starts_at > now() and decision is distinct from 'abgesagt' and 'black' = any (teams)"))
     ok('Download: Trainings, Events und Refkurse, alle angewählt',n0==tr+4 and m.locator('[data-dl]:checked').count()==n0 and 'Nur für White' not in main(m) and 'Abgesagtes Fest' not in main(m) and f'{n0} Termine in den Kalender' in m.inner_text('#dl-go'),(n0,tr)); snap(m,'kd_download',True)
-    m.click('#dla-t'); m.wait_for_timeout(200); ok('Trainings alle abgewählt',m.locator('[data-dl^="t"]:checked').count()==0 and '4 Termine in den Kalender' in m.inner_text('#dl-go') and m.inner_text('#dla-t')=='Alle anwählen')
+    m.click('#dla-t'); m.wait_for_timeout(200); ok('Trainings alle abgewählt',m.locator('[data-dl^="t"]:checked').count()==0 and '4 Termine in den Kalender' in m.inner_text('#dl-go') and m.inner_text('#dla-t')=='Alle auswählen')
     m.locator(f'label:has([data-dl="e{a}"])').click(); m.wait_for_timeout(200); ok('ein Event abgewählt','3 Termine in den Kalender' in m.inner_text('#dl-go'))
     s,f=datei(m,lambda:m.click('#dl-go')); e=events(s)
     ok('Datei mit den angewählten Terminen',gut(s) and f=='Blackbucks-Termine.ics' and sorted(x['UID'] for x in e)==sorted([f'e{g}@blackbucks-app',f'e{w}@blackbucks-app',f"e{ev('Refkurs Level 1')}@blackbucks-app"]) and [x['DESCRIPTION'] for x in e if x['SUMMARY']=='Refkurs Level 1']==['Anmeldung: https://a.ch/kurs?id=1&b=2'] and 'URL:' not in s,[x.get('SUMMARY') for x in e])
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     # ging es nicht: nochmals versuchen
     i_.route('**/storage/v1/object/kalender/**',lambda r:r.fulfill(status=500,body='{"statusCode":"500","error":"x","message":"x"}',headers={'content-type':'application/json'}))
     i_.click(f'[data-ical="e{g}"]'); i_.wait_for_selector('#sheet [data-k="nochmals"]')
-    ok('iPhone: ging es nicht, steht es da, mit nochmals versuchen','Das ging nicht' in i_.inner_text('#sheet') and i_.locator('a#cal-apple').count()==0)
+    ok('iPhone: ging es nicht, steht es da, mit nochmals versuchen','Das hat nicht geklappt' in i_.inner_text('#sheet') and i_.locator('a#cal-apple').count()==0)
     i_.unroute('**/storage/v1/object/kalender/**'); i_.click('#sheet [data-k="nochmals"]'); i_.wait_for_selector('a#cal-apple'); ok('nochmals: jetzt klappt es',i_.locator('#sheet').count()==1)
     href1=i_.get_attribute('a#cal-apple','href'); i_.click('#sheet [data-close]')
     # mehrere unter Download
@@ -118,5 +118,5 @@ with sync_playwright() as p:
     s,f=datei(d,lambda:d.click('#sheet [data-k="datei"]')); ok('Android: Datei',events(s)[0]['SUMMARY']=='Gameday Bern' and 'Öffne die Datei' in toast(d))
     d.click('#seg-download'); d.wait_for_selector('#dl-go'); ok('Android: Hinweis zu Samsung und Google beim Download','Samsung Kalender' in main(d) and 'calendar.google.com' in main(d))
     tab(m,'kontakt'); m.click('#profil'); falte(m,'konto'); m.click('[data-ds]'); m.wait_for_selector('#sheet')
-    ok('Datenschutz nennt den Kalender, auch den Ordner für das iPhone','In den Kalender:' in m.inner_text('#sheet') and 'an Google' in m.inner_text('#sheet') and 'eigenen Ordner bei Supabase' in m.inner_text('#sheet') and '10 Minuten' in m.inner_text('#sheet'))
+    ok('Datenschutz nennt den Kalender, auch den Ordner für das iPhone','Kalender-Datei:' in m.inner_text('#sheet') and 'an Google' in m.inner_text('#sheet') and 'eigenen Ordner bei Supabase' in m.inner_text('#sheet') and '10 Minuten' in m.inner_text('#sheet'))
     ok('keine Fehler im Browser',not errs,errs)

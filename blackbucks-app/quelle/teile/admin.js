@@ -30,7 +30,7 @@ export const admin={
   html(){
     if(!S.data.teams)return head('Admin')+main(fill(T('a-old'),{NR:6}));
     const z=zf(S.data),me=S.data.me;
-    if(z==='code'||z==='einrichten')return head('Admin')+main(fill(T('a-zf'),z==='code'?{TITLE:'Code eingeben',TEXT:'Admin-Sachen gehen erst nach dem Code aus deiner Authenticator-App.'}:{TITLE:'Zwei-Faktor einrichten',TEXT:'Mit deiner Rolle siehst du Daten aller Mitglieder. Darum braucht es neben dem Passwort einen Code aus einer App. Dauert zwei Minuten.'}));
+    if(z==='code'||z==='einrichten')return head('Admin')+main(fill(T('a-zf'),z==='code'?{TITLE:'Code eingeben',TEXT:'Der Bereich Admin ist erst nach dem Code aus deiner Authenticator-App offen.'}:{TITLE:'Zwei-Faktor einrichten',TEXT:'Mit deiner Rolle siehst du Daten aller Mitglieder. Darum braucht es neben dem Passwort einen Code aus einer App. Das dauert zwei Minuten.'}));
     if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
     const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''}${v29()?' In den alten Saisons bleibt es stehen.':''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
@@ -55,7 +55,7 @@ export const admin={
 // alles neu laden, nachdem sich Teams oder Personen geändert haben
 // Team umbenennen oder eine andere Farbe geben
 function teamForm(t){
-  if(!v9())return toast('Die Farbe ändern geht ab dem Text von Schritt 9.');
+  if(!v9())return toast('Die Farbe lässt sich erst nach Schritt 9 der Datenbank ändern.');
   S.view='form';hush();root.innerHTML=fill(T('team-edit'),{LOOKS:pickLook(t.look)});scrollTo(0,0);$('#tname').value=t.name;
   $('#close').onclick=()=>draw(true);
   submit(async f=>{const n=f.tname.trim();if(n.length<2)return say(TXT.teamname);const r=await rpc('save_team',{p_key:t.key,p_name:n,p_look:f.look});if(r!=='ok')return say(TXT[r]||r);toast('Gespeichert.');S.view='app';await fresh();draw(true);});
@@ -96,7 +96,7 @@ function people(){
   const box=$('#list');if(!S.folk){box.innerHTML='<p style="margin:6px 2px;color:#5A5A54">Wird geladen …</p>';return;}
   const q=S.q.trim().toLowerCase(),hit=S.folk.filter(p=>!q||p.name.toLowerCase().includes(q)||String(p.number??'')===q),f=document.activeElement?.id;
   const a=anzahl('admin'),g=anzahl('globaladmin'),spv=S.folk.filter(p=>p.role!=='globaladmin'&&p.roles.includes('sport')).length,zu=[a>2&&`${a} Admins`,g>2&&`${g} Globaladmins`].filter(Boolean),n=byId('platz');
-  if(n){n.hidden=!v27();n.innerHTML=zu.length?`<b style="color:#C2231B">Es sind ${zu.join(' und ')}, vorgesehen sind je 2.</b> Nimm bei jemandem die Rolle weg.`:`${a} von 2 Admins, ${g} von 2 Globaladmins.${v30()&&spv?` Dazu ${spv} mit der Rolle «Sportverantwortlich».`:''}`;}
+  if(n){n.hidden=!v27();n.innerHTML=zu.length?`<b style="color:#C2231B">Es sind ${zu.join(' und ')}, vorgesehen sind je 2.</b> Nimm jemandem die Rolle weg.`:`${a} von 2 Admins, ${g} von 2 Globaladmins.${v30()&&spv?` Dazu ${spv} mit der Rolle «Sportverantwortlich».`:''}`;}
   const cut=q||S.all?hit:hit.filter((p,i)=>i<FIRST||p.id===S.person||S.drafts[p.id]);
   box.innerHTML=cut.map(row).join('')+(cut.length<hit.length?fill(T('a-all'),{N:hit.length}):'')||'<p style="margin:8px 2px">Niemand gefunden.</p>';
   if(f)byId(f)?.focus({preventScroll:true});

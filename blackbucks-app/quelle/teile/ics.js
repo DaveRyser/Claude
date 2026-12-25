@@ -62,10 +62,14 @@ function give(items,name){
 export const v16=()=>(S.data?.me?.db||0)>=16;
 const KAL='kalender',MIN10=600;
 const rnd=()=>crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+// Den eigenen Ordner leeren: vor jeder neuen Datei, und wenn jemand das Konto löscht
+export async function leeren(){
+  const me=S.session?.user?.id;if(!me||!v16())return;const box=sb.storage.from(KAL);
+  try{const {data}=await box.list(me,{limit:100});const alt=(data||[]).filter(f=>f.id).map(f=>me+'/'+f.name);if(alt.length)await box.remove(alt);}catch(e){}
+}
 async function ablegen(items){
   const me=S.session?.user?.id;if(!me)throw new Error('ohne Anmeldung');
-  const box=sb.storage.from(KAL);
-  try{const {data}=await box.list(me,{limit:100});const alt=(data||[]).filter(f=>f.id).map(f=>me+'/'+f.name);if(alt.length)await box.remove(alt);}catch(e){}
+  const box=sb.storage.from(KAL);await leeren();
   const name=`${me}/${rnd()}.ics`,up=await box.upload(name,new TextEncoder().encode(ics(items)),{contentType:'text/calendar',cacheControl:'0',upsert:false});
   if(up.error)throw up.error;
   const {data,error}=await box.createSignedUrl(name,MIN10);if(error)throw error;
@@ -114,7 +118,7 @@ async function abo(neu){
     +fill(T('abo-copy'),{SUB:ios()?'Für andere Kalender-Apps':'Für Samsung Kalender und andere Kalender-Apps'})
     +fill(T('abo-foot'),{HINT:android()?'Die App Google Kalender kann selbst nicht abonnieren. Tippe auf «Google Kalender», oder füge den Link am Computer bei calendar.google.com unter «Andere Kalender», «Per URL» ein. ':''});
   sheet(neu?'Neuer Link ist bereit':'Kalender abonnieren',body,async b=>{
-    if(b.dataset.k==='kopieren'){try{await navigator.clipboard.writeText(https);toast('Link kopiert.');}catch(e){toast('Kopieren ging nicht.');}}
+    if(b.dataset.k==='kopieren'){try{await navigator.clipboard.writeText(https);toast('Link kopiert.');}catch(e){toast('Das Kopieren hat nicht geklappt.');}}
   });
   const a=byId('abo-link');if(a)a.onclick=e=>{e.stopPropagation();setTimeout(()=>{if(byId('abo-link')===a)shut();},700);};
   byId('abo-neu').onclick=e=>{e.stopPropagation();sheet('Neuen Link machen',T('abo-neu-ok'),b=>{if(b.dataset.k==='neu')abo(true);});};
@@ -135,9 +139,9 @@ const when=e=>{const a=e.starts_at,t=HM(a)==='00:00'?'':`, ${HM(a)}`;return e.la
 export function download(){
   if(!S.dl?.trainings)return `<p style="margin:0">Wird geladen …</p>`;
   const gs=lists(),off=S.dl.off,n=gs.reduce((s,g)=>s+g[2].filter(i=>!off.has(i.k)).length,0);
-  if(!gs.length)return (v17()?T('dl-abo'):'')+fill(T('soon-kalender'),{TEXT:'Im Moment steht nichts an, das du in deinen Kalender übernehmen kannst.'});
+  if(!gs.length)return (v17()?T('dl-abo'):'')+fill(T('soon-kalender'),{TEXT:'Im Moment steht nichts an, was du in deinen Kalender übernehmen kannst.'});
   return (v17()?T('dl-abo'):'')+T('dl-intro')+(android()?T('dl-android'):ios()?T('dl-ios'):'')+gs.map(([g,name,l])=>{const all=l.every(i=>!off.has(i.k));
-    return `<section aria-labelledby="dlh-${g}" style="display:flex;flex-direction:column;gap:8px">${fill(T('dl-head'),{G:g,NAME:name,N:l.length,ALL:all?'Alle abwählen':'Alle anwählen',ON:all?'true':'false'})}${l.map(i=>fill(T('dl-row-'+(off.has(i.k)?0:1)),{K:i.k,A:i.a,B:i.b})).join('')}</section>`;}).join('')
+    return `<section aria-labelledby="dlh-${g}" style="display:flex;flex-direction:column;gap:8px">${fill(T('dl-head'),{G:g,NAME:name,N:l.length,ALL:all?'Alle abwählen':'Alle auswählen',ON:all?'true':'false'})}${l.map(i=>fill(T('dl-row-'+(off.has(i.k)?0:1)),{K:i.k,A:i.a,B:i.b})).join('')}</section>`;}).join('')
     +fill(T('dl-save-'+(n?1:0)),{LABEL:n===1?'1 Termin in den Kalender':`${n} Termine in den Kalender`});
 }
 export async function loadDownload(){

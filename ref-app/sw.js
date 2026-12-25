@@ -1,5 +1,5 @@
 // Ref-App für alle: liegt nach dem ersten Öffnen ganz auf dem Handy und geht auch am Spielfeld ohne Empfang. Den Stand und die Liste der Dateien setzt build.mjs ein.
-const NAME='ref-app-c3b0235f4a',DATEIEN=["./","archivo.woff2","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","icon-180.png"];
+const NAME='ref-app-cdb7cfe298',DATEIEN=["./","archivo.woff2","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","icon-180.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(DATEIEN.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // Unter der gleichen Adresse liegen noch andere Apps. Aufräumen darf diese hier nur bei sich selbst.
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('ref-app-')&&n!==NAME).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));

@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # ---- Resultate: leer, falsch, richtig ----
     tab(c,'start'); c.click(f'#res{E1}'); c.wait_for_selector('.sp-g')
     ok('Seite Resultate: Titel, Gameday, ein leeres Spiel, noch kein Link zu den Stats','Resultate' in head(c) and 'Gameday Bern, Team Black' in head(c) and felder(c)=='//' and not c.is_visible('#sps-0') and c.locator('.seg').count()==0,(head(c),felder(c)))
-    tipp(c); ok('nichts eingetragen: Hinweis',msg(c)=='Trag zuerst ein Spiel ein.',msg(c))
+    tipp(c); ok('nichts eingetragen: Hinweis',msg(c)=='Trage zuerst ein Spiel ein.',msg(c))
     spiel(c,0,'','20','12'); tipp(c); ok('ohne Gegner',msg(c)=='Spiel 1: Wie heisst der Gegner?' and c.evaluate("document.activeElement.name")=='vs-0',msg(c))
     spiel(c,0,'Lions','20',''); ok('Meldung geht beim Tippen weg, Link zu den Stats kommt',msg(c)=='' and c.is_visible('#sps-0') and c.inner_text('#sps-0')=='Stats eintragen'); tipp(c); ok('nur ein Resultat',msg(c)=='Spiel 1: Es fehlen die Punkte von einem Team.' and c.evaluate("document.activeElement.name")=='th-0',msg(c))
     for x in ('200','abc','-1','1.5'): spiel(c,0,'Lions','20',x[:3]); tipp(c,ms=150); ok(f'Punkte {x}: geht nicht',msg(c)=='Spiel 1: Die Punkte sind eine Zahl von 0 bis 199.',msg(c))

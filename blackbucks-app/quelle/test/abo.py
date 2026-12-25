@@ -23,7 +23,7 @@ with sync_playwright() as p:
     # Link kopieren
     i_.click('#sheet [data-k="kopieren"]'); i_.wait_for_timeout(400); ok('Link kopiert',i_.evaluate('navigator.clipboard.readText()')==h.replace('webcal:','http:') and 'Link kopiert' in toast(i_))
     # neuer Link
-    alt=tok(); i_.click('#abo-go'); i_.wait_for_selector('#abo-neu'); i_.click('#abo-neu'); i_.wait_for_selector('#sheet [data-k="neu"]'); ok('neuer Link: zuerst nachfragen','Der alte Link geht dann nicht mehr' in i_.inner_text('#sheet') and tok()==alt)
+    alt=tok(); i_.click('#abo-go'); i_.wait_for_selector('#abo-neu'); i_.click('#abo-neu'); i_.wait_for_selector('#sheet [data-k="neu"]'); ok('neuer Link: zuerst nachfragen','Der alte Link funktioniert dann nicht mehr' in i_.inner_text('#sheet') and tok()==alt)
     i_.click('#sheet [data-k="neu"]'); i_.wait_for_selector('a#abo-link'); h2=i_.get_attribute('a#abo-link','href')
     ok('neuer Link ist bereit, der alte ist weg',tok()!=alt and passt(h2,tok()) and 'Neuer Link ist bereit' in i_.inner_text('#sheet'))
     if neu22:
@@ -46,5 +46,5 @@ with sync_playwright() as p:
         ok('vor Schritt 17: kein Abo, die einzelnen Termine wie bisher',d.locator('#abo-go').count()==0 and 'Alle kommenden Termine' in main(d))
         step('17-abo',nur=True)
     tab(m,'kontakt'); m.click('#profil'); falte(m,'konto'); m.click('[data-ds]'); m.wait_for_selector('#sheet')
-    ok('Datenschutz nennt das Kalender-Abo','Kalender-Abo' in m.inner_text('#sheet') and 'keine Namen' in m.inner_text('#sheet'))
+    ok('Datenschutz nennt das Kalender-Abo','Kalender-Abo' in m.inner_text('#sheet') and 'Wer sonst dabei ist, steht nicht darin' in m.inner_text('#sheet'))
     ok('keine Fehler im Browser',not errs,errs)

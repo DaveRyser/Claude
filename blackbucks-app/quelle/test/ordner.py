@@ -34,7 +34,7 @@ with sync_playwright() as p:
     k.click('#back'); ok('in der Liste mit Bild und Länge',k.locator('[data-oe] .foto').count()==1 and '▶ 0:03' in main(k)); snap(k,'o_kapitel',True)
     # Mitglied schaltet frei
     m.fill('#ocode','12'); m.click('#oc [type=submit]'); ok('Code hat 6 Ziffern','6 Ziffern' in msg(m)); m.fill('#ocode','000000' if code!='000000' else '000001'); m.click('#oc [type=submit]'); ok('falscher Code','stimmt nicht' in msg(m))
-    m.fill('#ocode',code[:3]+' '+code[3:]); m.click('#oc [type=submit]'); m.wait_for_selector('[data-ot]'); ok('offen: direkt im Ordner, ohne Bearbeiten','Ordner' in tabs(m) and m.locator('#o-plus,#o-code').count()==0 and 'Bearbeiten können nur Coaches' in head(m))
+    m.fill('#ocode',code[:3]+' '+code[3:]); m.click('#oc [type=submit]'); m.wait_for_selector('[data-ot]'); ok('offen: direkt im Ordner, ohne Bearbeiten','Ordner' in tabs(m) and m.locator('#o-plus,#o-code').count()==0 and 'Neue Übungen schlagen die Coaches vor' in head(m))
     m.click('[data-ot]:has-text("Drills Defense")'); m.click('[data-ot]:has-text("Speed")'); m.click('[data-oe]'); m.wait_for_selector('#o-play'); ok('Mitglied liest die Übung, ohne Stift',m.locator('#o-pen').count()==0 and 'Backpedals' in main(m))
     m.click('#o-play'); m.wait_for_function("(v=>v&&v.readyState>=1)(document.querySelector('#o-vid'))",timeout=15000); ok('und sieht das Video',True)
     tok="async()=>{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('sb-'))));const r=await fetch('/storage/v1/object/ordner/x.mp4',{method:'POST',headers:{authorization:'Bearer '+s.access_token,'content-type':'video/mp4'},body:new Uint8Array(20)});return r.status}"

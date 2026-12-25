@@ -37,7 +37,7 @@ export function eventForm(e){
   const boxes=()=>$$('[name=teams]'),chosen=()=>boxes().filter(x=>x.checked).map(x=>x.value),same=()=>JSON.stringify([...chosen()].sort())===JSON.stringify(cur?[...cur].sort():['']);
   if(pick){
     const on=e?cur||['']:[keys[0]];boxes().forEach(x=>x.checked=on.includes(x.value));
-    boxes().forEach(x=>x.onchange=()=>{if(x.checked)boxes().forEach(y=>{if((x.value==='')!==(y.value===''))y.checked=false;});const n=byId('h-teams');if(n){const t=same()?'':'Andere Teams: Wer danach nicht mehr eingeladen ist, verliert seine Antwort.';n.textContent=t;n.hidden=!t;}retarget();});
+    boxes().forEach(x=>x.onchange=()=>{if(x.checked)boxes().forEach(y=>{if((x.value==='')!==(y.value===''))y.checked=false;});const n=byId('h-teams');if(n){const t=same()?'':'Andere Teams gewählt: Die Antworten von allen, die nicht mehr eingeladen sind, werden gelöscht.';n.textContent=t;n.hidden=!t;}retarget();});
   }
   // für wen: null heisst ganzer Verein
   const target=()=>{if(pick){const c=chosen();return !c.length||c.includes('')?null:c;}if(f.team)return f.team.value?[f.team.value]:null;return e?cur:can[0]?[can[0]]:null;};
@@ -63,15 +63,15 @@ export function eventForm(e){
     if(!touched.sign)f.sign.checked=kind==='gameday';
     if(!touched.until&&d){const u=plus(d,-2);f.until.value=u<today?(d<today?d:today):u;}
     set('#h-day',d?`${weekday(d)}${d===today?', heute':d===plus(today,1)?', morgen':''}`:'');
-    set('#h-time',f.time.value?'':'Ohne Zeit steht im Kalender nur das Datum. Gut, wenn die Zeit noch nicht feststeht.');
+    set('#h-time',f.time.value?'':'Ohne Zeit steht im Kalender nur das Datum. Das passt, solange die Zeit noch nicht feststeht.');
     set('#h-moved',e&&d&&d!==was&&answers?`Neues Datum: ${answers===1?'Die bisherige Antwort wird':`Die ${answers} bisherigen Antworten werden`} gelöscht, alle müssen sich neu an- oder abmelden.`:'');
     $('#multi-box').hidden=!f.multi.checked;$('#sign-box').hidden=!f.sign.checked;f.last.min=d&&plus(d,1);if(f.multi.checked&&!f.last.value&&d)f.last.value=plus(d,1);
-    const u=f.until.value;f.until.max=d;f.until.min=e?'':today;set('#h-until',f.sign.checked&&u?`${weekday(u)}. ${u===d?'Anmelden geht bis zum Beginn.':'Anmelden geht bis am Ende dieses Tages.'}`:'');
+    const u=f.until.value;f.until.max=d;f.until.min=e?'':today;set('#h-until',f.sign.checked&&u?`${weekday(u)}. ${u===d?'Die Anmeldung ist bis zum Beginn offen.':'Die Anmeldung ist bis zum Ende dieses Tages offen.'}`:'');
     if(P){
       $('#push-box').hidden=!P.on.checked;P.day.min=today;
       if(P.on.checked){
         if(!P.day.value&&d){const v=plus(d,-1);P.day.value=v<today?today:v;}if(!P.time.value)P.time.value='11:00';
-        if(!P.typed)P.text.value=`Nicht vergessen: ${f.title.value.trim()||'unser Event'}${d?` am ${short(d)}`:''}.${f.sign.checked?' Meld dich an!':''}`;
+        if(!P.typed)P.text.value=`Nicht vergessen: ${f.title.value.trim()||'unser Event'}${d?` am ${short(d)}`:''}.${f.sign.checked?' Melde dich an!':''}`;
         const at=pushAt(),last=f.multi.checked&&f.last.value?f.last.value:d;
         set('#ph-when',!at?'':at<=Date.now()+6e4?'Diese Zeit ist schon vorbei.':last&&P.day.value>last?'Das ist nach dem Event.':`Kommt am ${short(P.day.value)} um ${P.time.value}.`);
       }
@@ -82,7 +82,7 @@ export function eventForm(e){
   let made=null;
   submit(async()=>{
     const d=f.day.value,t=f.time.value||'00:00',id=e?.id??made;if(f.title.value.trim().length<2)return say(TXT.titel);if(!d)return say(TXT.fehlt_datum);if(f.place.value.trim().length<2)return say(TXT.ort);
-    if(f.multi.checked&&!(f.last.value>d))return say(TXT.letzter_tag);if(f.sign.checked&&!f.until.value)return say('Füll «Anmelden bis» aus.');
+    if(f.multi.checked&&!(f.last.value>d))return say(TXT.letzter_tag);if(f.sign.checked&&!f.until.value)return say('Fülle «Anmelden bis» aus.');
     const sel=pick&&chosen();if(sel&&!sel.length)return say(TXT.teams_leer);
     const at=P?.on.checked?pushAt():null;
     if(P?.on.checked){const n=P.text.value.trim().length,last=f.multi.checked?f.last.value:d;if(n<2||n>160)return say(TXT.push_text);if(!at||at<=Date.now()+6e4)return say(TXT.push_zeit);if(P.day.value>last||at>Date.now()+400*864e5)return say(TXT.push_spaet);}

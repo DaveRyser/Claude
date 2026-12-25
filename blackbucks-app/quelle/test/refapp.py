@@ -46,7 +46,7 @@ with sync_playwright() as p:
         ok(f'Folie {n}: Bild, Schritt {n} von 6, nichts zum Antippen im Bild',g.locator('.buehne .ra-bild, .buehne .ra-wb').count()==1 and g.get_attribute('[role=img][aria-label^="Schritt"]','aria-label')==f'Schritt {n} von 6'
            and g.locator('.buehne button, .buehne input').count()==0 and g.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     ok('sechs Folien in der richtigen Reihenfolge',titel==['Der Münzwurf','Die Uhr','Punkte und Stats','Fouls','Stats und Spielbericht','Setup und neues Spiel'],titel)
-    ok('letzte Folie: Los gehts',g.inner_text('#tut-go').strip()=='Los gehts')
+    ok('letzte Folie: Los geht’s',g.inner_text('#tut-go').strip()=='Los geht’s')
     g.click('#tut-go'); g.wait_for_timeout(300)
     ok('danach die Ref-App',g.locator('#rt-uhr').count()==1 and not g.evaluate("document.getElementById('nav').inert"))
     tab(g,'start'); tab(g,'ref'); ok('beim zweiten Öffnen kein Tutorial',g.locator('#rt-uhr').count()==1 and g.locator('#tut-go').count()==0)
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     g.click('#ra-start'); s=toasts(g,4200); ok('Warnung bei 2:00',('Noch 2 Minuten.' in s) and sek(big(g))<=120,(s,big(g)))
     g.click('#ra-stop'); zeit(g,'0:02'); g.click('#ra-start'); s=toasts(g,3200)
     ok('Ende der Halbzeit: Uhr steht bei 0:00',('Ende der 1. Halbzeit.' in s) and big(g)=='0:00' and g.locator('#ra-start').count()==1,(s,big(g)))
-    g.click('#ra-start'); ok('bei 0:00 startet nichts',toast(g)=='Die Zeit ist abgelaufen. Setz sie neu oder wechsle zur nächsten Halbzeit.' and big(g)=='0:00')
+    g.click('#ra-start'); ok('bei 0:00 startet nichts',toast(g)=='Die Zeit ist abgelaufen. Setze sie neu oder wechsle zur nächsten Halbzeit.' and big(g)=='0:00')
     g.click('#ra-next'); g.wait_for_timeout(200); ok('nächste Halbzeit ohne Rückfrage, wenn die Zeit um ist',big(g)=='20:00' and g.inner_text('.ra-mini small')=='2. Halbzeit')
     g.click('#ra-next'); ok('mehr Halbzeiten gibt es nicht',toast(g)=='Das ist die letzte Halbzeit. Ein neues Spiel startest du im Setup.')
     # ---- Timeouts ----
@@ -122,7 +122,7 @@ with sync_playwright() as p:
        and g.evaluate("[...document.querySelectorAll('.sheet .seg span')].map(x=>x.textContent).join('|')")=='Team A|Team B' and g.locator('.sheet [name=ra-ft]:checked').count()==0)
     snap(g,'ra_foul')
     g.fill('#ra-fnr','23'); g.fill('#ra-fnm','Max'); g.click('.sheet [type=submit]'); g.wait_for_timeout(250)
-    ok('ohne Team: Fenster bleibt, mit Hinweis',g.locator('#sheet').count()==1 and g.inner_text('.ra-err')=='Wähl zuerst das Team, gegen das das Foul geht.' and g.input_value('#ra-fnm')=='Max')
+    ok('ohne Team: Fenster bleibt, mit Hinweis',g.locator('#sheet').count()==1 and g.inner_text('.ra-err')=='Wähle zuerst das Team, gegen das das Foul geht.' and g.input_value('#ra-fnm')=='Max')
     g.click('label:has(#ra-ft-b)'); g.wait_for_timeout(100); ok('Team gewählt: Hinweis weg',g.locator('.ra-err[hidden]').count()==1)
     g.click('.sheet [type=submit]'); g.wait_for_timeout(250)
     ok('Foul gegen Team B notiert, mit Nummer und Name',g.locator('#sheet').count()==0 and toast(g)=='Foul gegen Team B: Pass interference (10 Yards), begangen von #23 Max.',toast(g))

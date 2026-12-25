@@ -58,7 +58,7 @@ with sync_playwright() as p:
     ok('ohne Rolle: wirkt erst mit Rolle','Wirkt erst mit einer Rolle' in m.inner_text('label:has(#k-wa)'))
     ok('Nummer nicht doppelt','Deine Handynummer' not in m.inner_text('form'))
     ok('WhatsApp gleich unter der Nummer, vor «Dein Konto»',m.evaluate("document.querySelector('#k-wa').compareDocumentPosition(document.querySelector('#p-konto'))&Node.DOCUMENT_POSITION_FOLLOWING")>0)
-    ok('Version 36','Version 36' in m.inner_text('#p-konto')); snap(m,'dz_profil',True)
+    ok('die Version steht mit Punkt da',re.fullmatch(r'Version \d+\.\d',VERSION) and m.inner_text('#p-konto').strip().endswith(VERSION),m.inner_text('#p-konto')[-30:]); snap(m,'dz_profil',True)
     m.click('#close'); drin(m)
     tab(k,'kontakt'); k.click('#profil'); falte(k,'tel'); ok('Coach: Ein mit Knopf','Ein: Bei deinem Namen' in k.inner_text('label:has(#k-wa)'))
     k.locator('label:has(#k-wa)').click(); k.wait_for_timeout(1200); ok('ausgeschaltet: Text passt sofort','Aus: Kein WhatsApp-Button' in k.inner_text('label:has(#k-wa)') and sql(f"select wa::text from private.phones where user_id='{kid}'")=='false')

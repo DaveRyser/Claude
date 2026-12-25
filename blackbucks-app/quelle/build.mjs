@@ -1,7 +1,8 @@
 // Baut aus app.js, vorlagen.mjs und stil.css eine einzige Datei: ../index.html. Dazu die Ref-App für alle im Ordner daneben: ../../ref-app/
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';import {build} from 'esbuild';
 process.chdir(import.meta.dirname);
-const VERSION=JSON.parse(fs.readFileSync('package.json')).version.split('.')[0],cfg=JSON.parse(fs.readFileSync(process.env.CFG||'config.json')),out=process.argv[2]||'..';
+// Im Profil und unten in der Ref-App stehen die ersten zwei Zahlen, zum Beispiel 3.6
+const VERSION=JSON.parse(fs.readFileSync('package.json')).version.split('.').slice(0,2).join('.'),cfg=JSON.parse(fs.readFileSync(process.env.CFG||'config.json')),out=process.argv[2]||'..';
 const vorlagen=(await import('./vorlagen.mjs')).default,css=fs.readFileSync('stil.css','utf8'),summe=(t,l)=>createHash('sha256').update(t).digest(l);
 const skript=async(entryPoints,mehr={})=>(await build({entryPoints,bundle:true,minify:true,write:false,format:'iife',target:'safari15',...mehr})).outputFiles[0].text.replaceAll('</script','<\\/script');
 // Zweites Schutznetz (Content Security Policy): Der Browser führt nur genau dieses eine Skript aus (Prüfsumme) und verbindet nur mit dieser Adresse

@@ -121,4 +121,6 @@ Version 36 braucht auch keinen Datenbank-Schritt. Nach einem Training steht bei 
 
 Zwei Ausnahmen, damit niemand etwas verpasst: Ist in dieser Zeit schon Anmeldeschluss fürs nächste Training oder beginnt ein Gameday, steht das zuoberst und die Kontrolle darunter (`platz` in `teile/seiten.js`). Und was ein Coach gerade anpasst, bleibt stehen, auch wenn ein anderer in der Zwischenzeit bestätigt hat. Gespeichert werden wie im Archiv nur die eigenen Änderungen (`mischen` in `teile/archiv.js`). Geprüft in `test/kontrolle.py`.
 
+Die App zeigt die Version seit dem 25. Dezember 2026 **mit Punkt**: 3.6 statt 36 (`package.json`, davon die ersten zwei Zahlen, siehe `build.mjs`). Danach kommen 3.7, 3.8, 3.9 und 4.0. Eine kleine Korrektur heisst 3.6.1 und zeigt weiterhin 3.6. In diesem Text und in den alten Commits stehen die Nummern noch ohne Punkt: Version 36 ist 3.6, Version 28 ist 2.8 und Version 9 ist 0.9.
+
 Der Testserver liest die Werte seit Version 29 wie Supabase aus dem JSON (`json_to_record`), nach den Typen der Funktion. Vorher kam eine leere Liste bei einem `jsonb`-Wert falsch an.

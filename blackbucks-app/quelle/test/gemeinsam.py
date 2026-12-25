@@ -1,5 +1,5 @@
 # Was alle Tests brauchen: Handys öffnen, anmelden, Reiter wechseln, Datenbank direkt ansprechen
-import os,re,subprocess,datetime as dt,zoneinfo
+import os,re,json,subprocess,datetime as dt,zoneinfo
 from playwright.sync_api import sync_playwright,Page
 # Das Schutznetz der App (CSP) verbietet «eval». Genau das bräuchte Playwright für wait_for_function, darum fragt der Test hier selbst immer wieder nach.
 def warte(g,q,arg=None,timeout=30000,polling=None):
@@ -11,6 +11,8 @@ def warte(g,q,arg=None,timeout=30000,polling=None):
         g.wait_for_timeout(100)
     raise AssertionError('nie eingetreten: '+q)
 Page.wait_for_function=warte
+# So steht die Version in der App: die ersten zwei Zahlen aus package.json, zum Beispiel «Version 3.6»
+VERSION='Version '+'.'.join(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','package.json')))['version'].split('.')[:2])
 B=f"http://127.0.0.1:{os.environ.get('PORT','8124')}/"; errs=[]; T0=dt.datetime.now(zoneinfo.ZoneInfo('Europe/Zurich')).date(); D=lambda n:(T0+dt.timedelta(n)).isoformat(); WD=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag']; W=lambda n:WD[(T0+dt.timedelta(n)).weekday()]
 def sql(q):
     r=subprocess.run(['su','postgres','-c',f'psql -X -h 127.0.0.1 -p {os.environ["PGPORT"]} -v ON_ERROR_STOP=1 -At -f -'],input=q,capture_output=True,text=True); assert r.returncode==0,r.stderr; return r.stdout.strip()

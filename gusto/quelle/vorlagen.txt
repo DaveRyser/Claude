@@ -1,0 +1,162 @@
+// Kurzformen: <name>, <name200> (# = Zahl, #-20 = Zahl minus 20) oder <name Wort> ($ = Wort)
+<p> Koche die $ in viel Salzwasser nach der Zeit auf der Packung. Schöpfe eine Tasse Kochwasser ab und schütte sie ab.
+<pn> Koche die $ in viel Salzwasser nach der Zeit auf der Packung und schütte sie ab.
+<pk> Koche die $ in Salzwasser nach der Zeit auf der Packung. Schütte sie ab und spüle sie kalt.
+<r> Koche den Reis mit der doppelten Menge Wasser und wenig Salz zugedeckt bei kleiner Hitze 12 Minuten. Lass ihn neben dem Herd 5 Minuten ziehen.
+<cc> Koche gleich viel Wasser wie Couscous mit wenig Salz auf. Giesse es über den Couscous, lass ihn zugedeckt 5 Minuten quellen und lockere ihn mit einer Gabel auf.
+<bg> Koche den Bulgur in der doppelten Menge Salzwasser 10 bis 12 Minuten weich und schütte restliches Wasser ab.
+<qi> Spüle die Quinoa in einem feinen Sieb ab. Koche sie in der doppelten Menge Salzwasser zugedeckt 15 Minuten und lass sie 5 Minuten ziehen.
+<po> Koche [3 dl] Bouillon auf und lass die Polenta unter Rühren einrieseln. Koche sie bei kleiner Hitze nach der Zeit auf der Packung und rühre oft. Vorsicht, sie spritzt.
+<o> Heize den Ofen auf # Grad vor (Umluft #-20 Grad).
+<bl> Belege ein Blech mit Backpapier.
+<zw> Schäle die Zwiebel und hacke sie fein.
+<kn> Schäle den Knoblauch und hacke ihn fein.
+<zk> Schäle Zwiebel und Knoblauch und hacke beides fein.
+<zki> Schäle Zwiebel, Knoblauch und Ingwer und hacke alles fein.
+<sp> Schmecke mit Salz und Pfeffer ab.
+<gs> Koche die Kartoffeln mit der Schale in Salzwasser 25 bis 30 Minuten weich.
+<km> Lege die Kichererbsen in ein Sieb und spüle sie kalt ab.
+<bm> Schütte die Bohnen in ein Sieb und spüle sie kalt ab.
+<lm> Schütte die Linsen in ein Sieb und spüle sie kalt ab.
+<ki> Stell sie zugedeckt mindestens 2 Stunden in den Kühlschrank.
+<cr> Heize den Ofen auf 220 Grad vor (Umluft 200 Grad). Lege die Baguettescheiben auf ein Blech, beträufle sie mit wenig Olivenöl und röste sie 5 bis 6 Minuten goldbraun.
+<stab> Stich mit einem Holzstäbchen in die Mitte: Bleibt nichts daran kleben, ist der Teig durchgebacken.
+
+// Vorlagen: jede Zeile ein Schritt, {feld} oder {feld=Standard}
+@risotto
+{zw=Schäle die Zwiebel und hacke sie fein.} {vor}
+Halte [2.5 dl] Bouillon in einer kleinen Pfanne heiss.
+Schmelze [.5 EL] Butter in einer weiten Pfanne und dünste {zn=die Zwiebel} 3 Minuten glasig. {an}
+Gib den Reis dazu und rühre, bis er glasig ist. {wein}
+Giesse einen Schöpfer Bouillon dazu und rühre, bis er fast aufgesogen ist. Wiederhole das etwa 18 Minuten lang.
+{mit}
+Probiere: Der Reis soll weich sein und innen noch wenig Biss haben. Rühre {kaese=den Parmesan} darunter und schmecke mit {ab=Salz und Pfeffer} ab.
+Lass den Risotto zugedeckt 2 Minuten ruhen. {top}
+
+@cremesuppe
+{zw=Schäle die Zwiebel und hacke sie grob.} {vor}
+{an=Schmelze [.5 EL] Butter in einer Pfanne und dünste die Zwiebel 3 Minuten glasig.}
+Gib {was} dazu und dünste alles 2 Minuten mit. {gw}
+Giesse [{bou=2.5} dl] Bouillon dazu und koche alles auf. Lass es zugedeckt {zeit=15 bis 18} Minuten köcheln, bis alles weich ist.
+{mus=Püriere die Suppe fein.} {rahm=Rühre den Rahm darunter und erwärme sie nochmals, ohne sie stark zu kochen.}
+Schmecke mit {ab=Salz und Pfeffer} ab. {top}
+
+@kokoscurry
+{reis=<r>}
+{vor}
+Erhitze [.5 EL] Öl in einer weiten Pfanne. {an=Rühre die Currypaste 1 Minute darin, bis sie duftet.}
+Giesse Kokosmilch und [.5 dl] Wasser dazu und koche alles auf.
+Gib {was} dazu und köchle alles {zeit=12} Minuten, {bis=bis das Gemüse weich ist}.
+{ex}
+Schmecke mit {ab=Sojasauce und Limettensaft} ab. {top} Serviere das Curry mit dem Reis.
+
+@wok
+{basis=<r>}
+{vor}
+Verrühre in einer Tasse {sauce}.
+Erhitze [.5 EL] Öl in einer weiten Bratpfanne oder im Wok, bis es sehr heiss ist. {eiw}
+Gib {gem} dazu und brate alles unter Rühren {zeit=5} Minuten, bis das Gemüse noch wenig Biss hat.
+{rein=Giesse die Sauce dazu} und koche alles 1 bis 2 Minuten, bis sie leicht eindickt.
+{top=Serviere alles mit dem Reis.}
+
+@waehe
+<o220> {vor}
+Lege den Kuchenteig mit dem Backpapier in ein rundes Blech und stich den Boden mehrmals mit einer Gabel ein.
+{fuell}
+Verteile {was} auf dem Teig.
+Verquirle {guss=Eier, Milch und Rahm} mit {gw=Salz, Pfeffer und Muskatnuss} und giesse den Guss darüber.
+Backe die {ding=Wähe} {zeit=30 bis 35} Minuten im unteren Teil des Ofens, bis der Guss fest und goldbraun ist.
+Lass sie 5 Minuten stehen und schneide sie in Stücke. {top}
+
+@suesswaehe
+<o220> Lege den Kuchenteig mit dem Backpapier in ein rundes Blech und stich den Boden mehrmals mit einer Gabel ein.
+{vor}
+Streue die {nuss=gemahlenen Haselnüsse} auf den Teigboden. Sie saugen den Saft der Früchte auf.
+Belege den Teig dicht mit {was}. {zu}
+Verquirle {guss=Eier, Rahm, 3 EL Zucker und 1 Päckchen Vanillezucker} und giesse den Guss darüber.
+Backe die Wähe {zeit=35} Minuten im unteren Teil des Ofens, bis der Guss fest und goldbraun ist.
+Nimm sie aus dem Blech und lass sie auf einem Gitter auskühlen, dann bleibt der Boden knusprig. {top}
+
+@flammkuchen
+<o240> Lege den Flammkuchenboden auf ein Blech mit Backpapier. Mehrere Böden bäckst du nacheinander.
+{vor}
+Bestreiche den Boden dünn mit {creme=Crème fraîche} und würze ihn mit {gw=Salz, Pfeffer und wenig Muskatnuss}.
+Verteile {was} darauf.
+Backe den Flammkuchen {zeit=10 bis 12} Minuten im unteren Teil des Ofens, bis der Rand braun und knusprig ist.
+{top}
+
+@pizza
+<o240> Rolle den Pizzateig mit dem Backpapier auf ein Blech aus.
+{vor}
+{sauce=Zerdrücke die Pelati mit einer Gabel, verrühre sie mit 1 EL Tomatenpüree, 1 TL Oregano, Salz und Pfeffer und streiche sie auf den Teig. Lass rundum 1 cm Rand frei.}
+Belege die Pizza mit {was}.
+Backe sie {zeit=15 bis 18} Minuten im unteren Teil des Ofens, bis der Rand braun und der Käse geschmolzen ist.
+{top}
+
+@blech
+<o220> <bl>
+{vor}
+Mische {was} auf dem Blech mit [1 EL] {oel=Olivenöl}, {gw=Salz und Pfeffer}. Verteile alles in einer Schicht, so wird es knusprig.
+Backe alles {z1=15} Minuten in der Ofenmitte.
+{dazu}
+Backe alles weitere {z2=15} Minuten, {bis=bis das Gemüse weich und leicht gebräunt ist}.
+{top}
+
+@omelette
+{vor}
+{an}
+Verquirle die Eier mit [1 EL] Milch, Salz und Pfeffer.
+Schmelze [.5 EL] Butter in einer Bratpfanne und giesse die Eier für eine Person hinein.
+Lass sie bei mittlerer Hitze 3 bis 4 Minuten stocken, bis sie oben kaum noch flüssig sind.
+Verteile {was} auf einer Hälfte und klappe die Omelette zusammen. Für weitere Personen wiederholen. {top}
+
+@bowl
+{basis}
+{vor}
+{warm}
+Verrühre {sauce} zu einer Sauce.
+Verteile {b=die Basis} auf Schalen und lege {was} schön nebeneinander darauf.
+Giesse die Sauce darüber. {top}
+
+@crumble
+<o180>
+{vor}
+Mische {frucht} in einer kleinen Ofenform mit {suess=[1 TL] Zucker}. {gw}
+Verreibe Mehl, Haferflocken, Butter, [1 EL] Zucker und eine Prise Salz mit den Fingern zu groben Streuseln. {str}
+Verteile die Streusel auf den Früchten.
+Backe den Crumble {zeit=25 bis 30} Minuten, bis er goldbraun ist und der Saft am Rand blubbert.
+Lass ihn 5 Minuten stehen. {top=Dazu passt Vanilleglace oder Joghurt.}
+
+@ruehrkuchen
+<o180> Belege den Boden einer Springform (24 bis 26 cm) mit Backpapier und bestreiche den Rand mit Butter.
+{vor}
+Rühre die weiche Butter mit dem Zucker und einer Prise Salz 3 Minuten cremig. Rühre die Eier einzeln darunter{ei}.
+Mische Mehl{tr} und 2 TL Backpulver und rühre sie {fl=mit 3 EL Milch} kurz unter den Teig.
+Fülle den Teig in die Form und verteile {frucht} darauf. {zu}
+Backe den Kuchen {zeit=40 bis 45} Minuten in der unteren Ofenhälfte. <stab>
+Lass ihn 10 Minuten in der Form stehen und dann auf einem Gitter auskühlen. {top=Bestäube ihn mit Puderzucker.}
+
+@muffins
+<o180> Lege Papierförmchen in ein Muffinblech.
+{vor}
+Mische in einer Schüssel {trocken}.
+Verquirle in einer zweiten Schüssel {nass}.
+Giesse die flüssige Mischung zur trockenen und rühre nur so lange, bis kein Mehl mehr zu sehen ist. Zu langes Rühren macht Muffins zäh.
+Hebe {rein} darunter und verteile den Teig auf die Förmchen.
+Backe die Muffins {zeit=22 bis 25} Minuten. Stich mit einem Holzstäbchen hinein: Bleibt kein Teig daran kleben, sind sie fertig. {top}
+
+@schnecken
+<o200> <bl>
+{vor}
+Entrolle den Blätterteig und {belag}.
+Rolle ihn von der langen Seite her satt auf. Lege die Rolle 10 Minuten ins Tiefkühlfach, dann lässt sie sich sauber schneiden.
+Schneide sie in 1,5 cm dicke Scheiben und lege sie mit wenig Abstand aufs Blech. {zu}
+Backe die Schnecken 15 bis 18 Minuten goldbraun. {top=Sie schmecken warm und kalt.}
+
+@miniquiche
+<o200> Bestreiche die Vertiefungen eines Muffinblechs mit wenig Butter.
+{vor}
+Entrolle den Kuchenteig, stich mit einem Glas oder einer Schale 12 Rondellen aus (etwa 10 cm gross) und lege sie in die Vertiefungen. Rolle Teigresten nochmals aus. Stich die Böden mit einer Gabel ein.
+Verteile {was} darauf.
+Verquirle {guss}, würze den Guss mit wenig Salz, Pfeffer und Muskat und giesse ihn darüber.
+Backe die {ding=Mini-Quiches} {zeit=22 bis 25} Minuten in der unteren Ofenhälfte goldbraun. {top=Sie schmecken warm und kalt.}

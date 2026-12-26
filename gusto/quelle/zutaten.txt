@@ -1,0 +1,341 @@
+// Zutaten von Gusto. Eine Zeile pro Zutat:
+// Mehrzahl/Einzahl|andere Namen|Abteilung|Einheit|Packungen|Merkmale|Saison (Monate)|Stückgewicht in g und Name
+//
+// Abteilung: 0 Gemüse und Früchte, 1 Kühlregal, 2 Fleisch und Fisch, 3 Brot, 4 Teigwaren, Reis und Dosen, 5 Tiefkühler, 9 Vorrat
+// Packungen: «Grösse Preis», mehrere mit Komma. «=Text» sagt, wie die Packung heisst. «~» heisst ungefähr (Frischfleisch).
+//            «offen Preis» = einzeln oder offen, Preis pro Stück (Einheit Stk) oder pro kg (Einheit g).
+//            «ab 40» am Schluss (nur Vorrat) = ab dieser Menge steht es normal auf der Einkaufsliste.
+//            «*» hinter der Grösse = Packung online bei Migros gefunden (Dezember 2026). Alle anderen sind übliche Grössen, Preise sind Schätzungen.
+// Merkmale: v vegan, o vegetarisch, m Fleisch, f Fisch, dazu Gruppen für «ohne ...»
+// Saison: Schweizer Saison, Gemüse nach SRF Kassensturz «Das Schweizer Gemüse-ABC». Leer = das ganze Jahr.
+
+// --- Gemüse
+Zwiebeln/Zwiebel||0|Stk|offen .3|v zwiebel||100
+Rote Zwiebeln/Rote Zwiebel||0|Stk|offen .4|v zwiebel||100
+Schalotten/Schalotte||0|Stk|8 2.2=Netz|v zwiebel||30
+Bundzwiebeln/Bundzwiebel|Frühlingszwiebel|0|Stk|5 1.6=Bund|v zwiebel||20
+Knoblauchzehen/Knoblauchzehe|Knoblauch|0|Stk|10 .9=Knolle|v||4
+Ingwer||0|g|50 .5=kleines Stück|v||
+Lauch||0|g|offen 4.5|v||200 Stange/Stangen
+Rüebli||0|g|offen 2.4|v||100
+Kartoffeln/Kartoffel||0|g|1000* 2.4,2500 4.9|v||120
+Süsskartoffeln/Süsskartoffel||0|g|offen 3.9|v|9-4|300
+Pastinaken/Pastinake||0|g|offen 4.9|v|8-3|150
+Knollensellerie|Sellerie|0|g|~400 1.6=Stück|v||
+Stangensellerie||0|g|400 2.4=Staude|v|5-12|50 Stange/Stangen
+Gekochte Randen|Randen|0|g|500 2.3|v||100
+Kürbis||0|g|~500 1.8=Stück,~1000 3.4=Stück|v|8-2|
+Zucchetti||0|g|offen 3.9|v|5-10|200
+Auberginen/Aubergine||0|g|offen 4.2|v|6-10|300
+Peperoni||0|Stk|offen 1.1|v|6-10|170
+Tomaten/Tomate||0|Stk|offen .5|v tomate|4-11|110
+Cherrytomaten||0|g|250 2.5,500 4.3|v tomate|4-11|
+Gurken/Gurke||0|Stk|1 1.3|v|4-10|350
+Broccoli||0|g|500 2.6=Stück|v|5-11|
+Blumenkohl||0|g|800 3.6=Stück|v|5-11|
+Romanesco||0|g|500 2.9=Stück|v|5-11|
+Rosenkohl||0|g|500 2.9|v|9-2|
+Weisskabis||0|g|~600 1.6=halber Kabis,~1200 3=ganzer Kabis|v||
+Rotkabis||0|g|~500 1.6=halber Kabis,~1000 2.9=ganzer Kabis|v||
+Chinakohl||0|g|600 2.3=Stück|v|5-3|
+Wirz||0|g|700 2.9=Stück|v||
+Federkohl||0|g|250 3.2|v|11-3|
+Krautstiel||0|g|500 3.2=Bund|v|3-11|
+Fenchel||0|g|offen 4.5|v|5-11|250
+Kohlrabi||0|g|offen 4|v|4-11|250
+Grüne Spargeln|Spargeln|0|g|500 4.9=Bund|v|4-6|
+Weisse Spargeln||0|g|500 5.9=Bund|v|4-6|
+Champignons||0|g|250 2.4,500 4.4|v pilz||
+Gemischte Pilze|Pilze|0|g|250 4.9|v pilz|8-11|
+Eierschwämme||0|g|250 6.5|v pilz|7-10|
+Kefen||0|g|250 3.2|v|6-9|
+Maiskolben||0|Stk|2 2.5=Packung|v|8-11|200
+Radiesli||0|Stk|12 1.6=Bund|v||8
+Chicorée||0|Stk|3 2.6=Packung|v||130
+Kopfsalat||0|Stk|1 1.9|v|3-12|300
+Lattich||0|Stk|1 1.6|v|5-10|300
+Eisbergsalat||0|Stk|1 1.9|v|4-10|400
+Nüsslisalat||0|g|125* 3.5|v||
+Rucola||0|g|100 2.2|v|3-11|
+Frischer Spinat|Jungspinat|0|g|200 2.9|v|4-11|
+Cicorino rosso|Radicchio|0|g|200 1.9=Stück|v|6-2|
+Pak Choi||0|g|250 2.6|v|4-11|
+Sprossen||0|g|200 1.9|v||
+Avocados/Avocado||0|Stk|offen 1.5|v||180
+Chilis/Chili|Peperoncino|0|Stk|offen .5|v||10
+Bärlauch||0|g|100 2.9=Bund|v|3-5|
+Kresse||0|Bund|1 1.2=Schale|v kraut||
+Peterli|Petersilie|0|Bund|1 1.6|v kraut||
+Basilikum||0|Bund|1 2.2|v kraut||
+Schnittlauch||0|Bund|1 1.6|v kraut||
+Koriander||0|Bund|1 1.9|v kraut||
+Minze||0|Bund|1 1.9|v kraut||
+Dill||0|Bund|1 1.9|v kraut||
+Rosmarin||0|Zweig|6 1.9=Bund|v kraut||
+Thymian||0|Zweig|10 1.9=Bund|v kraut||
+Salbei||0|Blatt|20 1.9=Bund|v kraut||
+Zitronengras||0|Stk|3 1.9=Packung|v||
+
+// --- Früchte
+Zitronen/Zitrone||0|Stk|offen .6|v frucht||120
+Limetten/Limette||0|Stk|offen .6|v frucht||70
+Orangen/Orange||0|Stk|offen .7|v frucht||200
+Äpfel/Apfel||0|Stk|offen .6|v frucht||160
+Birnen/Birne||0|Stk|offen .8|v frucht|8-4|180
+Bananen/Banane||0|Stk|offen .4|v frucht||130
+Erdbeeren||0|g|250 2.9,500 4.9|v frucht|5-7|
+Himbeeren||0|g|250 4.9|v frucht|6-9|
+Heidelbeeren||0|g|250 3.9|v frucht|6-9|
+Aprikosen/Aprikose||0|g|offen 5.5|v frucht|6-8|50
+Zwetschgen/Zwetschge||0|g|offen 4.5|v frucht|7-10|35
+Kirschen||0|g|500 5.9|v frucht|6-7|
+Rhabarber||0|g|offen 5.5|v frucht|4-6|100 Stange/Stangen
+Trauben||0|g|500 3.5|v frucht|8-11|
+Pfirsiche/Pfirsich|Nektarine|0|Stk|offen .7|v frucht|6-9|130
+Mangos/Mango||0|Stk|offen 2.2|v frucht||350
+Kiwis/Kiwi||0|Stk|offen .5|v frucht||90
+Melonen/Melone||0|Stk|1 3.5|v frucht|6-9|800
+Wassermelone||0|g|~1000 2.4=Stück,~2500 5.5=Stück|v frucht|6-9|
+Granatäpfel/Granatapfel||0|Stk|offen 1.9|v frucht|10-2|250
+Feigen/Feige||0|Stk|offen .8|v frucht|8-10|50
+
+// --- Kühlregal
+Milch||1|ml|250* .8,500* 1.1,1000* 1.7|o milch||
+Haferdrink||1|ml|1000 2.1|v gluten||
+Rahm||1|ml|200* 1.6,500* 3.5|o milch||
+Pflanzenrahm|Haferrahm,Sojarahm|1|ml|250 1.9|v||
+Crème fraîche||1|g|200* 2.2|o milch||
+Saurer Halbrahm|Sauerrahm|1|g|200* 1.5|o milch||
+Joghurt nature|Joghurt|1|g|180 .7,500 1.5|o milch||
+Sojajoghurt nature|Sojajoghurt|1|g|500 2.3|v soja||
+Quark|Magerquark,Halbfettquark|1|g|250* 1.4,500* 2.4|o milch||
+Eier/Ei||1|Stk|6 3.4,10 5.2|o ei||
+Reibkäse||1|g|120* 2.65,250* 3.5|o milch käse||
+Parmesan|Sbrinz|1|g|80* 2.25,250* 5.2=Stück zum Reiben|o milch käse||
+Mozzarella||1|g|150* 1.3|o milch käse||
+Mini-Mozzarella||1|g|160* 2.5|o milch käse||
+Feta||1|g|200 2.9|o milch käse||
+Halloumi||1|g|200 3.9|o milch käse||
+Raclettekäse||1|g|200 4.2,400 7.5|o milch käse||
+Bergkäse|Gruyère,Emmentaler|1|g|~200 4.5|o milch käse||
+Gorgonzola||1|g|150 2.9|o milch käse||
+Ziegenfrischkäse|Ziegenkäse|1|g|150 3.4|o milch käse||
+Camembert|Brie|1|g|200 2.9|o milch käse||
+Tomme||1|Stk|1 1.9|o milch käse||
+Käsescheiben/Käsescheibe|Scheibenkäse|1|Stk|10 2.9=Packung|o milch käse||
+Frischkäse||1|g|200 2.2|o milch käse||
+Ricotta||1|g|250 2.3|o milch käse||
+Mascarpone||1|g|250* 2.6|o milch käse||
+Hüttenkäse||1|g|200 1.7|o milch käse||
+Fonduemischung||1|g|400 8.9,800 15.9|o milch käse alkohol||
+Vacherin Mont-d'Or|Vacherin|1|g|400 11.9=Schachtel (400 g)|o milch käse|10-3|
+Paneer||1|g|200 3.9|o milch käse||
+Tofu||1|g|250* 2.5|v soja||
+Räuchertofu||1|g|200 3.2|v soja||
+Veganes Hack||1|g|~250 4.5|v soja||
+Falafel||1|g|200 3.5|v||
+Hummus||1|g|200 2.9|v||
+Blätterteig rechteckig|Blätterteig|1|Stk|1* 2.4=Rolle (320 g)|v gluten||
+Blätterteig rund||1|Stk|1* 2.4=Rolle (270 g)|v gluten||
+Kuchenteig rund|Kuchenteig|1|Stk|1 2.2=Rolle (270 g)|v gluten||
+Pizzateig||1|Stk|1* 3.4=Rolle (580 g)|v gluten||
+Flammkuchenböden/Flammkuchenboden||1|Stk|2 3.4=Packung|v gluten||
+Strudelteig-Blätter/Strudelteig-Blatt||1|Stk|4 2.9=Packung|v gluten||
+Gnocchi||1|g|500 2.7|o gluten||
+Spätzli||1|g|500 3.3|o ei gluten||
+Fixfertige Rösti|Rösti|1|g|500* 1.9|v||
+Frische Ravioli|Ravioli|1|g|250 3.7,500 6.5|o ei gluten milch||
+Rauchlachs||1|g|100 5.5|f||
+Gekochte Crevetten||1|g|120* 2.95|f||
+Geräucherte Forellenfilets|Rauchforelle|1|g|125 4.9|f||
+
+// --- Fleisch und Fisch
+Pouletbrust||2|g|~150 4.4,~300 8.4|m poulet||150
+Pouletgeschnetzeltes||2|g|~300 7.9|m poulet||
+Pouletschenkel||2|Stk|2 5.9=Packung|m poulet||250
+Pouletflügeli||2|Stk|10 6.9=Packung|m poulet||90
+Ganzes Poulet||2|Stk|1 11.9|m poulet||1200
+Hackfleisch||2|g|~250 4.9,~500 8.9|m rind||
+Rindsgeschnetzeltes||2|g|~250 9.9|m rind||
+Kalbsgeschnetzeltes||2|g|~250 14.9|m rind||
+Schweinsgeschnetzeltes||2|g|~300 7.5|m schwein||
+Schweinsplätzli||2|g|~250 6.5|m schwein||
+Kalbsplätzli||2|g|~200 13|m rind||
+Schweinskoteletts/Schweinskotelett||2|Stk|2 7.5=Packung|m schwein||180
+Rindsvoressen||2|g|~500 13.5|m rind||
+Rindsplätzli||2|g|~250 10.5|m rind||
+Schweinsvoressen||2|g|~500 9.9|m schwein||
+Rindssteak||2|g|~200 9.9|m rind||
+Schweinsfilet||2|g|~400 16.9|m schwein||
+Lammgeschnetzeltes||2|g|~250 10.9|m lamm||
+Speckwürfeli|Speck|2|g|120* 2.9,200* 4.5|m schwein||
+Bratspeck||2|g|~150 3.5|m schwein||
+Schinken||2|g|~150 3.9|m schwein||
+Rohschinken||2|g|~100 4.9|m schwein||
+Bündnerfleisch||2|g|~80 5.9|m rind||
+Salami||2|g|~100 2.9|m schwein||
+Cervelats/Cervelat||2|Stk|offen* 1.3|m schwein rind||100
+Wienerli||2|Stk|4 3.9=Packung|m schwein rind||50
+Bratwürste/Bratwurst||2|Stk|2 4.5=Packung|m schwein||130
+Merguez||2|Stk|4 5.5=Packung|m rind||60
+Chorizo||2|g|~200 4.5|m schwein||
+Saucisson||2|g|~350 8.5|m schwein||
+Fleischkäse||2|g|~200 3.5|m schwein rind||
+Rippli||2|g|~500 10|m schwein||
+Siedfleisch||2|g|~500 11.9|m rind||
+Lachsfilet||2|g|~250 9.5|f||125
+Forellenfilets||2|g|~200 8.5|f||
+Eglifilets||2|g|~250 11.5|f||
+Miesmuscheln||2|g|1000 8.9=Netz|f|9-4|
+
+// --- Brot
+Brot||3|Scheibe|5* 1.95=kleines Brot (250 g),10* 2.5=Brot (500 g)|v gluten||50
+Toastbrot||3|Scheibe|10* 1.4=Packung (250 g),20 2.5=Packung (500 g)|v gluten||25
+Baguette|Weissbrot|3|Scheibe|16 2.1=Baguette|v gluten||18
+Burgerbrötli||3|Stk|4 2.2=Packung|o gluten||60
+Bürli||3|Stk|offen .9|v gluten||90
+Hotdog-Brötli||3|Stk|4 2.2=Packung|o gluten||50
+Weizen-Tortillas/Weizen-Tortilla|Tortilla|3|Stk|6 3.2=Packung|v gluten||60
+Fladenbrote/Fladenbrot|Pita|3|Stk|4 2.6=Packung|v gluten||80
+Naan-Brote/Naan-Brot|Naan|3|Stk|2 2.9=Packung|o gluten milch||130
+Zopf||3|Scheibe|12 3.6=Zopf (500 g)|o gluten milch ei||40
+Pastetli||3|Stk|4 3.6=Packung|v gluten||30
+
+// --- Teigwaren, Reis, Dosen, Backen
+Spaghetti||4|g|500 1.3|v gluten||
+Penne||4|g|500 1.3|v gluten||
+Fusilli||4|g|500 1.3|v gluten||
+Hörnli||4|g|500 1.3|o gluten||
+Nudeln|Tagliatelle|4|g|500 1.9|o ei gluten||
+Lasagneblätter||4|g|500 1.9|o gluten||
+Orzo||4|g|500 1.9|v gluten||
+Risottoreis||4|g|1000 2.9|v||
+Basmatireis|Reis,Langkornreis|4|g|500* 1.9,1000* 3.2|v||
+Couscous||4|g|500* 1.9,1000* 2.95|v gluten||
+Bulgur||4|g|500* 2.9|v gluten||
+Quinoa||4|g|400 4.2|v||
+Polenta||4|g|500* 1.7|v||
+Griess||4|g|500 1.2|v gluten||
+Rollgerste|Gerste|4|g|500 1.9|v gluten||
+Haferflocken||4|g|500 1.3|v gluten||
+Cornflakes||4|g|375 2.6|v||
+Rote Linsen||4|g|500 2.7|v||
+Grüne Linsen|Linsen|4|g|500 2.7|v||
+Kichererbsen (Dose)|Kichererbsen|4|g|250 1.2=Dose|v||
+Kidneybohnen (Dose)|Kidneybohnen|4|g|250* 1.2=Dose|v||
+Weisse Bohnen (Dose)|Weisse Bohnen|4|g|250 1.2=Dose|v||
+Schwarze Bohnen (Dose)|Schwarze Bohnen|4|g|250 1.4=Dose|v||
+Baked Beans (Dose)|Baked Beans|4|g|420 1.5=Dose|v||
+Mais (Dose)|Mais|4|g|140* 1.1=Dose (140 g),285* 1.6=Dose (285 g)|v||
+Pelati (Dose)|Pelati|4|g|280* 1=Dose (280 g),400* 1.2=Dose (400 g)|v tomate||
+Thon (Dose)|Thon|4|g|155* 1.9=Dose (155 g)|f||
+Sardinen (Dose)|Sardinen|4|g|120 2.2=Dose|f||
+Sardellenfilets|Sardellen|4|Stk|12 2.7=Glas|f||
+Kokosmilch||4|ml|250 1.8,500 2.9|v||
+Currypaste||4|EL|6 2.6=Packung|v||
+Misopaste|Miso|4|EL|10 4.5=Packung|v soja||
+Mie-Nudeln||4|g|250 1.9|v gluten||
+Reisnudeln||4|g|250 2.2|v||
+Glasnudeln||4|g|100 1.5|v||
+Udon-Nudeln||4|g|200 2.2|v gluten||
+Reispapier||4|Stk|20 2.9=Packung|v||
+Erdnussbutter||4|EL|20 3.5=Glas|v nuss||
+Tahini||4|EL|15 4.5=Glas|v||
+Erdnüsse||4|g|200 2.2|v nuss||
+Cashewnüsse||4|g|150 3.5|v nuss||
+Baumnüsse||4|g|150 3.6|v nuss||
+Gemahlene Mandeln||4|g|200 2.8|v nuss||
+Gemahlene Haselnüsse||4|g|200 3|v nuss||
+Mandelblättchen||4|g|100 1.9|v nuss||
+Pinienkerne||4|g|70 4.2|v nuss||
+Sonnenblumenkerne||4|g|250 1.6|v||
+Kürbiskerne||4|g|150 2.6|v||
+Sesam||4|EL|15 1.6=Packung|v||
+Kokosraspel||4|g|200 1.6|v||
+Getrocknete Tomaten||4|g|150 3.9=Glas|v tomate||
+Oliven||4|g|150 2.2=Packung|v||
+Kapern||4|EL|6 1.9=Glas|v||
+Essiggurken|Cornichons|4|Stk|15 2.1=Glas|v||10
+Artischockenherzen||4|g|170 3.5=Glas|v||
+Pesto||4|g|190 2.9=Glas|o milch käse nuss||
+Gekochtes Sauerkraut|Sauerkraut|4|g|500 2.4|v||
+Gekochtes Rotkraut|Rotkraut|4|g|500 2.9|v||
+Apfelmus||4|g|700 2.4=Glas|v frucht||
+Röstzwiebeln||4|g|100 1.9|v gluten zwiebel||
+Tortilla-Chips||4|g|200 2.5|v||
+Taco-Schalen/Taco-Schale||4|Stk|12 3.5=Packung|v||
+Ananas (Dose)|Ananas|4|g|340 1.9=Dose|v frucht||
+Datteln||4|g|200 2.9|v frucht||
+Rosinen||4|g|250 1.8|v frucht||
+Dunkle Schokolade||4|g|100 1.5|v||
+Milchschokolade||4|g|100 1.3|o milch||
+Weisse Schokolade||4|g|100 1.3|o milch||
+Löffelbiskuits||4|g|200 2.2|o ei gluten||
+Butterguetzli||4|g|150 1.6|o gluten milch||
+Amaretti||4|g|200 2.9|o nuss ei||
+Meringues/Meringue||4|Stk|8 2.9=Packung|o ei||
+Trockenhefe||4|Stk|3 .9=Packung|v||
+Kakaopulver||4|EL|20 3.2=Packung|v||
+
+// --- Tiefkühler
+Erbsen (tiefgekühlt)|Erbsen|5|g|500* 2.75,800* 3.5|v||
+Blattspinat (tiefgekühlt)|Blattspinat,Spinat|5|g|500* 2.6|v||
+Grüne Bohnen (tiefgekühlt)|Grüne Bohnen,Bohnen|5|g|500* 2.6|v||
+Beerenmischung (tiefgekühlt)|Beerenmischung,gefrorene Beeren|5|g|500 4.9|v frucht||
+Wokgemüse (tiefgekühlt)|Wokgemüse|5|g|600 3.9|v||
+Pommes frites (tiefgekühlt)|Pommes frites|5|g|750 2.9|v||
+Edamame (tiefgekühlt)|Edamame|5|g|400 3.9|v soja||
+Kabeljaufilets (tiefgekühlt)|Kabeljau|5|g|400 8.9|f||
+Rohe Crevetten (tiefgekühlt)|Crevetten|5|g|250 8.5|f||
+Fischstäbli (tiefgekühlt)|Fischstäbli|5|Stk|15 4.5=Packung|f gluten||
+Vanilleglace|Glace|5|ml|900 4.9|o milch||100 Kugel/Kugeln
+Marroni (tiefgekühlt)|Marroni|5|g|500 5.9|v|10-2|
+Vermicelles (tiefgekühlt)|Vermicelles|5|g|250 3.5|o milch|10-2|
+
+// --- Vorrat
+Butter||9|g|100* 1.8,250* 3.8,ab 40|o milch||
+Bratbutter||9|g||o milch||
+Öl|Rapsöl|9|ml||v||
+Olivenöl||9|ml||v||
+Sesamöl||9|ml||v||
+Essig||9|ml||v||
+Balsamico||9|ml||v||
+Mehl||9|g|1000 1.2,ab 200|v gluten||
+Zucker||9|g|1000 1.2,ab 200|v||
+Puderzucker||9|g|500 1.4,ab 80|v||
+Maizena||9|g||v||
+Paniermehl||9|g|400 1.3,ab 60|v gluten||
+Backpulver||9|g||v||
+Vanillezucker||9|g||v||
+Bouillon||9|g||v||
+Tomatenpüree||9|g||v tomate||
+Senf||9|g||v||
+Mayonnaise||9|g|265 1.9=Tube,ab 80|o ei||
+Ketchup||9|g||v tomate||
+Honig||9|g||o||
+Ahornsirup||9|ml||v||
+Konfitüre||9|g|370 2.4=Glas,ab 80|v||
+Sojasauce||9|ml||v soja gluten||
+Sambal Oelek||9|g||v||
+Tabasco||9|ml||v||
+Worcestersauce||9|ml||f||
+Bratensauce||9|g||o||
+Meerrettich||9|g||v||
+Curry||9|g||v||
+Paprika||9|g||v||
+Muskatnuss||9|g||v||
+Oregano||9|g||v||
+Italienische Kräuter||9|g||v||
+Kreuzkümmel||9|g||v||
+Kurkuma||9|g||v||
+Garam Masala||9|g||v||
+Zimt||9|g||v||
+Chiliflocken||9|g||v||
+Lorbeerblätter/Lorbeerblatt||9|Stk||v||
+Nelken/Nelke||9|Stk||v||
+Safran||9|g||v||
+Kümmel||9|g||v||
+Weisswein||9|ml||v alkohol||
+Rotwein||9|ml||v alkohol||
+Kirsch||9|ml||v alkohol||
+Kaffee||9|ml||v||

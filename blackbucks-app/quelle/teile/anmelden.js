@@ -2,7 +2,7 @@
 import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,names,pickTeam,privacy,sheet} from './hilfe.js';
 import {bar,load,seen,draw} from '../app.js';
 import {verify} from './zweifaktor.js';
-export const DS_STAND='25. Dezember 2026';
+export const DS_STAND='26. Dezember 2026';
 
 export const show=(v,h)=>{S.view=v;shut();bar();document.body.classList.remove('dunkel');root.innerHTML=h;scrollTo(0,0);privacy();};
 const form=(v,o,run)=>{show(v,fill(T(v),o));submit(run);};

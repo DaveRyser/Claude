@@ -9,7 +9,8 @@ export const rpc=async(f,a)=>{const {data,error}=await sb.rpc(f,a);if(error)thro
 export const S={session:null,data:null,view:'',page:'start',shown:'',
  tr:null,open:null,ask:null,many:5,team:null,       // Trainings: aufgeklappte Karte, darin «Wer kommt?», Rückfrage beim Absagen
  cal:'events',ev:null,eask:null,who:null,kurse:null, // Kalender: offenes Event, Rückfrage, «Wer kommt?», Kurse
- inf:'info',                                        // Info: Verein oder Verband
+ inf:'info',                                        // Info: Verein, Verband oder Grundkurs
+ nt:'start',ku:null,kz:null,                         // Neu im Team: Erste Schritte oder Grundkurs. Grundkurs: offene Lektion, Stand darin (teile/kurs.js)
  folk:null,person:null,drafts:{},bar:null,q:'',all:false,rm:null,
  arch:null,arMany:3,arOpen:null,arFolk:{},arDraft:{},arAdd:false,arRm:false,arCtx:null,arAfter:null, // Archiv
  ko:null,koNr:0,koDraft:{},koAdd:null,koRm:null,                                                    // Startseite für Coaches: Anwesenheit kontrollieren (teile/kontrolle.js)

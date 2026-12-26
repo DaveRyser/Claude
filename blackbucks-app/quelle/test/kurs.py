@@ -1,0 +1,97 @@
+# Der Grundkurs (teile/kurs.js, teile/brett.js): in «Neu» unter dem zweiten Button und für alle unter «Info».
+# Läuft mit jeder Datenbank ab Schritt 6. Vor Schritt 7 merkt sie sich nichts und es gibt kein «Neu», dann gibt es den Kurs ohne Fortschritt.
+# Ob Texte, Quiz und Spielzüge in sich stimmen, prüft test/kursdaten.mjs.
+import subprocess
+from gemeinsam import *
+Q=lambda name:json.loads(subprocess.check_output(['node','--input-type=module','-e',f"const m=await import(process.argv[1]);console.log(JSON.stringify(m.{name}))",'file://'+os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','teile','kursdaten.js')],text=True))
+LEKTIONEN,QUIZ,BEGRIFFE,OFFENSE,DEFENSE,ROUTEN=[Q(x) for x in ('LEKTIONEN','QUIZ','BEGRIFFE','OFFENSE','DEFENSE','ROUTEN')]; KEYS=[l[0] for l in LEKTIONEN]; NAMEN=[l[1] for l in LEKTIONEN]
+mit7=sql("select count(*) from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='done'")=='1'
+h1=lambda g:g.inner_text('h1').replace('\n',' '); fokus=lambda g:g.evaluate('document.activeElement.id'); an=lambda g:g.evaluate("document.querySelector('#nav [aria-current]')?.id"); druck=lambda g,q:g.get_attribute(q,'aria-pressed')=='true'; segs=lambda g:g.locator('main .seg button').all_inner_texts()
+erledigt=lambda:sql("select array_to_string(done,',') from public.profiles where name='Nora Neu'").split(','); fertig=lambda:sorted(x[4:] for x in erledigt() if x.startswith('kurs'))
+wo=lambda g:g.evaluate("Object.fromEntries([...document.querySelectorAll('[data-kf]')].map(e=>[e.dataset.kf,e.getAttribute('transform')]))"); satz=lambda g:g.inner_text('.ku-satz'); play=lambda g:g.inner_text('#ku-play')
+# Wer schaut wohin? Anfang und Ende der blauen Linie, als Name der Figur oder «ball»
+BLICK="""()=>{const z=s=>s.match(/-?[\\d.]+/g).map(Number),d=z(document.querySelector('.ku-linie').getAttribute('d')),o=[...document.querySelectorAll('[data-kf]')].map(g=>[g.dataset.kf,...z(g.getAttribute('transform'))]);o.push(['ball',...z(document.querySelector('.ku-ball').getAttribute('transform'))]);const bei=(x,y)=>o.find(e=>Math.hypot(e[1]-x,e[2]-y)<.3)?.[0];return [bei(d[0],d[1]),bei(d[2],d[3])]}"""
+# Steht auf jeder Figur ihr Name, schwarz auf Gold oder Weiss?
+SCHRIFT="[...document.querySelectorAll('.ku-brett [data-kf] text')].every(t=>t.textContent&&getComputedStyle(t).fill==='rgb(0, 0, 0)'&&t.getBoundingClientRect().width>4)"
+glatt=lambda t:t.replace('\xa0',' ') # zwischen Zahl und Einheit bricht die Zeile nicht
+def kurs(g,k='info'): tab(g,k); g.click('#seg-kurs'); g.wait_for_timeout(100)
+def neu_zeichnen(g): # die Datenbank ändert etwas (jedes Mal eine andere Nummer), die App holt es im Hintergrund und zeichnet «Neu» neu. «Info» zeichnet sie nie von selbst neu.
+    g.evaluate("document.querySelector('#app main').dataset.alt=1"); sql("update public.profiles set number=number+1 where name='Nora Neu'"); g.wait_for_function("!document.querySelector('#app main').dataset.alt",timeout=20000); g.wait_for_timeout(150)
+with sync_playwright() as p:
+    b=browser(p); a=phone(b); aal2(a,True); reg(a,'a@x.ch','Gina Global','29'); m=phone(b); reg(m,'m@x.ch','Lea Muster','12'); n=phone(b); reg(n,'n@x.ch','Nora Neu','40'); sql("update public.profiles set role='globaladmin',roles='{}' where number=29"); W0='neu' if mit7 else 'info'
+    if mit7: sql("update public.profiles set done='{tutcoach,tutadmin}' where number=29; update public.profiles set new_until=(now() at time zone 'Europe/Zurich')::date+60 where name='Nora Neu'"); n.reload(); n.wait_for_selector('#n-neu')
+    # ---- «Neu»: zwei Buttons, zuerst die ersten Schritte wie bisher ----
+    if mit7:
+        tab(n,'neu'); ok('«Neu» beginnt mit «Erste Schritte», daneben der Grundkurs',segs(n)==['Erste Schritte','Grundkurs'] and druck(n,'#seg-start') and not druck(n,'#seg-kurs') and n.locator('[data-schritt]').count()==5 and 'Tage bleibt dieser Reiter noch da' in main(n)); snap(n,'ku_neu',True)
+        n.click('#ku-los'); ok('die goldene Karte ganz unten führt in den Kurs',druck(n,'#seg-kurs') and fokus(n)=='seg-kurs' and n.evaluate('scrollY')==0 and main(n).split('\n')[2:]!=[] and 'von 10 Lektionen erledigt' in main(n) and n.inner_text('#ku-weiter')=='Kurs beginnen')
+        ok('und sagt, wo er später steht','Nach den 60 Tagen findest du ihn unter «Info».' in main(n)); n.click('#seg-start'); ok('zurück zu den ersten Schritten',druck(n,'#seg-start') and n.locator('[data-schritt]').count()==5); n.click('#seg-kurs')
+    else: kurs(n); ok('vor Schritt 7: Kurs ohne Fortschritt',n.locator('#ku-weiter').count()==0 and 'erledigt' not in main(n))
+    ok('Übersicht: drei Kacheln und zwölf Zeilen',n.locator('.ku-drei button').all_inner_texts()==['Routen','Offense','Defense'] and [x.get_attribute('data-ku') for x in n.locator('[id^=ku-][data-ku]:not(#ku-weiter)').all()]==KEYS); snap(n,'ku_start',True); ok('alles gross genug zum Tippen',not small(n),small(n))
+    # ---- der Reihe nach durch alle Lektionen ----
+    n.click('#ku-weiter' if mit7 else '#ku-spiel'); s=[]
+    for i in range(10): s.append((h1(n),head(n).split(' | ')[-1],n.inner_text('#ku-next'),n.locator('#ku-ok').count(),small(n),n.evaluate('scrollY'))); snap(n,f'ku_{i+1}',True); n.click('#ku-next'); n.wait_for_timeout(60)
+    ok('zehn Lektionen der Reihe nach, jede beginnt oben',[x[0] for x in s]==NAMEN[:10] and [x[1] for x in s]==[f'Grundkurs, Lektion {i} von 10' for i in range(1,11)] and all(x[5]==0 for x in s),s); ok('darunter immer der Weg zur nächsten, am Schluss zum Quiz',[x[2] for x in s]==['Nächste Lektion: '+t for t in NAMEN[1:10]]+['Weiter zum Quiz'] and h1(n)=='Quiz' and fokus(n)=='back',[x[2] for x in s]); ok('abhaken kann man, sobald sich die Datenbank etwas merkt',{x[3] for x in s}=={1 if mit7 else 0}); ok('alles gross genug zum Tippen',not any(x[4] for x in s),[x[4] for x in s])
+    n.click('#back'); ok('zurück führt in die Übersicht',h1(n)==('Neu im Team' if mit7 else 'Info') and druck(n,'#seg-kurs'))
+    # ---- Routen: neun Wege, ein Punkt läuft ab ----
+    PUNKT="(t=>t.match(/[\\d.]+/g).map(Number))(document.querySelector('.ku-brett circle').getAttribute('transform'))"; ZIEL=lambda i:[ROUTEN[i][3][-1][0]*10,245-ROUTEN[i][3][-1][1]*11]
+    n.click('#kd-routen'); ok('Routen: neun zur Wahl, die Slant ist schon fertig gezeichnet',n.locator('[data-kw]').all_inner_texts()==[r[0] for r in ROUTEN] and druck(n,'#kw-1') and n.evaluate(PUNKT)==ZIEL(1) and segs(n)==['Routen','Offense','Defense'],n.evaluate(PUNKT))
+    n.click('#kw-7'); x=n.evaluate(PUNKT); n.wait_for_timeout(400); y=n.evaluate(PUNKT); ok('antippen: läuft gleich los',n.inner_text('.ku-kopf h2')=='Post' and druck(n,'#kw-7') and x!=y and fokus(n)=='kw-7',(x,y)); n.wait_for_timeout(2600); e=n.evaluate(PUNKT); ok('und endet am richtigen Ort',all(abs(u-v)<.2 for u,v in zip(e,ZIEL(7))),(e,ZIEL(7))); r=n.locator('.ku-brett').bounding_box(); ok('das ganze Feld ist im Bild',r['y']>=0 and r['y']+r['height']<=n.locator('#nav').bounding_box()['y']+1,r); n.click('#ku-play'); n.wait_for_timeout(250); ok('nochmals zeigen',n.evaluate(PUNKT)!=e)
+    # ---- Offense und Defense: jeder Spielzug, jeder Schritt, jede Position ----
+    for art,L in (('offense',OFFENSE),('defense',DEFENSE)):
+        n.evaluate('scrollTo(0,0)'); n.click('#ks-'+art); ok(f'{art}: vier zur Wahl, der Fokus bleibt auf dem Wechsel',h1(n)==art.capitalize() and fokus(n)=='ks-'+art and n.locator('[data-kw]').all_inner_texts()==[x['n'] for x in L]); fehl=[]
+        for i,z in enumerate(L):
+            n.click(f'#kw-{i}'); n.wait_for_timeout(120); laeuft=play(n)=='Anhalten'; R=list(z['rolle']);
+            if not laeuft: fehl.append(('läuft nicht los',i))
+            if glatt(n.inner_text('.ku-kopf h2'))!=f"{z['n']}: {z['u']}" or not druck(n,'#kr-'+z['start']) or n.locator('.ku-brett rect').count()!={0:0,1:1,2:4,3:4}[z.get('zonen',0)]: fehl.append(('Titel, Position oder Räume',i))
+            for j,ph in enumerate(z['ph']):
+                n.click(f'#kp-{j}')
+                if satz(n)!=ph[2] or not druck(n,f'#kp-{j}') or play(n) not in ('Abspielen','Nochmals abspielen') or not n.evaluate(SCHRIFT): fehl.append(('Schritt',i,j,satz(n)))
+                for k in R:
+                    n.click('#kr-'+k); soll=[e for e in z['blick'][k] if e[0]<=ph[1]+.001][-1][1]
+                    if n.evaluate(BLICK)!=[k,soll] or not all(t in glatt(n.inner_text('#ku-karte')) for t in z['rolle'][k]): fehl.append(('Blick',i,j,k,n.evaluate(BLICK),soll))
+            n.click('#kp-0'); n.locator(f'[data-kf="{R[-1]}"]').click()
+            if not druck(n,'#kr-'+R[-1]) or z['rolle'][R[-1]][0]!=n.inner_text('#ku-karte h3'): fehl.append(('Figur antippen',i))
+        ok(f'{art}: alle Schritte, Blicke und Aufgaben stimmen, die Namen stehen auf den Figuren',not fehl,fehl)
+    # ---- Abspielen, anhalten, Zeitlupe ----
+    n.evaluate('scrollTo(0,0)'); n.click('#ks-offense'); ok('gewechselt: wieder von vorne, steht still',druck(n,'#kw-0') and play(n)=='Abspielen' and druck(n,'#kr-QB')); n.click('#ku-play'); n.wait_for_timeout(300); x=wo(n); n.wait_for_timeout(1500); y=wo(n); ok('läuft',play(n)=='Anhalten' and x!=y); n.click('#ku-play'); x=wo(n); n.wait_for_timeout(400); ok('angehalten',play(n)=='Abspielen' and wo(n)==x)
+    n.click('#kp-3'); n.click('#ku-play'); n.wait_for_function("document.querySelector('#ku-play').textContent==='Nochmals abspielen'",timeout=8000); n.click('#ku-play'); n.wait_for_timeout(200); ok('am Schluss beginnt es wieder von vorne',play(n)=='Anhalten' and druck(n,'#kp-0'))
+    def dauer(): n.click('#kp-1'); t=dt.datetime.now(); n.click('#ku-play'); n.wait_for_function("document.querySelector('#kp-2').getAttribute('aria-pressed')==='true'",timeout=20000); n.click('#ku-play'); return (dt.datetime.now()-t).total_seconds()
+    x=dauer(); n.click('#ku-lang'); y=dauer(); ok('Zeitlupe ist deutlich langsamer',druck(n,'#ku-lang') and y>x*1.5,(x,y))
+    # ---- Zeichnet die App im Hintergrund neu, bleibt alles, wie es war ----
+    n.click('#kw-1'); n.click('#kp-2'); n.click('#kr-S'); n.click('#kl-ku1'); ok('Balken klappt auf',n.is_visible('#kb-ku1') and 'Gegen Cover 3' in glatt(n.inner_text('#kb-ku1'))); x=(wo(n),satz(n),n.inner_text('#ku-karte'),n.inner_text('#kb-ku1')); mit7 and neu_zeichnen(n); ok('Spielzug, Schritt, Position, Zeitlupe und offener Balken bleiben',(wo(n),satz(n),n.inner_text('#ku-karte'),n.inner_text('#kb-ku1'))==x and druck(n,'#kw-1') and druck(n,'#kp-2') and druck(n,'#kr-S') and druck(n,'#ku-lang') and n.is_visible('#kb-ku1')); n.click('#kl-ku0'); ok('immer nur ein Balken ist offen',n.is_visible('#kb-ku0') and not n.is_visible('#kb-ku1'))
+    if mit7: n.click('#kp-0'); n.click('#ku-play'); neu_zeichnen(n); x=wo(n); n.wait_for_timeout(700); ok('läuft gerade etwas, läuft es weiter',play(n)=='Anhalten' and wo(n)!=x and not druck(n,'#kp-3')); n.click('#ku-play');
+    # ---- weniger Bewegung ----
+    m.emulate_media(reduced_motion='reduce'); kurs(m); m.click('#kd-defense'); m.click('#kw-2'); ok('weniger Bewegung eingestellt: Standbild statt Film',play(m)=='Abspielen' and druck(m,'#kp-1')); m.evaluate('scrollTo(0,0)'); m.click('#ks-routen'); m.click('#kw-8'); ok('auch bei den Routen',m.evaluate(PUNKT)==ZIEL(8),m.evaluate(PUNKT)); m.emulate_media(reduced_motion='no-preference')
+    # ---- Quiz: eine Antwort falsch, sonst alles richtig ----
+    kurs(n,W0); n.click('#ku-quiz'); falsch=(QUIZ[0][2]+1)%3; ok('Quiz: Frage 1, drei Antworten',main(n).startswith('Frage 1 von 15') and n.inner_text('#ku-frage')==QUIZ[0][0] and n.locator('[data-ka]').all_inner_texts()==QUIZ[0][1]); n.click(f'#ka-{falsch}'); ok('falsch: die richtige ist grün, darunter die Erklärung','Nicht ganz. '+QUIZ[0][3] in glatt(main(n)) and n.get_attribute(f'#ka-{falsch}','class')=='f' and n.get_attribute(f'#ka-{QUIZ[0][2]}','class')=='r' and fokus(n)=='ku-w'); ok('ändern geht nicht mehr',all(x.is_disabled() for x in n.locator('[data-ka]').all())); snap(n,'ku_quiz'); n.click('#ku-w'); ok('weiter: Fokus auf der neuen Frage',fokus(n)=='ku-frage' and n.inner_text('#ku-frage')==QUIZ[1][0])
+    n.click(f'#ka-{QUIZ[1][2]}'); ok('richtig','Richtig. '+QUIZ[1][3] in glatt(main(n))); n.click('#ku-w'); n.click('#back'); n.click('#ku-quiz'); ok('später weitermachen',main(n).startswith('Frage 3 von 15')); mit7 and neu_zeichnen(n); ok('auch wenn die App im Hintergrund neu lädt',main(n).startswith('Frage 3 von 15'))
+    for q in QUIZ[2:]: n.click(f'#ka-{q[2]}'); n.click('#ku-w')
+    x=glatt(main(n)); ok('Resultat: 14 von 15, die falsche Frage mit der richtigen Antwort',n.locator('.ku-q span').first.inner_text()=='14' and 'von 15 richtig' in x and 'Stark.' in x and n.locator('.ku-rolle section').count()==1 and QUIZ[0][0] in x and QUIZ[0][1][QUIZ[0][2]]+'. '+QUIZ[0][3] in x,x); snap(n,'ku_resultat',True); n.click('#ku-neu'); ok('nochmals von vorne',main(n).startswith('Frage 1 von 15'))
+    for q in QUIZ: n.click(f'#ka-{q[2]}'); n.click('#ku-w')
+    ok('alles richtig: keine Liste','Alles richtig.' in main(n) and n.locator('.ku-rolle').count()==0); n.click('#back'); n.click('#ku-quiz'); ok('danach beginnt es wieder bei Frage 1',main(n).startswith('Frage 1 von 15'));
+    # ---- Begriffe mit Suche ----
+    n.click('#back'); n.click('#ku-begriffe'); gl=lambda:n.locator('#ku-gl dt').all_inner_texts(); ok('alle Begriffe',gl()==[x[0] for x in BEGRIFFE]); n.fill('#ku-find','FLAG'); ok('Suche in Name und Text, gross oder klein',gl()==[x[0] for x in BEGRIFFE if 'flag' in ' '.join(x).lower()] and 'Sack' in gl(),gl()); n.fill('#ku-find','<b>xy</b>'); ok('nichts gefunden, und der Text ist harmlos',gl()==[] and '«<b>xy</b>» gibt es hier nicht' in main(n) and n.locator('#ku-gl b').count()==0); n.fill('#ku-find','cover'); mit7 and neu_zeichnen(n); ok('die Suche bleibt beim Neuzeichnen',n.input_value('#ku-find')=='cover' and gl()==[x[0] for x in BEGRIFFE if 'cover' in ' '.join(x).lower()]); snap(n,'ku_begriffe'); n.fill('#ku-find',''); ok('leer: wieder alle',len(gl())==len(BEGRIFFE));
+    # ---- abhaken: gespeichert bei der Person, neben den ersten Schritten ----
+    if mit7:
+        tab(n,'neu'); n.locator('[data-schritt]').first.click(); n.wait_for_timeout(400); x=erledigt(); n.click('#seg-kurs'); n.click('#ku-weiter'); n.click('#ku-ok'); n.wait_for_timeout(400); ok('Lektion erledigt: gespeichert, der erste Schritt auch',len(x)==1 and erledigt()==x+['kursspiel'] and druck(n,'#ku-ok') and n.inner_text('#ku-ok')=='Erledigt' and fokus(n)=='ku-ok',fertig())
+        n.click('#back'); ok('Übersicht: 1 von 10, weiter mit Material','1\nvon 10 Lektionen erledigt' in main(n) and n.inner_text('#ku-weiter')=='Weiter mit Material' and 'Erledigt: ' in n.locator('#ku-spiel').text_content() and 'Erledigt: ' not in n.locator('#ku-material').text_content()); n.click('#ku-weiter'); ok('und dorthin geht es',h1(n)=='Material')
+        for k in KEYS[1:10]: n.click('#ku-ok'); n.wait_for_timeout(250); n.click('#ku-next'); n.wait_for_timeout(60)
+        ok('alle zehn',fertig()==sorted(KEYS[:10]) and h1(n)=='Quiz',fertig()); n.click('#back'); ok('dann weiter zum Quiz','10\nvon 10 Lektionen erledigt' in main(n) and n.inner_text('#ku-weiter')=='Weiter zum Quiz'); snap(n,'ku_fertig',True)
+        z=phone(b,360); login(z,'n@x.ch'); kurs(z,'neu'); ok('steht auch auf einem anderen Gerät','10\nvon 10 Lektionen erledigt' in main(z)); z.click('#ku-strafen'); z.click('#ku-ok'); z.wait_for_timeout(500); ok('doch nicht erledigt: wieder weg',fertig()==sorted(set(KEYS[:10])-{'strafen'}) and not druck(z,'#ku-ok') and z.inner_text('#ku-ok')=='Lektion erledigt'); z.close(); n.wait_for_function("document.querySelector('#app main').innerText.startsWith('Erste Schritte\\nGrundkurs\\n9\\n')",timeout=20000); ok('das andere Handy merkt es von selbst',n.inner_text('#ku-weiter')=='Weiter mit Strafen')
+        n.click('#ku-strafen'); n.route('**/rpc/**',lambda r:r.abort()); n.click('#ku-ok'); n.wait_for_timeout(700); ok('ohne Netz: Haken springt zurück','Verbindung' in n.inner_text('#toast') and not druck(n,'#ku-ok') and 'strafen' not in fertig()); n.unroute('**/rpc/**'); n.click('#back'); ok('der Kurs selber geht auch ohne Netz',h1(n)=='Neu im Team')
+        tab(n,'start'); tab(n,'neu'); ok('von einem anderen Reiter zurück: wieder bei «Erste Schritte»',druck(n,'#seg-start') and n.locator('[data-schritt][aria-checked=true]').count()==1)
+    # ---- «Info»: für alle, auch ohne «Neu» ----
+    tab(m,'info'); ok('Info: drei Buttons',segs(m)==['Verein','Verband','Grundkurs'] and 'Neu' not in tabs(m)); m.click('#seg-kurs'); ok('Grundkurs ohne den Hinweis auf die 60 Tage',druck(m,'#seg-kurs') and '60 Tagen' not in main(m) and m.locator('.ku-drei button').count()==3 and (not mit7 or '0\nvon 10 Lektionen erledigt' in main(m))); m.locator('#ku-gameday').scroll_into_view_if_needed(); m.wait_for_timeout(100); y=m.evaluate('scrollY'); m.click('#ku-gameday'); ok('Lektion beginnt oben, der Reiter bleibt Info',m.evaluate('scrollY')==0 and an(m)=='n-info' and h1(m)=='Gameday'); m.click('#back'); ok('zurück: wieder dort, wo man war',y>0 and abs(m.evaluate('scrollY')-y)<=2 and fokus(m)=='ku-gameday',(y,m.evaluate('scrollY'))); m.click('#ku-gameday'); m.locator('[data-app=ref]').click(); m.wait_for_timeout(300); ok('Verweis zu den Refkursen',h1(m)=='Refkurse')
+    tab(a,'info'); a.wait_for_timeout(300); x=a.locator('#stift').count(); a.click('#seg-kurs'); ok('Admins: der Stift ist beim Verein, nicht beim Kurs',x==(1 if mit7 else 0) and a.locator('#stift').count()==0)
+    # ---- nach den 60 Tagen: «Neu» ist weg, der Kurs und der Fortschritt bleiben ----
+    if mit7:
+        kurs(n,'neu'); n.click('#ku-regeln'); sql("update public.profiles set new_until=(now() at time zone 'Europe/Zurich')::date-1 where name='Nora Neu'"); n.wait_for_selector('#n-neu',state='detached',timeout=20000); n.wait_for_timeout(200); ok('mitten in einer Lektion: weiter geht es auf Start',an(n)=='n-start' and 'Hey Nora' in head(n)); kurs(n); ok('in «Info» steht alles noch da','9\nvon 10 Lektionen erledigt' in main(n) and n.inner_text('#ku-weiter')=='Weiter mit Strafen' and '60 Tagen' not in main(n))
+        n.click('#ku-quiz'); n.click('#ka-0'); n.click('#ku-w'); out(n); login(n,'m@x.ch'); kurs(n); x=main(n); n.click('#ku-quiz'); ok('andere Person am gleichen Handy: eigener Fortschritt, Quiz von vorne','0\nvon 10 Lektionen erledigt' in x and main(n).startswith('Frage 1 von 15'))
+    # ---- schmale Handys, auch mit allen Reitern ----
+    if mit7: sql("update public.profiles set new_until=(now() at time zone 'Europe/Zurich')::date+30 where number=29")
+    for w,h in ((320,568),(360,740)):
+        g=phone(b,w,h); login(g,'a@x.ch'); g.wait_for_timeout(300); kurs(g,W0); snap(g,f'ku_{w}',True); eng=[('Übersicht',x) for x in small(g)]
+        for k in KEYS:
+            g.click('#ku-'+k); snap(g,f'ku_{w}_{k}',True); eng+=[(k,x) for x in small(g)+g.evaluate("[...document.querySelectorAll('#app button')].filter(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+1).map(b=>'abgeschnitten: '+b.innerText)")]; g.evaluate('scrollTo(0,0)'); g.click('#back')
+        tab(g,'info'); r=[x.bounding_box() for x in g.locator('main .seg button').all()]; ok(f'Breite {w}: alles passt, gross genug und nichts abgeschnitten, «Info» hat drei Buttons in einer Reihe',not eng and len({x['y'] for x in r})==1 and len(r)==3,eng or r); g.close()
+    ok('keine Fehler in der App',not errs,errs)

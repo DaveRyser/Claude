@@ -14,6 +14,7 @@ import {person,tel} from './personen.js';
 import {notes,bindNotes} from './mitteilungen.js';
 import {chooser,paint} from './fotos.js';
 import {page,blocks,canEdit} from './bausteine.js';
+import {kursStart,lektion,bindKurs} from './kurs.js';
 import {saison,auf} from './saison.js';
 import {kennt,tutorial,karte,karteWeg,karteAuf,coachTutorial,adminTutorial,refTutorial} from './tutorial.js';
 import {qr,teilen,refLink} from './qr.js';
@@ -62,7 +63,7 @@ const tage=n=>n===0?'nur noch heute':n===1?'noch 1 Tag lang':`noch ${n} Tage lan
 const REITER={
   ref:['Ref-App',on=>on?'Ein: Unten gibt es den Reiter «Ref».':'Aus: Tippst du bei einem Ref-Einsatz auf «Ref-App öffnen», ist der Reiter an diesem Tag wieder da.'],
   ordner:['Trainingsordner',on=>on?'Ein: Unten gibt es den Reiter «Ordner».':'Aus: Die Übungen bleiben da. Schalte den Reiter wieder ein, wenn du sie brauchst.'],
-  neu:['Neu im Team',on=>on?`Ein: Unten gibt es den Reiter «Neu», ${tage(S.data?.me?.new_days)}.`:`Aus: Du kannst ihn ${tage(S.data?.me?.new_days)} wieder einschalten.`]};
+  neu:['Neu im Team',on=>on?`Ein: Unten gibt es den Reiter «Neu», ${tage(S.data?.me?.new_days)}.`:`Aus: Du kannst ihn ${tage(S.data?.me?.new_days)} wieder einschalten. Den Grundkurs findest du auch unter «Info».`]};
 const reiterBox=()=>Array.isArray(S.data.me.done)?fill(T('p-reiter'),{ROWS:darf(S.data).filter(k=>REITER[k]).map(k=>fill(T('p-reiter-sw'),{KEY:k,TITLE:REITER[k][0],SUB:REITER[k][1](!ausgeblendet(S.data,k))})).join('')}):'';
 // Im Profil: «Meine Stats» auf der eigenen Seite zeigen oder nicht. Die Seite ist versteckt, darum steht der Schalter erst da,
 // wenn jemand sie gefunden hat (saison in profiles.done), und bei Admins immer.
@@ -198,15 +199,21 @@ const pen=k=>canEdit()?T('stift').replace('<button ',`<button data-k="${k}" `):'
 const stand=k=>{const d=S.kurse?.updated?.[k];return d?fill(T('stand'),{TEXT:`Stand ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long',year:'numeric'})}`}):'';};
 export const info={
   html(){
-    const k=S.inf,b=page(k).blocks.length;
-    return head('Info',pen(k))+main(fill(T('i-seg'),{A:k==='info',B:k==='verband'})+(b?blocks(k)+stand(k):S.kurse?fill(T('soon-info'),{TEXT:canEdit()?'Tippe oben auf den Stift und schreib das Wichtigste auf.':'Hier steht bald alles Wichtige vom Verein.'}):'<p style="margin:0">Wird geladen …</p>'));
+    if(S.ku)return lektion();
+    const k=S.inf,seg=fill(T('i-seg'),{A:k==='info',B:k==='verband',C:k==='kurs'});if(k==='kurs')return head('Info')+main(seg+kursStart());
+    const b=page(k).blocks.length;
+    return head('Info',pen(k))+main(seg+(b?blocks(k)+stand(k):S.kurse?fill(T('soon-info'),{TEXT:canEdit()?'Tippe oben auf den Stift und schreib das Wichtigste auf.':'Hier steht bald alles Wichtige vom Verein.'}):'<p style="margin:0">Wird geladen …</p>'));
   },
-  bind(){$$('#app [data-inf]').forEach(b=>b.onclick=()=>{S.inf=b.dataset.inf;draw(true);byId('seg-'+S.inf)?.focus({preventScroll:true});});}};
-// Neumitglieder haben diesen Reiter 60 Tage lang
+  bind(){$$('#app [data-inf]').forEach(b=>b.onclick=()=>{S.inf=b.dataset.inf;draw(true);byId('seg-'+S.inf)?.focus({preventScroll:true});});bindKurs();}};
+// Neumitglieder haben diesen Reiter 60 Tage lang: Erste Schritte und Grundkurs (teile/kurs.js). Den Kurs gibt es für alle auch unter «Info», dort bleibt er.
 export const neu={
   html(){
-    const n=S.data.me.new_days;
-    return head('Neu im Team',pen('neu'),'Alles für deine ersten 60 Tage')+main(fill(T('neu-tage'),{N:n||'Heute',TEXT:n===0?'ist dieser Reiter zum letzten Mal da':n===1?'Tag bleibt dieser Reiter noch da':'Tage bleibt dieser Reiter noch da',PCT:Math.max(8,Math.min(100,(60-n)/60*100))})+blocks('neu'));
+    if(S.ku)return lektion();
+    const n=S.data.me.new_days,kurs=S.nt==='kurs',seg=fill(T('neu-seg'),{A:!kurs,B:kurs}),kopf=head('Neu im Team',kurs?'':pen('neu'),'Alles für deine ersten 60 Tage');
+    if(kurs)return kopf+main(seg+kursStart()+T('ku-bleibt'));
+    return kopf+main(seg+fill(T('neu-tage'),{N:n||'Heute',TEXT:n===0?'ist dieser Reiter zum letzten Mal da':n===1?'Tag bleibt dieser Reiter noch da':'Tage bleibt dieser Reiter noch da',PCT:Math.max(8,Math.min(100,(60-n)/60*100))})+blocks('neu')+T('ku-los'));
   },
-  bind(){}};
+  bind(){
+    const zu=k=>{S.nt=k;draw(true);byId('seg-'+k)?.focus({preventScroll:true});};$$('#app [data-nt]').forEach(b=>b.onclick=()=>zu(b.dataset.nt));if(byId('ku-los'))byId('ku-los').onclick=()=>zu('kurs');bindKurs();
+  }};
 export const ordner={html:()=>head('Trainingsordner')+main(T('soon-ordner')),bind(){}};

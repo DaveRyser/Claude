@@ -8,7 +8,7 @@ Mathe-Lern-App für die BM-Abschlussprüfung im Ordner `mathmaster/`.
 
 ## Gusto
 
-Menüplan mit Einkaufsliste und Kochanleitungen im Ordner `gusto/`: 1106 Rezepte, Saison, eigene Fotos (sie bleiben auf dem Gerät), läuft auch ohne Internet. Die Rezepte stehen als Text in `gusto/quelle/`, dort ändern und mit `node gusto/quelle/bau.mjs` neu bauen.
+Menüplan mit Einkaufsliste und Kochanleitungen im Ordner `gusto/`: 1213 Rezepte, Saison, High-Protein-Filter, Plan für Muskelaufbau, eigene Fotos (Fotos, Pläne und Gewicht bleiben auf dem Gerät), läuft auch ohne Internet. Die Rezepte stehen als Text in `gusto/quelle/`, dort ändern und mit `node gusto/quelle/bau.mjs` neu bauen.
 
 ## Blackbucks
 

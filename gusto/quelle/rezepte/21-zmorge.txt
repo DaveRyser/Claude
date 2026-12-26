@@ -1,0 +1,133 @@
+// Zmorge und Zvieri mit viel Eiweiss. Im Plan für Muskelaufbau füllen sie die Lücke zwischen den Hauptmahlzeiten und dem Tagesziel.
+
+# Zmorge | zmorge | 
+Quark-Müesli mit Beeren|5|frisch|Magerquark 200, Haferflocken 45, Beerenmischung 100, Milch 50, Honig
+Lass die Beeren über Nacht im Kühlschrank auftauen oder erwärme sie kurz in einer kleinen Pfanne.;Rühre den Magerquark mit der Milch cremig.;Mische die Haferflocken darunter und lass sie 2 Minuten quellen.;Verteile die Beeren darauf und beträufle alles mit [1 TL] Honig.
+Birchermüesli mit Quark|10+30 quellen|schweiz frisch|Haferflocken 50, Milch 100, Magerquark 125, Äpfel .5, Gemahlene Haselnüsse 10, Zitronen .125, Honig
+Mische Haferflocken und Milch in einer Schüssel und lass sie 30 Minuten quellen, gerne auch über Nacht im Kühlschrank.;Raffle den Apfel mit der Schale fein und mische ihn sofort mit wenig Zitronensaft, dann bleibt er hell.;Rühre Magerquark, Apfel, Haselnüsse und [1 TL] Honig unter die Haferflocken.;Ist dir das Müesli zu dick, gib noch wenig Wasser dazu.
+Overnight Oats mit Quark und Beeren|5+480 quellen|frisch|Haferflocken 55, Milch 130, Magerquark 125, Beerenmischung 80, Honig
+Rühre Haferflocken, Milch, Magerquark und [1 TL] Honig in einem Glas oder einer Schale glatt.;Verteile die gefrorenen Beeren darauf. Sie tauen über Nacht auf und geben ihren Saft ab.;Stell alles zugedeckt 8 Stunden in den Kühlschrank, am besten schon am Abend vorher.;Rühre am Morgen einmal um und iss die Haferflocken kalt.
+Overnight Oats mit Banane und Erdnussbutter|5+480 quellen|frisch|Haferflocken 50, Milch 150, Magerquark 125, Erdnussbutter 1, Bananen .5, Zimt
+Zerdrücke die Banane mit einer Gabel.;Rühre Haferflocken, Milch, Magerquark, Banane und wenig Zimt in einem Glas oder einer Schale glatt.;Stell alles zugedeckt 8 Stunden in den Kühlschrank, am besten schon am Abend vorher.;Rühre am Morgen um und gib die Erdnussbutter darauf.
+Porridge mit Quark und Apfel|10|warm|Haferflocken 55, Milch 200, Magerquark 125, Äpfel .5, Zimt, Honig
+Koche Haferflocken und Milch mit [.5 dl] Wasser und einer Prise Salz unter Rühren auf.;Köchle sie bei kleiner Hitze 4 Minuten, bis der Porridge cremig ist.;Raffle inzwischen den Apfel mit der Schale grob.;Nimm die Pfanne vom Herd und rühre Magerquark, [1 TL] Honig und wenig Zimt darunter.;Verteile den Apfel darauf.
+Schokoladen-Porridge mit Banane|10|warm|Haferflocken 50, Milch 200, Magerquark 125, Kakaopulver 1, Bananen .5, Honig
+Mische Haferflocken und Kakaopulver in einer kleinen Pfanne.;Giesse Milch und [.5 dl] Wasser dazu und koche alles mit einer Prise Salz unter Rühren auf.;Köchle den Porridge bei kleiner Hitze 4 Minuten, bis er cremig ist.;Nimm die Pfanne vom Herd und rühre Magerquark und [1 TL] Honig darunter.;Schneide die Banane in Scheiben und lege sie darauf.
+Bananen-Pancakes mit Quark|15|warm|Bananen 1, Eier 2, Haferflocken 40, Magerquark 125, Zimt, Butter
+Zerdrücke die Banane mit einer Gabel ganz fein.;Verquirle sie mit Eiern, Haferflocken, wenig Zimt und einer Prise Salz. Lass den Teig 3 Minuten stehen.;Schmelze [.5 EL] Butter in einer Bratpfanne und gib den Teig in kleinen Häufchen hinein.;Brate die Pancakes bei mittlerer Hitze auf jeder Seite 2 bis 3 Minuten goldbraun. Klein lassen sie sich am besten wenden.;Serviere sie mit dem Magerquark.
+Quark-Pancakes mit Beeren|20|warm|Magerquark 125, Eier 1, Haferflocken 50, Milch 40, Beerenmischung 80, Vanillezucker, Butter
+Verrühre Magerquark, Ei, Haferflocken, Milch, [1 TL] Vanillezucker und eine Prise Salz. Lass den Teig 5 Minuten quellen.;Schmelze [.5 EL] Butter in einer Bratpfanne und gib den Teig in kleinen Häufchen hinein.;Brate die Pancakes bei mittlerer Hitze auf jeder Seite 3 Minuten goldbraun.;Erwärme die Beeren in einer kleinen Pfanne 3 Minuten und verteile sie auf den Pancakes.
+Gebackene Haferflocken mit Beeren|50|ofen warm b4|Haferflocken 200, Milch 400, Magerquark 250, Eier 3, Bananen 2, Beerenmischung 200, Backpulver, Vanillezucker, Butter
+<o180> Bestreiche eine Ofenform mit wenig Butter.;Zerdrücke die Bananen mit einer Gabel.;Verrühre sie mit Milch, Magerquark, Eiern, 1 Päckchen Vanillezucker und einer Prise Salz.;Mische Haferflocken und 1 TL Backpulver darunter und fülle alles in die Form.;Verteile die gefrorenen Beeren darauf.;Backe die Haferflocken 35 bis 38 Minuten, bis sie fest und goldbraun sind.;Schneide sie in 4 Stücke. Sie schmecken warm und kalt und halten im Kühlschrank 3 Tage.
+Quarkbrötli|35|ofen b4|Mehl 300, Magerquark 250, Eier 1, Milch 50, Sonnenblumenkerne 30, Backpulver
+<o200> <bl>;Mische Mehl, 1 Päckchen Backpulver und 1 TL Salz in einer Schüssel.;Gib Magerquark, Ei und Milch dazu und knete alles kurz zu einem weichen Teig.;Forme mit bemehlten Händen 8 Brötli, lege sie aufs Blech und schneide sie oben kreuzweise ein.;Streue die Sonnenblumenkerne darüber und drücke sie leicht an.;Backe die Brötli 20 bis 22 Minuten goldbraun. Rechne 2 Stück pro Person. Vom Vortag schmecken sie getoastet am besten.
+Fotzelschnitten mit Beerenquark|15|schweiz warm|Brot 2, Eier 1, Milch 60, Magerquark 125, Beerenmischung 80, Honig, Butter
+Erwärme die Beeren in einer kleinen Pfanne 3 Minuten und mische sie mit Magerquark und [1 TL] Honig.;Verquirle Ei und Milch mit einer Prise Salz in einem tiefen Teller.;Wende das Brot darin, bis es sich vollgesogen hat.;Schmelze [.5 EL] Butter in einer Bratpfanne und brate die Schnitten auf jeder Seite 3 Minuten goldbraun.;Serviere sie mit dem Beerenquark.
+Griessbrei mit Beerenquark|15|schweiz warm|Griess 40, Milch 250, Magerquark 125, Beerenmischung 80, Honig
+Koche die Milch mit einer Prise Salz auf und rühre den Griess mit dem Schwingbesen hinein.;Köchle ihn bei kleiner Hitze unter Rühren 4 Minuten, bis er dick ist.;Nimm die Pfanne vom Herd und lass ihn zugedeckt 3 Minuten quellen.;Erwärme die Beeren 3 Minuten und mische sie mit Magerquark und [1 TL] Honig.;Gib den Beerenquark auf den Griessbrei.
+Apfelmus-Quark mit Haferflocken|5|frisch schweiz|Magerquark 200, Apfelmus 100, Haferflocken 45, Zimt
+Röste die Haferflocken ohne Fett in einer Bratpfanne 3 Minuten, bis sie fein duften.;Rühre den Magerquark mit der Hälfte vom Apfelmus und wenig Zimt glatt.;Verteile das restliche Apfelmus darauf und streue die Haferflocken darüber.
+Joghurt-Quark mit Kiwi und Kernen|5|frisch|Joghurt 150, Magerquark 125, Haferflocken 40, Kiwis 1, Kürbiskerne 10, Honig
+Verrühre Joghurt, Magerquark und [1 TL] Honig.;Schäle die Kiwi und schneide sie in Würfel.;Gib Haferflocken, Kiwi und Kürbiskerne darauf.
+Hüttenkäse mit Banane und Baumnüssen|5|frisch|Hüttenkäse 200, Bananen 1, Haferflocken 25, Baumnüsse 10, Honig
+Gib den Hüttenkäse in eine Schale.;Schneide die Banane in Scheiben und hacke die Baumnüsse grob.;Verteile beides mit den Haferflocken darauf und beträufle alles mit [1 TL] Honig.
+Quark mit Banane und Baumnüssen|5|frisch|Magerquark 250, Bananen 1, Baumnüsse 12, Milch 30, Honig, Zimt
+Rühre den Magerquark mit Milch und wenig Zimt cremig.;Schneide die Banane in Scheiben und hacke die Baumnüsse grob.;Verteile beides auf dem Quark und beträufle alles mit [1 TL] Honig.
+Rührei mit Hüttenkäse auf Brot|10|ei warm|Eier 2, Hüttenkäse 80, Brot 2, Schnittlauch .125, Butter
+Röste das Brot.;Verquirle die Eier mit wenig Salz und Pfeffer.;Schmelze [.5 EL] Butter bei kleiner Hitze, giesse die Eier hinein und schiebe sie langsam von aussen nach innen.;Rühre den Hüttenkäse darunter, sobald die Eier fast fest sind, und nimm die Pfanne vom Herd.;Verteile das Rührei auf dem Brot und streue Schnittlauch darüber.
+Rührei mit Hüttenkäse und Spinat|10|ei gemüse warm|Eier 2.5, Hüttenkäse 100, Blattspinat 80, Butter, Muskatnuss
+Taue den Spinat in einer Bratpfanne zugedeckt 5 Minuten auf und lass die Flüssigkeit verdampfen.;Würze ihn mit Salz, Pfeffer und wenig Muskatnuss und gib [.5 EL] Butter dazu.;Verquirle die Eier, giesse sie bei kleiner Hitze darüber und schiebe alles langsam von aussen nach innen, bis die Eier stocken.;Nimm die Pfanne vom Herd und rühre den Hüttenkäse darunter.
+Weiche Eier mit Käsebrot|10|ei schweiz warm|Eier 2, Brot 2, Bergkäse 25, Butter
+Koche Wasser in einer kleinen Pfanne auf.;Lege die Eier mit einem Löffel hinein und koche sie 5 bis 6 Minuten, dann ist das Eigelb noch weich. Schrecke sie kurz kalt ab.;Bestreiche das Brot mit wenig Butter und belege es mit dem Käse.;Serviere die Eier mit wenig Salz dazu.
+Frühstücks-Wrap mit Ei und Käse|10|ei warm|Weizen-Tortillas 1, Eier 2, Reibkäse 20, Hüttenkäse 50, Schnittlauch .125, Butter
+Verquirle die Eier mit wenig Salz und Pfeffer.;Schmelze [.5 EL] Butter bei kleiner Hitze, giesse die Eier hinein und schiebe sie langsam von aussen nach innen, bis sie stocken.;Nimm die Pfanne vom Herd und mische Reibkäse und Schnittlauch darunter.;Erwärme die Tortilla kurz ohne Fett und bestreiche sie mit dem Hüttenkäse.;Verteile das Rührei darauf und rolle sie satt auf.
+Spiegeleier mit Baked Beans|10|ei warm|Eier 2, Baked Beans 140, Toastbrot 2, Butter
+Erwärme die Baked Beans in einer kleinen Pfanne 4 Minuten.;Schmelze [.5 EL] Butter in einer Bratpfanne und brate die Eier 3 Minuten als Spiegelei. Würze sie mit Salz und Pfeffer.;Toaste das Brot.;Verteile die Baked Beans auf dem Toast und lege die Eier darauf.
+Rührei mit Schinken|10|ei warm|Eier 2.5, Schinken 40, Brot 1.5, Milch 20, Schnittlauch .125, Butter
+Schneide den Schinken in Streifen.;Verquirle Eier und Milch mit wenig Salz und Pfeffer.;Schmelze [.5 EL] Butter in einer Bratpfanne und brate den Schinken 1 Minute an.;Giesse die Eier bei kleiner Hitze dazu und schiebe sie langsam von aussen nach innen, bis sie cremig stocken.;Streue Schnittlauch darüber und serviere das Rührei mit Brot.
+Brot mit Schinken und Ei|15|ei frisch|Brot 2, Schinken 50, Eier 1, Frischkäse 20, Essiggurken 1, Senf
+Koche das Ei 9 Minuten hart, schrecke es kalt ab und schäle es.;Verrühre den Frischkäse mit [.5 TL] Senf und bestreiche das Brot damit.;Schneide Ei und Essiggurke in Scheiben.;Belege das Brot mit Schinken, Ei und Essiggurke.
+Lachsbrot mit Hüttenkäse|5|fisch frisch|Brot 2, Rauchlachs 40, Hüttenkäse 80, Dill .125, Zitronen .125
+Röste das Brot, wenn du es warm magst.;Mische den Hüttenkäse mit gehacktem Dill, wenig Zitronensaft und Pfeffer.;Verteile ihn auf dem Brot und lege den Rauchlachs darauf.
+Tofu-Rührei auf Brot|10|vegan warm|Tofu 150, Brot 2, Schnittlauch .125, Kurkuma, Sojasauce, Öl
+Zerbröckle den Tofu mit den Händen in kleine Stücke.;Erhitze [.75 EL] Öl in einer Bratpfanne und brate den Tofu mit [.25 TL] Kurkuma 5 Minuten, bis er leicht goldig ist.;Würze ihn mit [.5 EL] Sojasauce und Pfeffer.;Röste das Brot, verteile den Tofu darauf und streue Schnittlauch darüber.
+Tofu-Rührei mit Spinat|15|vegan gemüse warm|Tofu 200, Blattspinat 100, Zwiebeln .25, Kurkuma, Paprika, Öl
+Taue den Spinat in einer kleinen Pfanne zugedeckt 5 Minuten auf und lass die Flüssigkeit verdampfen.;Hacke die Zwiebel fein und zerbröckle den Tofu mit den Händen.;Erhitze [.75 EL] Öl in einer Bratpfanne und dünste die Zwiebel 2 Minuten. Gib Tofu, [.25 TL] Kurkuma und wenig Paprika dazu und brate alles 5 Minuten.;Mische den Spinat darunter. <sp>
+Overnight Oats mit Sojajoghurt|5+480 quellen|vegan frisch|Haferflocken 55, Sojadrink 150, Sojajoghurt 125, Erdnussbutter 1, Beerenmischung 80, Ahornsirup
+Rühre Haferflocken, Sojadrink, Sojajoghurt und [1 TL] Ahornsirup in einem Glas oder einer Schale glatt.;Verteile die gefrorenen Beeren darauf. Sie tauen über Nacht auf.;Stell alles zugedeckt 8 Stunden in den Kühlschrank, am besten schon am Abend vorher.;Rühre am Morgen um und gib die Erdnussbutter darauf.
+Porridge mit Sojadrink und Erdnussbutter|10|vegan warm|Haferflocken 60, Sojadrink 300, Erdnussbutter 1, Bananen .5, Kürbiskerne 10, Zimt
+Koche Haferflocken und Sojadrink mit einer Prise Salz unter Rühren auf.;Köchle sie bei kleiner Hitze 4 Minuten, bis der Porridge cremig ist.;Rühre die Erdnussbutter und wenig Zimt darunter.;Schneide die Banane in Scheiben und lege sie mit den Kürbiskernen darauf.
+Porridge mit Haferdrink und Erdnussbutter|10|vegan warm|Haferflocken 70, Haferdrink 300, Erdnussbutter 2, Kürbiskerne 20, Bananen .5, Zimt
+Koche Haferflocken und Haferdrink mit einer Prise Salz unter Rühren auf.;Köchle sie bei kleiner Hitze 4 Minuten, bis der Porridge cremig ist.;Rühre die Erdnussbutter und wenig Zimt darunter.;Schneide die Banane in Scheiben und lege sie mit den Kürbiskernen darauf.
+Sojajoghurt mit Beeren und Kernen|5|vegan frisch|Sojajoghurt 300, Beerenmischung 80, Kürbiskerne 20, Erdnussbutter 1, Ahornsirup
+Erwärme die gefrorenen Beeren in einer kleinen Pfanne 3 Minuten.;Rühre die Erdnussbutter unter das Sojajoghurt.;Verteile Beeren und Kürbiskerne darauf und beträufle alles mit [1 TL] Ahornsirup.
+Sojajoghurt-Müesli mit Kernen|5|vegan frisch|Sojajoghurt 250, Haferflocken 50, Kürbiskerne 15, Äpfel .5, Ahornsirup
+Raffle den Apfel mit der Schale grob.;Rühre ihn mit den Haferflocken unter das Sojajoghurt.;Streue die Kürbiskerne darüber und beträufle alles mit [1 TL] Ahornsirup.
+Räuchertofu-Brot mit Hummus|5|vegan orient frisch|Brot 2, Räuchertofu 100, Hummus 30, Essiggurken 1, Kresse .25
+Bestreiche das Brot mit dem Hummus.;Schneide Räuchertofu und Essiggurke in dünne Scheiben.;Belege das Brot damit und streue Kresse darüber.
+Erdnussbutter-Brot mit Banane|5|vegan frisch|Brot 2, Erdnussbutter 1.5, Bananen .5, Sojadrink 300
+Bestreiche das Brot mit der Erdnussbutter.;Schneide die Banane in Scheiben und belege das Brot damit.;Trink den Sojadrink dazu, kalt oder warm. Milch geht auch.
+Baked Beans mit Räuchertofu auf Toast|10|vegan warm|Baked Beans 210, Räuchertofu 70, Toastbrot 2, Öl
+Schneide den Räuchertofu in kleine Würfel.;Erhitze [.25 EL] Öl in einer kleinen Pfanne und brate ihn 3 Minuten knusprig.;Gib die Baked Beans dazu und erwärme alles 4 Minuten.;Toaste das Brot und verteile alles darauf.
+Vegane Bananen-Pancakes|15|vegan warm|Haferflocken 60, Sojadrink 130, Bananen 1, Sojajoghurt 125, Erdnussbutter .5, Backpulver, Öl
+Püriere Haferflocken, Sojadrink, Banane, [.5 TL] Backpulver und eine Prise Salz fein. Ohne Mixer zerdrückst du die Banane und rührst alles gut.;Lass den Teig 3 Minuten quellen.;Erhitze [.75 EL] Öl in einer Bratpfanne und gib den Teig in kleinen Häufchen hinein.;Brate die Pancakes bei mittlerer Hitze auf jeder Seite 2 bis 3 Minuten goldbraun.;Verrühre Sojajoghurt und Erdnussbutter und serviere sie dazu.
+
+# Zvieri | zvieri | 
+Bananen-Quark-Shake|5|frisch|Milch 250, Magerquark 125, Bananen 1
+Schneide die Banane in Stücke und gib sie mit Milch und Magerquark in ein hohes Gefäss.;Mixe alles 1 Minute mit dem Stabmixer schaumig.;Giesse den Shake in ein grosses Glas und trink ihn frisch.
+Schokoladen-Shake mit Quark|5|frisch|Milch 250, Magerquark 125, Kakaopulver 1.5, Bananen .5, Honig
+Schneide die Banane in Stücke und gib sie mit Milch, Magerquark, Kakaopulver und [1 TL] Honig in ein hohes Gefäss.;Mixe alles 1 Minute mit dem Stabmixer schaumig.;Giesse den Shake in ein grosses Glas und trink ihn frisch.
+Beeren-Shake mit Quark|5|frisch|Milch 200, Magerquark 125, Beerenmischung 120, Honig
+Gib gefrorene Beeren, Milch, Magerquark und [1 TL] Honig in ein hohes Gefäss.;Mixe alles 1 Minute mit dem Stabmixer cremig.;Ist der Shake zu dick, gib wenig Wasser dazu. Trink ihn frisch.
+Erdnuss-Shake mit Haferflocken|5|frisch|Milch 300, Erdnussbutter 1.5, Haferflocken 30, Bananen .5
+Gib Haferflocken und Milch in ein hohes Gefäss und lass sie 2 Minuten quellen.;Gib Erdnussbutter und Banane dazu und mixe alles 1 Minute mit dem Stabmixer cremig.;Giesse den Shake in ein grosses Glas und trink ihn frisch.
+Kaffee-Shake mit Quark|5|frisch|Milch 150, Magerquark 125, Bananen .5, Kaffee
+Koche [.5 dl] starken Kaffee und lass ihn kurz abkühlen.;Gib ihn mit Milch, Magerquark und Banane in ein hohes Gefäss.;Mixe alles 1 Minute mit dem Stabmixer schaumig und trink den Shake frisch.
+Vanillequark mit Apfel|5|frisch schweiz|Magerquark 200, Milch 40, Äpfel 1, Vanillezucker, Zimt
+Rühre Magerquark, Milch und [1 TL] Vanillezucker cremig.;Schneide den Apfel in kleine Würfel.;Mische ihn darunter und streue wenig Zimt darüber.
+Schnelle Beerenglace mit Quark|10|frisch|Magerquark 200, Beerenmischung 150, Honig
+Lass die gefrorenen Beeren 5 Minuten antauen.;Gib sie mit Magerquark und [1 EL] Honig in ein hohes Gefäss.;Mixe alles mit dem Stabmixer, bis eine cremige Glace entsteht.;Iss sie sofort, sie wird rasch weich.
+Hüttenkäse-Brot mit Kräutern|5|frisch schweiz|Hüttenkäse 150, Brot 1.5, Schnittlauch .25, Kresse .25
+Schneide den Schnittlauch in feine Röllchen.;Mische ihn mit Hüttenkäse, wenig Salz und Pfeffer.;Verteile den Hüttenkäse auf dem Brot und streue Kresse darüber.
+Hüttenkäse mit Gurke und Tomate|5|frisch gemüse|Hüttenkäse 200, Gurken .25, Tomaten 1, Paprika, Olivenöl
+Schneide Gurke und Tomate in kleine Würfel.;Gib den Hüttenkäse in eine Schale und würze ihn mit Salz und Pfeffer.;Verteile das Gemüse darauf, streue wenig Paprika darüber und beträufle alles mit [1 TL] Olivenöl.
+Hüttenkäse mit Apfel und Baumnüssen|5|frisch schweiz|Hüttenkäse 175, Äpfel .5, Baumnüsse 10, Honig
+Schneide den Apfel in kleine Würfel und hacke die Baumnüsse grob.;Mische beides unter den Hüttenkäse.;Beträufle alles mit [1 TL] Honig.
+Harte Eier mit Senf und Brot|15|ei|Eier 2, Brot 1.5, Butter, Senf
+Koche die Eier 9 Minuten hart und schrecke sie kalt ab.;Bestreiche das Brot dünn mit Butter und Senf.;Schäle die Eier, schneide sie in Scheiben, lege sie auf das Brot und würze sie mit Salz und Pfeffer.
+Eiersalat-Brot|15|ei schweiz|Eier 2, Magerquark 40, Brot 1.5, Essiggurken 1, Schnittlauch .125, Senf
+Koche die Eier 9 Minuten hart, schrecke sie kalt ab und schäle sie.;Zerdrücke sie mit einer Gabel und hacke die Essiggurke fein.;Mische beides mit Magerquark, [.5 TL] Senf und Schnittlauch. <sp>;Verteile den Eiersalat auf dem Brot.
+Rüeblistängel mit Schnittlauchquark|10|frisch gemüse schweiz|Magerquark 150, Rüebli 120, Schnittlauch .25, Brot 1, Paprika
+Schäle die Rüebli und schneide sie in Stängel.;Rühre den Magerquark mit Schnittlauch, wenig Paprika, Salz und Pfeffer glatt. Ist er zu fest, gib wenig Wasser dazu.;Tunke die Rüeblistängel hinein und iss das Brot dazu.
+Käsebrot mit Apfel|5|käse schweiz frisch|Bergkäse 40, Brot 1.5, Äpfel .5
+Schneide den Käse in Scheiben und den Apfel in Schnitze.;Belege das Brot mit dem Käse.;Iss den Apfel dazu.
+Erdnuss-Haferkugeln|15+30 kühlen|vegan haltbar b5|Haferflocken 150, Erdnussbutter 6, Datteln 120, Kürbiskerne 50, Kakaopulver 2
+Entsteine die Datteln, wenn nötig, und hacke sie ganz fein.;Mische sie mit Haferflocken, Erdnussbutter, gehackten Kürbiskernen, Kakaopulver und 4 EL Wasser und knete alles gut durch.;Hält die Masse nicht zusammen, gib noch 1 EL Wasser dazu.;Forme daraus 15 Kugeln und stell sie 30 Minuten in den Kühlschrank.;Rechne 3 Kugeln pro Person. Gekühlt halten sie eine Woche.
+Nuss-Hafer-Riegel|40|ofen haltbar b5|Haferflocken 200, Erdnüsse 100, Kürbiskerne 50, Erdnussbutter 4, Rosinen 60, Honig
+<o170> Belege eine eckige Form (etwa 20 cm) mit Backpapier.;Hacke die Erdnüsse grob.;Erwärme 6 EL Honig, Erdnussbutter und 2 EL Wasser in einer Pfanne, bis alles flüssig ist.;Mische Haferflocken, Erdnüsse, Kürbiskerne und Rosinen darunter.;Drücke die Masse mit einem nassen Löffel sehr fest in die Form.;Backe sie 20 bis 22 Minuten goldbraun.;Lass sie ganz auskühlen und schneide sie dann in 10 Riegel. Rechne 2 pro Person. In einer Dose halten sie eine Woche.
+Pikante Quark-Muffins|40|ofen käse b6|Magerquark 250, Eier 3, Mehl 200, Reibkäse 120, Erbsen 120, Backpulver, Muskatnuss, Öl
+<o180> Lege Papierförmchen in ein Muffinblech.;Verrühre Magerquark, Eier, 3 EL Öl, 0,5 TL Salz, Pfeffer und wenig Muskatnuss.;Mische Mehl und 2 TL Backpulver und rühre beides kurz darunter.;Mische Reibkäse und gefrorene Erbsen darunter und verteile den Teig auf 12 Förmchen.;Backe die Muffins 24 bis 26 Minuten goldbraun. <stab>;Rechne 2 Muffins pro Person. Sie schmecken warm und kalt.
+Quark-Beeren-Muffins|40|ofen b6|Magerquark 500, Haferflocken 200, Eier 3, Beerenmischung 200, Zucker 60, Vanillezucker, Backpulver
+<o180> Lege Papierförmchen in ein Muffinblech.;Verrühre Magerquark, Eier, Zucker und 1 Päckchen Vanillezucker glatt.;Mische Haferflocken und 2 TL Backpulver darunter und lass den Teig 5 Minuten quellen.;Hebe die gefrorenen Beeren darunter und verteile den Teig auf 12 Förmchen.;Backe die Muffins 28 bis 30 Minuten goldbraun. <stab>;Rechne 2 Muffins pro Person. Im Kühlschrank halten sie 3 Tage.
+Thonbrot mit Hüttenkäse|5|fisch frisch|Thon 50, Hüttenkäse 75, Brot 1.5, Schnittlauch .125, Zitronen .125
+Lass den Thon abtropfen und zerpflücke ihn mit einer Gabel.;Mische ihn mit Hüttenkäse, Schnittlauch, wenig Zitronensaft, Salz und Pfeffer.;Verteile alles auf dem Brot.
+Bündnerfleisch-Röllchen mit Hüttenkäse|10|schweiz frisch|Bündnerfleisch 30, Hüttenkäse 100, Schnittlauch .125, Brot 1
+Lass den Hüttenkäse in einem Sieb kurz abtropfen und mische ihn mit Schnittlauch und Pfeffer.;Gib auf jede Tranche Bündnerfleisch einen Löffel davon.;Rolle die Tranchen auf und iss das Brot dazu.
+Schinkenröllchen mit Hüttenkäse|10|frisch|Schinken 60, Hüttenkäse 100, Essiggurken 1, Brot 1, Senf
+Lass den Hüttenkäse in einem Sieb kurz abtropfen. Hacke die Essiggurke fein und mische beides mit [.5 TL] Senf und Pfeffer.;Verteile die Mischung auf den Schinkentranchen.;Rolle sie auf und iss das Brot dazu.
+Poulet-Sandwich mit Senfquark|15|poulet|Pouletbrust 75, Brot 2, Magerquark 40, Essiggurken 1, Senf, Paprika, Öl
+Schneide das Poulet in dünne Scheiben und würze sie mit Salz, Pfeffer und wenig Paprika.;Erhitze [.25 EL] Öl und brate sie auf jeder Seite 3 Minuten, bis sie innen nicht mehr rosa sind.;Verrühre Magerquark, [.5 TL] Senf, Salz und Pfeffer und bestreiche das Brot damit.;Schneide die Essiggurke in Scheiben, lege sie mit dem Poulet auf eine Brotscheibe und klappe das Sandwich zu.
+Edamame mit Sojasauce und Sesam|10|vegan asia|Edamame 150, Sesam .5, Sojasauce, Sesamöl
+Koche die gefrorenen Edamame in Salzwasser 4 bis 5 Minuten und schütte sie ab.;Mische sie mit [1 TL] Sojasauce und [.5 TL] Sesamöl.;Streue den Sesam darüber und iss sie warm. Sind sie noch in der Schote, nimm die doppelte Menge und iss nur die Kerne.
+Edamame-Hummus mit Brot|10|vegan orient|Edamame 120, Tahini .5, Zitronen .25, Knoblauchzehen .25, Brot 1, Kreuzkümmel, Olivenöl
+Koche die gefrorenen Edamame in Salzwasser 5 Minuten weich. Schöpfe wenig Kochwasser ab und schütte sie dann ab.;Püriere sie mit Tahini, Knoblauch, [1 EL] Zitronensaft, [.5 EL] Olivenöl und [1 EL] Kochwasser fein.;Würze den Hummus mit Salz und wenig Kreuzkümmel und iss ihn mit dem Brot.
+Bananen-Shake mit Sojadrink|5|vegan frisch|Sojadrink 300, Bananen 1, Erdnussbutter 1, Haferflocken 25
+Gib Haferflocken und Sojadrink in ein hohes Gefäss und lass sie 2 Minuten quellen.;Gib Banane und Erdnussbutter dazu und mixe alles 1 Minute mit dem Stabmixer cremig.;Giesse den Shake in ein grosses Glas und trink ihn frisch.
+Schokoladen-Shake mit Sojadrink|5|vegan frisch|Sojadrink 350, Kakaopulver 1.5, Bananen .5, Erdnussbutter 1
+Gib Sojadrink, Kakaopulver, Banane und Erdnussbutter in ein hohes Gefäss.;Mixe alles 1 Minute mit dem Stabmixer cremig.;Giesse den Shake in ein grosses Glas und trink ihn frisch.
+Hummus-Brot mit Kürbiskernen|5|vegan orient frisch|Brot 2, Hummus 60, Kürbiskerne 20, Paprika, Olivenöl
+Röste die Kürbiskerne ohne Fett in einer Bratpfanne 2 Minuten, bis sie knacken.;Bestreiche das Brot mit dem Hummus.;Streue Kürbiskerne und wenig Paprika darüber und beträufle alles mit [.5 TL] Olivenöl.
+Räuchertofu-Brot mit Senf|5|vegan schweiz frisch|Räuchertofu 100, Brot 1.5, Essiggurken 1.5, Senf
+Bestreiche das Brot dünn mit Senf.;Schneide Räuchertofu und Essiggurken in dünne Scheiben.;Belege das Brot damit und würze es mit Pfeffer.
+Knuspriger Tofu mit Joghurtdip|20|vegan asia|Tofu 125, Sojajoghurt 80, Limetten .125, Maizena, Sojasauce, Öl
+Schneide den Tofu in 2 cm grosse Würfel, tupfe sie trocken und wende sie in [.5 EL] Maizena.;Erhitze [1 EL] Öl und brate sie rundum 8 Minuten knusprig. Beträufle sie mit [1 TL] Sojasauce.;Verrühre das Sojajoghurt mit wenig Limettensaft, Salz und Pfeffer und serviere es als Dip.

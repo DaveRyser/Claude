@@ -9,7 +9,7 @@
   const reihe = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];
 
   /* ---------- Speicher ---------- */
-  const P = { tage: 3, pers: 1, saison: 'auto', kost: '', fest: { pers: 1, saison: 'auto' }, plan: null, x: [], w: null, start: '', msgs: [], done: {}, like: [], nie: [], zuletzt: [] };
+  const P = { tage: 3, pers: 1, saison: 'auto', kost: '', fest: { pers: 1, saison: 'auto' }, plan: null, x: [], w: null, start: '', msgs: [], done: {}, like: [], nie: [], zuletzt: [], kg: 0, mahl: '', ohneF: false };
   const V = { view: 'start', at: null, text: '', busy: false, hell: '', q: '', kat: '', sais: '', nur: new Set(), zeig: 40, wohin: false, n: 0 };
   const tagId = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const ausId = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -22,11 +22,12 @@
       for (const k in P) if (k in s && s[k] != null) P[k] = s[k];
       const da = id => !!by(id); P.like = P.like.filter(da); P.nie = P.nie.filter(da); P.zuletzt = P.zuletzt.filter(da);
       P.x = P.x.filter(e => da(e.id) && e.n > 0);
+      if (P.plan) P.plan.forEach(d => { for (const k in L.KLEIN) if (d[k] && !da(d[k])) delete d[k]; });
       if (P.plan && (P.plan.some(d => !da(d.a) || d.m && !da(d.m)) || !P.start || tageBis(P.start) + Math.max(P.plan.length, 3) <= 0)) leeren();
-      if (P.plan && !P.w) P.w = L.leerW();
+      if (P.plan) P.w = { ...L.leerW(), ...P.w };
     } catch (e) { leeren(); }
   }
-  function leeren() { Object.assign(P, P.fest); if (P.plan) P.zuletzt = eins([...L.ids(P.plan), ...P.x.map(e => e.id), ...P.zuletzt]).slice(0, 40); P.plan = null; P.x = []; P.w = null; P.msgs = []; P.done = {}; P.start = ''; }
+  function leeren() { Object.assign(P, P.fest); if (P.plan) P.zuletzt = eins([...L.ids(P.plan), ...P.x.map(e => e.id), ...P.zuletzt]).slice(0, 40); P.plan = null; P.x = []; P.w = null; P.msgs = []; P.done = {}; P.start = ''; P.mahl = ''; }
 
   /* ---------- Fotos (nur auf diesem Gerät, in IndexedDB) ---------- */
   const foto = new Set(), bildUrl = new Map(); let db = null;
@@ -63,7 +64,12 @@
   const tagName = i => { const n = tageBis(P.start) + i; if (n >= -1 && n <= 1) return ['Gestern', 'Heute', 'Morgen'][n + 1]; const d = ausId(P.start); d.setDate(d.getDate() + i); return WT[d.getDay()]; };
   const wann = i => { const t = tagName(i); return /^(Gestern|Heute|Morgen)$/.test(t) ? t.toLowerCase() : 'am ' + t; };
   const chf = x => (Math.round(x * 10) / 10).toFixed(2);
-  const portion = (i, k) => L.portion(P.plan, i, k, P.pers);
+  /* Muskelaufbau: Tagesziel aus dem Gewicht. Wer viel braucht, bekommt grössere Portionen, darum rechnet die App mit «leute» statt mit Personen. */
+  const kg = () => P.kg || 75, KG = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120], zielVon = w => w && w.muskel ? L.tagesziel(kg()) : 0;
+  const grVon = w => zielVon(w) ? L.portionen(zielVon(w), mitEinstellung(w).diet) : 1, leute = (w = P.w) => P.pers * grVon(w), ew = (r, w = P.w) => gramm(r.ew * grVon(w)), gramm = x => Math.round(x) + '\u00a0g Eiweiss';
+  const ewZiel = (w, mahl) => zielVon(w) ? L.ewHaupt(zielVon(w) / grVon(w), mahl) : 0;
+  const ergaenze = (w, plan, o) => L.fuelle(w, plan, S(), { mahl: P.mahl, ziel: zielVon(w) / grVon(w), pers: leute(w), ohneF: P.ohneF, heute: -tageBis(P.start), extras: P.x, ...o });
+  const portion = (i, k) => L.portion(P.plan, i, k, leute());
   const personen = n => n === 1 ? '1 Person' : n + ' Personen';
   const knapp = m => m < 100 ? m + ' Min.' : L.bruch(Math.round(m / 15) / 4) + ' Std.';
   const dauer = m => m < 60 ? m + ' Min.' : m % 60 ? Math.floor(m / 60) + ' Std. ' + m % 60 + ' Min.' : m / 60 + ' Std.';
@@ -86,7 +92,7 @@
     return `<header class="kopf">${links}<div class="rechts">${buch}${korb}</div></header>`;
   }
   const NUDELN = `<svg viewBox="14 10 222 142" role="img" aria-label="Dampfende Schale mit Nudeln"><circle cx="127.5" cy="82.5" r="61.5" fill="#DFB957"/><path d="M60.2 18.3C62 26.3 64 28.5 71 30.3 64 32.1 62 34.300 60.200 42.300 58.400 34.300 56.400 32.100 49.400 30.300 56.400 28.500 58.400 26.300 60.200 18.300ZM35.200 95.600C37.400 105.900 39.700 108.700 48 111 39.700 113.300 37.400 116.100 35.200 126.400 33 116.100 30.700 113.300 22.400 111 30.700 108.700 33 105.900 35.200 95.600ZM223.800 67.400C225.500 74.800 227.200 76.800 233.500 78.400 227.200 80 225.500 82 223.800 89.400 222.200 82 220.400 80 214.100 78.400 220.400 76.800 222.200 74.800 223.800 67.400Z" fill="#CCA244"/><path d="M36.200 49.200l5.100 10.300M21 64.300l11.300 6.400M212.700 109.500l12.300 5.300M207.700 119.500l6.100 10.500M115.500 24c-5.500 5-5.500 10-1.500 15s4 8-.5 12.500M130.500 17c-5.500 5.500-6 10.500-1.500 17s3.500 9-.5 13.500M144.500 29c-4.500 4-4.500 7.500-.5 12s3 7-1.500 10.500" fill="none" stroke="#2C4E3A" stroke-width="3.300" stroke-linecap="round"/><path d="M168.700 68l48-41.700M182.800 73l46.900-26.800" fill="none" stroke="#2C4E3A" stroke-width="10.600" stroke-linecap="round"/><path d="M168.700 68l48-41.700M182.800 73l46.900-26.800" fill="none" stroke="#FEFBEE" stroke-width="4.200" stroke-linecap="round"/><g fill="#FEFBEE" stroke="#2C4E3A" stroke-width="3.300" stroke-linecap="round" stroke-linejoin="round"><path d="M61 92c3-17 15-27.500 31-27.500 11 0 20 4 25 11.500l3 16Z"/><path d="M70 92c3.500-13 12-20 23-20 6 0 11 1.500 15 4.500M79.500 92c3-8.500 8-13 14.500-13 3 0 5.500.6 7.500 1.700" fill="none"/><path d="M150 72c6-3 13-4.500 20-4.500 11 0 19 9.500 23.500 24.500H150Z"/><path d="M155 76.500c11-3.500 22-1 29.500 15.500M160 83c6.500-1.500 11 1.500 14.500 9" fill="none"/><path d="M87 92c10-20 28-32.500 46-32.500 16 0 24 14 29 32.500Z"/><path d="M120.500 65.500c17 .5 26 11 32 26.500M104 74c17-5.500 30 3.500 38.500 18M97.500 92c6-10 13-14.500 19.500-14.500 7 0 12.500 5 17 14.500M109.500 92c2-4.500 4.500-6.500 7-6.500s5 2 6.500 6.500" fill="none"/><path d="M85 72.500C87 57 75 48 60 47.500 61 62 69 75 85 72.500Z"/><path d="M85.800 71C84 57 90 45.500 101.700 43 106.500 56 100 69 85.800 71Z"/><path d="M70.500 58.500l13.500 13M96.500 53.500l-10 16" fill="none"/><path d="M52.500 86.300C60 112 84 138.500 127.500 138.500s67.500-26.500 75-52.200q-75 6.400-150 0Z"/><path d="M57.500 95.500q70 6.300 140 0M72.500 105q11 16 29 21" fill="none"/></g><path d="M183.800 97.200L197 96.200C188 118 168 137.500 127 138.200L115 138C148 134.500 174.500 117 183.800 97.200ZM101.500 137.500l-1.500 5q27.500 6.300 55 0l-1.500-5q-26 4-52 0Z" fill="#2C4E3A" stroke="#2C4E3A" stroke-width="1.500" stroke-linejoin="round"/></svg>`;
-  const CHIPS = ['mit Käse', 'Suppe', 'Curry', 'schnell', 'Dessert', 'Apéro', 'Überrasch mich'];
+  const CHIPS = ['mit Käse', 'Suppe', 'Curry', 'schnell', 'High Protein', 'Muskelaufbau', 'Dessert', 'Apéro', 'Überrasch mich'];
   const teile = () => V.text.split(',').map(x => x.trim()).filter(Boolean), gleich = (a, b) => a.toLowerCase() === b.toLowerCase();
   const start = () => `${kopf()}<main tabindex="-1"><div class="innen start"><div class="bild">${NUDELN}<h1>Worauf hast du <em>Lust?</em></h1></div>
     <form class="feld eingabe" data-s="los"><textarea rows="2" aria-label="Worauf hast du Lust?" data-i="text" enterkeyhint="go" placeholder="Zum Beispiel Pasta mit Gemüse, ohne Pilze">${esc(V.text)}</textarea>
@@ -99,18 +105,26 @@
   const warten = r => r.wart ? 'plus ' + dauer(r.wart) + ' zum ' + gross1(r.wartText) : '';
   const xArt = e => { const r = by(e.id); return r.haupt ? 'Zusätzlich' : r.kat; };
   const xMenge = e => { const r = by(e.id); return !r.batch ? 'für ' + personen(e.n) : r.batch * e.n + ' ' + r.was; };
+  const kleinName = m => reihe([...m].sort().map(k => L.MNAME[k]));
+  /* Für wie viele Tage reicht, was an diesem Tag gemacht wird? */
+  const vorrat = (i, k) => { const g = L.gemacht(P.plan, k, leute()), id = P.plan[i][k]; let n = 1; for (let j = i + 1; j < P.plan.length; j++) if (P.plan[j][k] === id) { if (g[j] === 1) break; n++; } return n; };
+  function zielKarte() {
+    const g = grVon(P.w), ganz = P.plan.some(L.ganzerTag), a = P.plan.map((d, i) => d.m === null || ganz && !L.ganzerTag(d) ? 0 : L.tagEw(P.plan, i) * g).filter(Boolean), d = a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+    return `<section class="karte ziel"><div><h2>${gramm(zielVon(P.w))}</h2><p>Dein Ziel am Tag${P.pers > 1 ? ', pro Person' : ''}. ${d ? 'Geplant sind ' + (a.length > 1 ? 'im Schnitt ' : '') + d + '\u00a0g.' : 'Heute reicht es nur noch für den Znacht.'}</p></div>${wahl('Dein Gewicht', 'kg', kg(), eins([...KG, kg()]).sort((x, y) => x - y).map(n => [n, n + ' kg']), 'k')}</section>`;
+  }
   function chat() {
     const nurX = hatPlan() && !P.plan.length, e = hatPlan() ? einkauf() : null, arten = eins(P.x.map(xArt));
-    const titel = nurX ? (arten.length === 1 && arten[0] !== 'Zusätzlich' ? `Dein <em>${arten[0]}</em>` : 'Dein <em>Plan</em>') : `Dein Plan für <em>${P.plan && P.plan.length === 1 ? tagName(0).toLowerCase() : (P.plan || []).length + ' Tage'}</em>`;
+    const muskel = hatPlan() && !nurX && P.w.muskel, eiweiss = hatPlan() && !nurX && (P.w.muskel || P.w.prot), da = {}; if (hatPlan()) for (const k in L.KLEIN) da[k] = L.gemacht(P.plan, k, leute());
+    const titel = nurX ? (arten.length === 1 && arten[0] !== 'Zusätzlich' ? `Dein <em>${arten[0]}</em>` : 'Dein <em>Plan</em>') : muskel ? 'Plan für <em>Muskelaufbau</em>' : `Dein Plan für <em>${P.plan && P.plan.length === 1 ? tagName(0).toLowerCase() : (P.plan || []).length + ' Tage'}</em>`;
     const msgs = P.msgs.map(m => m.me ? `<p class="ich" data-ich>${esc(m.t)}</p>` : `<p class="app">${esc(m.t)}</p>`).join('');
-    const karten = !hatPlan() ? '' : P.plan.map((d, i) => `<section class="karte tag${tageBis(P.start) + i < 0 ? ' vorbei' : ''}"><div class="tagKopf"><h2>${tagName(i)}</h2></div>${['m', 'a'].map(k => {
-      if (d[k] === null) return ''; const rest = d[k] === '', r = by(rest ? P.plan[i - 1].a : d[k]);
-      return zeile({ id: rest ? '' : r.id, a: 'rezept', v: i + k, oben: k === 'm' ? 'Zmittag' : 'Znacht', name: rest ? 'Reste: ' + fest(r.kurz) : fest(r.n), rest, unten: rest ? '' : warten(r), min: rest ? '5 Min.' : knapp(r.min), tausch: 1, tauschText: esc(rest ? 'Reste' : r.n) + ' tauschen', hell: V.hell === i + k });
-    }).join('')}</section>`).join('') + ['Apéro', 'Dessert', 'Zusätzlich'].filter(a => arten.includes(a)).map(a => `<section class="karte tag"><div class="tagKopf"><h2>${nurX && arten.length < 2 ? 'Für ' + personen(P.pers) : a}</h2>${nurX && arten.length < 2 ? '' : `<button class="text" data-a="xweg" data-v="${a}">Entfernen</button>`}</div>${P.x.map((x, j) => xArt(x) !== a ? '' : zeile({ id: x.id, a: 'rezept', v: 'x' + j, oben: nurX && !by(x.id).batch ? '' : xMenge(x), name: fest(by(x.id).n), unten: warten(by(x.id)), min: knapp(by(x.id).min), tausch: 1, tauschText: esc(by(x.id).n) + ' tauschen', hell: V.hell === 'x' + j })).join('')}</section>`).join('');
-    const mehr = nurX ? [['Neu mischen', 'neu'], ['Noch etwas dazu', 'mehrx'], ['Von vorne', 'vorne']] : [['Günstiger', 'günstiger'], ['Schneller', 'schneller'], ['Neu mischen', 'neu'], ...(arten.includes('Dessert') ? [] : [['Dessert dazu', 'dess']]), ...(arten.includes('Apéro') ? [] : [['Apéro dazu', 'aper']]), ['Von vorne', 'vorne']];
-    const teil = hatPlan() && !V.busy ? `<div class="tage"><div class="planTitel"><h1>${titel}</h1><p>Tippe auf ein Rezept für die Kochanleitung.</p></div>${karten}
+    const karten = !hatPlan() ? '' : P.plan.map((d, i) => `<section class="karte tag${tageBis(P.start) + i < 0 ? ' vorbei' : ''}"><div class="tagKopf"><h2>${tagName(i)}</h2>${muskel && d.m !== null ? `<span class="summe">${gramm(L.tagEw(P.plan, i) * grVon(P.w))}</span>` : ''}</div>${L.MAHL.map(k => {
+      if (d[k] == null) return ''; const rest = d[k] === '', r = by(rest ? P.plan[i - 1].a : d[k]), fertig = L.KLEIN[k] && da[k][i] === 2;
+      return zeile({ id: rest ? '' : r.id, a: 'rezept', v: i + k, oben: L.MNAME[k] + (eiweiss ? ', ' + ew(r) : ''), name: rest ? 'Reste: ' + fest(r.kurz) : fest(r.n), rest: rest || fertig, unten: rest ? '' : fertig ? 'schon gemacht' : L.KLEIN[k] && r.batch && vorrat(i, k) > 1 ? 'reicht für ' + vorrat(i, k) + ' Tage' : L.KLEIN[k] && r.wart > 240 ? 'am Abend vorher machen' : warten(r), min: rest ? '5 Min.' : fertig ? '' : knapp(r.min), tausch: 1, tauschText: esc(rest ? 'Reste' : r.n) + ' tauschen', hell: V.hell === i + k });
+    }).join('')}</section>`).join('') + ['Zmorge', 'Zvieri', 'Apéro', 'Dessert', 'Zusätzlich'].filter(a => arten.includes(a)).map(a => `<section class="karte tag"><div class="tagKopf"><h2>${nurX && arten.length < 2 ? 'Für ' + personen(P.pers) : a}</h2>${nurX && arten.length < 2 ? '' : `<button class="text" data-a="xweg" data-v="${a}">Entfernen</button>`}</div>${P.x.map((x, j) => xArt(x) !== a ? '' : zeile({ id: x.id, a: 'rezept', v: 'x' + j, oben: nurX && !by(x.id).batch ? '' : xMenge(x), name: fest(by(x.id).n), unten: warten(by(x.id)), min: knapp(by(x.id).min), tausch: 1, tauschText: esc(by(x.id).n) + ' tauschen', hell: V.hell === 'x' + j })).join('')}</section>`).join('');
+    const mehr = nurX ? [['Neu mischen', 'neu'], ['Noch etwas dazu', 'mehrx'], ['Von vorne', 'vorne']] : [['Günstiger', 'günstiger'], ['Schneller', 'schneller'], ['Neu mischen', 'neu'], ...(muskel || P.mahl ? [[P.mahl ? 'Ohne ' + kleinName(P.mahl) : 'Mit Zmorge und Zvieri', 'klein']] : []), ...(arten.includes('Dessert') ? [] : [['Dessert dazu', 'dess']]), ...(arten.includes('Apéro') ? [] : [['Apéro dazu', 'aper']]), ['Von vorne', 'vorne']];
+    const teil = hatPlan() && !V.busy ? `<div class="tage"><div class="planTitel"><h1>${titel}</h1><p>Tippe auf ein Rezept für die Kochanleitung.</p></div>${muskel ? zielKarte() : ''}${karten}
       <button class="gruen" data-a="liste">${IC.s(KORB, 28, 2, '#D9AF4C')}<span><b>Einkaufsliste</b>${e.kauf.length} Artikel, etwa CHF ${Math.round(e.chf)}</span>${IC.s('M9 5l7 7-7 7', 22, 2.2)}</button>
-      <div class="pillen" style="padding-top:4px">${mehr.map(([t, k]) => `<button class="pille" data-a="mehr" data-v="${k}">${t}</button>`).join('')}</div></div>` : '';
+      <div class="pillen" style="padding-top:4px">${mehr.map(([t, k]) => `<button class="pille" data-a="mehr" data-v="${k}">${t}</button>`).join('')}</div>${muskel ? '<p class="notiz klein">Das Ziel ist ein Richtwert für gesunde Erwachsene, die Krafttraining machen: 1,6 g Eiweiss pro Kilo Körpergewicht und Tag. Iss genug dazu, Muskeln brauchen auch Energie. Mit einer Nierenkrankheit besprich das zuerst mit deiner Ärztin oder deinem Arzt. Die Werte sind gerundet und mit der Schweizer Nährwertdatenbank gerechnet.</p>' : ''}</div>` : '';
     return `${kopf()}<main tabindex="-1"><div class="innen plan" aria-live="polite">${msgs}${V.busy ? `<div class="warte" role="status">${IC.logo(52, 1)}Ich suche dir etwas Feines ...</div>` : ''}${teil}${!hatPlan() && !V.busy ? '<div class="pillen"><button class="pille" data-a="mehr" data-v="vorne">Von vorne</button></div>' : ''}</div></main>
       <div class="fuss"><form class="feld leiste" data-s="los">${nurX || !hatPlan() ? '' : wahl('Anzahl Tage', 'tage', P.plan.length, TAGE, 'k')}<input type="text" aria-label="Etwas ändern" data-i="text" enterkeyhint="send" autocomplete="off" placeholder="z. B. ohne Erbsen" value="${esc(V.text)}"><button class="los" type="submit" aria-label="Plan anpassen">${IC.s('M12 19V5M5.500 11.500L12 5l6.500 6.500', 24, 2.4)}</button></form></div>`;
   }
@@ -118,18 +132,23 @@
   /* at: {t:'p', i, k} = im Plan, {t:'x', j} = zusätzlich, {t:'r', id, n} = aus der Rezeptsammlung */
   const ausV = v => v[0] === 'x' ? { t: 'x', j: +v.slice(1) } : { t: 'p', i: parseInt(v, 10), k: v.slice(-1) };
   function aktuell() { const a = V.at; if (!a) return ''; if (a.t === 'r') return a.id; if (a.t === 'x') return P.x[a.j] ? P.x[a.j].id : ''; const d = P.plan && P.plan[a.i]; return d ? d[a.k] || (P.plan[a.i - 1] || {}).a || '' : ''; }
+  /* Zu welchen Mahlzeiten passt ein Rezept? */
+  const platz = r => r.haupt ? ['m', 'a'] : Object.keys(L.KLEIN).filter(k => L.KLEIN[k] === r.kat);
   function rezept() {
     let a = V.at; const id = aktuell(), r = by(id); if (!r) return '';
     if (a.t === 'p' && P.plan[a.i][a.k] === '') a = V.at = { t: 'p', i: a.i - 1, k: 'a' };
+    if (a.t === 'p' && L.KLEIN[a.k]) { const g = L.gemacht(P.plan, a.k, leute()); let i = a.i; if (g[i] === 2) { while (i > 0 && !(P.plan[i][a.k] === id && g[i] === 1)) i--; a = V.at = { t: 'p', i, k: a.k }; } }
     // n = Personen (bei ganzen Blechen die Anzahl Bleche), f = Faktor für die Mengen
-    const imPlan = a.t === 'p', n = imPlan ? portion(a.i, a.k) : a.t === 'x' ? P.x[a.j].n : a.n, f = imPlan ? L.faktor(r, n) : n, dop = imPlan && n > P.pers;
+    const imPlan = a.t === 'p', n = imPlan ? portion(a.i, a.k) : a.t === 'x' ? P.x[a.j].n : a.n, f = imPlan ? L.faktor(r, n) : n, gr = imPlan ? grVon(P.w) : 1, dop = imPlan && n > leute() + .01, tage = imPlan && L.KLEIN[a.k] && r.batch ? vorrat(a.i, a.k) : 1;
     const fuer = [];
     if (imPlan) {
-      const leute = P.pers > 1 ? 'Für ' + personen(P.pers) : '', zeit = dop ? 'den Znacht ' + wann(a.i) + ' und den Zmittag ' + wann(a.i + 1) : '';
-      if (r.batch) { const ist = r.batch * f, uebrig = ist - n; fuer.push('Ergibt ' + ist + ' ' + r.was + (dop ? ', für ' + zeit : P.pers > 1 ? ' für ' + personen(P.pers) : '') + '.' + (uebrig > 0 ? ' ' + uebrig + (uebrig === 1 ? ' bleibt' : ' bleiben') + ' übrig: 2 Tage im Kühlschrank oder einfrieren.' : '')); }
-      else fuer.push(dop ? (leute ? leute + ', für ' : 'Reicht für ') + zeit + '.' : (leute || 'Für 1 Person') + '.');
+      const fuerWen = P.pers > 1 ? 'Für ' + personen(P.pers) : '', zeit = dop ? 'den Znacht ' + wann(a.i) + ' und den Zmittag ' + wann(a.i + 1) : tage > 1 ? 'den ' + L.MNAME[a.k] + ' an ' + tage + ' Tagen' : '';
+      if (r.batch) { const ist = r.batch * f, uebrig = Math.floor(ist - n * tage + .01); fuer.push('Ergibt ' + ist + ' ' + r.was + (zeit ? ', für ' + zeit : P.pers > 1 ? ' für ' + personen(P.pers) : '') + '.' + (uebrig > 0 ? ' ' + uebrig + (uebrig === 1 ? ' bleibt' : ' bleiben') + ' übrig' + (r.tags.includes('haltbar') ? '.' : ': 2 Tage im Kühlschrank oder einfrieren.') : '')); }
+      else fuer.push(dop ? (fuerWen ? fuerWen + ', für ' : 'Reicht für ') + zeit + '.' : (fuerWen || 'Für 1 Person') + '.');
+      if (gr > 1) fuer.push('Grosse Portion: ' + (gr === 1.5 ? '1½' : '1¼') + '-mal die übliche Menge.');
     }
-    fuer.push(r.batch && r.was !== 'Portionen' ? 'Etwa CHF ' + chf(r.cost * f) + ' für ' + r.batch * f + ' ' + r.was + '.' : 'Etwa CHF ' + chf(r.cost) + ' pro Portion.');
+    const eiweiss = !/^(Dessert|Apéro)$/.test(r.kat) || r.ew >= 8 ? gramm(r.ew * gr) : '', preis = 'Etwa CHF ' + chf(r.cost * (r.batch && r.was !== 'Portionen' ? f : gr));
+    fuer.push(r.batch && r.was !== 'Portionen' ? preis + ' für ' + r.batch * f + ' ' + r.was + '.' : preis + (eiweiss ? ' und ' + eiweiss : '') + ' pro Portion.');
     const art = [{ v: 'Vegan', o: 'Vegetarisch' }[r.d], r.mo !== 4095 && 'Saison: ' + L.monateText(r.mo)].filter(Boolean);
     const mengeText = r.batch ? r.batch * n + ' ' + r.was : personen(n);
     const stufe = imPlan ? '' : `<div class="menge" role="group" aria-label="Menge"><button data-a="menge" data-v="-1" aria-label="Weniger"${n <= 1 ? ' disabled' : ''}>${IC.s('M6 12h12', 22, 2.4)}</button><span aria-live="polite">${mengeText}</span><button data-a="menge" data-v="1" aria-label="Mehr"${n >= (r.batch ? 6 : 12) ? ' disabled' : ''}>${IC.s('M12 6v12M6 12h12', 22, 2.4)}</button></div>`;
@@ -137,7 +156,7 @@
     if (/\bsalz|\bSalz|würze/i.test(alles)) ohne.push('Salz'); if (/pfeffer|\bwürze ihn|\bwürze sie|\bwürze es/i.test(alles)) ohne.push('Pfeffer');
     const steps = r.steps.map(t => L.schritt(t, f)); if (dop) steps.push((r.batch ? 'Stell den Rest' : 'Stell die Hälfte') + ' rasch in den Kühlschrank. ' + gross1(wann(a.i + 1)) + (r.tags.includes('salat') ? ' isst du ihn kalt.' : ' machst du alles nochmals ganz heiss.').replace('ihn kalt', r.batch ? 'ihn kalt' : 'sie kalt'));
     const like = P.like.includes(id), nie = P.nie.includes(id), da = foto.has(id);
-    const wohin = !V.wohin ? '' : `<section class="karte wohin" aria-label="Wohin einplanen?">${P.plan.flatMap((d, i) => ['m', 'a'].filter(k => d[k] !== null && tageBis(P.start) + i >= 0).map(k => `<button data-a="setze" data-v="${i + k}"><b>${tagName(i)}, ${k === 'm' ? 'Zmittag' : 'Znacht'}</b><span class="klein">statt ${esc(d[k] ? by(d[k]).n : 'Reste')}</span></button>`)).join('')}<button data-a="setze" data-v="x"><b>Zusätzlich dazunehmen</b><span class="klein">kommt auf die Einkaufsliste</span></button></section>`;
+    const wohin = !V.wohin ? '' : `<section class="karte wohin" aria-label="Wohin einplanen?">${P.plan.flatMap((d, i) => platz(r).filter(k => (d[k] !== null || L.KLEIN[k]) && tageBis(P.start) + i >= 0).map(k => `<button data-a="setze" data-v="${i + k}"><b>${tagName(i)}, ${L.MNAME[k]}</b><span class="klein">${d[k] ? 'statt ' + esc(by(d[k]).n) : L.KLEIN[k] ? 'noch frei' : 'statt Reste'}</span></button>`)).join('')}<button data-a="setze" data-v="x"><b>Zusätzlich dazunehmen</b><span class="klein">kommt auf die Einkaufsliste</span></button></section>`;
     const planen = a.t !== 'r' ? '' : `<button class="knopf" data-a="planen"${V.wohin ? ' aria-expanded="true"' : ''}>${hatPlan() ? 'Einplanen' : r.haupt ? 'Heute kochen' : 'Auf die Einkaufsliste'}</button>`;
     return `${kopf(1, V.von === 'alle' ? 'Rezepte' : 'Zum Plan')}<main tabindex="-1"><div class="innen rezept">
       ${da ? `<figure class="held"><img data-foto="${id}" alt="Dein Foto: ${esc(r.n)}"></figure>` : ''}
@@ -152,7 +171,7 @@
 
   /* «1 Dose (400 g)» auf zwei Zeilen: oben was, unten wie viel */
   const packung = q => { const a = q.split(' + '), m = a.length < 2 && q.match(/^(.*?) \((.*)\)$/); return m ? `${esc(m[1])}<small>${esc(m[2])}</small>` : a.map(esc).join('<br>+ '); };
-  let eCache = null; const einkauf = () => { const k = JSON.stringify([P.plan, P.x, P.pers]); if (!eCache || eCache.k !== k) eCache = { k, e: L.einkauf(P.plan, P.x, P.pers) }; return eCache.e; };
+  let eCache = null; const einkauf = () => { const k = JSON.stringify([P.plan, P.x, leute()]); if (!eCache || eCache.k !== k) eCache = { k, e: L.einkauf(P.plan, P.x, leute()) }; return eCache.e; };
   function liste() {
     const e = einkauf(), off = e.kauf.filter(x => !P.done[x.k]), n = e.kauf.length;
     const wein = e.vorrat.filter(x => /wein|Kirsch/i.test(x));
@@ -162,11 +181,11 @@
       <p class="notiz klein">Rechts steht die nächste Packungsgrösse, wie sie in der Migros üblich ist. Je nach Filiale kann es abweichen, die Preise sind geschätzt.</p></div></main>`;
   }
 
-  const FILTER = [['o', 'Vegetarisch'], ['v', 'Vegan'], ['m', 'Fleisch'], ['f', 'Fisch'], ['schnell', 'Bis 20 Min.'], ['like', 'Mag ich'], ['foto', 'Mit Foto']];
+  const FILTER = [['prot', 'High Protein'], ['o', 'Vegetarisch'], ['v', 'Vegan'], ['m', 'Fleisch'], ['f', 'Fisch'], ['schnell', 'Bis 20 Min.'], ['like', 'Mag ich'], ['foto', 'Mit Foto']];
   const treffer = () => L.suche(V.q, { kat: V.kat, nur: V.nur, mask: V.sais ? L.maske(V.sais) : 0 }, { like: P.like }, foto);
   function ergebnis() {
-    const a = treffer(), z = a.slice(0, V.zeig);
-    return `<p class="anzahl" role="status">${a.length === 1 ? '1 Rezept' : a.length.toLocaleString('de-CH') + ' Rezepte'}</p>${a.length ? `<section class="karte liste">${z.map(r => zeile({ id: r.id, a: 'offen', v: r.id, name: fest(r.n), unten: [r.kat, { v: 'vegan', o: 'vegetarisch' }[r.d]].filter(Boolean).join(', '), min: knapp(r.min), herz: P.like.includes(r.id) })).join('')}</section>${a.length > V.zeig ? '<button class="knopf" data-a="mehrzeigen">Mehr zeigen</button>' : ''}` : `<p class="app">Dazu finde ich nichts. ${V.nur.size || V.kat || V.sais ? 'Nimm einen Filter weg oder such' : 'Such'} anders, zum Beispiel nach einer Zutat.</p>`}`;
+    const a = treffer(), z = a.slice(0, V.zeig), hp = V.nur.has('prot') || /protein|eiweiss/i.test(V.q);
+    return `<p class="anzahl" role="status">${a.length === 1 ? '1 Rezept' : a.length.toLocaleString('de-CH') + ' Rezepte'}${hp && a.length > 1 ? ', zuerst mit dem meisten Eiweiss' : ''}</p>${a.length ? `<section class="karte liste">${z.map(r => zeile({ id: r.id, a: 'offen', v: r.id, name: fest(r.n), unten: [hp && gramm(r.ew), r.kat, { v: 'vegan', o: 'vegetarisch' }[r.d]].filter(Boolean).join(', '), min: knapp(r.min), herz: P.like.includes(r.id) })).join('')}</section>${a.length > V.zeig ? '<button class="knopf" data-a="mehrzeigen">Mehr zeigen</button>' : ''}` : `<p class="app">Dazu finde ich nichts. ${V.nur.size || V.kat || V.sais ? 'Nimm einen Filter weg oder such' : 'Such'} anders, zum Beispiel nach einer Zutat.</p>`}`;
   }
   const filterZeile = () => `${wahl('Art', 'kat', V.kat, [['', 'Alle Arten'], ...L.kats.map(k => [k, k])], V.kat ? 'an' : '')}${wahl('Saison', 'sais', V.sais, [['', 'Jede Saison'], ...SAISON.slice(0, 5)], V.sais ? 'an' : '')}${FILTER.map(([k, t]) => `<button class="pille" data-a="filter" data-v="${k}" aria-pressed="${V.nur.has(k)}">${t}</button>`).join('')}`;
   const alle = () => `${kopf(1, hatPlan() ? 'Zum Plan' : 'Zurück')}<main tabindex="-1"><div class="innen alle"><h1 class="gross">Alle Rezepte</h1>
@@ -199,10 +218,10 @@
 
   /* ---------- Wünsche beantworten ---------- */
   const HAUPT = /^(pasta|suppe|curry|reis|kartoffel|salat|pizza|burger|hülsen|asia|mex|indisch|orient)$/;
-  const mainWunsch = n => n.days || n.tags.some(t => HAUPT.test(t)) || n.g.some(id => by(id).haupt) || n.z.some(y => !n.dessert && !n.apero && L.R.some(r => r.haupt && L.trifft(r, y)));
+  const mainWunsch = n => n.days || n.prot || n.muskel || n.dazu || n.tags.some(t => HAUPT.test(t)) || n.g.some(id => by(id).haupt) || n.z.some(y => !n.dessert && !n.apero && L.R.some(r => r.haupt && L.trifft(r, y)));
   const mitEinstellung = w => ({ ...w, diet: w.diet || (P.kost === 'o' || P.kost === 'v' ? P.kost : '') });
   const NAMEN = { käse: 'Käse', gemüse: 'Gemüse', pasta: 'Pasta', curry: 'Curry', suppe: 'Suppe', salat: 'Salat', reis: 'Reis', kartoffel: 'Kartoffeln', ei: 'Eier', poulet: 'Poulet', fleisch: 'Fleisch', fisch: 'Fisch', asia: 'Asiatisches', indisch: 'Indisches', mex: 'Mexikanisches', ital: 'Italienisches', griech: 'Griechisches', orient: 'Orientalisches', schweiz: 'Schweizerisches', pizza: 'Pizza', burger: 'Burger', hülsen: 'Hülsenfrüchte', süss: 'Süsses', brot: 'Brot', tomate: 'Tomaten', ofen: 'etwas aus dem Ofen', scharf: 'etwas Scharfes' };
-  const label = w => [...w.g.map(id => by(id).n), ...w.tags.map(t => L.NAME[t] || t), ...w.z.map(y => y.t), w.max && 'höchstens ' + w.max + ' Minuten', w.cheap && 'günstig', w.diet && (w.diet === 'v' ? 'vegan' : 'vegetarisch'), ...w.no.map(x => 'ohne ' + L.schoen(x))].filter(Boolean).join(', ');
+  const label = w => [w.muskel ? 'Muskelaufbau' : w.prot && 'High Protein', ...w.g.map(id => by(id).n), ...w.tags.map(t => L.NAME[t] || t), ...w.z.map(y => y.t), w.max && 'höchstens ' + w.max + ' Minuten', w.cheap && 'günstig', w.diet && (w.diet === 'v' ? 'vegan' : 'vegetarisch'), ...w.no.map(x => 'ohne ' + L.schoen(x))].filter(Boolean).join(', ');
   const imPlan = (plan, x) => [...L.ids(plan || []), ...x.map(e => e.id)].map(by);
   /* Was vom Wunsch nicht aufgegangen ist: ehrlich sagen statt übergehen */
   function offen(w, plan, x) {
@@ -222,32 +241,45 @@
   }
   const fremdText = n => n.fremd.length ? reihe(n.fremd.map(x => '«' + x + '»')) + ' kenne ich leider nicht. ' : '';
   const vorsichtText = n => n.vorsicht ? 'Bei Allergien schau bitte immer auch auf die Packung. ' : '';
-  function zahl(plan) { const c = L.ids(plan).length, e = plan.length * 2 - (plan[0] && plan[0].m === null ? 1 : 0), d = new Set(L.ids(plan)).size < c ? ' Etwas kommt doppelt vor, sonst passt nichts mehr.' : ''; return (c === 1 ? '' : c < e ? 'Du kochst ' + c + '-mal, das reicht für ' + e + ' Mahlzeiten.' : 'Das sind ' + c + ' Menüs zum Kochen.') + d; }
+  function zahl(plan) { const c = L.kern(plan).length, e = plan.length * 2 - (plan[0] && plan[0].m === null ? 1 : 0), d = new Set(L.kern(plan)).size < c ? ' Etwas kommt doppelt vor, sonst passt nichts mehr.' : ''; return (c === 1 ? '' : c < e ? 'Du kochst ' + c + '-mal, das reicht für ' + e + ' Mahlzeiten.' : 'Das sind ' + c + ' Menüs zum Kochen.') + d; }
   function keinTreffer(w, plan) {
-    const s = S(), z = (w1, s1) => L.R.filter(r => r.haupt && L.passt(r, w1, s1)).length, a = w.max ? z({ ...w, max: 0 }, s) : 0, b = s.mask === 4095 ? 0 : z(w, { ...s, mask: 4095 });
+    const s = S(), z = (w1, s1) => L.R.filter(r => r.haupt && L.passt(r, w1, s1) && L.genugEiweiss(r, w1, s1)).length, a = w.max ? z({ ...w, max: 0 }, s) : 0, b = s.mask === 4095 ? 0 : z(w, { ...s, mask: 4095 });
     return (a ? 'In ' + w.max + ' Minuten finde ich dazu nichts. Ohne Zeitlimit hätte ich ' + (a === 1 ? 'ein Rezept' : a + ' Rezepte') + '. ' : b ? 'In dieser Saison finde ich dazu nichts. Mit «Ganzes Jahr» hätte ich ' + (b === 1 ? 'ein Rezept' : b + ' Rezepte') + '. ' : 'Dazu finde ich nichts, das passt. ') + (plan ? 'Darum bleibt der Plan, wie er ist.' : a || b ? '' : 'Lass etwas weg oder schreib es anders.');
   }
-  const neueMenues = (b, a) => { const c = L.ids(b).filter(id => !L.ids(a).includes(id)).length; return c ? c === 1 ? 'Ein Menü' : c + ' Menüs' : ''; };
-  const summe = (plan, x = P.x) => Math.round(L.summe(plan, x, P.pers));
+  const neueMenues = (b, a) => { const c = L.kern(b).filter(id => !L.kern(a).includes(id)).length; return c ? c === 1 ? 'Ein Menü' : c + ' Menüs' : ''; };
+  const summe = (plan, x = P.x) => Math.round(L.summe(plan, x, leute()));
   /* Ab dem Nachmittag beginnt der Plan mit dem Znacht, spät am Abend erst morgen */
-  function beginn() { const h = new Date().getHours(), d = new Date(); if (h >= 21) d.setDate(d.getDate() + 1); return { start: tagId(d), spaet: h >= 14 && h < 21 }; }
+  function beginn() { const h = new Date().getHours(), d = new Date(); if (h >= 21) d.setDate(d.getDate() + 1); return { start: tagId(d), spaet: h >= 14 && h < 21, ohneF: h >= 10 && h < 21 }; }
+  /* Was zum Ziel zu sagen ist: beim Muskelaufbau das Tagesziel, bei High Protein das Eiweiss pro Gericht */
+  function eiweissText(w, plan) {
+    const g = grVon(w), alle = L.kern(plan).map(id => Math.round(by(id).ew * g)), min = Math.min(...alle), max = Math.max(...alle);
+    if (!w.muskel) return !w.prot ? '' : min >= 30 ? 'Jedes Gericht hat mindestens 30 g Eiweiss. ' : 'Mit deinen Wünschen haben die Gerichte zwischen ' + min + ' und ' + max + ' g Eiweiss. ';
+    if (plan.every(d => d.m === null)) return 'Heute ist nur noch der Znacht dran, mit ' + max + '\u00a0g Eiweiss. Wähl unten mehr Tage, dann plane ich ganze Tage. ';
+    const n = 2 + plan.some(d => d.f) + plan.some(d => d.s);
+    return (n > 2 ? { 3: 'Drei', 4: 'Vier' }[n] + ' Mahlzeiten am Tag mit viel Eiweiss. ' : 'Zmittag und Znacht mit viel Eiweiss. Das allein reicht nicht fürs Tagesziel, den Rest brauchst du zwischendurch. ')
+      + (P.kg ? 'Gerechnet für ' + kg() + '\u00a0kg. ' : 'Ich rechne mit ' + kg() + '\u00a0kg, stell unten dein Gewicht ein. ') + (g > 1 ? 'Für so viel Eiweiss sind die Portionen etwas grösser. ' : '') + (plan[0].m === null ? 'Heute geht es mit dem Znacht los. ' : '');
+  }
   const zusatz = (art, w, n, schon = []) => L.zusatz(art, w, n, P.pers, S(), schon);
 
   let uhr = 0;
   function frage(text, art) {
     if (V.busy) return; const roh = text.trim() || 'Überrasch mich', n = L.lies(roh), erst = !hatPlan(), s = roh.toLowerCase();
-    if (!erst && !art && /überrasch|neu mischen/.test(s)) art = 'neu';
+    if (!erst && !art) { if (/überrasch|neu mischen/.test(s)) art = 'neu'; else { const m = s.match(/^(?:bitte |etwas |noch |viel )*(günstiger|billiger|schneller)$/); if (m) art = m[1] === 'schneller' ? 'schneller' : 'günstiger'; } }
     if (n.pers) P.pers = n.pers; if (n.saison) P.saison = n.saison;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     V.busy = true; V.text = ''; V.view = 'chat'; P.msgs.push({ me: true, t: gross1(roh) }); zeichne(); nachUnten();
-    clearTimeout(uhr); uhr = setTimeout(() => { let t; try { t = antworte(roh, s, n, erst, art); } catch (e) { t = 'Da ist etwas schiefgegangen. Versuch es bitte nochmals.'; if (window.console) console.error(e); } V.busy = false; P.msgs.push({ t: t.replace(/\s+/g, ' ').trim() }); V.view = 'chat'; neuZeichnen(); nachUnten(); }, 850);
+    clearTimeout(uhr); uhr = setTimeout(() => { let t; try { t = antworte(roh, s, n, erst, art); } catch (e) { t = 'Da ist etwas schiefgegangen. Versuch es bitte nochmals.'; if (window.console) console.error(e); } V.busy = false; P.msgs.push({ t: t.replace(/[ \n]+/g, ' ').trim() }); V.view = 'chat'; neuZeichnen(); nachUnten(); }, 850);
   }
   function antworte(roh, s, n, erst, art) {
     const both = (a, b) => eins([...a, ...b]), alt = P.w || L.leerW(), umso = n.tags.some(t => /^(fleisch|fisch|poulet)$/.test(t)) || n.z.some(y => y.k.length && y.k.every(k => /[mf]/.test(L.I[k].diet)));
     const zVoll = (a, b) => [...a, ...b.filter(y => !a.some(q => q.x === y.x))];
-    let w = erst ? { ...n, days: 0 } : { ...L.leerW(), tags: both(alt.tags, n.tags), g: both(alt.g, n.g), z: zVoll(alt.z, n.z), no: both(alt.no, n.no), max: n.max || alt.max, diet: n.diet || (umso ? '' : alt.diet), cheap: n.cheap || alt.cheap, dx: n.dx };
+    let w = erst ? { ...n, days: 0, dazu: '', weg: '', kg: 0 } : { ...L.leerW(), prot: n.prot || alt.prot, muskel: n.muskel || alt.muskel, tags: both(alt.tags, n.tags), g: both(alt.g, n.g), z: zVoll(alt.z, n.z), no: both(alt.no, n.no), max: n.max || alt.max, diet: n.diet || (umso ? '' : alt.diet), cheap: n.cheap || alt.cheap, dx: n.dx };
     // «doch mit Käse» hebt ein früheres «ohne Käse» auf
     if (!erst) w.no = w.no.filter(x => n.no.includes(x) || !n.tags.some(t => x.startsWith(t.slice(0, 4))) && !n.z.some(y => y.x.slice(0, 5) === x.slice(0, 5)));
+    if (n.kg) P.kg = n.kg;
+    // Zmorge und Zvieri: beim Muskelaufbau gehören sie dazu, sonst nur auf Wunsch
+    let mahl = erst ? '' : P.mahl; if (n.muskel && !(alt.muskel && !erst)) mahl = 'fs'; for (const k in L.KLEIN) { if (n.dazu.includes(k) && !mahl.includes(k)) mahl += k; if (n.weg.includes(k)) mahl = mahl.replace(k, ''); }
+    const ohneWeg = plan => plan.map(d => { const x = { ...d }; for (const k in L.KLEIN) if (n.weg.includes(k)) delete x[k]; return x; });
     const wE = mitEinstellung(w), nE = mitEinstellung(n), kein = x => n.no.some(q => x.test(q));
     const nurX = (n.dessert || n.apero) && !mainWunsch(n) && !art, mitX = n.dessert || n.apero;
     if (n.pers && !erst) P.x = P.x.map(e => ({ ...e, n: L.menge0(by(e.id), P.pers) }));
@@ -265,7 +297,9 @@
       P.x = x; return vor + exText + saisonText(n, P.plan, ex.flatMap(([, l]) => l)) + vorsichtText(n);
     }
     // Reine Änderungen ohne neuen Wunsch
-    const nichts = !(n.tags.length + n.z.length + n.g.length + n.no.length + n.max + n.days + n.fremd.length + n.dx.length) && !n.diet && !n.cheap;
+    const nichts = !(n.tags.length + n.z.length + n.g.length + n.no.length + n.max + n.days + n.fremd.length + n.dx.length) && !n.diet && !n.cheap && !(n.prot && !alt.prot) && !(n.muskel && !alt.muskel);
+    if (!erst && !art && P.plan.length && nichts && (n.dazu || n.weg)) { const neu = n.dazu && !n.weg; P.mahl = mahl; P.plan = ergaenze(wE, ohneWeg(P.plan), { muss: neu }); return neu ? 'Mit ' + kleinName(n.dazu) + '. ' + eiweissText(wE, P.plan) : 'Gut, ohne ' + kleinName(n.weg) + '. ' + (w.muskel ? 'Das Eiweiss fehlt dann allerdings zum Tagesziel. ' : ''); }
+    if (!erst && !art && nichts && n.kg && !n.pers) { if (!w.muskel) return 'Gemerkt: ' + n.kg + ' kg. Schreib «Muskelaufbau», dann plane ich damit.'; neuesZiel(); return eiweissText(wE, P.plan); }
     if (!erst && !art && P.plan.length && nichts && n.pers && !n.saison) return 'Jetzt für ' + personen(P.pers) + '. Die Mengen und die Einkaufsliste sind angepasst.';
     if (!erst && !art && kein(/^(dessert|apero)/) && n.no.length === n.no.filter(q => /^(dessert|apero)/.test(q)).length && !n.tags.length && !n.z.length) { P.x = x; return 'Gut, ohne ' + (kein(/^dessert/) ? 'Dessert' : 'Apéro') + '.'; }
 
@@ -275,31 +309,38 @@
     if (erst || art === 'neu' || !P.plan.length) {
       const days = n.days || (P.plan && P.plan.length) || P.tage;
       if (!erst && P.plan.length) P.zuletzt = eins([...L.ids(P.plan), ...P.zuletzt]).slice(0, 40);
-      const plan = L.baue(wE, days, S(), [], P.pers, b.spaet); if (!plan) return vor + keinTreffer(wE, P.plan);
-      P.plan = plan; P.start = b.start; P.x = x; P.done = {}; const l = label(ohneOffene(wE, plan, x)), f = fehlt(wE, plan, x), nixVerstanden = n.fremd.length && nichts;
+      let plan = L.baue(wE, days, S(), [], leute(wE), b.spaet, ewZiel(wE, mahl)); if (!plan) return vor + keinTreffer(wE, P.plan);
+      P.start = b.start; P.ohneF = b.ohneF; P.mahl = mahl; P.x = x; P.plan = plan = ergaenze(wE, plan); P.done = {}; const l = label(ohneOffene(wE, plan, x)), f = fehlt(wE, plan, x), nixVerstanden = n.fremd.length && nichts;
       P.w = { ...ohneOffene(wE, plan, x), diet: w.diet, days: 0 };
-      return (vor + (nixVerstanden || n.fremd.length && !l ? 'Wie wäre es damit? ' : l ? 'Verstanden: ' + l + '. ' : 'Hier ist etwas Schnelles und Günstiges. ') + f + saisonText(n, plan, x) + exText + vorsichtText(n) + zahl(plan));
+      return (vor + (nixVerstanden || n.fremd.length && !l ? 'Wie wäre es damit? ' : l ? 'Verstanden: ' + l + '. ' : mahl ? '' : 'Hier ist etwas Schnelles und Günstiges. ') + (mahl && !w.muskel ? 'Mit ' + kleinName(mahl) + ' für jeden Tag. ' : '') + f + saisonText(n, plan, x) + exText + vorsichtText(n) + eiweissText(wE, plan) + (w.muskel ? '' : zahl(plan)));
     }
-    if (art === 'günstiger') { const plan = L.guenstiger(wE, P.plan, P.x, P.pers, st), y0 = summe(P.plan), y1 = summe(plan); if (y1 >= y0) return 'Günstiger geht es mit deinen Wünschen kaum.'; const t = neueMenues(plan, P.plan); P.plan = L.heile(wE, plan, st); return t + ' getauscht. Jetzt etwa CHF ' + summe(P.plan) + ' statt ' + y0 + '.'; }
+    if (art === 'günstiger') { const plan = L.guenstiger(wE, P.plan, P.x, leute(wE), st), y0 = summe(P.plan), y1 = summe(plan); if (y1 >= y0) return 'Günstiger geht es mit deinen Wünschen kaum.'; const t = neueMenues(plan, P.plan); P.plan = L.heile(wE, plan, st); return t + ' getauscht. Jetzt etwa CHF ' + summe(P.plan) + ' statt ' + y0 + '.'; }
     if (art === 'schneller') wE.max = w.max = 20;
     const days = n.days || P.plan.length; let plan = L.aendere(wE, P.plan, n, st);
-    if (plan && days !== P.plan.length) plan = L.baue(wE, days, st, plan.slice(0, days), P.pers, false);
+    if (plan && days !== P.plan.length) plan = L.baue(wE, days, st, plan.slice(0, days), leute(wE), false, ewZiel(wE, mahl));
     if (!plan) return vor + keinTreffer(wE, P.plan);
+    P.mahl = mahl; plan = ergaenze(wE, ohneWeg(plan));
     // Dessert und Apéro müssen auch zu neuen Verboten passen
     let xt = 0; x = x.map(e => { const r = by(e.id); if (r.haupt || L.passt(r, { ...wE, max: 0, g: [] }, { ...st, mask: 4095, streng: 1 })) return e; const q = zusatz(r.kat, { ...wE, tags: [], z: [], g: [], dx: [], max: 0 }, 1, x.map(o => o.id)); xt++; return q[0] || null; }).filter(Boolean);
     const g = neueMenues(plan, P.plan), f = fehlt({ ...wE, tags: n.tags, g: n.g, z: n.z }, plan, x), l = label(ohneOffene(wE, plan, x)), anders = days !== P.plan.length;
     P.plan = plan; P.x = x; P.w = { ...ohneOffene(wE, plan, x), diet: w.diet, days: 0 };
-    return vor + (anders ? 'Jetzt für ' + (days === 1 ? '1 Tag. ' : days + ' Tage. ') + f : g ? g + ' getauscht. ' + (l ? 'Jetzt gilt: ' + l + '. ' : '') + f : exText ? '' : xt ? 'Das Dessert oder den Apéro habe ich angepasst. ' : f ? f + 'Darum bleibt der Plan, wie er ist. ' : l ? 'Passt schon: ' + l + '. ' : 'Der Plan bleibt, wie er ist. ') + saisonText(n, plan, x) + exText + vorsichtText(n);
+    return vor + (n.muskel && !alt.muskel ? 'Verstanden: ' + l + '. ' + f : anders ? 'Jetzt für ' + (days === 1 ? '1 Tag. ' : days + ' Tage. ') + f : g ? g + ' getauscht. ' + (l ? 'Jetzt gilt: ' + l + '. ' : '') + f : exText ? '' : xt ? 'Das Dessert oder den Apéro habe ich angepasst. ' : f ? f + 'Darum bleibt der Plan, wie er ist. ' : l ? 'Passt schon: ' + l + '. ' : 'Der Plan bleibt, wie er ist. ') + saisonText(n, plan, x) + exText + vorsichtText(n) + (n.prot || n.muskel || n.kg ? eiweissText(wE, plan) : '');
   }
   function nachUnten() { const m = app.querySelector('main'), i = [...app.querySelectorAll('[data-ich]')].pop(); if (m) m.scrollTop = i ? i.offsetTop - 6 : 0; }
 
   /* ---------- Tauschen, Merken, Einplanen ---------- */
   let hellT = 0; const leuchte = w => { V.hell = w; clearTimeout(hellT); hellT = setTimeout(() => { V.hell = ''; app.querySelectorAll('.zeile.hell').forEach(e => e.classList.remove('hell')); }, 700); };
-  const optFuer = (plan, i, k) => ({ fast: k === 'm', rest: L.brauchtRest(plan, i, k), kost: k === 'a', need: L.portion(plan, i, k, P.pers), m: L.bedarf(plan.map((d, j) => j !== i ? d : k === 'a' ? { m: d.m, a: '' } : { m: null, a: d.a }), P.x, P.pers) });
+  const optFuer = (plan, i, k) => ({ fast: k === 'm', rest: L.brauchtRest(plan, i, k), kost: k === 'a', need: L.portion(plan, i, k, leute()), ew: ewZiel(P.w, P.mahl), m: L.bedarf(plan.map((d, j) => j !== i ? d : k === 'a' ? { ...d, a: '' } : { ...d, m: null }), P.x, leute()) });
   function tausche(v) {
     const a = ausV(v), st = S();
     if (a.t === 'x') { const e = P.x[a.j], r = by(e.id); if (r.haupt) { const id = L.waehle({ ...L.leerW(), ...mitEinstellung(P.w || L.leerW()) }, [...L.ids(P.plan), ...P.x.map(q => q.id)], { m: {}, need: P.pers }, st); if (id) P.x[a.j] = { id, n: L.menge0(by(id), P.pers) }; } else { const w = { ...mitEinstellung(P.w || L.leerW()) }; if (P.plan.length) Object.assign(w, { tags: [], z: [], g: [], dx: [] }); const q = zusatz(r.kat, w, 1, P.x.map(o => o.id)); if (!q.length) return hinweis('Da finde ich nichts anderes.'); P.x[a.j] = q[0]; } leuchte(v); return neuZeichnen(); }
-    const plan = P.plan.map(d => ({ ...d })), w = mitEinstellung(P.w), id = L.waehle(w, [...L.ids(plan), ...P.zuletzt.slice(0, 12)], optFuer(plan, a.i, a.k), st) || L.waehle(w, L.ids(plan), optFuer(plan, a.i, a.k), st);
+    if (L.KLEIN[a.k]) {
+      const w = mitEinstellung(P.w), alt = P.plan[a.i][a.k], frei = P.plan.map((d, i) => i === a.i ? { ...d, [a.k]: undefined } : d), art = by(alt).kat, eben = P.zuletzt.filter(id => by(id).kat === art).slice(0, 5);
+      const o = { mahl: P.mahl.includes(a.k) ? P.mahl : P.mahl + a.k, ohneF: false, muss: true }; let neu = ergaenze(w, frei, { ...o, nicht: [alt, ...eben] }); if (!neu[a.i][a.k]) neu = ergaenze(w, frei, { ...o, nicht: [alt] });
+      if (!neu[a.i][a.k]) return hinweis('Da finde ich nichts anderes.');
+      P.zuletzt = eins([alt, ...P.zuletzt]).slice(0, 40); P.plan = P.plan.map((d, i) => i === a.i ? { ...d, [a.k]: neu[a.i][a.k] } : d); leuchte(v); return neuZeichnen();
+    }
+    const plan = P.plan.map(d => ({ ...d })), w = mitEinstellung(P.w), id = L.waehle(w, [...L.kern(plan), ...P.zuletzt.slice(0, 12)], optFuer(plan, a.i, a.k), st) || L.waehle(w, L.kern(plan), optFuer(plan, a.i, a.k), st);
     if (!id || id === plan[a.i][a.k]) return hinweis('Da finde ich nichts anderes.');
     if (plan[a.i][a.k]) P.zuletzt = eins([plan[a.i][a.k], ...P.zuletzt]).slice(0, 40);
     plan[a.i][a.k] = id; P.plan = L.heile(w, plan, st); leuchte(v); neuZeichnen();
@@ -309,25 +350,30 @@
     P.nie.push(id); P.like = P.like.filter(x => x !== id); const n = by(id).n;
     if (!hatPlan() || !L.ids(P.plan).includes(id) && !P.x.some(e => e.id === id)) { neuZeichnen(); return hinweis(n + ' schlage ich nicht mehr vor.'); }
     const st = S(), w = mitEinstellung(P.w || L.leerW()), plan = P.plan.map(d => ({ ...d })); let lang = false, ok = true, wo = '';
-    plan.forEach((d, i) => ['m', 'a'].forEach(k => { if (d[k] !== id) return; const o = optFuer(plan, i, k); let q = L.waehle(w, L.ids(plan), o, st); if (!q) { q = L.waehle({ ...w, max: 0 }, L.ids(plan), o, st); lang = true; } if (q) { d[k] = q; wo = i + k; } else ok = false; }));
+    plan.forEach((d, i) => ['m', 'a'].forEach(k => { if (d[k] !== id) return; const o = optFuer(plan, i, k); let q = L.waehle(w, L.kern(plan), o, st); if (!q) { q = L.waehle({ ...w, max: 0 }, L.kern(plan), o, st); lang = true; } if (q) { d[k] = q; wo = i + k; } else ok = false; }));
     if (!ok) { P.nie.pop(); P.msgs.push({ t: n + ' bleibt, sonst passt nichts zu deinen Wünschen.' }); } else {
       P.x = P.x.map(e => e.id !== id ? e : zusatz(by(id).haupt ? 'Dessert' : by(id).kat, { ...w, tags: [], z: [], g: [], dx: [] }, 1, P.x.map(o => o.id))[0]).filter(Boolean);
-      P.plan = L.heile(w, plan, st); P.msgs.push({ t: 'Gemerkt: ' + n + ' schlage ich nicht mehr vor.' + (lang ? ' Dafür dauert ein Menü länger.' : '') });
+      plan.forEach((d, i) => { for (const k in L.KLEIN) if (d[k] === id) wo = i + k; }); P.plan = ergaenze(w, L.heile(w, plan, st), { muss: /[fs]$/.test(wo) }); P.msgs.push({ t: 'Gemerkt: ' + n + ' schlage ich nicht mehr vor.' + (lang ? ' Dafür dauert ein Menü länger.' : '') });
     }
     speichern(); leuchte(wo); zurHeimat(); nachUnten2();
   }
   const nachUnten2 = () => { const m = app.querySelector('main'), a = [...app.querySelectorAll('.app')].pop(); if (m && a) m.scrollTop = a.offsetTop - 6; };
   function einplanen(v) {
     const id = aktuell(), r = by(id), n = V.at.n;
-    if (!hatPlan()) { const b = beginn(); P.start = b.start; P.w = L.leerW(); P.done = {}; if (r.haupt) { P.plan = [{ m: null, a: id }]; if (!r.batch) P.pers = n; P.msgs = [{ t: r.n + ' ist eingeplant.' }]; } else { P.plan = []; P.x = [{ id, n }]; P.msgs = [{ t: r.n + ' ist auf der Einkaufsliste.' }]; } speichern(); zurHeimat(true); return; }
-    if (v === 'x' || !r.haupt) { P.x.push({ id, n }); P.msgs.push({ t: r.n + ' ist dazugekommen.' }); speichern(); leuchte('x' + (P.x.length - 1)); zurHeimat(); return zeigeHell(); }
-    const a = ausV(v), plan = P.plan.map(d => ({ ...d })); plan[a.i][a.k] = id; P.plan = L.heile(mitEinstellung(P.w || L.leerW()), plan, S()); P.msgs.push({ t: r.n + ' ist eingeplant: ' + wann(a.i) + ' zum ' + (a.k === 'm' ? 'Zmittag' : 'Znacht') + '.' }); speichern(); leuchte(v); zurHeimat(); zeigeHell();
+    if (!hatPlan()) { const b = beginn(); P.start = b.start; P.ohneF = b.ohneF; P.w = L.leerW(); P.done = {}; if (r.haupt) { P.plan = [{ m: null, a: id }]; if (!r.batch) P.pers = n; P.msgs = [{ t: r.n + ' ist eingeplant.' }]; } else { P.plan = []; P.x = [{ id, n }]; P.msgs = [{ t: r.n + ' ist auf der Einkaufsliste.' }]; } speichern(); zurHeimat(true); return; }
+    if (v === 'x' || !platz(r).length) { P.x.push({ id, n }); P.msgs.push({ t: r.n + ' ist dazugekommen.' }); speichern(); leuchte('x' + (P.x.length - 1)); zurHeimat(); return zeigeHell(); }
+    const a = ausV(v), plan = P.plan.map(d => ({ ...d })); plan[a.i][a.k] = id; P.plan = r.haupt ? L.heile(mitEinstellung(P.w || L.leerW()), plan, S()) : plan; P.msgs.push({ t: r.n + ' ist eingeplant: ' + wann(a.i) + ' zum ' + L.MNAME[a.k] + '.' }); speichern(); leuchte(v); zurHeimat(); zeigeHell();
   }
   const zeigeHell = () => { const e = app.querySelector('.zeile.hell'), m = app.querySelector('main'); if (e && m) m.scrollTop = Math.max(0, e.offsetTop - m.clientHeight / 2); };
+  /* Neues Gewicht: Passt der Plan noch, ändern sich nur Ziel und Portionen. Sonst suche ich Zmorge und Zvieri neu. */
+  function neuesZiel() {
+    const w = mitEinstellung(P.w), d = L.schnitt(P.plan) * grVon(w), z = zielVon(w); if (!d || d > z * .95 && d < z * 1.15) return;
+    P.plan = ergaenze(w, P.plan.map((x, i) => { if (tageBis(P.start) + i < 0) return x; const y = { ...x }; delete y.f; delete y.s; return y; }));
+  }
   function setzeTage(n) {
     if (V.view !== 'chat' || !hatPlan() || !P.plan.length) { P.tage = n; return speichern(); }
-    const plan = L.baue(mitEinstellung(P.w || L.leerW()), n, S(), P.plan.slice(0, n), P.pers, false); if (!plan) return hinweis('Für so viele Tage finde ich nicht genug.');
-    P.plan = plan; neuZeichnen();
+    const w = mitEinstellung(P.w || L.leerW()), plan = L.baue(w, n, S(), P.plan.slice(0, n), leute(), false, ewZiel(w, P.mahl)); if (!plan) return hinweis('Für so viele Tage finde ich nicht genug.');
+    P.plan = ergaenze(w, plan); neuZeichnen();
   }
 
   /* ---------- Bedienung ---------- */
@@ -335,12 +381,12 @@
     zurueck: () => V.tiefe ? history.back() : zurHeimat(),
     alle: () => geh('alle'), liste: () => geh('list'), rezept: v => geh('recipe', ausV(v)), offen: v => geh('recipe', { t: 'r', id: v, n: by(v).batch ? 1 : P.pers }),
     chip: v => { if (/^Über/.test(v)) return frage(v); const a = teile(); V.text = (a.some(x => gleich(x, v)) ? a.filter(x => !gleich(x, v)) : [...a, v]).join(', '); zeichne(); },
-    tausch: tausche, mehr: v => v === 'vorne' ? (leeren(), V.text = '', V.view = 'start', speichern(), history.replaceState(stand(), ''), zeichne()) : v === 'dess' ? frage('Mit Dessert') : v === 'aper' ? frage('Mit Apéro') : v === 'mehrx' ? frage('Noch etwas zum ' + (P.x.some(e => by(e.id).kat === 'Apéro') ? 'Apéro' : 'Dessert')) : frage({ neu: 'Neu mischen', günstiger: 'Günstiger', schneller: 'Schneller' }[v], v),
+    tausch: tausche, mehr: v => v === 'vorne' ? (leeren(), V.text = '', V.view = 'start', speichern(), history.replaceState(stand(), ''), zeichne()) : v === 'dess' ? frage('Mit Dessert') : v === 'aper' ? frage('Mit Apéro') : v === 'klein' ? frage(P.mahl ? 'Ohne ' + kleinName(P.mahl) : 'Mit Zmorge und Zvieri') : v === 'mehrx' ? frage('Noch etwas zum ' + (P.x.some(e => by(e.id).kat === 'Apéro') ? 'Apéro' : 'Dessert')) : frage({ neu: 'Neu mischen', günstiger: 'Günstiger', schneller: 'Schneller' }[v], v),
     xweg: v => { P.x = P.x.filter(e => xArt(e) !== v); if (!P.plan.length && !P.x.length) { leeren(); V.view = 'start'; } neuZeichnen(); },
     hake: v => { if (P.done[v]) delete P.done[v]; else P.done[v] = 1; neuZeichnen(); const b = [...app.querySelectorAll('.artikel')].find(e => e.dataset.v === v); if (b) b.focus({ preventScroll: true }); },
     menge: v => { const a = V.at; if (a.t === 'x') P.x[a.j] = { ...P.x[a.j], n: Math.max(1, P.x[a.j].n + +v) }; else a.n = Math.max(1, a.n + +v); neuZeichnen(); const b = app.querySelector(`.menge [data-v="${v}"]`); if (b) b.focus({ preventScroll: true }); },
     like: () => { const id = aktuell(), l = P.like.includes(id); P.like = l ? P.like.filter(x => x !== id) : [...P.like, id]; P.nie = P.nie.filter(x => x !== id); neuZeichnen(); },
-    nie: () => nichtMeins(aktuell()), planen: () => { if (!hatPlan() || !by(aktuell()).haupt || !P.plan.length) return einplanen('x'); V.wohin = !V.wohin; zeichne(); }, setze: einplanen,
+    nie: () => nichtMeins(aktuell()), planen: () => { if (!hatPlan() || !platz(by(aktuell())).length || !P.plan.length) return einplanen('x'); V.wohin = !V.wohin; zeichne(); }, setze: einplanen,
     fotoweg: () => { const id = aktuell(), b = app.querySelector('[data-a="fotoweg"]'); if (b && !b.dataset.ja) { b.dataset.ja = 1; b.textContent = 'Wirklich löschen?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.ja; b.textContent = 'Löschen'; } }, 3500); return; } fotoWeg(id); },
     filter: v => { if (V.nur.has(v)) V.nur.delete(v); else { V.nur.add(v); if (v === 'o') V.nur.delete('v'); if (v === 'v') V.nur.delete('o'); if (v === 'o' || v === 'v') { V.nur.delete('m'); V.nur.delete('f'); } if (v === 'm' || v === 'f') { V.nur.delete('o'); V.nur.delete('v'); } } V.zeig = 40; zeichne(); }, mehrzeigen: () => { V.zeig += 60; aktualisiere(); }, leerq: () => { V.q = ''; V.zeig = 40; zeichne(); const i = app.querySelector('[data-i="q"]'); if (i) i.focus(); }
   };
@@ -351,13 +397,15 @@
   app.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.tagName === 'TEXTAREA') { e.preventDefault(); frage(V.text); } });
   app.addEventListener('change', e => {
     const c = e.target.dataset.c, v = e.target.value; if (!c) return;
-    if (c === 'tage') setzeTage(+v); else if (c === 'pers') { P.pers = P.fest.pers = +v; speichern(); } else if (c === 'saison') { P.saison = P.fest.saison = v; speichern(); } else if (c === 'kost') { P.kost = v; speichern(); } else if (c === 'kat' || c === 'sais') { V[c] = v; V.zeig = 40; zeichne(); }
+    if (c === 'tage') setzeTage(+v); else if (c === 'pers') { P.pers = P.fest.pers = +v; speichern(); } else if (c === 'saison') { P.saison = P.fest.saison = v; speichern(); } else if (c === 'kost') { P.kost = v; speichern(); } else if (c === 'kg') { P.kg = +v; neuesZiel(); neuZeichnen(); const e = app.querySelector('[data-c="kg"]'); if (e) e.focus({ preventScroll: true }); hinweis('Angepasst auf ' + v + ' kg.'); } else if (c === 'kat' || c === 'sais') { V[c] = v; V.zeig = 40; zeichne(); }
     else if (c === 'foto' && e.target.files && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; fotoDazu(aktuell(), f); }
   });
 
   /* ---------- Los ---------- */
   laden(); V.view = heim(); history.replaceState(stand(), ''); zeichne();
   laden1('readonly', s => s.getAllKeys()).then(k => { k.forEach(x => foto.add(x)); if (k.length && V.view !== 'start' && !V.busy) zeichne(); }).catch(() => {});
+  /* Neue Version: gleich neu laden, solange niemand am Kochen oder Schreiben ist. Der Plan ist gespeichert. */
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { const los = () => { if (/^(start|chat)$/.test(V.view) && !V.text && !V.busy) location.reload(); }; los(); document.addEventListener('visibilitychange', los); }, { once: true });
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => { const a = r.active || navigator.serviceWorker.controller; if (a) a.postMessage('fuellen'); }).catch(() => {}));
   window.Gusto = { P, V, frage };
 })();

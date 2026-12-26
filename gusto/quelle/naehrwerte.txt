@@ -1,0 +1,302 @@
+// Nährwerte der Zutaten. Eine Zeile pro Zutat:
+// Zutat|g Eiweiss pro 100 g|kcal pro 100 g|essbarer Teil|Quelle
+//
+// Daraus rechnet bau.mjs das Eiweiss pro Portion. Die Energie braucht es nur für das Merkmal «High Protein», die App zeigt sie nicht.
+// Essbarer Teil: bei Stück, Scheibe, EL, Bund usw. die essbaren Gramm pro Einheit. Bei g und ml leer = alles, sonst der Anteil (.3 = 30 Prozent).
+// Quelle: Name in der Schweizer Nährwertdatenbank des BLV (Version 5.3, naehrwertdaten.ch), «M: ...» = Markenprodukt daraus,
+//         «~» = nicht darin, darum ein üblicher Wert von Packungen, eher tief gerechnet.
+// Vorrat ohne Mengen (Öl, Gewürze, Saucen) zählt nicht mit und steht darum nicht hier. Alles andere braucht eine Zeile, auch mit 0.
+
+// --- Gemüse
+Zwiebeln|1.3|39|90|Zwiebel, roh
+Rote Zwiebeln|1.3|39|90|Zwiebel, roh
+Schalotten|1.3|39|27|Zwiebel, roh
+Bundzwiebeln|1.3|39|18|Zwiebel, roh
+Knoblauchzehen|7|136|3.5|Knoblauch, roh
+Ingwer|1|50||~
+Lauch|1.6|30||Lauch, roh
+Rüebli|.8|38||Karotte, roh
+Kartoffeln|2|76||Kartoffel, geschält, roh
+Süsskartoffeln|1.5|85||~
+Pastinaken|1.2|65||~
+Knollensellerie|1.5|28||Knollensellerie, roh
+Stangensellerie|.9|14||Stangensellerie, roh
+Gekochte Randen|1.9|57||Rande, gedämpft (ohne Zugabe von Salz)
+Kürbis|.6|23||Riesenkürbis, roh
+Zucchetti|1.8|19||Zucchetti, roh
+Auberginen|1|23||Aubergine, roh
+Peperoni|.9|32|140|Peperoni, rot, roh
+Tomaten|.8|21|110|Tomate, roh
+Cherrytomaten|.8|21||Tomate, roh
+Gurken|.7|13|340|Gurke, roh
+Broccoli|3|31||Broccoli, roh
+Blumenkohl|2.4|26||Blumenkohl, roh
+Romanesco|2.4|26||Blumenkohl, roh
+Rosenkohl|4|43||Rosenkohl, roh
+Weisskabis|1.4|30||Weisskohl, roh
+Rotkabis|1.4|30||Rotkohl, roh
+Chinakohl|1.1|16||Chinakohl, roh
+Wirz|2.8|31||Wirz, roh
+Federkohl|3|40||~
+Krautstiel|2.1|23||Mangold, roh
+Fenchel|1.1|23||Fenchel, roh
+Kohlrabi|1.9|27||Kohlrabi, roh
+Grüne Spargeln|2.2|27||Spargel, roh
+Weisse Spargeln|2.2|27||Spargel, roh
+Champignons|2.9|22||Champignon, roh
+Gemischte Pilze|2.4|25||Pilz, roh
+Eierschwämme|1.6|21||Eierschwamm, roh
+Kefen|4|68||Kefe, roh
+Maiskolben|3.3|92|120|Mais, roh
+Radiesli|1|16|7|Radieschen, roh
+Chicorée|1|14|120|Chicorée, roh
+Kopfsalat|1.2|14|240|Kopfsalat, roh
+Lattich|1.2|16|250|Lattich, roh
+Eisbergsalat|1|16|360|Eisbergsalat, roh
+Nüsslisalat|2|23||Nüsslisalat, roh
+Rucola|2.6|28||Rucola, roh
+Frischer Spinat|2.7|23||Spinat, roh
+Cicorino rosso|1.4|19||Cicorino rot, roh
+Pak Choi|1.1|16||Chinakohl, roh
+Sprossen|3|30||~
+Avocados|1.8|144|125|Avocado, roh
+Chilis|.9|32|8|Peperoni, rot, roh
+Bärlauch|1.6|18||Blattsalat, roh
+Kresse|2.2|17|20|Brunnenkresse, roh
+Peterli|3.9|56|30|Petersilie, roh
+Basilikum|3.1|46|20|Basilikum, roh
+Schnittlauch|3|30|20|Schnittlauch, roh
+Koriander|2|25|20|~
+Minze|3.8|49|20|Pfefferminze, roh
+Dill|3|40|20|~
+Rosmarin|.8|62|2|Rosmarin, roh
+Thymian|1.5|52|1|Thymian, roh
+Salbei|1.7|58|1|Salbei, roh
+Zitronengras|0|0|1|~
+
+// --- Früchte
+Zitronen|.4|30|50|Zitronensaft
+Limetten|.4|30|30|Zitronensaft
+Orangen|1|44|140|Orange, roh
+Äpfel|.3|55|145|Apfel, roh
+Birnen|.4|58|160|Birne, roh
+Bananen|1.1|95|90|Banane, roh
+Erdbeeren|.7|40||Erdbeere, roh
+Himbeeren|1.2|52||Himbeere, roh
+Heidelbeeren|.6|58||Heidelbeere, roh
+Aprikosen|.8|48||Aprikose, roh
+Zwetschgen|.6|43||Zwetschge, roh
+Kirschen|1.3|74||Kirsche, roh
+Rhabarber|.6|12||Rhabarber, roh
+Trauben|.7|69||Traube, roh
+Pfirsiche|.5|48|115|Pfirsich, roh
+Mangos|.6|62|230|Mango, roh
+Kiwis|1.1|54|75|Kiwi, roh
+Melonen|.7|38|480|Honigmelone, roh
+Wassermelone|.5|30|.6|Wassermelone, roh
+Granatäpfel|1|75|120|~
+Feigen|.9|74|50|Feige, roh
+
+// --- Kühlregal
+Milch|3.3|68||Vollmilch, pasteurisiert
+Sojadrink|3.9|40||Soja Drink, nature
+Haferdrink|.5|45||~
+Rahm|2|334||Vollrahm, pasteurisiert
+Pflanzenrahm|.8|150||~
+Crème fraîche|2.5|339||M: Valflora Crème Fraîche nature (Migros)
+Saurer Halbrahm|3|174||Saurer Halbrahm
+Joghurt nature|4|66||Joghurt, nature
+Sojajoghurt nature|4|82||M: Qualité&Prix Soja Jogstyle nature gezuckert (Coop)
+Magerquark|10.8|62||Quark, nature, mager
+Quark|9.6|99||Quark, nature, halbfett
+Eier|11.9|142|53|Hühnerei, ganz, roh
+Reibkäse|27|399||Greyerzer, vollfett
+Parmesan|28.6|417||Sbrinz
+Mozzarella|18.7|253||Mozzarella
+Mini-Mozzarella|18.7|253||Mozzarella
+Feta|17|243||Käse in Salzlake (Schaf- und Ziegenmilch)
+Halloumi|21|320||~
+Raclettekäse|26.4|359||Raclettekäse
+Bergkäse|27|399||Greyerzer, vollfett
+Gorgonzola|19.4|359||Gorgonzola
+Ziegenfrischkäse|8|161||M: Qualité&Prix Ziegenfrischkäse (Coop)
+Camembert|21.2|299||Camembert, vollfett
+Tomme|20.7|286|100|Tomme
+Käsescheiben|18|273|20|M: M-Classic Schmelzkäse Toast (Migros)
+Frischkäse|6|240||~
+Ricotta|8|150||~
+Mascarpone|4.5|380||~
+Hüttenkäse|10|89||~
+Fonduemischung|20.6|308||Fondue klassisch, zubereitet
+Vacherin Mont-d'Or|17.6|280||Vacherin Mont d'Or
+Paneer|18|300||~
+Tofu|12|148||M: Bio Tofu nature (Migros)
+Räuchertofu|15|170||~
+Veganes Hack|15|170||~
+Falafel|7|230||~
+Hummus|5|319||M: Karma Betty Bossi Hummus (Coop)
+Blätterteig rechteckig|5.2|358|320|Blätterteig hausgemacht (mit pflanzlichem Fett), ungebacken
+Blätterteig rund|5.2|358|270|Blätterteig hausgemacht (mit pflanzlichem Fett), ungebacken
+Kuchenteig rund|6.8|325|270|Kuchenteig (mit pflanzlichem Fett), ungebacken
+Pizzateig|7|229|580|Pizzateig (mit Olivenöl), ungebacken
+Flammkuchenböden|8|281|125|M: Flammkuchenteig ausgewallt (Migros)
+Strudelteig-Blätter|8|310|30|~
+Gnocchi|4.5|160||~
+Spätzli|7|165||M: Anna's Best Eierspätzli mit 10% Vollei (Migros)
+Fixfertige Rösti|2|117||Rösti, Fertigprodukt
+Frische Ravioli|8|216||M: Anna's Best Ravioli Ricotta und Spinat (Migros)
+Rauchlachs|23.2|167||Lachs, geräuchert
+Gekochte Crevetten|12|59||Garnele, gekocht
+Geräucherte Forellenfilets|21|140||~
+
+// --- Fleisch und Fisch
+Pouletbrust|23.1|105||Poulet, Brust, Schnitzel, roh
+Pouletgeschnetzeltes|23.1|105||Poulet, Brust, Schnitzel, roh
+Pouletschenkel|17.6|184|165|Poulet, Schenkel, mit Haut, roh
+Pouletflügeli|17.6|184|45|Poulet, Schenkel, mit Haut, roh
+Ganzes Poulet|18.8|168|720|Poulet, ganz, mit Haut, roh
+Hackfleisch|21.6|154||Rind, Gehacktes, roh
+Rindsgeschnetzeltes|22.2|102||Rind, Geschnetzeltes, roh
+Kalbsgeschnetzeltes|22|98||Kalb, Geschnetzeltes, roh
+Schweinsgeschnetzeltes|21.3|134||Schwein, Geschnetzeltes, roh
+Schweinsplätzli|22.6|115||Schwein, Eckstück, roh
+Kalbsplätzli|22.2|103||Kalb, Eckstück, roh
+Schweinskoteletts|21.4|179|140|Schwein, Kotelett, roh
+Rindsvoressen|21.2|96||Rind, Voressen, roh
+Rindsplätzli|22.6|111||Rind, Eckstück, roh
+Schweinsvoressen|20.9|135||Schwein, Voressen, roh
+Rindssteak|22.3|138||Rind, Entrecôte, roh
+Schweinsfilet|22.2|121||Schwein, Filet, roh
+Lammgeschnetzeltes|19.6|154||Lamm, Voressen, roh (Schweiz)
+Speckwürfeli|17.8|322||Kochspeck
+Bratspeck|17.8|322||Kochspeck
+Schinken|18.6|106||Vorderschinken
+Rohschinken|28.1|304||Rohpökelwaren
+Bündnerfleisch|39.3|190||Trockenfleisch
+Salami|22|487||Schweizer Salami, Schweine- und Rindfleisch
+Cervelats|13.4|249|100|Cervelat
+Wienerli|13.9|242|50|Wienerli
+Bratwürste|12.5|228|130|Kalbsbratwurst
+Merguez|15|280|60|~
+Chorizo|22|454||Rohwürste/Dauerwürste
+Saucisson|16.7|467||Saucisson
+Fleischkäse|12.5|256||Fleischkäse
+Rippli|21.7|154|.9|Rippli (Nierstück), roh
+Siedfleisch|19.5|227||Rind, Siedfleisch, durchzogen,  roh
+Lachsfilet|19.9|200||Lachs, Zucht, roh
+Forellenfilets|16|127||Forelle, roh
+Eglifilets|18|78||Egli, roh
+Miesmuscheln|11.7|85|.28|Miesmuschel, roh
+
+// --- Brot
+Brot|9.2|265|50|Brot
+Toastbrot|8.9|332|25|Toastbrot mit Pflanzenölen
+Baguette|9|254|18|Pariserbrot
+Burgerbrötli|10|281|60|M: Qualité&Prix Hamburger Buns (Coop)
+Bürli|8.6|216|90|Bürli (halbweiss)
+Hotdog-Brötli|9|270|50|~
+Weizen-Tortillas|8|310|60|~
+Fladenbrote|9|254|80|M: M-Classic Pitta Fladenbrot (Migros)
+Naan-Brote|8|290|130|~
+Zopf|9|326|40|Butterzopf
+Pastetli|5.8|564|30|Blätterteigpastetli, Butter
+
+// --- Teigwaren, Reis, Dosen, Backen
+Spaghetti|12.5|353||Teigwaren ohne Ei, trocken
+Penne|12.5|353||Teigwaren ohne Ei, trocken
+Fusilli|12.5|353||Teigwaren ohne Ei, trocken
+Hörnli|13.3|365||Teigwaren mit Ei, trocken
+Nudeln|13.3|365||Teigwaren mit Ei, trocken
+Lasagneblätter|13.3|365||Teigwaren mit Ei, trocken
+Orzo|12.5|353||Teigwaren ohne Ei, trocken
+Risottoreis|6.6|348||Reis poliert, trocken
+Basmatireis|6.6|348||Reis poliert, trocken
+Couscous|12.6|351||Hartweizengriess, trocken
+Bulgur|11|337||M: Naturaplan Bio Bulgur (Coop)
+Quinoa|13.5|357||M: Quinoa, trocken (Zwicky)
+Polenta|8.8|350||Maisgriess, trocken
+Griess|12.6|351||Hartweizengriess, trocken
+Rollgerste|9.6|344||Rollgerste
+Haferflocken|13.5|372||Haferflocken
+Cornflakes|7.2|359||Cornflakes
+Rote Linsen|23.8|342||M: Linsen rot, getrocknet (Zwicky)
+Grüne Linsen|23.8|304||M: Linsen grün, getrocknet (Zwicky)
+Kichererbsen (Dose)|7|138||M: M-Classic Kichererbsen, Konserve (Migros), abgetropft
+Kidneybohnen (Dose)|7|109||M: M-Classic Kidney Beans, Konserve (Migros), abgetropft
+Weisse Bohnen (Dose)|7|95||~
+Schwarze Bohnen (Dose)|7|95||~
+Baked Beans (Dose)|4.5|85||~
+Mais (Dose)|3|100||Zuckermais (Konserve)
+Pelati (Dose)|.9|19||Tomate, geschält (Konserve)
+Thon (Dose)|25.6|117||Thon im Wasser, abgetropft
+Sardinen (Dose)|23|215|.75|Sardine im Öl, abgetropft
+Sardellenfilets|26.4|182|4|Sardelle im Öl, abgetropft
+Kokosmilch|1.5|179||M: Bio Max Havelaar Chopstick Kokosmilch (Migros)
+Currypaste|2.5|120|17|~
+Misopaste|11|190|17|~
+Mie-Nudeln|11|350||~
+Reisnudeln|7|368||M: Chop Stick Reisnudeln (Migros)
+Glasnudeln|0|350||~
+Reispapier|0|340|10|~
+Udon-Nudeln|4.5|140||~
+Erdnussbutter|22.6|638|16|Erdnussbutter
+Tahini|17.7|589|16|Sesamsamen ungeschält
+Erdnüsse|25.3|593||Erdnuss, geröstet
+Cashewnüsse|18.2|593||Cashewnuss
+Baumnüsse|15.9|742||Baumnuss
+Gemahlene Mandeln|21.2|576||Mandel
+Gemahlene Haselnüsse|15.2|643||Haselnuss
+Mandelblättchen|21.2|576||Mandel
+Pinienkerne|20|670||~
+Sonnenblumenkerne|21.3|626||Sonnenblumenkerne
+Kürbiskerne|32.6|603||Kürbiskerne
+Sesam|17.7|589|9|Sesamsamen ungeschält
+Kokosraspel|6.2|660||Kokosnuss, getrocknet (Kokosrapseln, Kokosflocken)
+Getrocknete Tomaten|4.5|200||~
+Oliven|1.3|126||Olive, grün
+Kapern|2|30|10|~
+Essiggurken|.7|14|10|Gurke, in Essig eingelegt
+Artischockenherzen|1.5|60||~
+Pesto|6|470||M: Anna's Best Pesto Basilico (Migros)
+Gekochtes Sauerkraut|1.3|19||Sauerkraut, in Essig eingelegt
+Gekochtes Rotkraut|1.3|28||Rotkohl, gedünstet (ohne Zugabe von Fett und Salz)
+Apfelmus|.3|90||Apfelmus, gezuckert (Konserve)
+Röstzwiebeln|5|580||~
+Tortilla-Chips|7|480||M: Qualité&Prix Tortilla Chips Nature (Coop)
+Taco-Schalen|7|490|12|~
+Ananas (Dose)|.4|87||Ananas, gezuckert (Konserve)
+Datteln|2.5|305||Dattel, getrocknet
+Rosinen|2.5|298||Rosine, getrocknet
+Dunkle Schokolade|5.2|535||Schokolade, dunkel (bitter)
+Milchschokolade|6.5|537||Milchschokolade
+Weisse Schokolade|6.8|568||Schokolade, weiss
+Löffelbiskuits|9|384||M: Savoiardi Classico Löffelbiscuit (Migros)
+Butterguetzli|5.9|475||Sablé, Butter
+Amaretti|7.6|451||Amaretti (Mandelgebäck)
+Meringues|5|400|15|Meringue
+Trockenhefe|40|330|7|~
+Kakaopulver|19.8|408|7|Kakaopulver
+
+// --- Tiefkühler
+Erbsen (tiefgekühlt)|6|90||Erbse, grün, roh
+Blattspinat (tiefgekühlt)|2.7|23||Spinat, roh
+Grüne Bohnen (tiefgekühlt)|2.1|31||Bohne, grün, roh
+Beerenmischung (tiefgekühlt)|.8|42||Beeren, roh
+Wokgemüse (tiefgekühlt)|1.3|27||Gemüse, roh
+Pommes frites (tiefgekühlt)|1.8|127||Ofen-Frites, tiefgekühlt
+Edamame (tiefgekühlt)|11|125||~
+Kabeljaufilets (tiefgekühlt)|18.1|76||Dorsch, roh
+Rohe Crevetten (tiefgekühlt)|13.5|70||~
+Fischstäbli (tiefgekühlt)|13|200|28|~
+Vanilleglace|1.9|110||~
+Marroni (tiefgekühlt)|2.9|198||Edelkastanie, roh
+Vermicelles (tiefgekühlt)|2|190||~
+
+// --- Vorrat mit Menge
+Butter|.7|746||Vorzugsbutter
+Zucker|0|400||Zucker, weiss
+Puderzucker|0|400||Zucker, weiss
+Mehl|11.5|346||Weizenmehl, weiss, Typ 400
+Paniermehl|14.2|370||Paniermehl
+Mayonnaise|1.1|742||Mayonnaise
+Konfitüre|.5|246||Konfitüre

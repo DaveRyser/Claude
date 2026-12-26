@@ -1,7 +1,7 @@
 /* Gusto – Offline-Modus. Bei jeder neuen Version VERSION erhöhen.
    Achtung: Die Lern-Apps im gleichen Repo löschen beim Aktualisieren alle fremden Speicher.
    Darum füllt Gusto seinen Speicher bei jedem Start wieder auf (Nachricht «fuellen»). */
-const VERSION = 'gusto-v1';
+const VERSION = 'gusto-v2';
 const DATEIEN = ['./', 'gusto.css', 'daten.js', 'logik.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'schrift/gelasio-400.woff2', 'schrift/gelasio-400i.woff2', 'schrift/gelasio-700.woff2'];
 const hole = f => new Request(f, { cache: 'reload' });
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(DATEIEN.map(hole))).then(() => self.skipWaiting())); });

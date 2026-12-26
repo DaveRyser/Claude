@@ -102,13 +102,15 @@ Feigen/Feige||0|Stk|offen .8|v frucht|8-10|50
 // --- Kühlregal
 Milch||1|ml|250* .8,500* 1.1,1000* 1.7|o milch||
 Haferdrink||1|ml|1000 2.1|v gluten||
+Sojadrink||1|ml|1000* 2.45|v soja||
 Rahm||1|ml|200* 1.6,500* 3.5|o milch||
 Pflanzenrahm|Haferrahm,Sojarahm|1|ml|250 1.9|v||
 Crème fraîche||1|g|200* 2.2|o milch||
 Saurer Halbrahm|Sauerrahm|1|g|200* 1.5|o milch||
 Joghurt nature|Joghurt|1|g|180 .7,500 1.5|o milch||
 Sojajoghurt nature|Sojajoghurt|1|g|500 2.3|v soja||
-Quark|Magerquark,Halbfettquark|1|g|250* 1.4,500* 2.4|o milch||
+Quark|Halbfettquark|1|g|250* 1.4,500* 2.4|o milch||
+Magerquark||1|g|250* 1.4,500* 2.2|o milch||
 Eier/Ei||1|Stk|6 3.4,10 5.2|o ei||
 Reibkäse||1|g|120* 2.65,250* 3.5|o milch käse||
 Parmesan|Sbrinz|1|g|80* 2.25,250* 5.2=Stück zum Reiben|o milch käse||
@@ -126,7 +128,7 @@ Käsescheiben/Käsescheibe|Scheibenkäse|1|Stk|10 2.9=Packung|o milch käse||
 Frischkäse||1|g|200 2.2|o milch käse||
 Ricotta||1|g|250 2.3|o milch käse||
 Mascarpone||1|g|250* 2.6|o milch käse||
-Hüttenkäse||1|g|200 1.7|o milch käse||
+Hüttenkäse|Cottage Cheese|1|g|200* 1.7,450* 3.2|o milch käse||
 Fonduemischung||1|g|400 8.9,800 15.9|o milch käse alkohol||
 Vacherin Mont-d'Or|Vacherin|1|g|400 11.9=Schachtel (400 g)|o milch käse|10-3|
 Paneer||1|g|200 3.9|o milch käse||

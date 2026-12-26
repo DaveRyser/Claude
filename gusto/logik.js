@@ -4,16 +4,19 @@
   'use strict';
   const D = W.GUSTO;
   const I = D.I.map((z, i) => ({ i, pl: z[0], sg: z[1] || z[0], d: z[2], u: z[3], packs: z[4].map(p => ({ q: p[0], chf: p[1], ca: p[2], t: p[3] })), offen: z[5], ab: z[6], diet: z[7], gr: z[8] ? z[8].split(' ') : [], mo: z[9] || 4095, g: z[10], st: z[11] ? z[11].split('/') : null }));
-  const R = D.R.map(r => ({ id: r[0], n: r[1], kurz: r[2], kat: D.kats[r[3]], min: r[4], wart: r[5], wartText: r[6], batch: r[7], was: r[8], d: r[9], mo: r[10], tags: r[11].map(t => D.tags[t]), ing: r[12], steps: r[13], cost: r[14], url: r[15] }));
+  const R = D.R.map(r => ({ id: r[0], n: r[1], kurz: r[2], kat: D.kats[r[3]], min: r[4], wart: r[5], wartText: r[6], batch: r[7], was: r[8], d: r[9], mo: r[10], tags: r[11].map(t => D.tags[t]), ing: r[12], steps: r[13], cost: r[14], url: r[15], ew: r[16], ea: r[17] }));
   const ID = new Map(R.map(r => [r.id, r])), by = id => ID.get(id);
-  const EXTRA = { Dessert: 1, Apéro: 1 };
-  R.forEach(r => { r.haupt = !EXTRA[r.kat]; r.fisch = r.tags.includes('fisch'); });
+  const EXTRA = { Dessert: 1, Apéro: 1, Zmorge: 1, Zvieri: 1 };
+  /* Mahlzeiten eines Tages in der Reihenfolge, wie man sie isst. Zmorge und Zvieri gibt es nur im Plan für Muskelaufbau oder auf Wunsch. */
+  const MAHL = ['f', 'm', 's', 'a'], MNAME = { f: 'Zmorge', m: 'Zmittag', s: 'Zvieri', a: 'Znacht' }, KLEIN = { f: 'Zmorge', s: 'Zvieri' };
+  /* ew = g Eiweiss pro Portion, ea = Anteil der Energie aus Eiweiss in Prozent, prot = zählt als High Protein */
+  R.forEach(r => { r.haupt = !EXTRA[r.kat]; r.fisch = r.tags.includes('fisch'); r.prot = r.tags.includes('prot'); });
 
   /* ---------- Text angleichen ---------- */
   const norm = s => s.toLowerCase().replace(/[éèêë]/g, 'e').replace(/[àâ]/g, 'a').replace(/[ùû]/g, 'u').replace(/[ìîí]/g, 'i').replace(/[óòô]/g, 'o').replace(/ç/g, 'c').replace(/ñ/g, 'n').replace(/œ/g, 'oe').replace(/ß/g, 'ss').replace(/[’'`´]/g, '').replace(/[^a-z0-9äöü]+/g, ' ').trim();
   const stamm = x => x.length > 5 ? x.replace(/(en|n|e|s)$/, '') : x;
   /* Wörter aus Deutschland, Mundart und häufige Tippfehler */
-  const SYN = [[/\b(hähnchen|hühnchen|huhn|hühner|chicken|güggeli)/g, 'poulet '], [/\b(karotten|karotte|möhren|möhre|rübli)/g, 'rüebli'], [/\bzucchinis?\b|\bzuchetti\b/g, 'zucchetti'], [/\brote be(e)?te\b|\branden?salat\b/g, m => /salat/.test(m) ? 'randensalat' : 'randen'], [/\bsahne\b/g, 'rahm'], [/\b(garnelen?|shrimps?|gambas|crevette)\b/g, 'crevetten'], [/\bthunfisch\b/g, 'thon'], [/\bpaprikaschoten?\b/g, 'peperoni'], [/\b(feldsalat|nüssler)\b/g, 'nüsslisalat'], [/\b(ghackets?|ghackts|gehacktes|hack)\b/g, 'hackfleisch'], [/\bmozarella\b/g, 'mozzarella'], [/\b(brokkoli|brocoli)\b/g, 'broccoli'], [/\b(pfannkuchen|palatschinken)\b/g, 'omeletten'], [/\bkartoffel(püree|brei|pürree)\b/g, 'kartoffelstock'], [/\b(plätzchen|kekse?)\b/g, 'guetzli'], [/\b(eis|eiscreme|glacé)\b/g, 'glace'], [/\b(härdöpfel|erdäpfel)/g, 'kartoffel'], [/\b(chäs)\b/g, 'käse'], [/\bpetersilie\b/g, 'peterli'], [/\bkohlrübe\b/g, 'kohlrabi'], [/\bmac (n |and |und |mit )?cheese\b|\bmacaroni and cheese\b/g, 'maccheese'], [/\bknobli/g, 'knoblauch'], [/\bfleischlos\w*/g, 'vegetarisch'], [/\b(vegi|veggie|vegetarian)\b/g, 'vegetarisch'], [/\bnachtisch\b|\bnachspeise\b|\bsüssspeise\b/g, 'dessert'], [/\b(schoggi|schoko|schokoladig)\b/g, 'schokolade'], [/\bschoggi/g, 'schokoladen'], [/\bmarmite\b/g, 'eintopf'], [/\bspinatlasagne\b/g, 'lasagne spinat']];
+  const SYN = [[/\b(hähnchen|hühnchen|huhn|hühner|chicken|güggeli)/g, 'poulet '], [/\b(karotten|karotte|möhren|möhre|rübli)/g, 'rüebli'], [/\bzucchinis?\b|\bzuchetti\b/g, 'zucchetti'], [/\brote be(e)?te\b|\branden?salat\b/g, m => /salat/.test(m) ? 'randensalat' : 'randen'], [/\bsahne\b/g, 'rahm'], [/\b(garnelen?|shrimps?|gambas|crevette)\b/g, 'crevetten'], [/\bthunfisch\b/g, 'thon'], [/\bpaprikaschoten?\b/g, 'peperoni'], [/\b(feldsalat|nüssler)\b/g, 'nüsslisalat'], [/\b(ghackets?|ghackts|gehacktes|hack)\b/g, 'hackfleisch'], [/\bmozarella\b/g, 'mozzarella'], [/\b(brokkoli|brocoli)\b/g, 'broccoli'], [/\b(pfannkuchen|palatschinken)\b/g, 'omeletten'], [/\bkartoffel(püree|brei|pürree)\b/g, 'kartoffelstock'], [/\b(plätzchen|kekse?)\b/g, 'guetzli'], [/\b(eis|eiscreme|glacé)\b/g, 'glace'], [/\b(härdöpfel|erdäpfel)/g, 'kartoffel'], [/\b(chäs)\b/g, 'käse'], [/\bpetersilie\b/g, 'peterli'], [/\bkohlrübe\b/g, 'kohlrabi'], [/\bmac (n |and |und |mit )?cheese\b|\bmacaroni and cheese\b/g, 'maccheese'], [/\bknobli/g, 'knoblauch'], [/\bfleischlos\w*/g, 'vegetarisch'], [/\b(vegi|veggie|vegetarian)\b/g, 'vegetarisch'], [/\bnachtisch\b|\bnachspeise\b|\bsüssspeise\b/g, 'dessert'], [/\b(schoggi|schoko|schokoladig)\b/g, 'schokolade'], [/\bschoggi/g, 'schokoladen'], [/\bmarmite\b/g, 'eintopf'], [/\bspinatlasagne\b/g, 'lasagne spinat'], [/\bskyr\b/g, 'magerquark'], [/\b(frühstück\w*|morgenessen|zmorgen)\b/g, 'zmorge'], [/\b(znüni|zwischenmahlzeit\w*|zwischendurch)\b/g, 'zvieri']];
   const glatt = s => { let t = ' ' + norm(s) + ' '; for (const [a, b] of SYN) t = t.replace(a, b); return t.replace(/\s+/g, ' '); };
 
   R.forEach(r => { r.nn = (' ' + norm(r.n) + ' ').replace('mac and cheese', 'maccheese'); });
@@ -27,12 +30,12 @@
   const ENDE = [['suppe', /suppen?$/], ['salat', /salate?$/], ['curry', /curry$/], ['pizza', /pizza$/], ['pasta', /(pasta|nudeln|teigwaren)$/], ['reis', /reis$/], ['suppe', /eintopf$/], ['fleisch', /fleisch$/], ['käse', /käse$/], ['brot', /brot$/], ['käse', /^käse/], ['gemüse', /^gemüse/], ['kartoffel', /^kartoffel/], ['tomate', /^tomate/], ['fisch', /^fisch/], ['poulet', /^poulet/], ['ei', /^eier/]];
   const NAME = { käse: 'mit Käse', gemüse: 'mit Gemüse', pasta: 'Pasta', curry: 'Curry', suppe: 'Suppe', salat: 'Salat', reis: 'Reis', kartoffel: 'Kartoffeln', ei: 'mit Ei', poulet: 'Poulet', fleisch: 'mit Fleisch', fisch: 'Fisch', asia: 'asiatisch', indisch: 'indisch', mex: 'mexikanisch', ital: 'italienisch', griech: 'griechisch', orient: 'orientalisch', tomate: 'Tomaten', brot: 'mit Brot', schweiz: 'schweizerisch', ofen: 'aus dem Ofen', pizza: 'Pizza', burger: 'Burger', hülsen: 'Hülsenfrüchte', süss: 'süss' };
   const DESS = /^(desserts?|kuchen|torten?|cakes?|guetzli|weihnachtsguetzli|muffins?|brownies?|pudding|mousse|crumbles?|tiramisu|smoothies?|cookies?|coupe|fruchtsalat|obstsalat)$/, APER = /^(aperos?|apero\w*|häppchen|fingerfood|snacks?|knabber\w*|dips?)$/;
-  const STOP = new Set(('etwas was gerne gern bitte lust heute morgen abend abends mittag mittags zmittag znacht zmorge mittagessen abendessen essen esse kochen koche möchte will würde hätte brauche für mit und oder dazu ohne auf aus von im in am an zum zur der die das den dem des ein eine einen einem einer eines ich du wir uns mir mich es ist sind hat habe haben nicht kein keine viel viele mehr wenig ganz sehr so wie als auch nur noch mal schon sein soll sollte kann könnte geht gut gute guten guter gutes fein feines feine feiner lecker leckeres leckere einfach einfache einfaches einfachen tag tage tagen woche wochen wochenende minuten minute min stunde stunden personen person leute menü menüs menu rezept rezepte idee ideen vorschlag vorschläge plan plane mach mache gib zeig hunger appetit zuhause kollegen freunde freunden familie gäste gästen besuch gemeinsam allein alleine zusammen zwei drei vier fünf sechs sieben acht neun zehn elf zwölf beide beiden zweit dritt viert fünft sechst höchstens maximal unter bis circa ca etwa ungefähr halbe halben viertelstunde gericht gerichte speise mahlzeit mahlzeiten sache sachen ding irgendetwas irgendwas egal hauptsache kinder kindern kind richtig typisch typisches klassisch klassische klassiker traditionell art küche selber selbst gemacht nichts alles jeden jeder jedes täglich danke hallo hey hi hoi grüezi sonst aber dann wenn weil dass ob doch mag mögen liebe isst saison saisonal saisonale saisonales winter sommer herbst frühling winterlich winterliches sommerlich herbstlich bunt gemischt schnell schnelle schnelles schneller rasch günstig günstige günstiges günstiger billig billige geld sparen sparsam zeit müde wenig vegan vegane veganes vegetarisch vegetarische vegetarisches überrasch überraschung wäre toll super sein über nach bei welche welches welcher neues neue anderes andere vielleicht zuerst danach ahnung weiss kkomma').split(' '));
+  const STOP = new Set(('etwas was gerne gern bitte lust heute morgen abend abends mittag mittags zmittag znacht zmorge mittagessen abendessen essen esse kochen koche möchte will würde hätte brauche für mit und oder dazu ohne auf aus von im in am an zum zur der die das den dem des ein eine einen einem einer eines ich du wir uns mir mich es ist sind hat habe haben nicht kein keine viel viele mehr wenig ganz sehr so wie als auch nur noch mal schon sein soll sollte kann könnte geht gut gute guten guter gutes fein feines feine feiner lecker leckeres leckere einfach einfache einfaches einfachen tag tage tagen woche wochen wochenende minuten minute min stunde stunden personen person leute menü menüs menu rezept rezepte idee ideen vorschlag vorschläge plan plane mach mache gib zeig hunger appetit zuhause kollegen freunde freunden familie gäste gästen besuch gemeinsam allein alleine zusammen zwei drei vier fünf sechs sieben acht neun zehn elf zwölf beide beiden zweit dritt viert fünft sechst höchstens maximal unter bis circa ca etwa ungefähr halbe halben viertelstunde gericht gerichte speise mahlzeit mahlzeiten sache sachen ding irgendetwas irgendwas egal hauptsache kinder kindern kind richtig typisch typisches klassisch klassische klassiker traditionell art küche selber selbst gemacht nichts alles jeden jeder jedes täglich danke hallo hey hi hoi grüezi sonst aber dann wenn weil dass ob doch mag mögen liebe isst saison saisonal saisonale saisonales winter sommer herbst frühling winterlich winterliches sommerlich herbstlich bunt gemischt schnell schnelle schnelles schneller rasch günstig günstige günstiges günstiger billig billige geld sparen sparsam zeit müde wenig vegan vegane veganes vegetarisch vegetarische vegetarisches überrasch überraschung wäre toll super sein über nach bei welche welches welcher neues neue anderes andere vielleicht zuerst danach ahnung weiss kkomma aufbau aufbauen training trainieren trainiere trainings sport sportler kilo kg gramm körpergewicht gewicht ziel tagesziel wiege schwer').split(' '));
   const ZAHL = { ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwölf: 12 }, ZW = 'ein|eine|einen|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf';
   const num = x => +x || ZAHL[x] || 0;
   const JZ = { w: 2051, f: 28, s: 224, h: 1792 };
 
-  const leerW = () => ({ tags: [], z: [], g: [], no: [], fremd: [], max: 0, diet: '', cheap: false, days: 0, pers: 0, saison: '', dessert: false, apero: false, dx: [] });
+  const leerW = () => ({ tags: [], z: [], g: [], no: [], fremd: [], max: 0, diet: '', cheap: false, days: 0, pers: 0, saison: '', dessert: false, apero: false, dx: [], prot: false, muskel: false, kg: 0, dazu: '', weg: '' });
   const wortImNamen = x => { const s = stamm(x); return x.length > 3 ? R.filter(r => r.nn.includes(s)) : []; };
   const VOK = new Set(); I.forEach(z => z.w.forEach(x => x.length > 4 && VOK.add(x))); R.forEach(r => r.nn.split(' ').forEach(x => x.length > 4 && VOK.add(x)));
   const abstand = (a, b, max) => { if (Math.abs(a.length - b.length) > max) return 9; let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
@@ -46,6 +49,14 @@
     else if (/ zu zweit | für uns beide | uns zwei | für zwei (?!tag)| für 2 (?!tag|min|std|stund)/.test(t)) w.pers = 2; else if (/ zu dritt /.test(t)) w.pers = 3; else if (/ zu viert /.test(t)) w.pers = 4; else if (/ zu fünft /.test(t)) w.pers = 5; else if (/ zu sechst /.test(t)) w.pers = 6; else if (/ für mich( allein\w*)? /.test(t) && !/ für mich und /.test(t)) w.pers = 1;
     w.pers = Math.min(12, w.pers);
     m = t.match(new RegExp('(\\d+|' + ZW + ') tage?n?\\b')); if (m) w.days = Math.min(7, num(m[1])); else if (/wochenende/.test(t)) w.days = 2; else if (/ (eine|ganze|diese|nächste|die) (ganze )?woche /.test(t)) w.days = 7; else if (/ (nur|für) heute /.test(t)) w.days = 1;
+    // High Protein und Muskelaufbau, dazu das Körpergewicht: «Muskelaufbau, 80 kg»
+    if (/ (muskel\w*|muskulatur|krafttraining|kraftsport|kraft training|bodybuilding|masseaufbau|fitness\w*|gym) /.test(t)) w.muskel = w.prot = true;
+    else if (/ (high ?protein\w*|protein\w*|eiweiss|eiweisse|eiweissreich\w*|viel eiweiss|eiweissgericht\w*) /.test(t) && !/ (ohne|kein|wenig) (viel )?(protein|eiweiss)\w* /.test(t)) w.prot = true;
+    m = t.match(/ (\d{2,3}) ?(?:kg|kilo|kilogramm) /); if (m && +m[1] >= 40 && +m[1] <= 160 && (w.prot || / (bin|wiege|körpergewicht|gewicht) /.test(t) || t.trim() === m[0].trim())) w.kg = +m[1];
+    t = t.replace(/ (high ?protein\w*|high|protein\w*|eiweiss(e|reich\w*|gericht\w*)?|muskel\w*|muskulatur|krafttraining|kraftsport|bodybuilding|masseaufbau|fitness\w*|gym)(?= )/g, ' ').replace(/ \d{2,3} ?(kg|kilo|kilogramm)(?= )/g, ' ');
+    // «mit Zmorge», «ohne Zvieri», «ohne Zmorge und Zvieri», «nur Zmittag und Znacht»
+    if (/ nur (zmittag|mittag\w*) (und |kkomma )?(znacht|abend\w*) /.test(t)) w.weg = 'fs';
+    t = t.replace(/ (?:(ohne|keine?n?) )?(zmorge|zvieri)(?:(?: und| oder| noch| kkomma)* (?:(?:ohne|keine?n?) )?(zmorge|zvieri))?(?= )/g, (_, nein, a, b) => { for (const x of [a, b]) if (x) { const k = x === 'zmorge' ? 'f' : 's', wo = nein ? 'weg' : 'dazu'; if (!w[wo].includes(k)) w[wo] += k; } return ' '; });
     m = t.match(/(\d+) ?min/); if (m) w.max = +m[1]; else if (/ halbe[nr]? stunde /.test(t)) w.max = 30; else if (/ viertelstunde /.test(t)) w.max = 15; else if (/ (1|eine[r]?) stunde /.test(t)) w.max = 60; else if (/schnell|rasch|wenig zeit|keine zeit|müde/.test(t)) w.max = 20;
     t = t.replace(new RegExp('(\\d+|' + ZW + ') (personen|person|leute|pers|gäste|köpfe|erwachsene|tage?n?|minuten?|min|stunden?)\\b', 'g'), ' ').replace(/\d+/g, ' ').replace(/\s+/g, ' ');
     if (/günstig|billig|wenig geld|kein geld|sparen|sparsam/.test(t)) w.cheap = true;
@@ -82,7 +93,7 @@
       if (APER.test(x)) { w.apero = true; if (/^(dips?)$/.test(x)) w.dx.push('dip'); return true; }
       const tg = TAG.find(([, r]) => r.test(x)); if (tg) { if (!w.tags.includes(tg[0])) w.tags.push(tg[0]); return true; }
       const k = zutaten(x), n = wortImNamen(x);
-      if (k.length || n.length) { if (!w.z.some(y => y.x === x)) w.z.push({ x, t: x === 'maccheese' ? 'Mac and Cheese' : schoen(x), k, n: stamm(x) }); const alle = R.filter(r => trifft(r, { k, n: stamm(x) })); const zahl = f => alle.filter(f).length, d = zahl(r => r.kat === 'Dessert'), ap = zahl(r => r.kat === 'Apéro'), h = zahl(r => r.haupt && r.kat !== 'Süsses Znacht'); if (h < alle.length * .25) { if (d && d >= ap) w.dessert = true; else if (ap) w.apero = true; } return true; }
+      if (k.length || n.length) { if (!w.z.some(y => y.x === x)) w.z.push({ x, t: x === 'maccheese' ? 'Mac and Cheese' : schoen(x), k, n: stamm(x) }); const alle = R.filter(r => trifft(r, { k, n: stamm(x) })); const zahl = k => alle.filter(r => r.kat === k).length, d = zahl('Dessert'), ap = zahl('Apéro'), zf = zahl('Zmorge'), zs = zahl('Zvieri'), h = alle.filter(r => r.haupt && r.kat !== 'Süsses Znacht').length; if (h < alle.length * .25) { if (Math.max(zf, zs) > Math.max(d, ap)) { const k = zf >= zs ? 'f' : 's'; if (!w.dazu.includes(k)) w.dazu += k; } else if (d && d >= ap) w.dessert = true; else if (ap) w.apero = true; } return true; }
       let ok = false; for (const [tag, r] of ENDE) if (r.test(x)) { if (!w.tags.includes(tag)) w.tags.push(tag); ok = true; }
       for (const z of I) if (z.d < 9 && z.w.some(n => n.length > 4 && x.startsWith(stamm(n)))) { const y = z.pl.replace(/ \(.*\)/, ''); if (!w.z.some(q => q.t === y)) w.z.push({ x: norm(y), t: y, k: [z.i], n: stamm(norm(y)) }); ok = true; }
       if (/kuchen$|torte$|glace$/.test(x)) { w.dessert = true; w.dx.push(x); ok = true; }
@@ -91,7 +102,7 @@
       return false;
     };
     worte.forEach((x, i) => { if (!lese(x) && gross.has(x) && x.length > 3 && !(i === 0 && worte.length > 2)) w.fremd.push(schoen(x)); });
-    w.g.forEach(id => { const r = by(id); if (r.kat === 'Dessert') w.dessert = true; if (r.kat === 'Apéro') w.apero = true; });
+    w.g.forEach(id => { const r = by(id); if (r.kat === 'Dessert') w.dessert = true; if (r.kat === 'Apéro') w.apero = true; for (const k in KLEIN) if (r.kat === KLEIN[k] && !w.dazu.includes(k)) w.dazu += k; });
     if (w.no.some(x => DESS.test(x))) w.dessert = false; if (w.no.some(x => APER.test(x))) w.apero = false;
     return w;
   }
@@ -138,7 +149,8 @@
   const ohneSaison = (w, mask) => w.z.filter(y => y.k.length && y.k.every(k => !(I[k].mo & mask)));
 
   function L(o = {}) { return { nie: [], like: [], mask: 4095, kost: '', rnd: Math.random, zuletzt: [], ...o }; }
-  const ids = plan => plan.flatMap(d => [d.m, d.a]).filter(Boolean);
+  /* kern = Zmittag und Znacht, ids = alles, was im Plan steht */
+  const kern = plan => plan.flatMap(d => [d.m, d.a]).filter(Boolean), ids = plan => plan.flatMap(d => MAHL.map(k => d[k])).filter(Boolean);
   const resteGut = r => !!r.kurz;
 
   /* Was kostet dieses Gericht an der Kasse zusätzlich, wenn angebrochene Packungen mitbenutzt werden? */
@@ -146,10 +158,21 @@
   /* Hauptzutat: das schwerste frische Gemüse, Fleisch oder der Fisch */
   R.forEach(r => { let g = 0; r.star = -1; for (const [k, q] of r.ing) { const z = I[k]; if (!(z.d === 0 || z.d === 2 || z.diet === 'f' || /tofu|spinat|kichererbsen|kabeljau|crevetten/i.test(z.pl)) || /^(Zwiebeln|Rote Zwiebeln|Kartoffeln|Rüebli|Tomaten|Cherrytomaten)$/.test(z.pl) || z.gr.includes('kraut')) continue; const w = q * (z.u === 'Stk' ? z.g || 60 : 1); if (w > g) { g = w; r.star = k; } } });
 
+  /* High Protein: welche Hauptgerichte dürfen es sein? Gibt es mit den übrigen Wünschen zu wenige davon, kommen die mit dem meisten Eiweiss dazu. */
+  let protK = '', protS = null; const GENUG = 14;
+  function eiweissreich(w, S) {
+    const key = JSON.stringify([w.diet, w.no, w.max, w.tags, w.z.map(y => y.x), S.mask, S.nie]); if (key === protK) return protS;
+    const frei = { ...w, g: [] }, a = R.filter(r => r.haupt && r.kat !== 'Süsses Znacht' && passt(r, frei, S)).sort((x, y) => y.prot - x.prot || y.ew - x.ew), p = a.filter(r => r.prot), set = new Set((p.length < GENUG ? a.slice(0, GENUG) : p).map(r => r.id));
+    // Ein Wunsch wie «Risotto» soll auch dann gelten, wenn kein Risotto dazugehört: dann die eiweissreichsten davon
+    for (const t of [...w.tags.map(t => r => r.tags.includes(t)), ...w.z.map(y => r => trifft(r, y))]) { const b = a.filter(t); if (b.length && !b.some(r => set.has(r.id))) b.slice(0, 6).forEach(r => set.add(r.id)); }
+    protK = key; return protS = set;
+  }
+  const genugEiweiss = (r, w, S) => !w.prot || !r.haupt || w.g.includes(r.id) || eiweissreich(w, S).has(r.id);
+
   function waehle(w, used, o, S) {
     const kost = S.kost, was = o.was || 'haupt';
     const art = r => was === 'haupt' ? r.haupt && (r.kat !== 'Süsses Znacht' || w.tags.includes('süss') || w.g.includes(r.id) || w.z.some(y => trifft(r, y))) : r.kat === was;
-    const all = R.filter(r => art(r) && passt(r, w, S)), schnell = r => !o.fast || r.min <= 20 && !r.wart, rest = r => !o.rest || resteGut(r), mag = r => !o.kost || !kost || kost !== 'm' && kost !== 'f' || (kost === 'm' ? r.tags.includes('fleisch') : r.fisch);
+    const all = R.filter(r => art(r) && passt(r, w, S) && genugEiweiss(r, w, S)), schnell = r => !o.fast || r.min <= 20 && !r.wart, rest = r => !o.rest || resteGut(r), mag = r => !o.kost || !kost || kost !== 'm' && kost !== 'f' || (kost === 'm' ? r.tags.includes('fleisch') : r.fisch);
     const frei = all.filter(r => !used.includes(r.id)), alt = all.filter(r => !used.slice(-3).includes(r.id));
     let pool = [frei.filter(r => schnell(r) && rest(r) && mag(r)), frei.filter(r => schnell(r) && mag(r)), frei.filter(r => schnell(r) && rest(r)), frei.filter(schnell), frei, alt.filter(schnell), alt, all].find(a => a.length);
     if (!pool) return null;
@@ -159,16 +182,16 @@
     const m0 = o.m || {}, need = o.need || 1, wunsch = w.tags.length + w.z.length + w.g.length + (w.dx || []).length;
     const stern = {}; used.forEach(id => { const k = by(id).star; if (k >= 0) stern[k] = (stern[k] || 0) + 1; });
     // Zufall mit langem Schwanz, damit alle Rezepte einmal drankommen
-    const punkte = r => -Math.log(-Math.log(S.rnd() * .9998 + .0001)) * (w.cheap ? .6 : 1.15) + treffer(r, w) * .8 - mehr(r, m0, need) / Math.sqrt(need) * (w.cheap ? 1.1 : .16) - r.min / 40 - (w.z.length ? 0 : (stern[r.star] || 0) * 1.8) - (r.kat === last ? 2.5 : 0) - (zahl[r.kat] || 0) * (wunsch ? .4 : 1.1)
-      + (S.like.includes(r.id) ? 2 : 0) - (S.zuletzt.includes(r.id) ? 2.5 : 0) + (r.mo !== 4095 && S.mask !== 4095 ? 1.2 : 0)
+    const punkte = r => -Math.log(-Math.log(S.rnd() * .9998 + .0001)) * (w.cheap ? .6 : 1.15) + treffer(r, w) * .8 - mehr(r, m0, need) / Math.sqrt(need) * (w.cheap ? 1.1 : w.prot ? .4 : .16) - r.min / 40 - (w.z.length ? 0 : (stern[r.star] || 0) * 1.8) - (r.kat === last ? 2.5 : 0) - (zahl[r.kat] || 0) * (wunsch ? .4 : 1.1)
+      + (S.like.includes(r.id) ? 2 : 0) - (S.zuletzt.includes(r.id) ? 2.5 : 0) + (r.mo !== 4095 && S.mask !== 4095 ? 1.2 : 0) - (o.ew ? Math.max(0, o.ew - r.ew) / 4 : 0)
       - (o.need && r.batch && r.was === 'Portionen' ? Math.max(0, 1 - o.need / (r.batch * Math.ceil(o.need / r.batch))) * 3 : 0);
     let best = null, bp = -1e9; for (const r of pool) { const p = punkte(r); if (p > bp) { bp = p; best = r; } }
     return best.id;
   }
-  /* Plan: [{m, a}], m '' = Reste vom Vorabend, m null = kein Zmittag geplant */
-  function baue(w, days, S, base = [], pers = 1, ohneErstenMittag = false) {
-    const plan = base.map(d => ({ ...d })), used = ids(plan), goal = Math.ceil((days + 1) * .6); let hit = used.filter(id => treffer(by(id), w)).length;
-    const nimm = o => { const id = waehle(w, used, { ...o, genug: hit >= goal, m: bedarf(plan, [], pers) }, S); if (id) { used.push(id); if (treffer(by(id), w)) hit++; } return id; };
+  /* Plan: [{m, a}], m '' = Reste vom Vorabend, m null = kein Zmittag geplant. ew = so viel Eiweiss soll ein Hauptgericht etwa haben. */
+  function baue(w, days, S, base = [], pers = 1, ohneErstenMittag = false, ew = 0) {
+    const plan = base.map(d => ({ ...d })), used = kern(plan), goal = Math.ceil((days + 1) * .6); let hit = used.filter(id => treffer(by(id), w)).length;
+    const nimm = o => { const id = waehle(w, used, { ...o, ew, genug: hit >= goal, m: bedarf(plan, [], pers) }, S); if (id) { used.push(id); if (treffer(by(id), w)) hit++; } return id; };
     for (let i = plan.length; i < days; i++) {
       const rest = i < days - 1, m = !i && ohneErstenMittag ? undefined : i && resteGut(by(plan[i - 1].a)) ? '' : nimm({ fast: true, need: pers });
       if (m === null) return null;
@@ -181,15 +204,15 @@
   /* Nach einem Tausch: Reste-Zmittag nur dort, wo der Vorabend auch Reste gibt */
   function heile(w, plan, S) {
     const out = plan.map(d => ({ ...d }));
-    out.forEach((d, i) => { if (i && d.m === '' && !resteGut(by(out[i - 1].a))) d.m = waehle(w, ids(out), { fast: true }, S) || waehle({ ...w, max: 0 }, ids(out), { fast: true }, S) || ''; });
+    out.forEach((d, i) => { if (i && d.m === '' && !resteGut(by(out[i - 1].a))) d.m = waehle(w, kern(out), { fast: true }, S) || waehle({ ...w, max: 0 }, kern(out), { fast: true }, S) || ''; });
     return out;
   }
   const brauchtRest = (plan, i, k) => k === 'a' && plan[i + 1] && plan[i + 1].m === '';
   function aendere(w, plan, n, S) {
-    const used = ids(plan), out = plan.map(d => ({ ...d })), want = n.tags.length + n.z.length + n.g.length, goal = Math.ceil(used.length * .6); let hit = used.filter(id => treffer(by(id), n)).length;
+    const used = kern(plan), out = plan.map(d => ({ ...d })), want = n.tags.length + n.z.length + n.g.length, goal = Math.ceil(used.length * .6); let hit = used.filter(id => treffer(by(id), n)).length;
     for (let i = 0; i < out.length; i++) for (const k of ['m', 'a']) {
       const id = out[i][k]; if (!id) continue;
-      const bad = !passt(by(id), w, S), weak = !bad && want && hit < goal && !treffer(by(id), n); if (!bad && !weak) continue;
+      const bad = !passt(by(id), w, S) || !genugEiweiss(by(id), w, S), weak = !bad && want && hit < goal && !treffer(by(id), n); if (!bad && !weak) continue;
       const nid = waehle(want ? { ...w, tags: n.tags, z: n.z, g: n.g } : w, used, { fast: k === 'm', rest: brauchtRest(out, i, k), kost: k === 'a' }, S);
       if (!nid) { if (bad) return null; continue; }
       if (weak && !treffer(by(nid), n)) continue;
@@ -198,18 +221,69 @@
     return heile(w, out, S);
   }
   function guenstiger(w, plan, extras, pers, S) {
-    let out = plan, sum = summe(plan, extras, pers); const cand = R.filter(r => r.haupt && r.kat !== 'Süsses Znacht' && passt(r, w, S)).sort((a, b) => a.cost - b.cost).slice(0, 160);
+    let out = plan, sum = summe(plan, extras, pers); const cand = R.filter(r => r.haupt && r.kat !== 'Süsses Znacht' && passt(r, w, S) && genugEiweiss(r, w, S)).sort((a, b) => a.cost - b.cost).slice(0, 160);
     for (let x = 0; x < 3; x++) {
       let best = null;
       out.forEach((d, i) => ['m', 'a'].forEach(k => {
         if (!d[k]) return; const alt = by(d[k]); let n = 0;
         for (const r of cand) {
-          if (n >= 45) break; if (r.cost >= alt.cost || ids(out).includes(r.id) || (k === 'm' ? r.min > 20 || r.wart : brauchtRest(out, i, k) && !resteGut(r)) || treffer(alt, w) && !treffer(r, w)) continue; n++;
+          if (n >= 45) break; if (r.cost >= alt.cost || kern(out).includes(r.id) || w.muskel && r.ew < alt.ew - 6 || (k === 'm' ? r.min > 20 || r.wart : brauchtRest(out, i, k) && !resteGut(r)) || treffer(alt, w) && !treffer(r, w)) continue; n++;
           const p = out.map((y, j) => j === i ? { ...y, [k]: r.id } : y), c = summe(p, extras, pers); if (c < (best ? best.c : sum - .8)) best = { c, p };
         }
       }));
       if (!best) break; out = best.p; sum = best.c;
     }
+    return out;
+  }
+
+  /* ---------- Muskelaufbau: Eiweiss über den ganzen Tag ---------- */
+  /* Richtwert 1,6 g pro Kilo Körpergewicht und Tag, verteilt auf vier Mahlzeiten (Schoenfeld und Aragon 2018) */
+  const PRO_KG = 1.6, tagesziel = kg => Math.round(kg * PRO_KG / 5) * 5;
+  /* Mit normalen Portionen kommt ein Tag auf etwa so viel Eiweiss. Wer mehr braucht, bekommt grössere Portionen. */
+  const TAG_NORMAL = { v: 110, o: 118 }, portionen = (ziel, diet) => [1, 1.25].find(g => ziel <= (TAG_NORMAL[diet] || 124) * g * 1.06) || 1.5;
+  const ewVon = (plan, i, k) => { const d = plan[i], id = k === 'm' && d.m === '' ? (plan[i - 1] || {}).a : d[k]; return id ? by(id).ew : 0; };
+  /* Ein Tag zählt nur, wenn er vom Zmorge bis zum Znacht geplant ist */
+  const ganzerTag = d => !!d.f && d.m != null && !!d.a, tagEw = (plan, i) => MAHL.reduce((a, k) => a + ewVon(plan, i, k), 0);
+  const schnitt = plan => { const a = plan.map((d, i) => ganzerTag(d) ? tagEw(plan, i) : 0).filter(Boolean); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; };
+  /* So viel soll ein Hauptgericht bringen, damit Zmorge und Zvieri den Rest schaffen */
+  const ewHaupt = (ziel, mahl) => Math.max(30, Math.min(48, (ziel - (mahl.includes('f') ? 28 : 0) - (mahl.includes('s') ? 23 : 0)) / 2));
+  /* Was für mehrere Tage reicht (Riegel, Muffins), wird nur einmal gemacht: 1 = heute machen, 2 = ist noch da, 0 = nichts davon */
+  const reicht = (r, pers) => r.batch ? Math.max(1, Math.min(Math.floor(r.batch * bleche(r, pers) / pers + .01), r.tags.includes('haltbar') ? 7 : 4)) : 1;
+  function gemacht(plan, k, pers) { const vor = {}; return plan.map((d, i) => { const id = d[k]; if (!id) return 0; const r = by(id), v = vor[id]; if (v && v.n < reicht(r, pers) && i - v.i < (r.tags.includes('haltbar') ? 7 : 4)) { v.n++; return 2; } vor[id] = { i, n: 1 }; return 1; }); }
+  const eierIn = r => r ? r.ing.reduce((a, [k, q]) => a + (I[k].pl === 'Eier' ? q / (r.batch || 1) : 0), 0) : 0;
+  const HAUPTSACHE = /^(Magerquark|Hüttenkäse|Eier|Tofu|Räuchertofu|Sojajoghurt nature|Edamame|Thon)/;
+  /* Füllt Zmorge und Zvieri. mahl: welche es geben soll ('fs', 'f', 's' oder ''), ziel: g Eiweiss pro Tag bei normalen Portionen (0 = egal),
+     ohneF: der erste Zmorge ist schon vorbei, heute: der wievielte Tag ist heute (dann nichts, was über Nacht ziehen muss), nicht: Rezepte, die nicht kommen sollen, muss: Zvieri nie weglassen */
+  function fuelle(w, plan, S, { mahl = 'fs', ziel = 0, pers = 1, ohneF = false, heute = -1, nicht = [], extras = [], muss = false } = {}) {
+    const out = plan.map(d => ({ ...d })), frei = { ...w, tags: [], z: [], g: [], max: 0 }, ok = r => passt(r, frei, S);
+    const da = (i, k) => mahl.includes(k) && out[i].m !== null && !(k === 'f' && i === 0 && ohneF);
+    // Was nicht mehr passt, kommt weg. Der Rest bleibt.
+    out.forEach(d => { for (const k in KLEIN) if (d[k] && !(by(d[k]) && ok(by(d[k])))) delete d[k]; });
+    const pool = k => R.filter(r => r.kat === KLEIN[k] && !nicht.includes(r.id) && ok(r)), P = { f: pool('f'), s: pool('s') };
+    out.forEach((d, i) => {
+      const fehlt = ['f', 's'].filter(k => da(i, k) && !d[k] && (muss || d[k] !== null)); if (!fehlt.length) return;
+      const m0 = bedarf(out, extras, pers), haupt = [d.m === '' ? by(out[i - 1].a) : by(d.m), by(d.a)], eier0 = eierIn(haupt[0]) + eierIn(haupt[1]), basis = ewVon(out, i, 'm') + ewVon(out, i, 'a');
+      const soll = ziel * (da(i, 'f') ? 1 : .75), gestern = out[i - 1] || {}, vor = out[i - 2] || {}, morgen = out[i + 1] || {}, weg = k => P[k].length > 3 ? [gestern[k], morgen[k]] : [];
+      const einzel = (r, k) => {
+        // Für mehrere Tage: ist noch etwas da, wird es zuerst gegessen. Neu machen lohnt sich nur, wenn die Hälfte auch gegessen wird.
+        let kosten, rest = false, tage = 1;
+        if (r.batch) {
+          rest = gemacht(out.map((x, j) => j < i ? x : j === i ? { [k]: r.id } : {}), k, pers)[i] === 2; for (let j = i + 1; j < out.length && da(j, k) && !out[j][k]; j++) tage++;
+          tage = Math.min(tage, reicht(r, pers)); if (!rest && tage * pers < r.batch / 2) return null; kosten = rest ? 0 : mehr(r, m0, pers) / tage;
+        } else { if (weg(k).includes(r.id)) return null; kosten = mehr(r, m0, pers); }
+        if (r.wart && i === heute && !r.batch) return null;
+        return -Math.log(-Math.log(S.rnd() * .9998 + .0001)) * .7 - kosten / Math.sqrt(pers) * (w.cheap ? 1.2 : .8) - (rest ? 0 : r.min / tage / 25) + treffer(r, w) * 1.5 + (S.like.includes(r.id) ? 1.5 : 0) - (S.zuletzt.includes(r.id) ? 1.2 : 0)
+          + (rest ? 4 : 0) + (vor[k] === r.id && !r.batch ? .8 : 0) - (!r.batch && (gestern[k] === r.id || morgen[k] === r.id) ? 3 : 0) - (r.star >= 0 && haupt.some(h => h && h.star === r.star) ? 1.5 : 0);
+      };
+      const liste = k => d[k] ? [[by(d[k]), 0]] : !fehlt.includes(k) ? [[null, 0]] : [...P[k].map(r => [r, einzel(r, k)]).filter(x => x[1] !== null), ...(k === 's' && ziel && !muss ? [[null, 1.6]] : [])];
+      let best = null, bp = -1e9; const F = liste('f'), Z = liste('s'), haelt = r => r ? r.ing.filter(([x, q]) => q > 0 && HAUPTSACHE.test(I[x].pl)).map(x => x[0]) : [], hz = Z.map(([z]) => haelt(z));
+      for (const [f, pf] of F.length ? F : [[null, 0]]) { const hf = haelt(f); Z.forEach(([z, pz], n) => {
+        const g = basis + (f ? f.ew : 0) + (z ? z.ew : 0), knapp = Math.max(0, soll - g), viel = ziel ? Math.max(0, g - soll - 12) : 0, eier = eier0 + eierIn(f) + eierIn(z);
+        const p = pf + pz - (knapp / 6) ** 2 - knapp / 8 - viel / 8 - Math.max(0, eier - 4) * 2 - (hz[n].some(x => hf.includes(x)) ? .8 : 0);
+        if (p > bp) { bp = p; best = [f, z]; }
+      }); }
+      if (!best) return; if (best[0]) d.f = best[0].id; if (best[1]) d.s = best[1].id; else if (fehlt.includes('s')) d.s = null;
+    });
     return out;
   }
 
@@ -243,6 +317,7 @@
   const addiere = (m, r, n, f) => { const x = f || faktor(r, n); r.ing.forEach(([z, q]) => { m[z] = (m[z] || 0) + q * x; }); };
   function bedarf(plan, extras, pers) {
     const m = {}; plan.forEach((d, i) => ['m', 'a'].forEach(k => d[k] && addiere(m, by(d[k]), portion(plan, i, k, pers))));
+    for (const k in KLEIN) if (plan.some(d => d[k])) gemacht(plan, k, pers).forEach((x, i) => x === 1 && addiere(m, by(plan[i][k]), pers));
     extras.forEach(e => addiere(m, by(e.id), e.n, e.n)); return m;
   }
   /* Kleinste sinnvolle Packungen, wie es sie im Laden gibt */
@@ -323,17 +398,21 @@
   /* ---------- Suchen ---------- */
   R.forEach(r => { r.such = r.nn + norm(r.kat) + ' ' + r.ing.map(([k]) => norm(I[k].pl)).join(' ') + ' '; r.flach = r.nn.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u'); });
   /* f: {kat, mask: Saison oder 0, nur: Set aus 'o','v','m','f','schnell','like','foto'}, foto: Set */
-  function suche(q, f, S, foto) { const a = suche1(q, f, S, foto, false); return a.length ? a : suche1(q, f, S, foto, true); }
+  function suche(q, f, S, foto) {
+    // «high protein» oder «viel Eiweiss» im Suchfeld wirkt wie der Filter
+    if (/high ?protein|protein|eiweiss/i.test(q)) { q = q.replace(/\b(viel|mit|high)\b|[- ]?protein\w*|eiweiss\w*/gi, ' '); f = { ...f, nur: new Set([...f.nur, 'prot']) }; }
+    const a = suche1(q, f, S, foto, false); return a.length ? a : suche1(q, f, S, foto, true);
+  }
   function suche1(q, f, S, foto, mitTags) {
     const a = glatt(q).trim().split(' ').filter(x => x && !/^(mit|und|ohne|an|auf|aus|in|im)$/.test(x)), s = a.map(x => x.length > 4 ? stamm(x) : x);
     const out = [];
     for (const r of R) {
       if (f.kat && r.kat !== f.kat) continue;
-      if (f.mask && !(r.mo & f.mask) || f.nur.has('v') && r.d !== 'v' || f.nur.has('o') && r.d !== 'o' && r.d !== 'v' || f.nur.has('schnell') && r.min + r.wart > 20 || f.nur.has('like') && !S.like.includes(r.id) || f.nur.has('foto') && !foto.has(r.id)) continue;
+      if (f.mask && !(r.mo & f.mask) || f.nur.has('v') && r.d !== 'v' || f.nur.has('o') && r.d !== 'o' && r.d !== 'v' || f.nur.has('schnell') && r.min + r.wart > 20 || f.nur.has('like') && !S.like.includes(r.id) || f.nur.has('foto') && !foto.has(r.id) || f.nur.has('prot') && !r.prot) continue;
       if ((f.nur.has('m') || f.nur.has('f')) && !(f.nur.has('m') && r.d === 'm' || f.nur.has('f') && r.fisch)) continue;
       let p = 0, ok = true;
       for (const x of s) {
-        if (/^vegetaris/.test(x)) { if (r.d === 'v' || r.d === 'o') continue; ok = false; break; } if (/^vegan/.test(x)) { if (r.d === 'v') { p += r.nn.includes('vegan') ? 1 : 0; continue; } ok = false; break; }
+        if (/^snacks?$/.test(x)) { if (r.kat === 'Zvieri' || r.kat === 'Apéro') { p += r.kat === 'Zvieri' ? 2 : 1; continue; } ok = false; break; } if (/^vegetaris/.test(x)) { if (r.d === 'v' || r.d === 'o') continue; ok = false; break; } if (/^vegan/.test(x)) { if (r.d === 'v') { p += r.nn.includes('vegan') ? 1 : 0; continue; } ok = false; break; }
         const g = Object.keys(GEB).find(k => k.length > 3 && x.startsWith(stamm(k))); if (g && !r.haupt && GEB[g].test(r.n)) { p += 3; continue; }
         const st = !/^älpler/.test(x) && TAG.find(([t, k]) => /^(asia|indisch|mex|ital|griech|orient|schweiz|scharf|cremig|hülsen|süss)$/.test(t) && k.test(x)); if (st) { if (r.tags.includes(st[0]) || r.nn.includes(x)) { p += r.nn.includes(x) ? 3 : 1; continue; } ok = false; break; }
         const i = r.nn.indexOf(' ' + x); if (i === 0) p += 6; else if (i > 0) p += 4; else if (x.length > 3 && r.nn.includes(x)) p += 3; else if (x.length > 3 && r.flach.includes(x.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u'))) p += 2; else if (r.such.includes(' ' + x)) p += 1; else if (x.length > 3 && r.such.includes(x)) p += .5; else { const tg = mitTags && TAG.find(([, k]) => k.test(x)); if (tg && r.tags.includes(tg[0])) p += .7; else { ok = false; break; } } }
@@ -341,8 +420,10 @@
     }
     // Mit gewählter Saison zuerst, was nur dann Saison hat
     const imJahr = r => f.mask && r.mo === 4095 ? 1 : 0;
-    return out.sort((x, y) => y[0] - x[0] || imJahr(x[1]) - imJahr(y[1]) || x[1].n.localeCompare(y[1].n, 'de')).map(x => x[1]);
+    // Mit «High Protein» zuerst, was am meisten Eiweiss hat
+    const ew = f.nur.has('prot') ? (a, b) => b.ew - a.ew : (a, b) => imJahr(a) - imJahr(b);
+    return out.sort((x, y) => y[0] - x[0] || ew(x[1], y[1]) || x[1].n.localeCompare(y[1].n, 'de')).map(x => x[1]);
   }
 
-  W.Logik = { I, R, by, norm, lies, leerW, treffer, passt, hat, L, maske, MON, monateText, ids, baue, heile, aendere, waehle, guenstiger, brauchtRest, zusatz, wieViel, menge0, stueckProPerson, portion, bleche, faktor, bedarf, packe, packText, einkauf, summe, zutat, schritt, bruch, mengeText, suche, NAME, GRUPPEN, kats: D.kats, ohneSaison, mehr, TAG, trifft, schoen, stand: D.stand };
+  W.Logik = { I, R, by, MAHL, MNAME, KLEIN, kern, tagesziel, portionen, ewVon, tagEw, ganzerTag, schnitt, ewHaupt, gemacht, reicht, fuelle, eiweissreich, genugEiweiss, norm, lies, leerW, treffer, passt, hat, L, maske, MON, monateText, ids, baue, heile, aendere, waehle, guenstiger, brauchtRest, zusatz, wieViel, menge0, stueckProPerson, portion, bleche, faktor, bedarf, packe, packText, einkauf, summe, zutat, schritt, bruch, mengeText, suche, NAME, GRUPPEN, kats: D.kats, ohneSaison, mehr, TAG, trifft, schoen, stand: D.stand };
 })(typeof window !== 'undefined' ? window : globalThis);

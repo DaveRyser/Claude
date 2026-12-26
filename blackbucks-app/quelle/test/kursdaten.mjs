@@ -17,6 +17,8 @@ const sub=k=>LEKTIONEN.find(l=>l[0]===k)[2];
 ok('die Zahlen in der Übersicht stimmen',sub('routen').startsWith(ZAHL[ROUTEN.length]+' ')&&sub('offense').startsWith(ZAHL[OFFENSE.length]+' ')&&sub('defense').startsWith(ZAHL[DEFENSE.length]+' ')&&sub('spielzuege').startsWith(ZAHL[ZUEGE.length]+' ')&&sub('quiz').startsWith(QUIZ.length+' '),[ROUTEN.length,OFFENSE.length,DEFENSE.length,ZUEGE.length,QUIZ.length]);
 ok('auch in den Verweisen',Object.values(SEITEN).flat().filter(t=>t[1]==='spielzuege').every(t=>t[3].startsWith(ZAHL[ZUEGE.length]+' ')));
 const alles=JSON.stringify([LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,DEFENSE,ZONEN,SPIELZUEGE,QUIZ,BEGRIFFE]);
+// Gemeint ist immer die Line of Scrimmage, also steht sie auch so da. Nur die Refs sagen in der Liste der Fouls Scrimmage Line
+ok('immer Line of Scrimmage, nie nur Line',!/(?<!Scrimmage )\bLine\b(?! of Scrimmage)/.test(alles)&&SEITEN.spiel.some(t=>t[1]==='Line of Scrimmage'),alles.match(/.{30}(?<!Scrimmage )\bLine\b(?! of Scrimmage).{20}/)?.[0]);
 ok('Schweizer Schreibweise, keine Platzhalter',!/ß|%%|[–—]|undefined/.test(alles),alles.match(/.{20}(ß|%%|[–—]|undefined).{20}/)?.[0]);
 
 // ---- Quiz und Begriffe ----
@@ -27,7 +29,7 @@ const G=BEGRIFFE.map(b=>b[0]);ok('Begriffe nach dem Alphabet, keiner doppelt',ne
 // ---- Routen: neun, alle beginnen am gleichen Ort und bleiben im Bild. Die Distanz im Text ist auch die im Bild ----
 ok('neun Routen',ROUTEN.length===9&&new Set(ROUTEN.map(r=>r[0])).size===9);
 for(const [name,text,,w] of ROUTEN){
-  ok(name+' beginnt aussen auf der Line und bleibt im Bild',w[0].join()==='7,0'&&w.every(([x,y])=>x>=1&&x<=24&&y>=0&&y<=22),w);
+  ok(name+' beginnt aussen auf der Line of Scrimmage und bleibt im Bild',w[0].join()==='7,0'&&w.every(([x,y])=>x>=1&&x<=24&&y>=0&&y<=22),w);
   const m=text.match(/Etwa (\d+) Yards/);if(m)ok(name+': Distanz wie im Text',Math.abs(w[1][1]-m[1])<=.6,w[1]);
   const seite=Math.sign(w.at(-1)[0]-w[1][0]);if(/nach aussen/.test(text))ok(name+' geht nach aussen',seite<0);if(/nach innen/.test(text))ok(name+' geht nach innen',seite>0);
 }
@@ -52,11 +54,11 @@ for(const p of [...SPIELZUG,...ZUEGE,...DEFENSE,...ZONEN]){
     else if(t<t0&&d.some(x=>!blitz.includes(x)&&wo(x,t)[1]<=0))vorSnap=false;
   }
   ok(N+': niemand rennt durch jemanden hindurch',nah[0]>=1.1,nah);ok(N+': der Ball ist immer ganz im Bild',!aus,aus);
-  ok(N+': beim Snap ist jedes Team auf seiner Seite, vor dem Pass ist nur über der Line, wer blitzt',vorSnap);
+  ok(N+': beim Snap ist jedes Team auf seiner Seite, vor dem Pass ist nur über der Line of Scrimmage, wer blitzt',vorSnap);
   ok(N+': höchstens eine Person ist vor dem Snap in Bewegung, und nie nach vorne',bewegt.size<=1&&vor,[...bewegt]);
   ok(N+': wer blitzt, steht mehr als 7 Yards weg und zeigt es im Text',frueh&&blitz.length<=2&&(!!blitz.length===!/ohne Blitz/.test(N)),blitz);
   if(p.k)ok(N+': der Blitzer hat freie Bahn',o.filter(x=>x!=='QB').every(x=>{for(let t=1.5;t<Math.min(t0,4);t+=.05)for(const b of blitz){const [bx,by]=wo(b,t),[x0,y0]=wo(x,t),[qx,qy]=wo('QB',t),l=Math.hypot(qx-bx,qy-by),u=((x0-bx)*(qx-bx)+(y0-by)*(qy-by))/l;if(u>0&&u<3&&Math.abs((x0-bx)*(qy-by)-(y0-by)*(qx-bx))/l<1)return false;}return true;}));
-  // Ball: liegt bis zum Snap auf der Line, geht zum QB, nur ein Vorwärtspass von hinter der Line, und zwar nach weniger als 7 Sekunden
+  // Ball: liegt bis zum Snap auf der Line of Scrimmage, geht zum QB, nur ein Vorwärtspass von dahinter, und zwar nach weniger als 7 Sekunden
   ok(N+': Ball',weit(ball(p,1),[12.5,-.1])<.01&&weit(ball(p,1.95),wo('QB',1.95))<1.6&&t0-1.5<7&&(p.hand?haende(p).every(([t,x],i,l)=>{const von=i?l[i-1][1]:'QB';return o.includes(x)&&wo(von,t)[1]<0&&wo(x,t)[1]<0&&weit(wo(von,t),wo(x,t))<2;})&&JSON.stringify(haende(p))===JSON.stringify(haende(p)):p.wurf[1]>t0&&k.includes(p.wurf[2])&&wo('QB',t0)[1]<0));
   const hat=ziel(p);
   if(p.pull){const [t,w]=p.pull,y=wo(hat,t)[1],text=p.ph.at(-1)[2];ok(N+': die Flagge zieht jemand aus der Defense, der auch dort ist',d.includes(w)&&t>(p.wurf?p.wurf[1]:t0)&&weit(wo(w,t),wo(hat,t))<2.3,weit(wo(w,t),wo(hat,t)));const m=text.match(/(\d+) Yards gewonnen/);if(m)ok(N+': so viele Yards wie im Text',Math.abs(y-m[1])<.6,y);}

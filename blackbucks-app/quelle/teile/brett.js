@@ -1,13 +1,15 @@
 // Das Spielfeld im Grundkurs, von oben gezeichnet: Feld, Grundaufstellung, Routen, Spielzüge, Coverages und Zonen in Bewegung. Die Daten dazu stehen in teile/kursdaten.js.
-// 1 Yard sind 10 Einheiten. x zählt ab der linken Seitenlinie, y ab der Line nach vorne. Hinter der Line ist y negativ.
+// 1 Yard sind 10 Einheiten. x zählt ab der linken Seitenlinie, y ab der Line of Scrimmage nach vorne. Dahinter ist y negativ.
 import {$$,byId} from './basis.js';
 
 const GOLD='#E4B009',BLAU='#6EC6FF',GRAU='#C9C9C2',LINIE='#3D3D38',MITTE='text-anchor="middle"',TEXT=MITTE+' fill="#000"';
 const X=x=>+(x*10).toFixed(1),Y=y=>+(170-y*10).toFixed(1),nach=(x,y)=>`translate(${X(x)} ${Y(y)})`;
 const wort=(x,y,t,{a='start',f=GRAU,s=10}={})=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${f}" font-size="${s}">${t}</text>`;
-// Linien alle 5 Yards, rechts steht die Distanz ab der Line. ziel: so viele Yards sind es bis zur Endzone.
+// Linien alle 5 Yards, rechts steht die Distanz ab der Line of Scrimmage. ziel: so viele Yards sind es bis zur Endzone.
 const rasen=ziel=>(ziel?`<path d="M0 ${Y(ziel+10)}H250V${Y(ziel)}H0z" fill="${GOLD}" opacity=".3"/>`:'')+`<path d="M0 20H250M0 70H250M0 120H250M0 220H250" stroke="${LINIE}"/>`+[5,10,15].map(y=>wort(247,Y(y)-3,y,{a:'end',f:'#A3A39A',s:9})).join('')
   +(ziel?`<path d="M0 ${Y(ziel)}H250" stroke="${GOLD}" stroke-width="3"/>`+wort(5,Y(ziel+10)+14,'Endzone',{f:'#FFE08A'}):'')+`<path d="M0 170H250" stroke="#fff" stroke-width="2"/>`;
+// Angeschrieben ist sie dort, wo sie neu ist: im ersten Spielzug (los) und in der Grundaufstellung
+const LOS=wort(4,203,'Line of Scrimmage');
 // Gold und rund ist die Offense, weiss und dreieckig die Defense
 const figur=(art,name)=>art==='o'?`<circle r="10" fill="${GOLD}"/><text y="4" ${TEXT} font-size="${name.length>1?10:12}">${name}</text>`:`<path d="M0 11L-12 -9H12Z" fill="#fff"/><text ${TEXT} font-size="9">${name}</text>`;
 const svg=(b,h,label,innen,extra='')=>`<svg viewBox="0 0 ${b} ${h}" fill="none" role="img" aria-label="${label}"${extra}>${innen}</svg>`,rahmen=h=>`<div class="ku-brett">${h}</div>`;
@@ -27,10 +29,10 @@ export const feld=()=>{
     +`<path d="M168 125H312M372 125H526" stroke="${GOLD}" stroke-width="5"/><path d="M326 125l-18 -11v22zM540 125l-18 -11v22z" fill="${GOLD}"/>`
     +w(250,92,'4 Versuche')+w(450,92,'4 Versuche')+w(164,178,'Start',{a:'start'})+w(364,232,'Mittellinie',{a:'start',f:GOLD})));
 };
-export const aufstellung=()=>rahmen(svg(250,250,'Grundaufstellung: unten die Offense in Gold mit QB, Center und drei Receivern, oben die Defense in Weiss. Der Blitzer steht mehr als 7 Yards hinter der Line',
+export const aufstellung=()=>rahmen(svg(250,250,'Grundaufstellung: unten die Offense in Gold mit QB, Center und drei Receivern, oben die Defense in Weiss. Der Blitzer steht mehr als 7 Yards von der Line of Scrimmage entfernt',
   rasen()+[[12.5,-1.2,'C'],[12.5,-6,'QB'],[3,-1.2,'WR'],[18,-1.2,'WR'],[22.3,-1.2,'WR']].map(([x,y,n])=>`<g transform="${nach(x,y)}">${figur('o',n)}</g>`).join('')
   +[[15.2,8.3,'B'],[3,6,'CB'],[22.3,6,'CB'],[10,5,'LB'],[10,13,'S']].map(([x,y,n])=>`<g transform="${nach(x,y)}">${figur('d',n)}</g>`).join('')
-  +`<path d="M152 104V166M147 104h10M147 166h10" stroke="${BLAU}" stroke-width="2"/>`+wort(160,132,'mehr als',{f:BLAU})+wort(160,145,'7 Yards',{f:BLAU})+wort(4,203,'Line')));
+  +`<path d="M152 104V166M147 104h10M147 166h10" stroke="${BLAU}" stroke-width="2"/>`+wort(160,132,'mehr als',{f:BLAU})+wort(160,145,'7 Yards',{f:BLAU})+LOS));
 
 // ---- Auswahl als kleine Buttons ----
 const wahl=(namen,jetzt,k,label,klasse='')=>`<div class="ku-wahl${klasse}" role="group" aria-label="${label}">${namen.map(([key,name])=>`<button type="button" id="${k}-${key}" data-${k}="${key}" aria-pressed="${String(key)===String(jetzt)}">${name}</button>`).join('')}</div>`;
@@ -53,7 +55,7 @@ export function routen(el,L,st){
 // ---- Spielzüge und Coverages in Bewegung ----
 // Wo ist eine Figur zur Sekunde t? Dazwischen läuft sie geradeaus.
 export const ort=(weg,t)=>{let i=weg.findIndex(p=>p[0]>t);if(i<0)i=weg.length-1;const a=weg[i-1],b=weg[i],u=Math.min(1,(t-a[0])/(b[0]-a[0]));return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];};
-// Der Ball liegt bis zum Snap (1.5) auf der Line, ist dann beim QB, fliegt beim Pass und bleibt danach bei der Person, die ihn hat
+// Der Ball liegt bis zum Snap (1.5) auf der Line of Scrimmage, ist dann beim QB, fliegt beim Pass und bleibt danach bei der Person, die ihn hat
 const HAND=1.3; // so weit neben der Mitte, dass der Ball den Namen nicht verdeckt
 export const haende=p=>!p.hand?[]:Array.isArray(p.hand[0])?p.hand:[p.hand]; // Übergaben: eine, oder eine Liste
 export const ziel=p=>haende(p).slice(-1)[0]?.[1]||p.wurf[2]; // bei wem der Ball am Schluss ist
@@ -94,7 +96,7 @@ export function spielzug(el,L,st,label,ohneTitel){
   halt();const p=L[st.n],rollen=!!p.rolle,plan=!!p.karte,sicht=rollen||plan,still=p.still??p.ph[1][1];st.ro??=p.start;st.t??=still;
   const spur=w=>w.map((q,i)=>(i?'L':'M')+X(q[1])+' '+Y(q[2])).join(''),haupt=rollen&&p.f[p.start][0]==='o'?ziel(p):'';
   el.innerHTML=(plan?zonenkarte(L,st.n):'')+(L.length>1?wahl(L.map((q,i)=>[i,(plan?`<i>${i+1}</i>`:'')+q.n]),st.n,'kw',label+' wählen'):'')+(ohneTitel?'':kopf(p.u?`${p.n}: ${p.u}`:p.n,p.d||''))
-    +`<div class="ku-brett">${svg(250,250,`${p.n}, Animation von oben. ${p.ph.map(e=>e[2]).join(' ')}`,rasen(p.ziel)
+    +`<div class="ku-brett">${svg(250,250,`${p.n}, Animation von oben. ${p.ph.map(e=>e[2]).join(' ')}`,rasen(p.ziel)+(p.los?LOS:'')
       +(RAEUME[p.zonen]||[]).map(([x,y,b,h],i)=>`<rect x="${X(x)+2}" y="${Y(y+h)+2}" width="${+(b*10-4).toFixed(1)}" height="${+(h*10-4).toFixed(1)}" fill="${GOLD}" opacity="${!plan?.24:i===p.zone?.42:.13}"/>${plan&&i===p.zone?wort(X(x)+8,p.unten?Y(y)-13:Y(y+h)+15,'Deine Zone',{f:'#FFE08A'}):''}`).join('')
       +Object.entries(p.f).filter(([,f])=>f[0]==='o'&&f[1]!=='QB').map(([k,f])=>`<path d="${spur(f[2])}" stroke="${GOLD}" stroke-width="${k===haupt?3:2}" stroke-dasharray="${k===haupt?'7 4':'4 4'}" opacity="${k===haupt?.95:.5}"/>`).join('')
       +(sicht?`<path class="ku-kegel" fill="${BLAU}" opacity=".22"/>${plan?'<path class="ku-qb" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 6"/>':''}<path class="ku-linie" stroke="${BLAU}" stroke-width="2.5" stroke-dasharray="6 4"/>`:'')

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 globalThis.document={querySelector:()=>null}; // gezeichnet wird erst im Browser, das prüft test/kurs.py
 const {LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,OFFENSE,DEFENSE,ZONEN,SPIELZUEGE,BEGRIFFE}=await import('../teile/kursdaten.js'),{ort,ball,schaut,kurz,haende,ziel,mini,RAEUME,BLICKE}=await import('../teile/brett.js');
 let n=0,schlecht=0;const ok=(was,gut,info='')=>{n++;if(!gut){schlecht++;console.log('FEHLT',was,info);}};
-const steigt=l=>l.every((x,i)=>!i||x>l[i-1]),weit=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),ZAHL=['Null','Ein','Zwei','Drei','Vier','Fünf','Sechs','Sieben','Acht','Neun','Zehn','Elf','Zwölf'],ZUEGE=SPIELZUEGE.flatMap(g=>g[2]);
+const steigt=l=>l.every((x,i)=>!i||x>l[i-1]),weit=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),ZAHL=['Null','Ein','Zwei','Drei','Vier','Fünf','Sechs','Sieben','Acht','Neun','Zehn','Elf','Zwölf','Dreizehn','Vierzehn','Fünfzehn'],ZUEGE=SPIELZUEGE.flatMap(g=>g[2]);
 
 // ---- Lektionen: Der Schlüssel steht in der Datenbank, tick_step nimmt nur a bis z und 0 bis 9, höchstens 20 Zeichen ----
 const K=LEKTIONEN.map(l=>l[0]),M=K.indexOf('spielzuege');

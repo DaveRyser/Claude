@@ -4,7 +4,7 @@ drin=lambda g:g.wait_for_selector('#nav:not([hidden]):not([inert])')
 DONE=lambda n:sql(f"select array_to_string(done,',') from public.profiles where number={n}").split(',')
 karten=lambda g:g.evaluate("['h-coach','h-admin','h-push'].filter(i=>document.getElementById(i)).join()")
 an=lambda g:g.inner_text('#nav [aria-current]').strip()
-ZAHL={5:'fünf',6:'sechs',7:'sieben',8:'acht',9:'neun',10:'zehn'}
+ZAHL={5:'fünf',6:'sechs',7:'sieben',8:'acht',9:'neun',10:'zehn',11:'elf'}
 def konto(g): tab(g,'kontakt'); g.click('#profil'); falte(g,'konto')
 def frisch(g): g.reload(); drin(g); g.wait_for_timeout(600)
 # alle Folien ansehen: Fortschritt, Reiter unten, nichts abgeschnitten (der Tacho ist absichtlich angeschnitten), keine Lücken im Text
@@ -19,7 +19,7 @@ def folien(g,name,reiter,bild=None):
     ok(f'{name}: unten leuchtet der passende Reiter',da==reiter,da)
 M=['Start','Training','Kalender','Ref','Info','Kontakt','Kontakt']; K=['Training']*3+['Start']+['Training']*2+['Kalender','Ordner']; R=['Ref']*6
 with sync_playwright() as p:
-    b=browser(p); A=['Admin']*(7 if schritt27() else 6 if schritt23() else 5)
+    b=browser(p); A=['Admin']*(8 if schritt32() else 7 if schritt27() else 6 if schritt23() else 5)
     if schritt25(): K.insert(5,'Training') # dazu «Resultate und Stats»
     GA=['Admin']*(3 if schritt30() else 2 if schritt29() else 1) # die Folien, die nur ein Globaladmin sieht
     m=phone(b); signup(m,'m@x.ch'); join(m,'Mia Weiss','7'); m.wait_for_selector('#tut-go'); folien(m,'Alle',M,'tu_m'); m.click('#tut-go'); drin(m); m.wait_for_timeout(500); ok('danach auf dem Start, keine Karte','Hey Mia' in head(m) and karten(m)=='',karten(m))

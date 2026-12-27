@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,JOBS,titel,halte,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,v30,abschnitt,privacy,pushUhr} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,JOBS,titel,halte,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,v30,v32,abschnitt,privacy,pushUhr,pause} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
@@ -16,6 +16,7 @@ import {chooser,paint} from './fotos.js';
 import {page,blocks,canEdit} from './bausteine.js';
 import {kursStart,lektion,bindKurs,pro} from './kurs.js';
 import {saison,auf} from './saison.js';
+import {heuteTag,farben,tagSeite,testKarte,bindTag} from './aktionstage.js';
 import {kennt,tutorial,karte,karteWeg,karteAuf,coachTutorial,adminTutorial,refTutorial} from './tutorial.js';
 import {qr,teilen,refLink} from './qr.js';
 import {leeren} from './ics.js';
@@ -29,8 +30,8 @@ const unter=m=>{const t=titel(m);return !pro()?t:t?t.replace(/^[^,]+/,'$& Pro'):
 const hero=()=>{
   const m=S.data.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,d=r=>pct?arc(r,-135,-135+270*pct/100):'M0 0',count=s.total?`${s.mine} von ${s.total} ${s.total===1?'Training':'Trainings'}`:'Noch kein Training vorbei';
   // Ein Tipp auf den Tacho öffnet die eigene Seite. Das steht absichtlich nirgends.
-  const bez=unter(m); // Ein langer Text rückt etwas höher, sonst berührt er auf schmalen Handys den Tacho
-  return fill(T(coachy(m)?'hero-k':'hero-m'),{TACHO:v25()?T('tacho'):'',NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:bez,PT:!bez?11:bez.length>15?0:4,A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),
+  const bez=unter(m),tag=heuteTag(); // Ein langer Text rückt etwas höher, sonst berührt er auf schmalen Handys den Tacho
+  return fill(T(tag?'hero-t':coachy(m)?'hero-k':'hero-m'),{...tag?{...farben(tag.farbe),TAG:esc(tag.name)}:{},TACHO:v25()?T('tacho'):'',NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:bez,PT:!bez?11:bez.length>15?0:4,A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),
     ZEIT:v28()?fill(T('ta-zeit'),{TEXT:esc(abschnitt(m.saison))}):'',TIEF:v28()?'tief':''});
 };
 // Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht
@@ -41,20 +42,17 @@ const today=d=>iso(d)===iso(Date.now());
 // Abmelden: auf diesem Handy kommen danach keine Push-Nachrichten mehr für dieses Konto
 export const logout=async()=>{await leave().catch(()=>{});sb.auth.signOut({scope:'local'});};
 const PUSHTXT={blockiert:'Push-Nachrichten sind für diese App blockiert. Erlaube sie in den Einstellungen des Handys bei «Mitteilungen», dann schalte sie hier ein.',
-  ios:'Auf dem iPhone geht das nur, wenn die App auf dem Home-Bildschirm liegt (ab iOS 16.4). Öffne sie dort und schalte es hier ein.',
+  ios:'Push-Nachrichten gehen auf dem iPhone nur, wenn die App auf dem Home-Bildschirm liegt (ab iOS 16.4). Öffne sie dort und schalte sie hier ein.',
   nicht:'Auf diesem Gerät oder in diesem Browser sind keine Push-Nachrichten möglich.',warte:'Push-Nachrichten sind noch nicht eingerichtet. Das macht der Globaladmin in Supabase.',
   abgelehnt:'Ohne deine Erlaubnis kann die App keine Push-Nachrichten schicken.'};
 // Was ausser der Erinnerung ans Training noch kommt: im Profil und auf der Karte am Start gleich. Bei einer neuen Anmeldung bekommen alle Admins eine Nachricht.
 const pushMehr=()=>`Dazu kommen Nachrichten zu Events${(S.data.me.db||0)>=18?' und Ref-Einsätzen':''}.${rank(S.data)&&v23()?' Als Admin erfährst du auch, wenn sich jemand neu anmeldet.':''}`;
 // Im Profil: Push-Nachrichten auf diesem Handy
-// Schalter, die sofort speichern (Push, WhatsApp): gesperrt, solange gespeichert wird, und danach noch kurz.
-// So schaltet ein doppeltes Tippen nicht gleich wieder zurück.
-const PAUSE=1500,pause=el=>{el.disabled=true;setTimeout(()=>{el.disabled=false;},PAUSE);};
 async function bindPush(){
   const on=byId('push-on'),tb=byId('push-test');if(!on)return;tb.hidden=true;
   const show=st=>{if(!byId('p-push'))return;byId('push-sw').hidden=!['an','aus','blockiert'].includes(st);on.checked=st==='an';on.disabled=st==='blockiert';
     byId('kn-push').textContent=st==='an'?'Ein':['aus','blockiert'].includes(st)?'Aus':'';
-    byId('push-sub').textContent=st==='an'?'Ein: Um '+pushUhr()+' erinnert dich die App, wenn du dich für ein Training noch nicht angemeldet hast. '+pushMehr():'Aus: Keine Push-Nachrichten auf diesem Handy.';
+    byId('push-sub').textContent=st==='an'?'Ein: Um '+pushUhr()+' erinnert dich die App auf diesem Handy, wenn du dich für ein Training noch nicht angemeldet hast. '+pushMehr():'Aus: Keine Push-Nachrichten auf diesem Handy.';
     const i=byId('push-info');i.textContent=PUSHTXT[st]||'';i.hidden=!i.textContent;tb.hidden=st!=='an';};
   show(await pushState());
   on.onchange=async()=>{const want=on.checked;on.disabled=true;let r;try{r=want?await pushOn():await pushOff();}catch(x){r=why(x);}
@@ -72,11 +70,15 @@ const reiterBox=()=>Array.isArray(S.data.me.done)?fill(T('p-reiter'),{ROWS:darf(
 // wenn jemand sie gefunden hat (saison in profiles.done), und bei Admins immer.
 const STATS=on=>on?'Ein: Hinter dem Tacho auf der Startseite siehst du deine TD, XP, INT, Flag Pulls, Sacks und Safetys.':'Aus: Hinter dem Tacho stehen keine Stats. Record, Gamedays und Spiele bleiben.';
 const statsBox=()=>v25()&&Array.isArray(S.data.me.done)&&(boss(S.data)||kennt('saison'))?fill(T('p-stats'),{SUB:STATS(!ausgeblendet(S.data,'stats'))}):'';
-function bindStats(){
-  const w=byId('stats-an');if(!w)return;
-  const text=()=>{byId('kn-stats').textContent=w.checked?'Ein':'Aus';w.closest('label').querySelector('small').textContent=STATS(w.checked);};
-  w.checked=!ausgeblendet(S.data,'stats');text();
-  w.onchange=async()=>{const on=w.checked;w.disabled=true;text();try{await zeige('stats',on);}catch(x){w.checked=!on;text();toast(why(x));}pause(w);await load(true);};
+// Aktionstage, unter «Benachrichtigungen»: für sich selbst ein- oder ausschalten. Hat ein Admin sie für alle ausgeschaltet, steht hier nichts.
+const TAGE=on=>on?'Ein: An Tagen wie dem Weltkrebstag hat deine Startseite eine andere Farbe.':'Aus: Deine Startseite bleibt immer gleich.';
+const tageBox=()=>v32()&&Array.isArray(S.data.me.done)&&S.data.me.aktion?.an?T('p-tage'):'';
+// Ein Schalter, der bei der Person etwas aus- oder einblendet und gleich speichert
+function schalter(id,k,text,dazu){
+  const w=byId(id);if(!w)return;
+  const zeig=()=>{dazu?.(w.checked);w.closest('label').querySelector('small').textContent=text(w.checked);};
+  w.checked=!ausgeblendet(S.data,k);zeig();
+  w.onchange=async()=>{const on=w.checked;w.disabled=true;zeig();try{await zeige(k,on);}catch(x){w.checked=!on;zeig();toast(why(x));}pause(w);await load(true);};
 }
 // Was unter dem Button «Speichern» steckt, rückt ins Bild. Der Balken darüber bleibt dabei zu sehen.
 function insBild(k){
@@ -100,6 +102,7 @@ function bindFalten(){
 }
 export const start={
   html(){
+    if(S.tg&&heuteTag())return tagSeite.html();
     if(S.sa&&v25())return saison.html();
     const d=S.data,t=d.next!==undefined?d.next:d.trainings.find(t=>t.member!==false),my=mine(d.me),ev=(d.events||[]).filter(e=>e.member),g=ev.find(e=>e.kind==='gameday'&&!e.cancelled);
     // Kommt ein Gameday vor dem nächsten Training, steht er gross zuoberst
@@ -117,9 +120,9 @@ export const start={
     const alle=[...more.map(e=>({t:new Date(e.starts_at).getTime(),h:()=>event(e)})),...startRefs().map(r=>({t:beginn(r),ref:true,frage:meine(r).some(x=>x.s.answer==null),h:()=>refCard(r)}))].sort((a,b)=>a.t-b.t);
     const drei=[...alle.filter(x=>x.frage),...alle.filter(x=>!x.frage)].slice(0,3),rest=alle.filter(x=>x.ref&&!drei.includes(x));
     const next=alle.filter(x=>drei.includes(x)||S.rfm&&rest.includes(x)).map(x=>x.h()).join('')+(rest.length?fill(T('rf-rest'),{TEXT:S.rfm?'Weniger anzeigen':rest.length===1?'1 weiterer Ref-Einsatz':rest.length+' weitere Ref-Einsätze'}):'');
-    return hero()+main(notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr(),MEHR:pushMehr()}):'')+body.replace('<section','<section id="naechstes"')+ko+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
+    return hero()+main(testKarte()+notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr(),MEHR:pushMehr()}):'')+body.replace('<section','<section id="naechstes"')+ko+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
-  bind(){if(S.sa&&v25())return saison.bind();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>go('admin','antraege');if($('#rf-rest'))$('#rf-rest').onclick=()=>{S.rfm=!S.rfm;draw();};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
+  bind(){if(S.tg&&heuteTag())return tagSeite.bind();if(S.sa&&v25())return saison.bind();bindTag();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>go('admin','antraege');if($('#rf-rest'))$('#rf-rest').onclick=()=>{S.rfm=!S.rfm;draw();};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};
     if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};
     if($('#hc-go'))$('#hc-go').onclick=karteAuf;
@@ -172,10 +175,10 @@ export const kontakt={
 
 export function profil(){
   const m=S.data.me,neu=!!S.data.events,f1=first(m),job=hasRole(m);if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
-  // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Push-Nachrichten und Dein Konto
+  // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Benachrichtigungen (Push-Nachrichten und Aktionstage) und Dein Konto
   S.view='form';hush();const falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
   root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button funktioniert trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
-    +falte('reiter','Reiter unten',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Push-Nachrichten',v14()?T('p-push'):'')+falte('refqr','Ref-App für alle',fill(T('p-refqr'),{QR:qr(refLink()),LINK:esc(refLink()),ZEIGE:esc(refLink().replace(/^https?:\/\//,'').replace(/\/$/,''))}))+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
+    +falte('reiter','Reiter unten',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Benachrichti&shy;gungen',(v14()?T('p-push'):'')+tageBox())+falte('refqr','Ref-App für alle',fill(T('p-refqr'),{QR:qr(refLink()),LINK:esc(refLink()),ZEIGE:esc(refLink().replace(/^https?:\/\//,'').replace(/\/$/,''))}))+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#f-tel').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
@@ -184,7 +187,7 @@ export function profil(){
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();paint();privacy();
-  const von=S.page;$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();bindStats();bindPush();$('#rq-teilen').onclick=()=>teilen('Ref-App',refLink(),toast);
+  const von=S.page;$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();schalter('stats-an','stats',STATS,on=>{byId('kn-stats').textContent=on?'Ein':'Aus';});schalter('tage-an','tage',TAGE);bindPush();$('#rq-teilen').onclick=()=>teilen('Ref-App',refLink(),toast);
   bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{

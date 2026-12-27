@@ -26,6 +26,7 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  jl:null,jd:{},jw:null,ja:null,jt:null,jk:null,jx:null,// Saisons (ab Schritt 28): Liste, Übersicht pro Saison, offenes Jahr, offenes Team, offene Kategorie, Team mit der Frage «löschen?»
  jm:false,hl:null,                                   // Alle Saisons: auch die älteren zeigen. Hall of Fame und Ehrenmitglieder (ab Schritt 30, teile/halle.js)
  stAll:false,kr:false,                               // Auswertung: alle Personen zeigen. Kontakt: Spielervertretung aller Teams aufgeklappt
+ ag:null,agTest:null,tg:null,                          // Aktionstage (ab Schritt 32, teile/aktionstage.js): Liste im Admin, Tag, der gerade getestet wird, Seite zum Tag offen
  mw:null,mk:{},                                      // Wahl des MVP: Wahlzettel, angetippte Person pro Team
  sa:null,sai:null,saK:null,saN:10,saT:null}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele, aufgeklapptes Team
 const LEER={...S};
@@ -37,6 +38,7 @@ export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_
  saison_gibts_nicht:'Diese Saison gibt es nicht mehr.',saison_jahr:'Gib das Jahr mit vier Ziffern ein, zum Beispiel 2027.',saison_start:'Trage ein, wann die Offseason beginnt.',saison_folge:'Die Daten müssen der Reihe nach kommen: Jeder Abschnitt beginnt nach dem davor.',saison_passt:'Diese Daten passen nicht zum Jahr der Saison. Prüfe, ob überall das richtige Jahr steht.',saison_reihe:'Die Saisons müssen der Reihe nach beginnen. Prüfe den Start der Offseason.',saison_luecke:'Dann würde keine Saison mehr laufen. Diese muss schon begonnen haben.',saison_laeuft:'Die Saison läuft noch. MVP und beste Spieler gibt es erst, wenn die nächste begonnen hat.',
  record_falsch:'Beim Record sind ganze Zahlen von 0 bis 99 möglich.',ehrung_falsch:'Diese Angaben passen nicht zusammen. Geh zurück und versuche es nochmals.',ehrung_doppelt:'Unter den besten drei kann jede Person nur einmal stehen.',mvp_gewaehlt:'Das Team hat seinen MVP gewählt. Das lässt sich nicht ändern.',mvp_laeuft:'Die Wahl des MVP läuft noch. Von Hand geht es erst nach der HV, falls das Team niemanden wählt.',
  hall_weg:'Diesen Eintrag gibt es nicht mehr.',hall_voll:'Mehr als 200 Einträge sind nicht möglich.',hall_jahr:'Dieses Jahr stimmt nicht. Schreib es mit vier Ziffern, zum Beispiel 2019.',hall_schon:'Diese Person steht hier schon.',sport:'Diese Rolle gibt und nimmt nur ein Globaladmin.',
+ tag_name:'Gib dem Tag einen Namen (2 bis 40 Zeichen).',tag_datum:'Wähle Tag und Monat. Dieses Datum muss es geben.',tag_schon:'An diesem Datum gibt es schon einen Aktionstag.',tag_voll:'Mehr als 60 Aktionstage sind nicht möglich.',tag_weg:'Diesen Aktionstag gibt es nicht mehr.',
  mvp_zu:'Die Wahl ist nicht mehr offen.',mvp_schon:'Du hast schon gewählt.',mvp_hv:'Melde dich zuerst für die HV an.',mvp_team:'Du kannst nur in deinem eigenen Team wählen.',mvp_selbst:'Dich selbst kannst du nicht wählen.',mvp_person:'Diese Person steht nicht mehr zur Wahl.',
  geht_nicht:'Supabase lässt das nicht zu. Setze es im Supabase-Dashboard bei der Person zurück.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüfe deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
  net:'Keine Verbindung. Versuche es nochmals, sobald du wieder Internet hast.',login:'E-Mail oder Passwort stimmt nicht.',exists:'Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.',weak:'Das Passwort braucht mindestens 8 Zeichen.',rate:'Zu viele Versuche. Warte kurz und versuche es nochmals.',
@@ -57,6 +59,10 @@ export const why=e=>{const c=e?.code||'',m=e?.message||'';if(c==='invalid_creden
 export const say=(t,bad)=>{const m=$('#msg');if(m){m.textContent=t;m.hidden=!t;m.style.background=bad===false?'#CDEFD4':'#FBE1DE';}};
 // Formular abschicken: Button sperren, Fehler anzeigen
 export const submit=run=>{$('form').onsubmit=async e=>{e.preventDefault();const b=$('form [type=submit]');say('');b.disabled=true;try{await run(Object.fromEntries(new FormData(e.target)));}catch(x){say(why(x));}finally{b.disabled=false;}};};
+
+// Schalter, die sofort speichern (Push, WhatsApp, Reiter, Aktionstage): gesperrt, solange gespeichert wird, und danach noch kurz.
+// So schaltet ein doppeltes Tippen nicht gleich wieder zurück.
+const PAUSE=1500;export const pause=el=>{el.disabled=true;setTimeout(()=>{el.disabled=false;},PAUSE);};
 
 export const iso=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
 export const plus=(s,n)=>{const d=new Date(s+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
@@ -105,6 +111,8 @@ export const v29=()=>(S.data?.me?.db||0)>=29;
 export const v30=()=>(S.data?.me?.db||0)>=30;
 // ab Schritt 31: Videos und Bilder im Grundkurs
 export const v31=()=>(S.data?.me?.db||0)>=31;
+// ab Schritt 32: Aktionstage
+export const v32=()=>(S.data?.me?.db||0)>=32;
 // So heissen die Abschnitte einer Saison. Die Saison selbst kommt zweimal vor, vor und nach der Sommerpause.
 export const PHASE={off:'Offseason',pre:'Preseason',saison:'Saison',pause:'Sommerpause',weiter:'Saison',playoffs:'Playoffs'};
 // «Offseason 2027». Ohne Abschnitte (die erste Saison) «Saison 2026». Ein Name, der kein Jahr ist, hätte im Tacho nicht neben jedem Abschnitt Platz.

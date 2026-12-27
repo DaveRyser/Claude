@@ -43,7 +43,7 @@ with sync_playwright() as p:
     # ändern: Link statt Video, altes Video weg
     k.click('[data-oe]'); k.click('#o-pen'); ok('Formular gefüllt',k.input_value('#otitel')=='Dave-Drill' and k.input_value('#oschritte').count('\n')==4 and 'hochgeladen' in k.inner_text('#o-vid-now') and k.locator('#o-pimg').count()==1)
     k.click('#o-vrm'); k.click('#o-vlinkbtn'); k.fill('#ovlink','http://hudl.com/x'); send(k); ok('nur https','https://' in msg(k)); k.fill('#ovlink','https://www.hudl.com/video/123'); k.fill('#otitel','Dave-Drill neu'); send(k); k.wait_for_selector('a#o-play')
-    ok('Link zum Video',k.get_attribute('#o-play','href')=='https://www.hudl.com/video/123' and 'Video ansehen' in k.inner_text('#o-play') and h1(k)=='Dave-Drill neu'); k.wait_for_timeout(500); ok('altes Video gelöscht',files()==[] and sql("select count(*) from storage.objects")=='0')
+    ok('Link zum Video',k.get_attribute('#o-play','href')=='https://www.hudl.com/video/123' and 'Video ansehen' in k.inner_text('#o-play') and h1(k)=='Dave-Drill neu'); [k.wait_for_timeout(250) for _ in range(20) if files()]; ok('altes Video gelöscht',files()==[] and sql("select count(*) from storage.objects")=='0')
     # neuer Code
     tab(k,'ordner'); k.click('#o-newcode'); k.wait_for_function("t=>document.querySelector('#o-code').innerText.replace(' ','')!==t",arg=code); neu=k.inner_text('#o-code').replace(' ',''); ok('neuer Code',neu!=code and 'alte gilt nicht mehr' in toast(k))
     tab(w,'kontakt'); w.fill('#ocode',code); w.click('#oc [type=submit]'); ok('alter Code gilt nicht mehr','stimmt nicht' in msg(w)); w.fill('#ocode',neu); w.click('#oc [type=submit]'); w.wait_for_selector('[data-ot]'); ok('neuer gilt',True); snap(w,'o_inhalt_320',True)

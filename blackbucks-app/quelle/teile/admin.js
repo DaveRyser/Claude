@@ -1,6 +1,6 @@
 // Reiter Admin: Mitglieder, Teams, Archiv, Saison, alle Saisons, Inhalte und der Bereich des Globaladmins. Änderungen an einer Person gelten erst nach «Speichern».
 // Ab Schritt 8 erst nach dem Code aus der Authenticator-App.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,iso,HM,short,boss,JOBS,allJobs,teams,teamOf,names,look,main,head,zf,top,jobName,halte,rechte,v9,v10,v23,v27,v28,v29,v30,pickLook,root} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,iso,HM,short,boss,JOBS,allJobs,teams,teamOf,names,look,main,head,zf,top,jobName,halte,rechte,v9,v10,v23,v27,v28,v29,v30,v32,pickLook,root} from './hilfe.js';
 import {noteAdmin,bindNoteAdmin,loadNotes,live} from './mitteilungen.js';
 import {globalPart,subpage,bindGlobal} from './global.js';
 import {setup,askCode} from './zweifaktor.js';
@@ -13,6 +13,7 @@ import {saisonBox,bindSaison} from './neuesaison.js';
 import {saisonTeil,alleTeil,bindSaisons} from './saisons.js';
 import {loadJahre} from './jahre.js';
 import {halleTeil,bindHalle,loadHalle} from './halle.js';
+import {tageTeil,bindTage,loadTage,wieViele} from './aktionstage.js';
 
 const FIRST=10,sorted=d=>JSON.stringify([[...d.teams].sort(),[...d.roles].sort(),!!d.neu]);
 const now=p=>S.drafts[p.id]||was(p),was=p=>({teams:p.teams,roles:p.roles,neu:p.new_days!=null});
@@ -34,15 +35,15 @@ export const admin={
     if(S.ga&&top(S.data))return subpage();
     const count=k=>S.folk?S.folk.filter(p=>p.teams.includes(k)).length:0;
     const rows=S.bar!=='teams'?'':teams().map(t=>fill(T('tm-'+t.look),{KEY:esc(t.key),NAME:esc(t.name),COUNT:S.folk?count(t.key)===1?'1 Mitglied':`${count(t.key)} Mitglieder`:''})+(S.rm===t.key?fill(T('tm-sure'),{NAME:esc(t.name),TEXT:`Alle Trainings und Events dieses Teams werden gelöscht.${count(t.key)?` ${count(t.key)===1?'1 Mitglied ist':`${count(t.key)} Mitglieder sind`} danach nicht mehr in diesem Team.`:''}${v29()?' In den alten Saisons bleibt es stehen.':''} Das lässt sich nicht rückgängig machen.`}):'')).join('');
-    return head('Admin')+main((v23()?bar('antraege','Neue Anmeldungen',badge(S.ant?S.ant.length:me.antraege))+(S.bar==='antraege'?T('a-antraege'):''):'')+bar('people','Mitglieder',leute())+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+bar('archiv','Archiv',zahl())+(S.bar==='archiv'?archive():'')+bar('saison',v28()?'Saison':'Neue Saison',esc(me.saison?.name||''))+(S.bar==='saison'?v28()?saisonTeil(true):saisonBox():'')+(v28()?bar('saisons','Alle Saisons','')+(S.bar==='saisons'?alleTeil():''):'')+(v30()&&top(S.data)?bar('halle','Hall of Fame',S.hl?S.hl.length:'')+(S.bar==='halle'?halleTeil():''):'')+(canEdit()?T('a-inhalte'):'')
+    return head('Admin')+main((v23()?bar('antraege','Neue Anmeldungen',badge(S.ant?S.ant.length:me.antraege))+(S.bar==='antraege'?T('a-antraege'):''):'')+bar('people','Mitglieder',leute())+(S.bar==='people'?T('a-people'):'')+bar('teams','Teams',teams().length)+(S.bar==='teams'?fill(T('a-teams'),{ROWS:rows,LOOKS:v9()?pickLook('verein'):''}):'')+(v10()?bar('notes','Mitteilungen',live())+(S.bar==='notes'?noteAdmin():''):'')+(v32()?bar('tage','Aktionstage',wieViele())+(S.bar==='tage'?tageTeil():''):'')+bar('archiv','Archiv',zahl())+(S.bar==='archiv'?archive():'')+bar('saison',v28()?'Saison':'Neue Saison',esc(me.saison?.name||''))+(S.bar==='saison'?v28()?saisonTeil(true):saisonBox():'')+(v28()?bar('saisons','Alle Saisons','')+(S.bar==='saisons'?alleTeil():''):'')+(v30()&&top(S.data)?bar('halle','Hall of Fame',S.hl?S.hl.length:'')+(S.bar==='halle'?halleTeil():''):'')+(canEdit()?T('a-inhalte'):'')
       +(top(S.data)?globalPart():me.role==='globaladmin'?'<p style="margin:14px 2px 0;font-size:15px;line-height:1.5;color:#5A5A54">Vereinspasswort, Zwei-Faktor, eigene Rollen und Personen sperren kommen mit dem Text von Schritt 8.</p>':''),10);
   },
   bind(){
     if($('#a-zf'))$('#a-zf').onclick=()=>zf(S.data)==='code'?askCode('admin'):setup('admin');
     bindGlobal();if(S.ga&&top(S.data))return;
-    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=S.ssure=S.ja=S.jt=S.jk=S.jx=null;S.jm=false;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='antraege')loadJoin();if(S.bar==='halle')loadHalle();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();if(['saison','saisons'].includes(S.bar)&&v28())loadJahre();});
+    $$('[data-b]').forEach(b=>b.onclick=()=>{halte(b,()=>{S.bar=S.bar===b.dataset.b?null:b.dataset.b;S.rm=S.ssure=S.ja=S.jt=S.jk=S.jx=null;S.jm=false;draw();});byId(b.id)?.focus({preventScroll:true});if(S.bar==='antraege')loadJoin();if(S.bar==='halle')loadHalle();if(S.bar==='tage')loadTage();if(S.bar==='archiv')loadArchive();if(S.bar==='notes')loadNotes();if(['saison','saisons'].includes(S.bar)&&v28())loadJahre();});
     if(S.bar==='antraege')joinList();
-    if(S.bar==='archiv')bindArchive();if(S.bar==='notes')bindNoteAdmin();if(S.bar==='saison')v28()?bindSaisons():bindSaison();if(S.bar==='saisons')bindSaisons();if(S.bar==='halle')bindHalle();
+    if(S.bar==='archiv')bindArchive();if(S.bar==='notes')bindNoteAdmin();if(S.bar==='saison')v28()?bindSaisons():bindSaison();if(S.bar==='saisons')bindSaisons();if(S.bar==='halle')bindHalle();if(S.bar==='tage')bindTage();
     if($('#inhalte'))$('#inhalte').onclick=()=>inhalte('admin');
     if($('#list')){$('#q').value=S.q;$('#q').oninput=()=>{S.q=$('#q').value;people();};people();}
     $$('[data-rm]').forEach(b=>b.onclick=()=>{if(teams().length<2)return toast(TXT.letztes_team);S.rm=b.dataset.rm;draw();byId('team-no')?.focus();});
@@ -88,7 +89,7 @@ async function decideJoin(id,yes){
 async function fresh(){await load(true);await loadFolk();if(S.view==='app'&&S.page==='admin')draw();}
 export async function loadFolk(){
   if(!S.data?.teams)return;
-  try{const d=await rpc('people');if(!d)return;S.folk=d;for(const id in S.drafts){const p=d.find(p=>p.id===id);if(!p||sorted(was(p))===sorted(S.drafts[id]))delete S.drafts[id];}loadArchive();if(v30()&&top(S.data)&&!S.hl)loadHalle();}
+  try{const d=await rpc('people');if(!d)return;S.folk=d;for(const id in S.drafts){const p=d.find(p=>p.id===id);if(!p||sorted(was(p))===sorted(S.drafts[id]))delete S.drafts[id];}loadArchive();if(v30()&&top(S.data)&&!S.hl)loadHalle();if(!S.ag)loadTage();}
   catch(e){if(S.page==='admin')toast(why(e));return;}
   if(S.view==='app'&&S.page==='admin'){if(byId('n-people-count'))byId('n-people-count').innerHTML=leute();if($('#list'))people();else if(S.bar==='teams'&&!$('#tname')?.value)draw();}
 }

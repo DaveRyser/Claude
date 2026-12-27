@@ -3,8 +3,8 @@
 // So gilt es auf jedem Handy, und es braucht keinen neuen Schritt.
 import {S,rpc,iso,TXT} from './hilfe.js';
 
-// «Meine Stats» auf der eigenen Seite (teile/saison.js) lässt sich genauso ausblenden.
-const AUS={ref:'ausref',ordner:'ausordner',neu:'ausneu',stats:'ausstats'};
+// «Meine Stats» auf der eigenen Seite (teile/saison.js) und die Aktionstage (teile/aktionstage.js) lassen sich genauso ausblenden.
+const AUS={ref:'ausref',ordner:'ausordner',neu:'ausneu',stats:'ausstats',tage:'austage'};
 export const ausgeblendet=(d,k)=>!!AUS[k]&&!!d.me.done?.includes(AUS[k]);
 
 // «Ref-App öffnen» bei einem Ref-Einsatz holt den ausgeblendeten Reiter zurück, bis der Tag vorbei ist. Das weiss nur dieses Handy.

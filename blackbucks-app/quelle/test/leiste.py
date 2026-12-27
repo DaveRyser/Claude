@@ -19,7 +19,7 @@ with sync_playwright() as p:
     m=phone(b); reg(m,'lea@x.ch','Lea Muster','12'); c.reload(); drin(c)
     # ---- Das Profil: oben Foto, Name und Nummern, der Rest zum Aufklappen ----
     ok('am Anfang sind alle Reiter da',tabs(m)==MITGLIED,tabs(m)); profil(m)
-    titel=m.locator('.klapp').all_inner_texts(); ok('fünf Balken, alle zu',[t.strip() for t in titel]==['Anrufe und WhatsApp','Reiter unten','Push-Nachrichten','Ref-App für alle','Dein Konto'] and offen(m)=='' and m.evaluate("[...document.querySelectorAll('[data-klapp]')].every(x=>document.getElementById(x.getAttribute('aria-controls')).hidden)"),titel)
+    titel=m.locator('.klapp').all_inner_texts(); ok('fünf Balken, alle zu',[t.strip().replace('\xad','') for t in titel]==['Anrufe und WhatsApp','Reiter unten','Benachrichtigungen','Ref-App für alle','Dein Konto'] and offen(m)=='' and m.evaluate("[...document.querySelectorAll('[data-klapp]')].every(x=>document.getElementById(x.getAttribute('aria-controls')).hidden)"),titel)
     ok('Name und Nummern stehen ohne Aufklappen da',all(m.locator(x).is_visible() for x in ('#own','#pfirst','#plast','#pnumber','#pphone','form [type=submit]'))); snap(m,'ln_zu',True)
     m.fill('#pfirst','Leonie'); falte(m,'tel'); ok('aufgeklappt',offen(m)=='tel' and m.locator('label:has(#pshow)').is_visible()); falte(m,'konto'); ok('immer nur einer offen, wie im Admin',offen(m)=='konto' and m.locator('label:has(#pshow)').is_hidden())
     ok('Dein Konto: alles ist da',all(x in m.inner_text('#p-konto') for x in ('Tutorial ansehen','Datenschutz','Passwort zurücksetzen','Abmelden','Konto löschen',VERSION)))

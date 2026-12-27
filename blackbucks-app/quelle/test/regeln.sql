@@ -1488,7 +1488,7 @@ do $x$
 declare tok text; r text;
 begin
   update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', blocked_at = null where number = 2;
-  perform pg_temp.gleich('Stand 31', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '31');
+  perform pg_temp.gleich('Stand 32', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '32');
   tok := pg_temp.als(2, 'select public.abo_link(false)');
   perform pg_temp.gleich('Kalender ohne Anmeldung, mit gültigem Link: die Datei', pg_temp.als(0, format('select left(convert_from(public.kalender(%L), ''UTF8''), 17)', tok)), E'BEGIN:VCALENDAR\r\n');
   perform pg_temp.gleich('der öffentliche Schlüssel im Link stört nicht', pg_temp.als(0, format('select left(convert_from(public.kalender(apikey => ''sb_publishable_x'', t => %L), ''UTF8''), 15)', tok)), 'BEGIN:VCALENDAR');
@@ -2572,5 +2572,61 @@ begin
   perform pg_temp.sag('ohne Login: ' || s, 0, s, 'verboten') from unnest(array['public.kurs_medien()', 'public.save_kurs_medium(''material-weg'', null, null, ''/9j/AAAA'', 1, 1)', 'public.remove_kurs_medium(1)', 'private.kurs_ok()', 'private.kurs_free(''x'')']) s;
   delete from private.kurs_medien; delete from private.photos; delete from storage.objects; delete from auth.users;
 end $x$;
+
+-- Schritt 32: Aktionstage. 1 Coach, 2 Mitglied, 3 Vorstand, 5 Admin, 6 Sportverantwortlich, 7 gesperrter Admin, 9 Globaladmin
+create or replace function pg_temp.at(wer int, id bigint default null, monat int default 6, tag int default 1, name text default 'Testtag', farbe text default '#112233', worum text default 'A', warum text default 'B', hilft text default 'C', link text default null, an boolean default true) returns text language sql as $$
+  select pg_temp.als(wer, format('select public.save_aktionstag(%L, %L, %L, %L, %L, %L, %L, %L, %L, %L)', id, monat, tag, name, farbe, worum, warum, hilft, link, an)) $$;
+-- was die App an einem bestimmten Tag bekommt: «ja:Weltkrebstag», «ja:-» an einem gewöhnlichen Tag, «nein:-» wenn der Verein die Aktionstage ausgeschaltet hat
+create or replace function pg_temp.am(wer int, d date) returns text language plpgsql as $$ declare r jsonb; begin
+  perform set_config('test.heute', d::text, true); r := pg_temp.als(wer, 'select public.overview()::text')::jsonb -> 'me' -> 'aktion'; perform set_config('test.heute', '', true);
+  return case (r ->> 'an')::boolean when true then 'ja' when false then 'nein' else '?' end || ':' || coalesce(r -> 'heute' ->> 'name', '-'); end $$;
+create or replace function pg_temp.atl(wer int) returns text language sql as $$ select (x ->> 'an') || ' ' || (select string_agg((t ->> 'tag') || '.' || (t ->> 'monat') || '.' || case when (t ->> 'an')::boolean then '' else '-' end, ' ' order by o) from jsonb_array_elements(x -> 'tage') with ordinality y(t, o)) from (select pg_temp.als(wer, 'select public.aktionstage()::text')::jsonb x) z $$;
+-- der heutige Tag lässt sich hier einstellen, am Schluss gilt wieder die Uhr
+create or replace function private.today() returns date language sql stable set search_path = '' as $$ select coalesce(nullif(current_setting('test.heute', true), '')::date, (now() at time zone 'Europe/Zurich')::date) $$;
+do $x$
+declare i bigint; k bigint; r jsonb;
+begin
+  delete from auth.users; perform set_config('test.aal', 'aal2', true);
+  insert into auth.users (id, email) select ('00000000-0000-4000-8000-00000000000' || n)::uuid, n || '@test32' from unnest(array[1, 2, 3, 5, 6, 7, 9]) n;
+  insert into public.profiles (id, name, number, team, teams, role, roles, blocked_at) select ('00000000-0000-4000-8000-00000000000' || n)::uuid, 'Person ' || n, n, t.key, array[t.key], ro, rn, ge
+    from (select key from public.teams order by created_at limit 1) t, (values (1, 'coach', '{coach}'::text[], null::timestamptz), (2, 'mitglied', '{}', null), (3, 'mitglied', '{vorstand}', null), (5, 'admin', '{admin}', null), (6, 'admin', '{sport}', null), (7, 'admin', '{admin}', now()), (9, 'globaladmin', '{}', null)) x(n, ro, rn, ge);
+  -- die fünf Tage, mit allen Texten und einem Link
+  perform pg_temp.gleich('die ersten fünf', (select string_agg(tag || '.' || monat || '. ' || farbe, ', ' order by monat, tag) from private.aktionstage where an), '4.2. #7E57C2, 8.3. #8E24AA, 21.3. #FB8C00, 17.5. regenbogen, 10.10. #43A047');
+  perform pg_temp.gleich('Texte überall', (select bool_and(least(char_length(worum), char_length(warum), char_length(hilft)) >= 60 and greatest(char_length(worum), char_length(warum), char_length(hilft)) <= 260 and link ~ '^https://')::text from private.aktionstage), 'true');
+  -- nur an diesem einen Tag, jedes Jahr, für alle gleich
+  perform pg_temp.gleich('am ' || d, pg_temp.am(n, d::date), 'ja:' || soll) from (values ('2027-02-03', '-'), ('2027-02-04', 'Weltkrebstag'), ('2027-02-05', '-'), ('2027-03-04', '-'), ('2027-04-02', '-'), ('2027-03-08', 'Internationaler Frauentag'), ('2027-03-21', 'Tag gegen Rassismus'), ('2027-05-17', 'Tag gegen Homo- und Transphobie'),
+    ('2027-10-10', 'Tag der psychischen Gesundheit'), ('2031-02-04', 'Weltkrebstag'), ('2028-02-29', '-')) v(d, soll), unnest(array[1, 2, 3, 5, 9]) n;
+  perform set_config('test.heute', '2027-02-04', true); r := pg_temp.als(2, 'select public.overview()::text')::jsonb -> 'me' -> 'aktion' -> 'heute'; perform set_config('test.heute', '', true);
+  perform pg_temp.gleich('alles für die Seite ist dabei', (select string_agg(x, ',' order by x) from jsonb_object_keys(r) x) || (r ->> 'farbe') || (r ->> 'tag') || (r ->> 'monat') || left(r ->> 'worum', 7) || left(r ->> 'warum', 13) || left(r ->> 'hilft', 9) || (r ->> 'link'), 'farbe,hilft,id,link,monat,name,tag,warum,worum#7E57C242Der TagAm 4. FebruarNachfragehttps://www.krebsliga.ch/krebsinfo');
+  -- die Liste und alles Weitere nur für Admins mit Code
+  perform pg_temp.gleich('Liste als ' || n, pg_temp.atl(n), soll) from (values (1, null), (2, null), (3, null), (5, 'true 4.2. 8.3. 21.3. 17.5. 10.10.'), (6, 'true 4.2. 8.3. 21.3. 17.5. 10.10.'), (7, null), (9, 'true 4.2. 8.3. 21.3. 17.5. 10.10.')) v(n, soll);
+  select id into i from private.aktionstage where monat = 2; perform pg_temp.gleich('nicht als ' || n, pg_temp.at(n) || pg_temp.at(n, i) || pg_temp.als(n, 'select public.set_aktionstage(false)') || pg_temp.als(n, format('select public.remove_aktionstag(%s)', i)), repeat('kein_admin', 4)) from unnest(array[1, 2, 3, 7]) n;
+  perform pg_temp.gleich('Admin ohne Code', coalesce(pg_temp.ohne_q(5, 'select public.aktionstage()::text'), '-') || pg_temp.ohne_q(5, 'select public.set_aktionstage(false)') || pg_temp.ohne_q(5, format('select public.remove_aktionstag(%s)', i)) || pg_temp.ohne_q(5, 'select public.save_aktionstag(null, 6, 1, ''Tag'', ''#112233'', '''', '''', '''', null, true)'), '-kein_adminkein_adminkein_admin');
+  perform pg_temp.sag('ohne Login: ' || s, 0, s, 'verboten') from unnest(array['public.aktionstage()', 'public.set_aktionstage(true)', 'public.save_aktionstag(null, 6, 1, ''Tag'', ''#112233'', '''', '''', '''', null, true)', 'public.remove_aktionstag(1)', '(select count(*) from private.aktionstage)']) s;
+  perform pg_temp.sag('nicht direkt: ' || s, 9, s, 'verboten') from unnest(array['(select count(*) from private.aktionstage)', 'private.aktion_json()::text', '(select aktionstage from private.club)']) s;
+  perform pg_temp.gleich('nichts hat sich geändert', pg_temp.atl(9), 'true 4.2. 8.3. 21.3. 17.5. 10.10.');
+  -- was nicht passt
+  perform pg_temp.gleich('Name ' || coalesce(x, '-'), pg_temp.at(5, name => x), 'tag_name') from unnest(array[null, '', ' x ', repeat('x', 41)]) x;
+  perform pg_temp.gleich('Datum ' || coalesce(t::text, '-') || '.' || coalesce(m::text, '-'), pg_temp.at(5, monat => m, tag => t), 'tag_datum') from (values (1, null), (null, 1), (0, 1), (1, 0), (1, 13), (32, 1), (31, 4), (30, 2), (-1, 5)) v(t, m);
+  perform pg_temp.gleich('Farbe ' || coalesce(x, '-'), pg_temp.at(5, farbe => x), 'farbe') from unnest(array[null, '', 'rot', '#12345', '#1234567', '112233', '#GG0000', 'Regenbogen', '#112233;x', 'url(x)']) x;
+  perform pg_temp.gleich('zu langer Text', pg_temp.at(5, worum => repeat('x', 601)) || pg_temp.at(5, warum => repeat('x', 601)) || pg_temp.at(5, hilft => repeat('x', 601)), 'text_langtext_langtext_lang');
+  perform pg_temp.gleich('Link ' || left(x, 20), pg_temp.at(5, link => x), 'link') from unnest(array['krebsliga.ch', 'javascript:alert(1)', 'https://', 'https://a b.ch', 'https://a.ch/"x', 'https://a.ch/' || repeat('x', 500)]) x;
+  perform pg_temp.gleich('Datum schon vergeben', pg_temp.at(5, monat => 2, tag => 4) || pg_temp.at(5, i, monat => 3, tag => 8), 'tag_schontag_schon'); perform pg_temp.gleich('nichts entstanden', pg_temp.atl(9), 'true 4.2. 8.3. 21.3. 17.5. 10.10.');
+  -- dazu, ändern, ausschalten, löschen
+  perform pg_temp.gleich('neu, mit Leerzeichen und kleiner Farbe', pg_temp.at(6, monat => 12, tag => 3, name => '  Tag der   Inklusion ', farbe => '#1e88e5', worum => ' Text ', warum => null, hilft => '', link => ' https://www.example.com/a?b=1 '), 'ok');
+  select id into k from private.aktionstage where monat = 12; perform pg_temp.gleich('aufgeräumt gespeichert', (select concat_ws('|', name, farbe, worum, warum, hilft, link, an) from private.aktionstage where id = k), 'Tag der Inklusion|#1E88E5|Text|||https://www.example.com/a?b=1|t');
+  perform pg_temp.gleich('gilt gleich', pg_temp.am(2, '2026-12-03'), 'ja:Tag der Inklusion'); perform pg_temp.gleich('ändern, gleiches Datum', pg_temp.at(5, k, monat => 12, tag => 3, name => 'Inklusion', farbe => 'regenbogen', link => ''), 'ok');
+  perform pg_temp.gleich('geändert', (select concat_ws('|', name, farbe, worum, coalesce(link, '-')) from private.aktionstage where id = k), 'Inklusion|regenbogen|A|-'); perform pg_temp.gleich('auf ein anderes Datum', pg_temp.at(5, k, monat => 2, tag => 29, name => 'Schalttag'), 'ok');
+  perform pg_temp.gleich('nur in Schaltjahren', pg_temp.am(2, '2028-02-29') || pg_temp.am(2, '2027-02-28') || pg_temp.am(2, '2027-03-01') || pg_temp.am(2, '2026-12-03'), 'ja:Schalttagja:-ja:-ja:-');
+  perform pg_temp.gleich('ein Tag aus', pg_temp.at(5, k, monat => 2, tag => 29, name => 'Schalttag', an => false), 'ok'); perform pg_temp.gleich('dann ist nichts', pg_temp.am(2, '2028-02-29') || ' ' || pg_temp.atl(5), 'ja:- true 4.2. 29.2.- 8.3. 21.3. 17.5. 10.10.');
+  perform pg_temp.gleich('löschen', pg_temp.als(9, format('select public.remove_aktionstag(%s)', k)) || pg_temp.als(9, format('select public.remove_aktionstag(%s)', k)) || pg_temp.at(5, k), 'oktag_wegtag_weg');
+  -- der Schalter für alle
+  perform pg_temp.gleich('aus für alle', pg_temp.als(5, 'select public.set_aktionstage(false)') || pg_temp.am(2, '2027-02-04') || pg_temp.am(9, '2027-02-04'), 'oknein:-nein:-'); perform pg_temp.gleich('die Liste bleibt', pg_temp.atl(6), 'false 4.2. 8.3. 21.3. 17.5. 10.10.');
+  perform pg_temp.gleich('wieder ein', pg_temp.als(6, 'select public.set_aktionstage(true)') || pg_temp.am(2, '2027-02-04'), 'okja:Weltkrebstag'); perform pg_temp.gleich('ohne Angabe: aus', pg_temp.als(6, 'select public.set_aktionstage(null)') || pg_temp.am(2, '2027-02-04') || pg_temp.als(6, 'select public.set_aktionstage(true)'), 'oknein:-ok');
+  -- höchstens 60
+  insert into private.aktionstage (monat, tag, name, farbe) select 7 + n / 28, 1 + n % 28, 'Tag ' || n, '#000000' from generate_series(0, 54) n; perform pg_temp.gleich('voll', pg_temp.at(5), 'tag_voll'); perform pg_temp.gleich('ändern geht noch', pg_temp.at(5, i, monat => 2, tag => 4, name => 'Weltkrebstag'), 'ok');
+  delete from private.aktionstage where name like 'Tag %' and farbe = '#000000'; delete from auth.users;
+end $x$;
+create or replace function private.today() returns date language sql stable set search_path = '' as $$ select (now() at time zone 'Europe/Zurich')::date $$;
 
 \echo Regeln: alles ok

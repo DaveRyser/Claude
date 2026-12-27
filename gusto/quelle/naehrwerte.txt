@@ -4,6 +4,7 @@
 // Daraus rechnet bau.mjs das Eiweiss pro Portion. Die Energie braucht es nur für das Merkmal «High Protein», die App zeigt sie nicht.
 // Essbarer Teil: bei Stück, Scheibe, EL, Bund usw. die essbaren Gramm pro Einheit. Bei g und ml leer = alles, sonst der Anteil (.3 = 30 Prozent).
 // Quelle: Name in der Schweizer Nährwertdatenbank des BLV (Version 5.3, naehrwertdaten.ch), «M: ...» = Markenprodukt daraus,
+//         «OFF: ...» = Open Food Facts mit Strichcode (dort von Kundinnen und Kunden abgeschrieben, nicht amtlich),
 //         «~» = nicht darin, darum ein üblicher Wert von Packungen, eher tief gerechnet.
 // Vorrat ohne Mengen (Öl, Gewürze, Saucen) zählt nicht mit und steht darum nicht hier. Alles andere braucht eine Zeile, auch mit 0.
 
@@ -100,6 +101,7 @@ Feigen|.9|74|50|Feige, roh
 // --- Kühlregal
 Milch|3.3|68||Vollmilch, pasteurisiert
 Sojadrink|3.9|40||Soja Drink, nature
+Migros High Protein Coffee|7.2|61|270|OFF: 7623186530883, High Protein Coffee Zero
 Haferdrink|.5|45||~
 Rahm|2|334||Vollrahm, pasteurisiert
 Pflanzenrahm|.8|150||~

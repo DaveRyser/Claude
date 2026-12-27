@@ -103,6 +103,7 @@ Feigen/Feige||0|Stk|offen .8|v frucht|8-10|50
 Milch||1|ml|250* .8,500* 1.1,1000* 1.7|o milch||
 Haferdrink||1|ml|1000 2.1|v gluten||
 Sojadrink||1|ml|1000* 2.45|v soja||
+Migros High Protein Coffee|High Protein Coffee,Protein-Kaffee|1|Stk|1* 1.1=Becher (270 ml)|o milch||270
 Rahm||1|ml|200* 1.6,500* 3.5|o milch||
 Pflanzenrahm|Haferrahm,Sojarahm|1|ml|250 1.9|v||
 Crème fraîche||1|g|200* 2.2|o milch||

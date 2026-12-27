@@ -131,3 +131,8 @@ Räuchertofu-Brot mit Senf|5|vegan schweiz frisch|Räuchertofu 100, Brot 1.5, Es
 Bestreiche das Brot dünn mit Senf.;Schneide Räuchertofu und Essiggurken in dünne Scheiben.;Belege das Brot damit und würze es mit Pfeffer.
 Knuspriger Tofu mit Joghurtdip|20|vegan asia|Tofu 125, Sojajoghurt 80, Limetten .125, Maizena, Sojasauce, Öl
 Schneide den Tofu in 2 cm grosse Würfel, tupfe sie trocken und wende sie in [.5 EL] Maizena.;Erhitze [1 EL] Öl und brate sie rundum 8 Minuten knusprig. Beträufle sie mit [1 TL] Sojasauce.;Verrühre das Sojajoghurt mit wenig Limettensaft, Salz und Pfeffer und serviere es als Dip.
+
+// Fertig gekauft: kommt nur in den Plan, wenn der Schalter «Protein-Kaffee» an ist, und immer als ganzer Becher pro Person.
+# Zvieri | zvieri fertig |
+Protein-Kaffee|1|url=https://www.migros.ch/de/product/204518200000|Migros High Protein Coffee 1
+Stell den Kaffee nach dem Einkaufen gleich in den Kühlschrank.;Schüttle den Becher kurz, bevor du ihn öffnest.;Trink ihn kalt, aus dem Becher oder aus einem Glas mit Eiswürfeln.;Er enthält Koffein. Trink ihn darum besser nicht spät am Abend.

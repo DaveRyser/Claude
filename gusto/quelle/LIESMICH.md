@@ -19,6 +19,11 @@ Beim Bauen wird jedes Rezept geprüft: Kommt jede Zutat in der Anleitung vor und
 
 **Muskelaufbau** plant vier Mahlzeiten am Tag mit zusammen 1,6 g Eiweiss pro Kilo Körpergewicht (Schoenfeld und Aragon 2018). Zmorge und Zvieri stehen in `rezepte/21-zmorge.txt` und füllen die Lücke zwischen den Hauptmahlzeiten und dem Ziel. Wer viel braucht, bekommt grössere Portionen (1¼ oder 1½). Mit dem Merkmal `haltbar` hält etwas eine Woche statt vier Tage, das ist wichtig für Rezepte, die für mehrere Tage reichen.
 
+**Protein-Kaffee und Kreatin** sind zwei Schalter in der Zielkarte. Für neue Besucher sind sie aus.
+
+- Der Kaffee (Migros High Protein Coffee, 270 ml) steht als einziger Eintrag mit dem Merkmal `fertig` in `rezepte/21-zmorge.txt`: gekauft statt gekocht. Er kommt nur in den Plan, wenn der Schalter an ist, dann etwa jeden zweiten bis dritten Tag als Zvieri, nie an zwei Tagen nacheinander. Es ist immer ein ganzer Becher pro Person, auch bei grösseren Portionen. Der Eiweisswert (7,2 g pro 100 g) kommt aus Open Food Facts, ist also nicht amtlich.
+- Kreatin lässt sich pro Tag abhaken. Die App nennt 3 g am Tag, wie auf der Packung von Prozis. Es zählt nicht als Eiweiss und steht nicht auf der Einkaufsliste, nur bei «Hast du wohl schon».
+
 Die Anleitungen sind selbst geschrieben. 35 Gerichte haben einen Link zum Rezept bei Swissmilk. Saison der Gemüse nach dem Gemüse-ABC von SRF Kassensturz.
 
 Nach einer Änderung in `../sw.js` die `VERSION` erhöhen, sonst bekommen installierte Apps nichts davon mit.

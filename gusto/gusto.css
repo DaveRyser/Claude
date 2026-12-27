@@ -70,12 +70,14 @@ main::-webkit-scrollbar{display:none}
 .karte h2{font-family:var(--titel);font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.035em}
 .tagKopf{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
 .summe{flex:none;padding-right:12px;color:var(--gruen2);font-weight:500}
-.ziel{flex-direction:row;align-items:center;gap:12px;padding:14px 12px 14px 18px;border-color:var(--sand);background:var(--sand)}
+.ziel{flex-flow:row wrap;align-items:center;gap:12px;padding:14px 12px 14px 18px;border-color:var(--sand);background:var(--sand)}
 .ziel>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .ziel p{font-size:15px;line-height:1.35}
 .ziel .wahl{flex:none}
 .ziel .wahl select{width:auto;padding:0 34px 0 16px;background:var(--weiss)}
 .ziel .wahl svg{right:13px;top:15px}
+.dazu{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px;border-top:1px solid #E1D0A0}
+.dazu p{margin-right:4px}
 .text{color:var(--gruen);font-weight:500}
 .tagKopf .text{min-height:44px;margin:-9px 0;padding:0 12px;font-size:15px}
 .zeile{display:flex;align-items:center;gap:2px;margin-left:-10px;padding-left:10px;border-top:1px solid var(--linie);transition:background .6s}
@@ -87,6 +89,7 @@ main::-webkit-scrollbar{display:none}
 .zeile b{font-size:17px;line-height:1.28;font-weight:600;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 .zeile b.rest{font-weight:400}
 .zeile .min{flex:none;color:var(--gruen2);font-weight:500}
+.zeile .kreis{margin-right:9px}
 .tausch{flex:none;width:44px;height:46px;border-radius:50%;color:var(--gruen);display:grid;place-items:center}
 .mini{flex:none;width:50px;height:50px;border-radius:14px;object-fit:cover;background:var(--grau)}
 .gruen{min-height:70px;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:24px;background:var(--gruen);color:var(--creme);text-align:left}
@@ -149,12 +152,12 @@ label.knopf:focus-within{outline:3px solid var(--gruen2);outline-offset:2px}
 .gang{padding:14px 18px 4px}.gang h2{margin-bottom:4px}
 .artikel{min-height:50px;display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--linie);font-size:17px;line-height:1.3;text-align:left}
 .gang h2+.artikel{border-top-color:transparent}
-.artikel .kreis{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--gruen2);display:grid;place-items:center;transition:background .15s}
-.artikel .kreis svg{opacity:0}
+.kreis{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--gruen2);display:grid;place-items:center;transition:background .15s}
+.kreis svg{opacity:0}
 .artikel .was{flex:1 1 0;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
 .artikel small{display:block;font-size:14px;color:var(--leise)}
 .artikel .pack{flex:0 1 auto;max-width:44%;text-align:right;color:var(--leise)}
-.artikel[aria-pressed=true] .kreis{background:var(--sonne)}.artikel[aria-pressed=true] .kreis svg{opacity:1}
+[aria-pressed=true]>.kreis{background:var(--sonne)}[aria-pressed=true]>.kreis svg{opacity:1}
 .artikel[aria-pressed=true] .name{text-decoration:line-through;color:var(--leise)}
 .notiz{padding:4px 2px 0;color:var(--leise)}
 .notiz b{font-weight:600;color:var(--text)}
@@ -178,6 +181,6 @@ label.knopf:focus-within{outline:3px solid var(--gruen2);outline-offset:2px}
 
 .hinweis{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(calc(100vw - 32px),460px);padding:12px 20px;border-radius:24px;background:var(--text);color:var(--creme);font-weight:500;text-align:center;z-index:9}
 @media (min-width:700px){.eingabe textarea{min-height:92px}}
-@media (max-width:350px){.wahl select{padding:0 25px 0 12px;letter-spacing:-.02em}.wahl svg{right:8px}.zutaten li b{flex-basis:76px}}
+@media (max-width:350px){.wahl select{padding:0 25px 0 12px;letter-spacing:-.02em}.wahl svg{right:8px}.zutaten li b{flex-basis:76px}.dazu p{flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{#app{height:auto;overflow:visible}.kopf,.fuss,.hinweis,.pillen{display:none}main{overflow:visible}}

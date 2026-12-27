@@ -10,7 +10,7 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  tr:null,open:null,ask:null,many:5,team:null,       // Trainings: aufgeklappte Karte, darin «Wer kommt?», Rückfrage beim Absagen
  cal:'events',ev:null,eask:null,who:null,kurse:null, // Kalender: offenes Event, Rückfrage, «Wer kommt?», Kurse
  inf:'info',                                        // Info: Verein, Verband oder Grundkurs
- nt:'start',ku:null,kz:null,                         // Neu im Team: Erste Schritte oder Grundkurs. Grundkurs: offene Lektion, Stand darin (teile/kurs.js)
+ nt:'start',ku:null,kz:null,km:null,                 // Neu im Team: Erste Schritte oder Grundkurs. Grundkurs: offene Lektion, Stand darin (teile/kurs.js), Videos und Bilder (teile/kursmedien.js)
  folk:null,person:null,drafts:{},bar:null,q:'',all:false,rm:null,
  arch:null,arMany:3,arOpen:null,arFolk:{},arDraft:{},arAdd:false,arRm:false,arCtx:null,arAfter:null, // Archiv
  ko:null,koNr:0,koDraft:{},koAdd:null,koRm:null,                                                    // Startseite für Coaches: Anwesenheit kontrollieren (teile/kontrolle.js)
@@ -103,6 +103,8 @@ export const v28=()=>(S.data?.me?.db||0)>=28;
 export const v29=()=>(S.data?.me?.db||0)>=29;
 // ab Schritt 30: Sportverantwortliche haben die Rechte eines Admins und bearbeiten alte Saisons, Hall of Fame, Spielervertretung aller Teams bei Kontakt
 export const v30=()=>(S.data?.me?.db||0)>=30;
+// ab Schritt 31: Videos und Bilder im Grundkurs
+export const v31=()=>(S.data?.me?.db||0)>=31;
 // So heissen die Abschnitte einer Saison. Die Saison selbst kommt zweimal vor, vor und nach der Sommerpause.
 export const PHASE={off:'Offseason',pre:'Preseason',saison:'Saison',pause:'Sommerpause',weiter:'Saison',playoffs:'Playoffs'};
 // «Offseason 2027». Ohne Abschnitte (die erste Saison) «Saison 2026». Ein Name, der kein Jahr ist, hätte im Tacho nicht neben jedem Abschnitt Platz.

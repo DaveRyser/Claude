@@ -1488,7 +1488,7 @@ do $x$
 declare tok text; r text;
 begin
   update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', blocked_at = null where number = 2;
-  perform pg_temp.gleich('Stand 30', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '30');
+  perform pg_temp.gleich('Stand 31', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '31');
   tok := pg_temp.als(2, 'select public.abo_link(false)');
   perform pg_temp.gleich('Kalender ohne Anmeldung, mit gültigem Link: die Datei', pg_temp.als(0, format('select left(convert_from(public.kalender(%L), ''UTF8''), 17)', tok)), E'BEGIN:VCALENDAR\r\n');
   perform pg_temp.gleich('der öffentliche Schlüssel im Link stört nicht', pg_temp.als(0, format('select left(convert_from(public.kalender(apikey => ''sb_publishable_x'', t => %L), ''UTF8''), 15)', tok)), 'BEGIN:VCALENDAR');
@@ -2524,6 +2524,53 @@ begin
   insert into private.hall (art, name) select 'fame', 'Person ' || n from generate_series(1, 199) n; perform pg_temp.gleich('voll', pg_temp.hs(1, null, 'fame', null, 'Eine zu viel'), 'hall_voll'); perform pg_temp.gleich('ändern geht noch', pg_temp.hs(1, (select id from private.hall where name = 'Person 1'), 'fame', null, 'Person Eins'), 'ok'); delete from private.hall;
   perform pg_temp.sag('ohne Login: ' || s, 0, s, 'verboten') from unnest(array['public.hall_list()', 'public.save_hall(null, ''fame'', null, ''Max'', null, '''', null)', 'public.remove_hall(1)', '(select count(*) from private.hall)']) s; perform pg_temp.sag('nicht direkt: ' || s, 1, s, 'verboten') from unnest(array['(select count(*) from private.hall)', 'private.saison_chef()', 'private.alle_antworten()', 'private.admin_platz(null)', 'private.plaetze(''admin'')', 'private.hall_foto()']) s;
   delete from auth.users;
+end $x$;
+
+-- Schritt 31: Videos und Bilder im Grundkurs. 1 Coach, 2 Mitglied, 5 Admin, 7 gesperrter Coach, 8 Verwaltung des Ordners
+create or replace function pg_temp.km(n int, punkt text, video text default null, bild text default '/9j/AAAA', dauer int default null, b int default 16, h int default 9) returns text language sql as $$
+  select pg_temp.als(n, format('select public.save_kurs_medium(%L, %L, %L, %L, %L, %L) ->> ''r''', punkt, video, dauer, bild, b, h)) $$;
+create or replace function pg_temp.lade(n int, name text, ordner text default 'kurs', mb int default 1) returns text language sql as $$
+  select pg_temp.als(n, format('with x as (insert into storage.objects (bucket_id, name, metadata) values (%L, %L, %L) returning 1) select count(*)::text from x', ordner, name, json_build_object('size', mb * 1048576))) $$;
+create or replace function pg_temp.loesch(n int, datei text) returns text language sql as $$
+  select pg_temp.als(n, format('with x as (delete from storage.objects where bucket_id = ''kurs'' and name = %L returning 1) select count(*)::text from x', datei)) $$;
+do $x$
+declare v text := '11111111-1111-4111-8111-111111111111.mp4'; w text := '22222222-2222-4222-8222-222222222222.mov'; i bigint; f uuid; r text;
+begin
+  delete from storage.objects; delete from private.photos; delete from auth.users; perform set_config('test.aal', 'aal2', true);
+  insert into auth.users (id, email) select ('00000000-0000-4000-8000-00000000000' || n)::uuid, n || '@test31' from unnest(array[1, 2, 5, 7, 8]) n;
+  insert into public.profiles (id, name, number, team, teams, role, roles, blocked_at) select ('00000000-0000-4000-8000-00000000000' || n)::uuid, 'Person ' || n, n, t.key, array[t.key], ro, rn, ge
+    from (select key from public.teams order by created_at limit 1) t, (values (1, 'coach', '{coach}'::text[], null::timestamptz), (2, 'mitglied', '{}', null), (5, 'admin', '{admin}', null), (7, 'coach', '{coach}', now()), (8, 'mitglied', '{ordner_verwaltung}', null)) x(n, ro, rn, ge);
+  perform pg_temp.gleich('Speicher kurs: privat, nur Videos, 50 MB', (select public::text || ' ' || array_to_string(allowed_mime_types, ',') || ' ' || file_size_limit from storage.buckets where id = 'kurs'), 'false video/mp4,video/quicktime,video/x-m4v,video/webm 52428800');
+  -- wer die Liste sieht, und wer hochladen darf
+  perform pg_temp.gleich('leere Liste, sieht ' || n, pg_temp.als(n, 'select public.kurs_medien()::text'), soll) from (values (1, '{"edit" : true, "medien" : []}'), (2, '{"edit" : false, "medien" : []}'), (5, '{"edit" : true, "medien" : []}'), (7, null), (8, '{"edit" : true, "medien" : []}'), (0, 'verboten')) x(n, soll);
+  perform pg_temp.gleich('Admin ohne Code darf nichts ändern', pg_temp.ohne_q(5, 'select public.kurs_medien() ->> ''edit''') || pg_temp.ohne_q(5, 'select public.save_kurs_medium(''material-weg'', null, null, ''/9j/AAAA'', 16, 9) ->> ''r''') || pg_temp.ohne_q(5, 'select public.remove_kurs_medium(1) ->> ''r'''), 'falsekein_coachkein_coach');
+  perform pg_temp.gleich('speichern als ' || n, pg_temp.km(n, 'material-weg'), soll) from (values (2, 'kein_coach'), (7, 'kein_coach'), (0, 'verboten')) x(n, soll);
+  perform pg_temp.gleich('direkt an die Tabelle', pg_temp.als(n, 'select count(*)::text from private.kurs_medien'), 'verboten') from unnest(array[1, 2, 5]) n;
+  -- was nicht passt
+  perform pg_temp.gleich('Oberpunkt ' || coalesce(p, '-'), pg_temp.km(1, p), 'punkt_weg') from unnest(array[null, '', 'technik-', 'offense-slants', 'technik-Flagge', 'technik-flagge2', 'x technik-flagge', 'technik-' || repeat('x', 21)]) p;
+  perform pg_temp.gleich('Datei ' || p, pg_temp.km(1, 'technik-flagge', p), 'video') from unnest(array['', 'x.mp4', '../' || v, v || '.exe', 'https://example.com/x.mp4', upper(v)]) p; perform pg_temp.gleich('Länge', pg_temp.km(1, 'technik-flagge', v, dauer => 3601), 'video');
+  perform pg_temp.gleich('kein Bild: ' || left(coalesce(p, '-'), 9), pg_temp.km(1, 'material-weg', bild => p), 'foto') from unnest(array[null, '', 'abc', 'iVBORw0KGgo=', '/9j/' || repeat('A', 400000)]) p; perform pg_temp.gleich('Masse', pg_temp.km(1, 'material-weg', b => 0) || pg_temp.km(1, 'material-weg', h => 10001) || pg_temp.km(1, 'material-weg', b => null), 'fotofotofoto');
+  perform pg_temp.gleich('nichts entstanden', (select count(*) from private.kurs_medien) || '/' || (select count(*) from private.photos), '0/0');
+  -- Video hochladen und ansehen
+  perform pg_temp.gleich('hochladen als ' || n, pg_temp.lade(n, v), soll) from (values (2, 'verboten'), (7, 'verboten'), (0, 'verboten'), (1, '1')) x(n, soll); perform pg_temp.gleich('Admin ohne Code', pg_temp.ohne_q(5, 'with x as (insert into storage.objects (bucket_id, name) values (''kurs'', ''x.mp4'') returning 1) select count(*)::text from x'), 'verboten');
+  perform pg_temp.gleich('Datei sieht ' || n, pg_temp.als(n, 'select count(*)::text from storage.objects where bucket_id = ''kurs'''), soll) from (values (1, '1'), (2, '1'), (5, '1'), (7, '0'), (8, '1'), (0, '0')) x(n, soll);
+  perform pg_temp.gleich('speichern', pg_temp.km(1, 'technik-flagge', v, dauer => 12), 'ok'); perform pg_temp.gleich('die gleiche Datei nicht zweimal', pg_temp.km(1, 'technik-fangen', v) || pg_temp.km(1, 'technik-flagge', v), 'videovideo');
+  select id, bild into i, f from private.kurs_medien; perform pg_temp.gleich('Mitglied sieht es', pg_temp.als(2, 'select public.kurs_medien() -> ''medien'' ->> 0')::jsonb::text, jsonb_build_object('id', i, 'punkt', 'technik-flagge', 'video', v, 'dauer', 12, 'bild', f, 'b', 16, 'h', 9)::text);
+  perform pg_temp.gleich('Vorschaubild sieht ' || n, pg_temp.als(n, format('select public.photos(array[%L]::uuid[]) -> 0 ->> ''data''', f)), soll) from (values (2, '/9j/AAAA'), (7, null), (0, 'verboten')) x(n, soll);
+  perform pg_temp.gleich('niemand löscht die Datei, solange sie im Kurs steht: ' || n, pg_temp.loesch(n, v), '0') from unnest(array[1, 2, 5, 8]) n;
+  -- ersetzen: pro Oberpunkt ein Video, das alte kann danach weg
+  perform pg_temp.gleich('zweites Video', pg_temp.lade(8, w), '1'); perform pg_temp.gleich('ersetzen gibt das alte zurück', pg_temp.als(8, format('select public.save_kurs_medium(''technik-flagge'', %L, 5, null, 9, 16) ->> ''weg''', w)), format('["%s"]', v)); perform pg_temp.gleich('nur noch das neue, ohne Vorschaubild', (select string_agg(video || b || h || coalesce(bild::text, '-'), ',') from private.kurs_medien) || (select count(*) from private.photos), w || '916-0');
+  perform pg_temp.gleich('Mitglied löscht nichts', pg_temp.loesch(2, v), '0'); perform pg_temp.gleich('Coach löscht die alte Datei', pg_temp.loesch(1, v), '1');
+  -- Bilder: höchstens sechs pro Oberpunkt, neben einem Video
+  perform pg_temp.gleich('Bild ' || n, pg_temp.km(5, 'material-dabei', b => n), 'ok') from generate_series(1, 6) n; perform pg_temp.gleich('das siebte', pg_temp.km(1, 'material-dabei'), 'bilder_voll'); perform pg_temp.gleich('bei einem anderen Oberpunkt geht es', pg_temp.km(1, 'material-weg'), 'ok'); perform pg_temp.gleich('der Reihe nach', (select string_agg(b::text, ',' order by id) from private.kurs_medien where punkt = 'material-dabei'), '1,2,3,4,5,6');
+  -- löschen
+  select id into i from private.kurs_medien where punkt = 'material-dabei' and b = 3; perform pg_temp.gleich('löschen als ' || n, pg_temp.als(n, format('select public.remove_kurs_medium(%s) ->> ''r''', i)), soll) from (values (2, 'kein_coach'), (7, 'kein_coach'), (0, 'verboten'), (8, 'ok'), (1, 'medium_weg')) x(n, soll); perform pg_temp.gleich('das Bild ist auch weg', (select count(*)::text from private.photos), '6'); perform pg_temp.gleich('es hat wieder Platz', pg_temp.km(1, 'material-dabei'), 'ok');
+  select id into i from private.kurs_medien where video = w; perform pg_temp.gleich('Video löschen gibt die Datei zurück', pg_temp.als(1, format('select public.remove_kurs_medium(%s) ->> ''weg''', i)), format('["%s"]', w)); perform pg_temp.gleich('dann geht sie weg', pg_temp.loesch(5, w), '1');
+  insert into private.kurs_medien (punkt, video, b, h) select 'technik-' || repeat(chr(97 + n / 26), 3) || chr(97 + n % 26), md5(n::text)::uuid || '.mp4', 1, 1 from generate_series(1, 200 - (select count(*)::int from private.kurs_medien)) n; perform pg_temp.gleich('mehr als 200 gibt es nicht', pg_temp.km(1, 'material-training'), 'bilder_voll');
+  -- der Platz zählt für den Ordner und den Kurs zusammen
+  delete from storage.objects; insert into storage.objects (bucket_id, name, metadata) select 'ordner', 'v' || n || '.mp4', '{"size": 52428800}' from generate_series(1, 17) n; perform pg_temp.gleich('850 MB: geht noch', pg_temp.lade(1, 'a.mp4', mb => 50), '1'); perform pg_temp.gleich('900 MB: beide voll', pg_temp.lade(1, 'b.mp4') || pg_temp.lade(1, 'c.mp4', 'ordner'), 'verbotenverboten');
+  perform pg_temp.sag('ohne Login: ' || s, 0, s, 'verboten') from unnest(array['public.kurs_medien()', 'public.save_kurs_medium(''material-weg'', null, null, ''/9j/AAAA'', 1, 1)', 'public.remove_kurs_medium(1)', 'private.kurs_ok()', 'private.kurs_free(''x'')']) s;
+  delete from private.kurs_medien; delete from private.photos; delete from storage.objects; delete from auth.users;
 end $x$;
 
 \echo Regeln: alles ok

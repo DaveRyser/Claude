@@ -1,7 +1,7 @@
-// Inhalt des Grundkurses (teile/kurs.js): Lektionen, Routen, Spielzüge, Coverages, Zonen, Quiz und Begriffe. Nichts davon kommt aus der Datenbank.
+// Inhalt des Grundkurses (teile/kurs.js): Lektionen, Routen, Spielzüge, Coverages, Zonen und Begriffe. Nur die Videos und Bilder bei «Technik» und «Material» kommen aus der Datenbank (teile/kursmedien.js).
 // Die Regeln sind die der IFAF, geprüft an der deutschen Fassung von 2026. Die Strafen stehen gleich in der Ref-App (teile/refapp.js). Ändert sich dort etwas, gehört es auch hierher.
 
-// Schlüssel, Titel, Untertitel. Was vor dem Quiz steht, zählt für den Fortschritt. Quiz, Spielzüge und Begriffe sind zum Üben und Nachschlagen. Der Schlüssel steht in der Datenbank («kurs» davor), er bleibt also immer gleich.
+// Schlüssel, Titel, Untertitel. Was vor den Spielzügen steht, zählt für den Fortschritt. Spielzüge und Begriffe sind zum Üben und Nachschlagen. Der Schlüssel steht in der Datenbank («kurs» davor), er bleibt also immer gleich.
 export const LEKTIONEN=[
  ['spiel','Das Spiel','Ablauf, Punkte, Zeit'],
  ['material','Material','Was du anziehst'],
@@ -14,13 +14,13 @@ export const LEKTIONEN=[
  ['zonen','Zonen','Wo, wann und wie hinschauen'],
  ['strafen','Strafen','Die häufigsten Fouls'],
  ['gameday','Gameday','So läuft dein erstes Turnier'],
- ['quiz','Quiz','18 Situationen'],
  ['spielzuege','Spielzüge','Zwölf Stück in Bewegung'],
  ['begriffe','Begriffe','Von Blitz bis Zone, mit Suche']];
 
 const ul=(...a)=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,ol=(...a)=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
 const VEREIN='<p>Flaggengurt und Mundschutz nehmen wir vom Verein mit.</p>';
-const technik=(titel,fehler,...schritte)=>['karte',titel,ol(...schritte)+`<p><b>Typischer Fehler:</b> ${fehler}</p>`];
+// Der letzte Wert einer Karte ist ihr Schlüssel für Videos und Bilder. Er steht in der Datenbank, bleibt also immer gleich, auch wenn der Titel ändert.
+const technik=(punkt,titel,fehler,...schritte)=>['karte',titel,ol(...schritte)+`<p><b>Typischer Fehler:</b> ${fehler}</p>`,'technik-'+punkt];
 
 // Was auf den Seiten steht. Jeder Teil: [Art, …], gezeichnet in teile/kurs.js (teil)
 export const SEITEN={
@@ -34,9 +34,9 @@ export const SEITEN={
   ['karte','Zeit',ul('Zwei Halbzeiten zu 20 Minuten, dazwischen 2 Minuten Pause.','Die Uhr läuft durch. In den letzten 2 Minuten jeder Halbzeit stoppt sie zum Beispiel bei unvollständigen Pässen und im Aus.','Jedes Team hat 2 Timeouts pro Halbzeit.','Nach der Freigabe durch den Ref bleiben 25 Sekunden bis zum Snap.')]],
  material:[
   ['lead','Ein Teil davon ist Pflicht. Wer am Gameday mit falscher Ausrüstung kommt, muss vom Feld.'],
-  ['karte','Muss dabei sein',ul('<b>Hosen ohne Taschen,</b> damit niemand mit den Fingern hängen bleibt','<b>Trikot,</b> in die Hose gesteckt','<b>Nockenschuhe</b> mit Nocken aus Kunststoff, höchstens 1,25 cm lang')+VEREIN],
-  ['karte','Bleibt weg',ul('Schmuck, ausser er ist komplett abgedeckt','Mützen, Caps und Stirnbänder','Metallstollen','Helm und Schulterpolster')],
-  ['karte','Fürs erste Training reicht',ul('Sportkleider ohne Taschen','Fussball- oder Turnschuhe','Viel Wasser und warme Kleider für die Pausen')+VEREIN]],
+  ['karte','Muss dabei sein',ul('<b>Hosen ohne Taschen,</b> damit niemand mit den Fingern hängen bleibt','<b>Trikot,</b> in die Hose gesteckt','<b>Nockenschuhe</b> mit Nocken aus Kunststoff, höchstens 1,25 cm lang')+VEREIN,'material-dabei'],
+  ['karte','Bleibt weg',ul('Schmuck, ausser er ist komplett abgedeckt','Mützen, Caps und Stirnbänder','Metallstollen','Helm und Schulterpolster'),'material-weg'],
+  ['karte','Fürs erste Training reicht',ul('Sportkleider ohne Taschen','Fussball- oder Turnschuhe','Viel Wasser und warme Kleider für die Pausen')+VEREIN,'material-training']],
  positionen:[
   ['lead','Am Anfang probierst du alles aus. In der Offense dürfen alle Pässe fangen, auch der Center.'],
   ['aufstellung'],
@@ -54,12 +54,12 @@ export const SEITEN={
   ['gold','Achtung bei Videos aus den USA','<p>Dort gelten oft andere Regeln, zum Beispiel eine No-Run-Zone vor der Mittellinie. Bei uns wird nach den Regeln der IFAF gespielt. Was in der Schweiz anders ist, weiss dein Coach oder ein Ref.</p>']],
  technik:[
   ['lead','Lieber langsam und sauber als schnell und falsch. Das Tempo kommt später von selbst.'],
-  technik('Flagge ziehen','Stehen bleiben und warten, bis die Person vorbei ist.','Kurze, schnelle Schritte, bevor du hinkommst. Nicht hineinrennen.','Tief werden, Rücken gerade, Augen auf die Hüfte.','Mit beiden Händen zur Flagge greifen und nach unten ziehen.','Flagge hochhalten, damit der Ref sie sieht.'),
-  technik('Fangen','Den Ball mit der Brust fangen. Von dort springt er weg.','Hände früh zeigen, Finger gespreizt und locker.','Ball über Brusthöhe: Daumen zusammen. Darunter: kleine Finger zusammen.','Den Ball mit den Augen bis in die Hände verfolgen.','Sofort an den Körper ziehen und sichern.'),
-  technik('Werfen','Nur mit dem Arm werfen. Die Kraft kommt aus Beinen und Hüfte.','Finger auf die Naht, Ball nicht in die Handfläche drücken.','Seitlich stehen, Schulter zum Ziel, Ball auf Ohrhöhe.','Mit dem vorderen Fuss zum Ziel treten, die Hüfte dreht mit.','Ellbogen hoch, Ball über den Zeigefinger loslassen, Hand nach unten ausschwingen.'),
-  technik('Snappen','Den Ball vor dem Snap nochmals bewegen. Das kann ein Foul sein.','Ball vor dich auf den Boden, breit und stabil hinstehen.','Auf das Signal des QB warten, dann eine schnelle Bewegung nach hinten.','Auf Brusthöhe des QB zielen.','Sofort loslaufen: Auch du hast eine Route.'),
-  technik('Handoff annehmen','Mit den Händen nach dem Ball greifen. So fällt er herunter.','Die Unterarme machen eine Tasche vor dem Bauch, der innere Arm ist oben.','Augen nach vorne, nicht auf den Ball.','Der QB legt den Ball hinein, du schliesst beide Arme.','Erst sichern, dann beschleunigen.'),
-  technik('Rückwärts laufen','Aufrecht laufen. Dann kommst du bei einem Richtungswechsel zu spät.','Hüfte tief, Gewicht auf den Fussballen.','Kleine Schritte rückwärts, die Füsse bleiben nahe am Boden.','Abstand halten, bis die Person abbiegt oder an dir vorbeiwill.','Hüfte öffnen und mitlaufen, ohne die Füsse zu kreuzen.')],
+  technik('flagge','Flagge ziehen','Stehen bleiben und warten, bis die Person vorbei ist.','Kurze, schnelle Schritte, bevor du hinkommst. Nicht hineinrennen.','Tief werden, Rücken gerade, Augen auf die Hüfte.','Mit beiden Händen zur Flagge greifen und nach unten ziehen.','Flagge hochhalten, damit der Ref sie sieht.'),
+  technik('fangen','Fangen','Den Ball mit der Brust fangen. Von dort springt er weg.','Hände früh zeigen, Finger gespreizt und locker.','Ball über Brusthöhe: Daumen zusammen. Darunter: kleine Finger zusammen.','Den Ball mit den Augen bis in die Hände verfolgen.','Sofort an den Körper ziehen und sichern.'),
+  technik('werfen','Werfen','Nur mit dem Arm werfen. Die Kraft kommt aus Beinen und Hüfte.','Finger auf die Naht, Ball nicht in die Handfläche drücken.','Seitlich stehen, Schulter zum Ziel, Ball auf Ohrhöhe.','Mit dem vorderen Fuss zum Ziel treten, die Hüfte dreht mit.','Ellbogen hoch, Ball über den Zeigefinger loslassen, Hand nach unten ausschwingen.'),
+  technik('snappen','Snappen','Den Ball vor dem Snap nochmals bewegen. Das kann ein Foul sein.','Ball vor dich auf den Boden, breit und stabil hinstehen.','Auf das Signal des QB warten, dann eine schnelle Bewegung nach hinten.','Auf Brusthöhe des QB zielen.','Sofort loslaufen: Auch du hast eine Route.'),
+  technik('handoff','Handoff annehmen','Mit den Händen nach dem Ball greifen. So fällt er herunter.','Die Unterarme machen eine Tasche vor dem Bauch, der innere Arm ist oben.','Augen nach vorne, nicht auf den Ball.','Der QB legt den Ball hinein, du schliesst beide Arme.','Erst sichern, dann beschleunigen.'),
+  technik('rueckwaerts','Rückwärts laufen','Aufrecht laufen. Dann kommst du bei einem Richtungswechsel zu spät.','Hüfte tief, Gewicht auf den Fussballen.','Kleine Schritte rückwärts, die Füsse bleiben nahe am Boden.','Abstand halten, bis die Person abbiegt oder an dir vorbeiwill.','Hüfte öffnen und mitlaufen, ohne die Füsse zu kreuzen.')],
  routen:[
   ['lead','Eine Route ist ein abgemachter Laufweg. Der QB wirft oft schon, bevor du dich umdrehst. Darum muss sie jedes Mal gleich sein.'],
   ['routen'],
@@ -281,27 +281,6 @@ export const ZONEN=[
  qb:[[0,'F'],[1.9,'S'],[3.85,'X']],blick:{F:[[0,'S'],[1.7,'QB'],[2.4,'S'],[2.9,'X'],[3.4,'QB'],[4.25,'ball']]},
  ph:[['Vorher',0,'Rechts stehen zwei Receiver, links einer. Du bist die tiefste Person auf dem Feld.','Slot','Schau, wo mehr Receiver stehen. Von dort kommt am ehesten der tiefe Ball.'],['Snap',1.9,'Du gehst rückwärts und bleibst genau in der Mitte.','QB','Zuerst der Ball: Handoff oder Pass? Auch bei einer Täuschung bleibst du hinten.'],['Suchen',3,'Rechts kommt der Slot tief, links der Receiver.','Receiver links','Kopf rechts, Kopf links, dann zurück zum QB. Die Füsse bleiben in der Mitte.'],['Wurf',4,'Der QB hat lange nach rechts geschaut. Jetzt dreht er sich und wirft nach links.','QB','Glaub der Schulter und dem Arm, nicht den Augen. Damit täuschen gute QBs.'],['Ball',5.2,'Du bist mit dem Wurf losgelaufen und fängst den Ball ab.','Ball','Lauf dorthin, wo der Ball hinkommt, nicht dorthin, wo der Receiver jetzt ist.']],
  karte:drei('Das mittlere Drittel, bei Cover 1 die ganze Breite. Du startest bei etwa 12 Yards und bleibst tiefer als alle anderen.','Bleib zwischen ihnen und tiefer, bis der Arm vom QB nach vorne kommt.','Bei einer Täuschung oder einem kurzen Pass nach vorne laufen. Hinter dir ist niemand.')}];
-
-// ---- Quiz: Frage, Antworten, Nummer der richtigen (ab 0), Erklärung ----
-export const QUIZ=[
- ['Du bekommst den Ball und merkst: Dir fehlt eine Flagge. Was passiert?',['Du darfst weiterlaufen','Der Spielzug ist sofort vorbei','Die Defense muss dich mit einer Hand berühren'],1,'Mit weniger als zwei Flaggen ist der Ball sofort tot. Darum vor jedem Spielzug kontrollieren.'],
- ['4. Versuch, ihr seid noch vor der Mittellinie und der Pass fällt zu Boden. Wer hat den Ball und wo?',['Der Gegner an seiner eigenen 5-Yard-Linie','Der Gegner dort, wo ihr gestartet seid','Ihr, mit vier neuen Versuchen'],0,'Nach vier erfolglosen Versuchen beginnt der Gegner an seiner eigenen 5-Yard-Linie.'],
- ['Der QB findet niemanden und rennt mit dem Ball über die Line of Scrimmage. Erlaubt?',['Ja, immer','Ja, aber nur nach 7 Sekunden','Nein'],2,'Der QB darf nach dem Snap nicht selber über die Line of Scrimmage. Das kostet 5 Yards und den Versuch.'],
- ['Ihr steht 3 Yards vor der Endzone. Welcher Spielzug geht?',['Handoff in die Mitte','Pass in die Endzone','Pass, der hinter der Line of Scrimmage gefangen wird'],1,'Das ist die No-Run-Zone. Ein Pass, der hinter der Line of Scrimmage gefangen wird, zählt als Lauf.'],
- ['Du hast den Ball und drehst dich einmal um dich selbst. Foul?',['Ja, Flag Guarding','Ja, illegaler Lauf','Nein, solange du niemanden berührst'],2,'Drehen ist erlaubt. Für Kontakt dabei bist aber du verantwortlich.'],
- ['Du verteidigst. Der Pass ist noch in der Luft und du ziehst dem Receiver die Flagge. Was gibt es?',['5 Yards Strafe für euch','Nichts, das ist gute Defense','Einen Sack'],0,'Flaggen ziehst du erst, wenn die Person den Ball hat oder berührt hat.'],
- ['Du willst blitzen. Was brauchst du?',['Mehr als 7 Yards Abstand und eine erhobene Hand','5 Yards Abstand','Nur die Erlaubnis des Refs'],0,'Mit Abstand, Signal und geradem, schnellem Lauf hast du Vortritt.'],
- ['Touchdown! Ihr wollt 2 Extrapunkte. Von wo startet ihr?',['5-Yard-Linie','Mittellinie','10-Yard-Linie'],2,'Von der 5-Yard-Linie gibt es 1 Punkt, von der 10-Yard-Linie 2.'],
- ['Der Ball rutscht dir aus den Händen und liegt am Boden. Was jetzt?',['Alle dürfen ihn aufnehmen','Der Spielzug ist vorbei, euer Team behält den Ball','Die Defense bekommt den Ball'],1,'Berührt der Ball den Boden, ist der Spielzug fertig. War es der 4. Versuch, ist danach aber der Gegner dran.'],
- ['Cover 3: Wo ist am ehesten Platz?',['Kurz und aussen','Tief in der Mitte','Tief und aussen'],0,'Drei Leute decken tief, nur eine Person steht vorne.'],
- ['Du fängst eine Interception. Was darfst du?',['Nichts, der Spielzug ist fertig','Loslaufen und einen Touchdown machen','Den Ball nach vorne werfen'],1,'Du darfst sofort laufen. Ein Vorwärtspass ist nach dem Ballwechsel nicht mehr erlaubt.'],
- ['Jemand aus der Defense steht still vor dir und du rennst mit dem Ball hinein. Wer hat das Foul?',['Die Defense','Niemand','Du'],2,'Wer den Ball hat, muss ausweichen. Wer steht, hat das Recht auf seinen Platz.'],
- ['Ihr spielt Man. Wo schaust du als CB hin?',['Auf die Augen vom QB','Auf die Hüfte deiner Person','Auf den Ball'],1,'Kopf und Arme können täuschen, die Hüfte nicht. Schaust du zum QB, verlierst du deine Person.'],
- ['Cover 2, du bist CB. Der Receiver aussen läuft tief an dir vorbei. Was machst du?',['Bis in die Endzone mitlaufen','Sofort auf den QB blitzen','Abgeben und deine kurze Zone decken'],2,'Tief übernimmt die Safety. Läufst du mit, ist deine Zone leer.'],
- ['Du spielst Zone und der QB hat den Ball noch. Wo schaust du hin?',['Zum QB, mit kurzen Blicken zu den Receivern','Nur auf den Receiver in deiner Nähe','Auf die Hüfte vom Center'],0,'Der QB zeigt dir, wohin der Ball geht. Die kurzen Blicke sagen dir, wer in deinen Raum kommt.'],
- ['Zwei Receiver sind in deiner Zone, einer kurz und einer tief. Wo stehst du?',['Ganz nahe beim kurzen','Zwischen beiden, näher beim tieferen','An der Line of Scrimmage, um zu blitzen'],1,'Auf einen kurzen Pass kannst du nach vorne laufen und die Flagge ziehen. Ein Pass hinter dir ist oft ein Touchdown.'],
- ['Du bist Safety in der Mitte. Der QB schaut nach rechts, hat aber noch nicht ausgeholt. Was machst du?',['Sofort nach rechts laufen','Nach vorne kommen','In der Mitte bleiben'],2,'Mit den Augen kann ein QB täuschen. Los läufst du erst, wenn Schulter und Arm die Richtung zeigen.'],
- ['Du bist QB und siehst vor dem Snap zwei Leute tief. Wo ist eher Platz?',['Aussen hinter dem CB','Kurz und aussen, direkt vor dem CB','Nirgends, also Handoff'],0,'Zwei tief heisst meistens Cover 2. Die Corner fällt genau in die Lücke zwischen CB und Safety.']];
 
 export const BEGRIFFE=[
  ['Blitz','Jemand aus der Defense rennt direkt auf den QB.'],['Center','Gibt den Ball beim Snap nach hinten.'],['Completion','Ein gefangener Pass.'],['Cover 0 bis 3','Die Zahl sagt, wie viele tief decken. Cover 0 ist reine Manndeckung.'],['Coverage','Art, wie die Defense deckt, zum Beispiel Man oder Cover 2.'],['Cut','Schneller Richtungswechsel.'],

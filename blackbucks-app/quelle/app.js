@@ -89,8 +89,8 @@ export async function load(quiet){
       if(S.view!=='app')return;
       if(S.page==='admin'&&S.ant&&d.me.antraege!=null&&d.me.antraege!==S.ant.length)loadJoin();
       // Verglichen wird mit dem, was unten steht. So geht ein Reiter, der nur für heute da war, um Mitternacht von selbst weg.
-      // Ist gerade eine Auswahlliste offen, wartet das Neuzeichnen, sonst ginge sie einem unter dem Finger zu.
-      if(nav.dataset.on===tabsOf(d).join()&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)||document.activeElement?.closest?.('#app select')))return paint();
+      // Ist gerade eine Auswahlliste offen oder ein Video, wartet das Neuzeichnen, sonst ginge es einem unter dem Finger zu.
+      if(nav.dataset.on===tabsOf(d).join()&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)||document.activeElement?.closest?.('#app select')||$('#app video')))return paint();
     }
     draw(!quiet);if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}if(S.page==='vorstand'&&!S.zahlen)loadZahlen();
   }catch(e){if(!quiet){show('err',T('t-err'));say(why(e));$('#again').onclick=()=>load();$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}}
@@ -128,7 +128,7 @@ else{
     try{
       const r=await fetch(`stand-${document.documentElement.dataset.stand}.txt`,{method:'HEAD',cache:'no-store'});
       const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft,...S.koDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value)||refBis()>Date.now();
-      if(r.status!==404||busy||!(LIVEV.includes(S.view)||first))return;
+      if(r.status!==404||busy||$('.busy')||!(LIVEV.includes(S.view)||first))return;
       if(Date.now()-(+sessionStorage.getItem('bb-neu')||0)<6e4)return;
       sessionStorage.setItem('bb-neu',Date.now());await fetch(location.href,{cache:'reload'});location.reload();
     }catch(x){}

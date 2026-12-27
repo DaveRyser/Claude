@@ -90,19 +90,19 @@ export const mini=p=>{
 
 const teile=l=>l.map(([a,b])=>`<div><b>${a}</b><p>${fest(b)}</p></div>`).join('');
 // st: n gewählter Spielzug, ro gewählte Position, t Sekunde, lauf läuft gerade, lang Zeitlupe. Zeichnet die App die Seite neu, geht es damit am gleichen Ort weiter.
-// Drei Arten: der erste Spielzug ohne Positionen, Spielzüge und Coverages mit fünf Positionen zur Wahl (rolle), und die Zonen aus der Sicht einer Position (karte).
+// Vier Arten: der erste Spielzug ohne Positionen, Spielzüge und Coverages mit fünf Positionen zur Wahl (rolle), die Zonen aus der Sicht einer Position (karte), und beim Film der gleiche Spielzug mehrmals, jedes Mal mit anderem Blick (fokus).
 // Dort ist ihr Raum heller, ein Kegel zeigt, was sie sieht, weisse Punkte zeigen den Blick vom QB, und darunter steht zu jedem Schritt, wo und wie man hinschaut.
 export function spielzug(el,L,st,label,ohneTitel){
-  halt();const p=L[st.n],rollen=!!p.rolle,plan=!!p.karte,sicht=rollen||plan,still=p.still??p.ph[1][1];st.ro??=p.start;st.t??=still;
+  halt();const p=L[st.n],rollen=!!p.rolle,plan=!!p.karte,film=p.fokus,blass=k=>film&&!film.includes('ball')&&!film.includes(k)?' opacity=".28"':'',sicht=rollen||plan,still=p.still??p.ph[1][1];st.ro??=p.start;st.t??=still;
   const spur=w=>w.map((q,i)=>(i?'L':'M')+X(q[1])+' '+Y(q[2])).join(''),haupt=rollen&&p.f[p.start][0]==='o'?ziel(p):'';
-  el.innerHTML=(plan?zonenkarte(L,st.n):'')+(L.length>1?wahl(L.map((q,i)=>[i,(plan?`<i>${i+1}</i>`:'')+q.n]),st.n,'kw',label+' wählen'):'')+(ohneTitel?'':kopf(p.u?`${p.n}: ${p.u}`:p.n,p.d||''))
+  el.innerHTML=(plan?zonenkarte(L,st.n):'')+(L.length>1?wahl(L.map((q,i)=>[i,(plan||film?`<i>${i+1}</i>`:'')+q.n]),st.n,'kw',label+' wählen'):'')+(ohneTitel?'':kopf(p.u?`${p.n}: ${p.u}`:p.n,p.d||''))
     +`<div class="ku-brett">${svg(250,250,`${p.n}, Animation von oben. ${p.ph.map(e=>e[2]).join(' ')}`,rasen(p.ziel)+(p.los?LOS:'')
       +(RAEUME[p.zonen]||[]).map(([x,y,b,h],i)=>`<rect x="${X(x)+2}" y="${Y(y+h)+2}" width="${+(b*10-4).toFixed(1)}" height="${+(h*10-4).toFixed(1)}" fill="${GOLD}" opacity="${!plan?.24:i===p.zone?.42:.13}"/>${plan&&i===p.zone?wort(X(x)+8,p.unten?Y(y)-13:Y(y+h)+15,'Deine Zone',{f:'#FFE08A'}):''}`).join('')
-      +Object.entries(p.f).filter(([,f])=>f[0]==='o'&&f[1]!=='QB').map(([k,f])=>`<path d="${spur(f[2])}" stroke="${GOLD}" stroke-width="${k===haupt?3:2}" stroke-dasharray="${k===haupt?'7 4':'4 4'}" opacity="${k===haupt?.95:.5}"/>`).join('')
+      +Object.entries(p.f).filter(([,f])=>!film&&f[0]==='o'&&f[1]!=='QB').map(([k,f])=>`<path d="${spur(f[2])}" stroke="${GOLD}" stroke-width="${k===haupt?3:2}" stroke-dasharray="${k===haupt?'7 4':'4 4'}" opacity="${k===haupt?.95:.5}"/>`).join('')
       +(sicht?`<path class="ku-kegel" fill="${BLAU}" opacity=".22"/>${plan?'<path class="ku-qb" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 6"/>':''}<path class="ku-linie" stroke="${BLAU}" stroke-width="2.5" stroke-dasharray="6 4"/>`:'')
-      +Object.entries(p.f).map(([k,f])=>`<g data-kf="${k}"${rollen&&p.rolle[k]?' class="ku-tipp"':''}>${rollen&&p.rolle[k]?'<circle r="15" fill="transparent"/>':''}${figur(f[0],f[1])}</g>`).join('')
-      +(sicht?`<circle class="ku-ring" r="14.5" stroke="${BLAU}" stroke-width="3" pointer-events="none"/>`:'')
-      +`<ellipse class="ku-ball" rx="6" ry="4" fill="#B5541C" stroke="#fff" stroke-width="1.5" pointer-events="none"/><path class="ku-flagge" d="M0 0l16 -9l3 6l-16 9z" fill="#E23B30" pointer-events="none"/>`)}
+      +Object.entries(p.f).map(([k,f])=>`<g data-kf="${k}"${blass(k)}${rollen&&p.rolle[k]?' class="ku-tipp"':''}>${rollen&&p.rolle[k]?'<circle r="15" fill="transparent"/>':''}${figur(f[0],f[1])}</g>`).join('')
+      +(sicht||film?.length===1?`<circle class="ku-ring" r="${film?.[0]==='ball'?10:14.5}" stroke="${BLAU}" stroke-width="3" pointer-events="none"/>`:'')
+      +`<ellipse class="ku-ball"${blass('ball')} rx="6" ry="4" fill="#B5541C" stroke="#fff" stroke-width="1.5" pointer-events="none"/><path class="ku-flagge" d="M0 0l16 -9l3 6l-16 9z" fill="#E23B30" pointer-events="none"/>`)}
     <div class="ku-unter">${plan?'<p class="ku-blick"></p>':''}<p class="ku-satz" aria-live="polite"></p><div class="ku-ph" style="grid-template-columns:repeat(${p.ph.length},minmax(0,1fr))">${p.ph.map((e,i)=>`<button type="button" id="kp-${i}" data-kp="${i}">${e[0]}</button>`).join('')}</div><div class="ku-st"><button type="button" id="ku-play"></button><button type="button" id="ku-lang" aria-pressed="${!!st.lang}">Langsam</button></div></div></div>`
     +(rollen?`<section class="ku-rolle"><h2>Deine Position</h2>${wahl(Object.keys(p.rolle).map(k=>[k,kurz(p,k)]),st.ro,'kr','Position wählen',' ku-blau')}<p class="fein">Tippe auf eine Position, hier oder auf dem Feld. Die blaue Linie zeigt, wohin sie schaut.</p></section><section class="ku-karte" id="ku-karte" aria-live="polite"></section>`:'')
     +(plan?`<p class="fein">Die blaue Linie ist dein Blick. Die weissen Punkte zeigen, wohin der QB schaut.</p><section class="ku-rolle"><h2>Wo, wann und wie</h2><div class="ku-plan">${p.ph.map((e,i)=>`<button type="button" id="kz-${i}" data-kp="${i}"><b>${BLICKE[i]}</b><em>${e[3]}</em><span>${fest(e[4])}</span></button>`).join('')}</div></section><section class="ku-karte">${teile(p.karte)}</section>`:'');
@@ -121,6 +121,7 @@ export function spielzug(el,L,st,label,ohneTitel){
       }else q('.ku-kegel').setAttribute('d',`M${ax} ${ay}L${(zx-nx).toFixed(1)} ${(zy+ny).toFixed(1)}L${(zx+nx).toFixed(1)} ${(zy-ny).toFixed(1)}Z`);
       q('.ku-linie').setAttribute('d',`M${ax} ${ay}L${zx} ${zy}`);q('.ku-ring').setAttribute('transform',`translate(${ax} ${ay})`);
     }
+    if(film?.length===1)q('.ku-ring').setAttribute('transform',nach(...wo(film[0])));
     const zu=p.pull&&t>=p.pull[0]-.01,fl=q('.ku-flagge');fl.style.display=zu?'':'none';if(zu){const [x,y]=wo(p.pull[1]);fl.setAttribute('transform',`translate(${X(x)+3} ${Y(y)-10})`);}
     let i=0;p.ph.forEach((e,j)=>{if(t>=e[1]-.02)i=j;});if(i!==ph){ph=i;q('.ku-satz').textContent=p.ph[i][2];if(plan)q('.ku-blick').textContent='Blick: '+p.ph[i][3];druck('#app [data-kp]',b=>+b.dataset.kp===i);}
   };

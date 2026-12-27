@@ -1,16 +1,17 @@
-// Der Grundkurs: im Reiter «Neu» unter dem zweiten Button, und für alle unter «Info». Elf Lektionen, dazu die Spielzüge und die Begriffe.
+// Der Grundkurs: im Reiter «Neu» unter dem zweiten Button, und für alle unter «Info». Vierzehn Lektionen, die letzten zwei sind die Spielzüge und die Begriffe.
 // Texte und Spielzüge stehen in teile/kursdaten.js, das Spielfeld zeichnet teile/brett.js. Videos und Bilder bei «Technik» und «Material» laden die Coaches hoch (teile/kursmedien.js).
 // Welche Lektionen jemand erledigt hat, merkt sich die Datenbank bei der Person, in der gleichen Liste wie die ersten Schritte (tick_step).
-// So gilt es auf jedem Handy.
+// So gilt es auf jedem Handy. Wer alle abgehakt hat, ist Pro. Das steht dann auf der Startseite unter dem Namen (teile/seiten.js).
 import {$$,T,byId,esc,fill,rpc,S,TXT,why,toast,main,back,halte} from './hilfe.js';
 import {draw} from '../app.js';
-import {LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,OFFENSE,DEFENSE,ZONEN,SPIELZUEGE,BEGRIFFE} from './kursdaten.js';
+import {LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,OFFENSE,DEFENSE,ZONEN,FILM,SPIELZUEGE,BEGRIFFE} from './kursdaten.js';
 import {feld,aufstellung,routen,spielzug,mini,ruhig,fest} from './brett.js';
 import {ladeMedien,nachsehen,hinweis,karteMit,bindMedien} from './kursmedien.js';
 
-const nr=k=>LEKTIONEN.findIndex(l=>l[0]===k),N=nr('spielzuege'),lektionen=LEKTIONEN.slice(0,N),MARKE=k=>'kurs'+k,ZUEGE=SPIELZUEGE.flatMap(g=>g[2]);
+const nr=k=>LEKTIONEN.findIndex(l=>l[0]===k),N=LEKTIONEN.length,MARKE=k=>'kurs'+k,ZUEGE=SPIELZUEGE.flatMap(g=>g[2]);
 // Vor Schritt 7 merkt sich die Datenbank nichts. Dann gibt es den Kurs ohne Fortschritt.
 const merkt=()=>Array.isArray(S.data?.me?.done),fertig=k=>merkt()&&S.data.me.done.includes(MARKE(k));
+export const pro=()=>LEKTIONEN.every(l=>fertig(l[0]));
 const DREI=['routen','offense','defense'];
 
 // Was gerade offen ist: st der Stand auf dem Spielfeld, falte der offene Balken, suche bei den Begriffen, zug der offene Spielzug, von und vonZug: wo man in der Übersicht und in der Liste der Spielzüge war
@@ -18,10 +19,11 @@ const frisch=k=>({n:k==='routen'?1:0,ro:null,t:k==='routen'?1:null,lauf:false,la
 const z=()=>S.kz||(S.kz={st:frisch(),falte:null,suche:'',zug:null,von:[0,null],vonZug:[0,null]});
 
 // ---- Übersicht: Fortschritt, die Kacheln und alle Lektionen. In «Neu» und in «Info» gleich ----
+const MIT={spiel:'dem Spiel',film:'Film',spielzuege:'den Spielzügen',begriffe:'den Begriffen'}; // «Weiter mit …»
 export function kursStart(){
-  const n=lektionen.filter(l=>fertig(l[0])).length,w=lektionen.find(l=>!fertig(l[0]))||LEKTIONEN[N];
+  const n=LEKTIONEN.filter(l=>fertig(l[0])).length,w=LEKTIONEN.find(l=>!fertig(l[0]));
   const zeile=([k,A,B])=>fill(T('ku-zeile'),{KEY:k,A,B,PANEL:T(fertig(k)?'ku-i-ok':'ku-i-'+k),OK:fertig(k)?'<span class="ku-nur">Erledigt: </span>':''});
-  return (merkt()?fill(T('ku-stand'),{N:n,VON:N,PCT:n?Math.max(8,Math.round(n/N*100)):0,KEY:w[0],WEITER:!n?'Kurs beginnen':n===N?'Weiter zu den Spielzügen':'Weiter mit '+(w[0]==='spiel'?'dem Spiel':w[1])}):'')+T('ku-direkt')+fill(T('ku-liste'),{ROWS:LEKTIONEN.map(zeile).join('')});
+  return (merkt()?fill(T('ku-stand'),{N:n,VON:N,PCT:n?Math.max(8,Math.round(n/N*100)):0,DAZU:w?fill(T('ku-los-0'),{KEY:w[0],WEITER:!n?'Kurs beginnen':'Weiter mit '+(MIT[w[0]]||w[1])}):T('ku-pro')}):'')+T('ku-direkt')+fill(T('ku-liste'),{ROWS:LEKTIONEN.map(zeile).join('')});
 }
 
 // ---- Eine Lektion ----
@@ -35,13 +37,13 @@ const TEILE={
   begriffe:(a,l)=>fill(T('b-group'),{H:fill(T('b-h2'),{A:a}),B:`<dl class="begriffe">${l.map(([A,B])=>fill(T('b-term'),{A,B})).join('')}</dl>`}),
   strafen:(a,l)=>karte(a,`<ul class="ku-s">${l.map(([t,y,b])=>`<li><b>${t}</b><em>${y}</em><span>${b}</span></li>`).join('')}</ul>`),
   falten:l=>`<section class="ku-rolle"><h2>Gut zu wissen</h2>${l.map(([TITLE,b],i)=>fill(T('ku-falte'),{KEY:'ku'+i,TITLE,BODY:b})).join('')}</section>`,
-  ...Object.fromEntries(['spielzug','routen','offense','defense','zonen'].map(k=>[k,()=>'<div id="ku-teil"></div>']))};
-const ende=(k,i)=>{const w=LEKTIONEN[i+1];return `<div class="ku-ende">${merkt()?T('ku-ok-'+(fertig(k)?1:0)):''}${fill(T('ku-weiter-'+(fertig(k)||!merkt()?1:0)),{KEY:w[0],A:i+1<N?'Nächste Lektion: '+w[1]:'Weiter zu den Spielzügen'})}</div>`;};
+  ...Object.fromEntries(['spielzug','routen','offense','defense','zonen','film'].map(k=>[k,()=>'<div id="ku-teil"></div>']))};
+const ende=(k,i)=>{const w=LEKTIONEN[i+1],an=fertig(k)||!merkt()?1:0;return `<div class="ku-ende">${merkt()?T('ku-ok-'+(fertig(k)?1:0)):''}${w?fill(T('ku-weiter-'+an),{KEY:w[0],A:'Nächste Lektion: '+w[1]}):T('ku-alle-'+an)}</div>`;};
 export function lektion(){
-  const k=S.ku,i=nr(k),drei=DREI.includes(k)?fill(T('ku-wechsel'),Object.fromEntries(DREI.map(x=>[x.toUpperCase(),x===k]))):'';
-  if(k==='spielzuege')return z().zug==null?back('Spielzüge','Grundkurs')+main(liste(),24):zugSeite(z().zug);
-  const body=k==='begriffe'?T('ku-suche')+'<dl class="ku-gl" id="ku-gl"></dl>':drei+SEITEN[k].map(([art,...x],j)=>TEILE[art](...fest(x))+(j?'':hinweis(k))).join('')+ende(k,i);
-  return back(LEKTIONEN[i][1],i<N?`Grundkurs, Lektion ${i+1} von ${N}`:'Grundkurs')+main(body,20);
+  const k=S.ku,i=nr(k),wo=`Grundkurs, Lektion ${i+1} von ${N}`,drei=DREI.includes(k)?fill(T('ku-wechsel'),Object.fromEntries(DREI.map(x=>[x.toUpperCase(),x===k]))):'';
+  if(k==='spielzuege')return z().zug==null?back('Spielzüge',wo)+main(liste()+ende(k,i),24):zugSeite(z().zug);
+  const body=k==='begriffe'?T('ku-suche')+'<dl class="ku-gl" id="ku-gl"></dl>':drei+SEITEN[k].map(([art,...x],j)=>TEILE[art](...fest(x))+(j?'':hinweis(k))).join('');
+  return back(LEKTIONEN[i][1],wo)+main(body+ende(k,i),20);
 }
 
 // ---- Spielzüge: eine Liste mit kleinen Bildern, sortiert nach dem, was die Defense macht. Angetippt läuft der Spielzug gleich los ----
@@ -67,7 +69,7 @@ function zurueck(){
 // Erledigt oder doch nicht: zuerst in der App, dann in der Datenbank. Geht das nicht, gilt wieder, was vorher war.
 async function haken(k){
   const m=MARKE(k),an=!fertig(k),setz=da=>{if(!S.data?.me)return;const l=(S.data.me.done||[]).filter(x=>x!==m);S.data.me.done=da?[...l,m]:l;if(S.view==='app')draw();};
-  setz(an);try{const r=await rpc('tick_step',{p_key:m,p_on:an});if(r!=='ok')throw{message:TXT[r]||r};}catch(e){setz(!an);toast(why(e));}
+  setz(an);try{const r=await rpc('tick_step',{p_key:m,p_on:an});if(r!=='ok')throw{message:TXT[r]||r};if(an&&pro())toast('Alles erledigt! Auf der Startseite steht jetzt «Pro» unter deinem Namen.');}catch(e){setz(!an);toast(why(e));}
 }
 
 // ---- Begriffe mit Suche ----
@@ -80,9 +82,9 @@ export function bindKurs(){
   $$('#app [data-ku]').forEach(b=>b.onclick=()=>oeffne(b.dataset.ku,b.id));
   const k=S.ku;if(!k)return ladeMedien();
   byId('back').onclick=zurueck;if(byId('ku-ok'))byId('ku-ok').onclick=()=>haken(k);
-  $$('#app [data-zug]').forEach(b=>b.onclick=()=>zeigeZug(+b.dataset.zug,b.id));if(byId('ku-zug-alle'))byId('ku-zug-alle').onclick=zurueck;
+  $$('#app [data-zug]').forEach(b=>b.onclick=()=>zeigeZug(+b.dataset.zug,b.id));if(byId('ku-zug-alle'))byId('ku-zug-alle').onclick=zurueck;if(byId('ku-alle'))byId('ku-alle').onclick=()=>{z().von=[0,'seg-kurs'];zurueck();}; // nach der letzten Lektion zuoberst in die Übersicht
   const el=byId('ku-teil'),{st}=z();
-  if(k==='routen')routen(el,ROUTEN,st);else if(k==='offense')spielzug(el,OFFENSE,st,'Spielzug');else if(k==='defense')spielzug(el,DEFENSE,st,'Coverage');else if(k==='zonen')spielzug(el,ZONEN,st,'Zone');else if(k==='spiel')spielzug(el,SPIELZUG,st,'Spielzug');else if(k==='spielzuege'&&el)spielzug(el,[ZUEGE[z().zug]],st,'Spielzug',true);
+  if(k==='routen')routen(el,ROUTEN,st);else if(k==='offense')spielzug(el,OFFENSE,st,'Spielzug');else if(k==='defense')spielzug(el,DEFENSE,st,'Coverage');else if(k==='zonen')spielzug(el,ZONEN,st,'Zone');else if(k==='film')spielzug(el,FILM,st,'Durchgang');else if(k==='spiel')spielzug(el,SPIELZUG,st,'Spielzug');else if(k==='spielzuege'&&el)spielzug(el,[ZUEGE[z().zug]],st,'Spielzug',true);
   bindMedien();
   if(k==='begriffe'){const f=byId('ku-find');f.value=z().suche;f.oninput=()=>{z().suche=f.value;zeigeBegriffe();};zeigeBegriffe();}
   // Balken zum Aufklappen, wie im Profil: immer nur einer ist offen, und der angetippte bleibt unter dem Finger

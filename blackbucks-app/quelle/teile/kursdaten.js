@@ -1,7 +1,7 @@
 // Inhalt des Grundkurses (teile/kurs.js): Lektionen, Routen, Spielzüge, Coverages, Zonen und Begriffe. Nur die Videos und Bilder bei «Technik» und «Material» kommen aus der Datenbank (teile/kursmedien.js).
 // Die Regeln sind die der IFAF, geprüft an der deutschen Fassung von 2026. Die Strafen stehen gleich in der Ref-App (teile/refapp.js). Ändert sich dort etwas, gehört es auch hierher.
 
-// Schlüssel, Titel, Untertitel. Was vor den Spielzügen steht, zählt für den Fortschritt. Spielzüge und Begriffe sind zum Üben und Nachschlagen. Der Schlüssel steht in der Datenbank («kurs» davor), er bleibt also immer gleich.
+// Schlüssel, Titel, Untertitel. Jede Lektion lässt sich abhaken, auch Spielzüge und Begriffe. Sind alle erledigt, steht auf der Startseite «Pro». Der Schlüssel steht in der Datenbank («kurs» davor), er bleibt also immer gleich.
 export const LEKTIONEN=[
  ['spiel','Das Spiel','Ablauf, Punkte, Zeit'],
  ['material','Material','Was du anziehst'],
@@ -14,6 +14,7 @@ export const LEKTIONEN=[
  ['zonen','Zonen','Wo, wann und wie hinschauen'],
  ['strafen','Strafen','Die häufigsten Fouls'],
  ['gameday','Gameday','So läuft dein erstes Turnier'],
+ ['film','Film schauen','How to watch film'],
  ['spielzuege','Spielzüge','Fünfzehn Stück in Bewegung'],
  ['begriffe','Begriffe','Von Blitz bis Zone, mit Suche']];
 
@@ -100,11 +101,24 @@ export const SEITEN={
   ['fein','Alle Fouls mit Strafe und Signal stehen im Reiter «Ref» unter «Fouls».']],
  gameday:[
   ['lead','Niemand erwartet, dass du alles kannst. Wach sein, zuhören und die Flagge ziehen reicht.'],
-  ['karte','Am Abend davor',ul('Trikot, Hosen ohne Taschen und Schuhe einpacken. Flaggengurt und Mundschutz nehmen wir mit.','Lizenz abklären. Vor den Spielen gibt es eine Kontrolle.','Essen, Wasser, Sonnencreme, Regenjacke und trockene Ersatzkleider')],
+  ['karte','Am Abend davor',ul('Trikot, Hosen ohne Taschen und Schuhe einpacken','Essen, Wasser, Sonnencreme, Regenjacke und trockene Ersatzkleider')],
   ['karte','Vor dem Spiel',ul('Mit dem Team einlaufen, einige Bälle fangen, einige Flaggen ziehen','Nachfragen, auf welcher Position du anfängst und für wen du wechselst','Mit dem QB zwei oder drei Routen laufen')],
-  ['karte','Auf dem Feld',ul('Im Huddle spricht nur der QB. Nicht verstanden? Sofort fragen.','Nach jedem Spielzug Flaggen prüfen und zurück in den Huddle','Gezogene Flagge hochhalten, dann zurückgeben','Fehler passieren. Der nächste Spielzug zählt.')],
+  ['karte','Auf dem Feld',ul('Im Huddle spricht nur der QB oder der Defense Captain. Nicht verstanden? Sofort fragen.','Nach jedem Spielzug Flaggen prüfen und zurück in den Huddle','Gezogene Flagge hochhalten, dann zurückgeben','Fehler passieren. Der nächste Spielzug zählt.')],
   ['karte','Neben dem Feld',ul('Bereit bleiben und hinter der Seitenlinie stehen','Mit den Refs sprechen nur Captain oder Coach','Teams stellen auch Refs. Ein Refkurs hilft dir, das Spiel viel schneller zu verstehen.')],
   ['link','Refkurs','So meldest du dich an','ref']],
+ film:[
+  ['lead','Film schauen heisst nicht einfach zuschauen. Du suchst die Antwort auf eine Frage. Dafür reichen 15 Minuten.'],
+  ['titel','Übung: dreimal der gleiche Spielzug'],
+  ['film'],
+  ['karte','So gehst du vor',ol('<b>Frage:</b> Nimm dir eine vor, zum Beispiel: Warum war niemand frei?','<b>Stopp vor dem Snap:</b> Halte an und schau, wie alle stehen. Rate, was jetzt kommt.','<b>Dreimal schauen:</b> zuerst den Ball, dann eine Person, dann die Defense.','<b>Notieren:</b> ein Satz pro Spielzug, dazu die Zeit im Video.','<b>Mitnehmen:</b> Such dir eine Sache aus und probiere sie im nächsten Training.')],
+  ['falten',[
+   ['Stopp vor dem Snap',ul('<b>Von hinten nach vorne:</b> Wie viele stehen tief? Dann die CB, zuletzt LB und Blitzer. Das verrät oft schon die Coverage.','<b>Aufstellung:</b> Stehen die Receiver in Trips, Bunch oder verteilt? Viele Teams spielen aus der gleichen Aufstellung oft das Gleiche.','<b>Motion:</b> Läuft ein Verteidiger mit, ist es Man.','<b>Versuch und Distanz:</b> Der wievielte Versuch ist es, und wie weit müssen sie noch? Danach wählen sie den Spielzug.')],
+   ['Als QB',ul('Schau auf die Safety. Bleibt sie nach dem Snap in der Mitte, oder geht sie auf eine Seite?','Halte beim Wurf an. Wer war in diesem Moment frei?','Zähle die Sekunden vom Snap bis zum Wurf. Wie nahe war der Blitzer?','Schau dir selber zu: Zeigst du mit Augen und Schulter zu früh, wohin du wirfst?')],
+   ['Als Receiver oder Center',ul('Schau auf die Hüfte vom Verteidiger. Wann dreht er sie, und auf welche Seite?','Wie viel Abstand lässt er? Steht er weit weg, ist der kurze Pass frei.','Vergleiche deine Routen. Sehen die ersten Schritte immer gleich aus?','Wo kommt der Ball an, vor dir oder hinter dir? Besprich das mit dem QB.')],
+   ['In der Defense',ul('Zu wem wirft der QB am meisten, und welche Route läuft diese Person dann?','Wohin schaut der QB zuerst? Oft wirft er auch dorthin.','Was spielen sie in der No-Run-Zone und beim Extrapunkt? Dort wiederholt sich vieles.','Als Blitzer: Auf welche Seite weicht der QB aus?')],
+   ['Dich selber anschauen',ul('Beginne mit dem, was gut war. Das willst du wiederholen.','Drei Fragen helfen: Stand ich am richtigen Ort? Kannte ich meine Aufgabe? Bin ich bis zum Schluss gelaufen?','Nimm dir pro Spiel nur eine Sache vor, die du verbessern willst.','Schaut ihr zusammen, beginnt jede Person bei sich selber.')],
+   ['Selber filmen',ul('Handy quer, möglichst hoch oben und hinter der Offense. So sieht man alle zehn.','Vor dem Snap beginnen, erst nach dem Pull stoppen.','Nicht dem Ball folgen und nicht hineinzoomen. Was ohne Ball passiert, ist genauso wichtig.','Frag vorher beide Teams, ob sie einverstanden sind.')]]],
+  ['fein','Frag deinen Coach, von welchen Spielen es Videos gibt.']],
 };
 
 // ---- Routen eines Receivers, der links aussen steht: Name, was man läuft, wann sie passt, Weg in Yards ----
@@ -304,10 +318,17 @@ export const ZONEN=[
  ph:[['Vorher',0,'Rechts stehen zwei Receiver, links einer. Du bist die tiefste Person auf dem Feld.','Slot','Schau, wo mehr Receiver stehen. Von dort kommt am ehesten der tiefe Ball.'],['Snap',1.9,'Du gehst rückwärts und bleibst genau in der Mitte.','QB','Zuerst der Ball: Handoff oder Pass? Auch bei einer Täuschung bleibst du hinten.'],['Suchen',3,'Rechts kommt der Slot tief, links der Receiver.','Receiver links','Kopf rechts, Kopf links, dann zurück zum QB. Die Füsse bleiben in der Mitte.'],['Wurf',4,'Der QB hat lange nach rechts geschaut. Jetzt dreht er sich und wirft nach links.','QB','Glaub der Schulter und dem Arm, nicht den Augen. Damit täuschen gute QBs.'],['Ball',5.2,'Du bist mit dem Wurf losgelaufen und fängst den Ball ab.','Ball','Lauf dorthin, wo der Ball hinkommt, nicht dorthin, wo der Receiver jetzt ist.']],
  karte:drei('Das mittlere Drittel, bei Cover 1 die ganze Breite. Du startest bei etwa 12 Yards und bleibst tiefer als alle anderen.','Bleib zwischen ihnen und tiefer, bis der Arm vom QB nach vorne kommt.','Bei einer Täuschung oder einem kurzen Pass nach vorne laufen. Hinter dir ist niemand.')}];
 
+// ---- Film schauen: dreimal der gleiche Spielzug (Kreuzen), jedes Mal schaut man auf etwas anderes. fokus: 'ball' oder die Figuren, die hell bleiben. Wege sind hier keine gezeichnet, wie in einem echten Video.
+const mal=(n,u,d,fokus,...ph)=>({n,u,d,fokus,ph,still:0,ende:KREUZEN.ende,wurf:KREUZEN.wurf,pull:KREUZEN.pull,f:KREUZEN.f});
+export const FILM=[
+ mal('Ball','Was ist passiert?','Beim ersten Mal schaust du einfach den ganzen Spielzug an.',['ball'],['Stopp',0,'Anhalten vor dem Snap. Wo stehen alle? Wer könnte den Ball bekommen?'],['Snap',1.9,'Der QB behält den Ball. Es gibt also keinen Handoff, sondern einen Pass.'],['Pass',4.3,'Kurzer Wurf in die Mitte. Der Receiver von links fängt im Laufen.'],['Pull',5.7,'Rund 8 Yards gewonnen. Aber warum war er so frei? Dafür schaust du nochmals.']),
+ mal('Slot','Was macht er?','Jetzt folgst du nur einer Person, auch wenn der Ball woanders ist.',['S'],['Stopp',0,'Der Slot steht rechts vom Center. Wer steht ihm gegenüber?'],['Start',2.5,'Er wartet kurz, dann läuft er quer nach links. Der LB läuft mit.'],['Kreuzen',3.6,'In der Mitte kommt ihm der andere Receiver entgegen. Hier wird es für die Defense eng.'],['Pull',5.7,'Den Ball hatte er nie. Trotzdem hat seine Route geholfen.']),
+ mal('Defense','Warum hat es geklappt?','Beim dritten Mal schaust du nur auf die andere Seite.',['K','N','D','M','B'],['Stopp',0,'Niemand steht tief, jeder steht vor einer Person: Man mit Blitz.'],['Start',2.5,'Alle laufen ihrer Person nach, der Blitzer rennt zum QB.'],['Kreuzen',3.6,'Der CB von links muss um den Slot und den LB herum. Das kostet ihn zwei Schritte.'],['Pull',5.7,'Das ist die Antwort. Notiere: Gegen Man hilft Kreuzen.'])];
+
 export const BEGRIFFE=[
  ['Blitz','Jemand aus der Defense rennt direkt auf den QB.'],['Bunch','Aufstellung: Die Receiver stehen ganz eng beieinander.'],['Center','Gibt den Ball beim Snap nach hinten.'],['Completion','Ein gefangener Pass.'],['Cover 0 bis 3','Die Zahl sagt, wie viele tief decken. Cover 0 ist reine Manndeckung.'],['Coverage','Art, wie die Defense deckt, zum Beispiel Man oder Cover 2.'],['Cut','Schneller Richtungswechsel.'],
  ['DB','Defensive Back. Sammelname für Cornerback und Safety.'],['Dead Ball','Der Spielzug ist fertig, der Ball ist tot.'],['Down','Ein Versuch. Man hat vier davon.'],['Drive','Ein ganzer Angriff vom ersten Versuch bis zum Ballwechsel oder Touchdown.'],['Drop','Ein Ball, den man hätte fangen müssen.'],['Endzone','Zone am Ende des Feldes, 10 Yards tief. Hier gibt es Touchdowns.'],
- ['Fake','Eine Täuschung, zum Beispiel eine angetäuschte Übergabe.'],['First Down','Vier neue Versuche, sobald man über die Mittellinie kommt.'],['Flag Guarding','Die eigene Flagge schützen. Verboten.'],['Flag Pull','Flagge ziehen. Damit ist der Spielzug vorbei.'],['Flat','Kurzer Raum aussen an der Seitenlinie.'],['Flood','Drei Receiver laufen auf die gleiche Seite, auf verschiedenen Höhen.'],['Handoff','Der Ball wird von Hand zu Hand übergeben.'],['Hook','Kurzer Raum in der Mitte, zwischen den beiden Flats.'],['Huddle','Kurze Besprechung im Kreis vor dem Spielzug.'],
+ ['Fake','Eine Täuschung, zum Beispiel eine angetäuschte Übergabe.'],['Film','Videos von Spielen oder Trainings, aus denen man lernt.'],['First Down','Vier neue Versuche, sobald man über die Mittellinie kommt.'],['Flag Guarding','Die eigene Flagge schützen. Verboten.'],['Flag Pull','Flagge ziehen. Damit ist der Spielzug vorbei.'],['Flat','Kurzer Raum aussen an der Seitenlinie.'],['Flood','Drei Receiver laufen auf die gleiche Seite, auf verschiedenen Höhen.'],['Handoff','Der Ball wird von Hand zu Hand übergeben.'],['Hook','Kurzer Raum in der Mitte, zwischen den beiden Flats.'],['Huddle','Kurze Besprechung im Kreis vor dem Spielzug.'],
  ['Incomplete','Ein Pass, der nicht gefangen wurde.'],['Interception','Die Defense fängt den Pass ab. Kurz INT oder Pick.'],['Line of Scrimmage','Linie, auf der der Ball vor dem Snap liegt. Kurz LOS. Bei den Fouls im Reiter «Ref» heisst sie Scrimmage Line.'],['Man','Manndeckung. Alle decken eine Person.'],['Motion','Eine Person bewegt sich vor dem Snap seitlich oder nach hinten.'],['No-Run-Zone','Letzte 5 Yards vor der Endzone. Nur Passspielzüge erlaubt.'],
  ['Play Action','Der QB täuscht einen Lauf an und wirft dann.'],['Playbook','Sammlung aller Spielzüge eines Teams.'],['Read','Was man liest: die Person, deren Bewegung zeigt, wohin der Ball soll.'],['Red Zone','Bereich kurz vor der gegnerischen Endzone.'],['Reverse','Zwei Übergaben hintereinander. Der Lauf wechselt dabei die Seite.'],['Route','Abgemachter Laufweg eines Receivers.'],['Sack','Der QB verliert die Flagge hinter der Line of Scrimmage, bevor er geworfen hat.'],['Safety','Zwei Bedeutungen: der tiefste Verteidiger, oder 2 Punkte, wenn die Offense in der eigenen Endzone gestoppt wird.'],['Slot','Receiver zwischen dem Center und dem äusseren Receiver.'],['Snap','Der Center gibt den Ball frei. Der Spielzug beginnt.'],['Stack','Zwei Receiver stehen vor dem Snap hintereinander.'],
  ['Touchdown','Ball in der gegnerischen Endzone. 6 Punkte.'],['Trips','Aufstellung: Drei Receiver stehen auf der gleichen Seite.'],['Try','Versuch nach dem Touchdown für 1 oder 2 Extrapunkte. Heisst auch XP.'],['Turnover','Ballverlust an den Gegner.'],['Wheel','Route zuerst flach nach aussen, dann der Seitenlinie entlang tief.'],['Yard','Längenmass, 0,91 Meter.'],['Zone','Raumdeckung. Alle decken einen Bereich.']];

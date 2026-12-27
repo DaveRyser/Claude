@@ -14,7 +14,7 @@ import {person,tel} from './personen.js';
 import {notes,bindNotes} from './mitteilungen.js';
 import {chooser,paint} from './fotos.js';
 import {page,blocks,canEdit} from './bausteine.js';
-import {kursStart,lektion,bindKurs} from './kurs.js';
+import {kursStart,lektion,bindKurs,pro} from './kurs.js';
 import {saison,auf} from './saison.js';
 import {kennt,tutorial,karte,karteWeg,karteAuf,coachTutorial,adminTutorial,refTutorial} from './tutorial.js';
 import {qr,teilen,refLink} from './qr.js';
@@ -24,10 +24,13 @@ import {state as pushState,on as pushOn,off as pushOff,test as pushTest,later as
 const first=m=>m.first_name||m.name.split(' ')[0];
 // Bogen des Tachos, wie in design/lib.mjs
 const arc=(r,a0,a1)=>{const p=a=>[195+r*Math.cos((a-90)*Math.PI/180),296+r*Math.sin((a-90)*Math.PI/180)].map(n=>+n.toFixed(2)),[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`;};
+// Unter dem Namen steht die Bezeichnung. Wer den ganzen Grundkurs abgehakt hat, ist dazu Pro: «Pro», «Coach Pro» oder «Coach Pro, Vorstand».
+const unter=m=>{const t=titel(m);return !pro()?t:t?t.replace(/^[^,]+/,'$& Pro'):'Pro';};
 const hero=()=>{
   const m=S.data.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,d=r=>pct?arc(r,-135,-135+270*pct/100):'M0 0',count=s.total?`${s.mine} von ${s.total} ${s.total===1?'Training':'Trainings'}`:'Noch kein Training vorbei';
   // Ein Tipp auf den Tacho öffnet die eigene Seite. Das steht absichtlich nirgends.
-  return fill(T(coachy(m)?'hero-k':'hero-m'),{TACHO:v25()?T('tacho'):'',NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:titel(m),PT:titel(m)?4:11,A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),
+  const bez=unter(m); // Ein langer Text rückt etwas höher, sonst berührt er auf schmalen Handys den Tacho
+  return fill(T(coachy(m)?'hero-k':'hero-m'),{TACHO:v25()?T('tacho'):'',NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:bez,PT:!bez?11:bez.length>15?0:4,A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),
     ZEIT:v28()?fill(T('ta-zeit'),{TEXT:esc(abschnitt(m.saison))}):'',TIEF:v28()?'tief':''});
 };
 // Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht

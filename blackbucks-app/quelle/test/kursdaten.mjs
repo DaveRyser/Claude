@@ -1,25 +1,26 @@
 // Stimmt der Grundkurs in sich? Lektionen, Begriffe, Routen, Strafen wie in der Ref-App, und jeder Spielzug, jede Coverage und jede Zone: zehn Leute, Abstände, Blitz, Ball, Blick.
 import {readFileSync} from 'node:fs';
 globalThis.document={querySelector:()=>null}; // gezeichnet wird erst im Browser, das prüft test/kurs.py
-const {LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,OFFENSE,DEFENSE,ZONEN,SPIELZUEGE,BEGRIFFE}=await import('../teile/kursdaten.js'),{ort,ball,schaut,kurz,haende,ziel,mini,RAEUME,BLICKE}=await import('../teile/brett.js');
+const {LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,OFFENSE,DEFENSE,ZONEN,FILM,SPIELZUEGE,BEGRIFFE}=await import('../teile/kursdaten.js'),{ort,ball,schaut,kurz,haende,ziel,mini,RAEUME,BLICKE}=await import('../teile/brett.js');
 let n=0,schlecht=0;const ok=(was,gut,info='')=>{n++;if(!gut){schlecht++;console.log('FEHLT',was,info);}};
 const steigt=l=>l.every((x,i)=>!i||x>l[i-1]),weit=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),ZAHL=['Null','Ein','Zwei','Drei','Vier','Fünf','Sechs','Sieben','Acht','Neun','Zehn','Elf','Zwölf','Dreizehn','Vierzehn','Fünfzehn'],ZUEGE=SPIELZUEGE.flatMap(g=>g[2]);
 
 // ---- Lektionen: Der Schlüssel steht in der Datenbank, tick_step nimmt nur a bis z und 0 bis 9, höchstens 20 Zeichen ----
 const K=LEKTIONEN.map(l=>l[0]),M=K.indexOf('spielzuege');
-ok('elf Lektionen, dann Spielzüge und Begriffe, jede anders',M===11&&new Set(K).size===13&&K.slice(M).join()==='spielzuege,begriffe',K);
+ok('vierzehn Lektionen, die letzten sind Spielzüge und Begriffe, jede anders',K.length===14&&new Set(K).size===14&&K.slice(M).join()==='spielzuege,begriffe',K);
 ok('Schlüssel passen in die Datenbank',K.every(k=>/^[a-z0-9]{1,20}$/.test('kurs'+k)),K);
 ok('jede Lektion hat eine Seite und beginnt mit einem Satz',K.slice(0,M).every(k=>SEITEN[k]?.[0]?.[0]==='lead')&&Object.keys(SEITEN).length===M);
 ok('jeder Verweis führt zu etwas, das es gibt',Object.values(SEITEN).flat().filter(t=>t[0]==='zu').every(t=>K.includes(t[1])));
-// Flaggengurt und Mundschutz nimmt der Verein mit: auf keiner Packliste, aber gesagt wird es überall
-for(const k of ['material','gameday'])for(const [art,titel,html] of SEITEN[k])if(art==='karte'&&/Muss dabei sein|Fürs erste Training|Am Abend davor/.test(titel))ok(`${titel}: Gurt und Mundschutz bringt niemand selber mit`,!/<li>(?:(?!<\/li>).)*(Gurt|Mundschutz)(?:(?!<\/li>).)*<\/li>/i.test(html.replace(/Flaggengurt und Mundschutz nehmen wir[^<.]* mit\./g,''))&&/Flaggengurt und Mundschutz nehmen wir/.test(html),html);
+// Flaggengurt und Mundschutz nimmt der Verein mit: auf keiner Packliste, gesagt wird es bei «Material». Bei «Gameday» steht davon nichts, auch nichts von der Lizenz
+ok('Gameday: kein Gurt, kein Mundschutz, keine Lizenz',!/Gurt|Mundschutz|Lizenz/i.test(JSON.stringify(SEITEN.gameday))&&/nur der QB oder der Defense Captain/.test(JSON.stringify(SEITEN.gameday)));
+for(const [art,titel,html] of SEITEN.material)if(art==='karte'&&/Muss dabei sein|Fürs erste Training/.test(titel))ok(`${titel}: Gurt und Mundschutz bringt niemand selber mit`,!/<li>(?:(?!<\/li>).)*(Gurt|Mundschutz)(?:(?!<\/li>).)*<\/li>/i.test(html.replace(/Flaggengurt und Mundschutz nehmen wir[^<.]* mit\./g,''))&&/Flaggengurt und Mundschutz nehmen wir/.test(html),html);
 // Videos und Bilder hängen am Schlüssel der Karte, er steht in der Datenbank (Schritt 31). Ändert er sich, fehlen sie. Darum stehen hier alle.
 const PUNKTE=Object.values(SEITEN).flat().filter(t=>t[0]==='karte'&&t[3]).map(t=>t[3]);
 ok('jeder Oberpunkt bei Technik und Material hat seinen Schlüssel, und der bleibt gleich',PUNKTE.join()==='material-dabei,material-weg,material-training,technik-flagge,technik-fangen,technik-werfen,technik-snappen,technik-handoff,technik-rueckwaerts'&&['technik','material'].every(k=>SEITEN[k].every(t=>t[0]!=='karte'||t[3]?.startsWith(k+'-'))),PUNKTE);
 const sub=k=>LEKTIONEN.find(l=>l[0]===k)[2];
 ok('die Zahlen in der Übersicht stimmen',sub('routen').startsWith(ZAHL[ROUTEN.length]+' ')&&sub('offense').startsWith(ZAHL[OFFENSE.length]+' ')&&sub('defense').startsWith(ZAHL[DEFENSE.length]+' ')&&sub('spielzuege').startsWith(ZAHL[ZUEGE.length]+' '),[ROUTEN.length,OFFENSE.length,DEFENSE.length,ZUEGE.length]);
 ok('auch in den Verweisen',Object.values(SEITEN).flat().filter(t=>t[1]==='spielzuege').every(t=>t[3].startsWith(ZAHL[ZUEGE.length]+' ')));
-const alles=JSON.stringify([LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,DEFENSE,ZONEN,SPIELZUEGE,BEGRIFFE]);
+const alles=JSON.stringify([LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,DEFENSE,ZONEN,FILM,SPIELZUEGE,BEGRIFFE]);
 // Gemeint ist immer die Line of Scrimmage, also steht sie auch so da. Nur die Refs sagen in der Liste der Fouls Scrimmage Line
 ok('immer Line of Scrimmage, nie nur Line',!/(?<!Scrimmage )\bLine\b(?! of Scrimmage)/.test(alles)&&SEITEN.spiel.some(t=>t[1]==='Line of Scrimmage'),alles.match(/.{30}(?<!Scrimmage )\bLine\b(?! of Scrimmage).{20}/)?.[0]);
 ok('Schweizer Schreibweise, keine Platzhalter',!/ß|%%|[–—]|undefined/.test(alles),alles.match(/.{20}(ß|%%|[–—]|undefined).{20}/)?.[0]);
@@ -43,7 +44,7 @@ for(const [art,wer,liste] of SEITEN.strafen)if(art==='strafen')for(const [name,y
 
 // ---- Spielzüge, Coverages und Zonen ----
 ok('die Sektion enthält auch die vier Spielzüge der Lektion Offense, keinen doppelt',OFFENSE.every(p=>ZUEGE.includes(p))&&new Set(ZUEGE.map(p=>p.n)).size===ZUEGE.length&&ZUEGE.every(p=>p.k&&p.k.length<=42&&p.d.endsWith('.')&&mini(p).includes('<svg')),ZUEGE.map(p=>p.k?.length));
-for(const p of [...SPIELZUG,...ZUEGE,...DEFENSE,...ZONEN]){
+for(const p of [...SPIELZUG,...ZUEGE,...DEFENSE,...ZONEN,...FILM]){
   const N=p.n+(p.u?' '+p.u:''),k=Object.keys(p.f),o=k.filter(x=>p.f[x][0]==='o'),d=k.filter(x=>p.f[x][0]==='d'),t0=(haende(p)[0]||p.wurf)[0],wo=(x,t)=>ort(p.f[x][2],t);
   ok(N+': fünf gegen fünf, mit QB und Center',o.length===5&&d.length===5&&o.includes('QB')&&o.includes('C'),k);
   ok(N+': Wege beginnen bei 0, laufen vorwärts und bleiben im Bild',k.every(x=>{const w=p.f[x][2];return w[0][0]===0&&steigt(w.map(q=>q[0]))&&w.every(([,x,y])=>x>=1&&x<=24.5&&y>=-7&&y<=16.2);}));
@@ -82,6 +83,8 @@ function zone(p,N,wo){
   ok(N+': der QB schaut zu Leuten auf dem Feld, beim Wurf zum Ziel',p.qb[0][0]===0&&steigt(p.qb.map(e=>e[0]))&&p.qb.every(e=>p.f[e[1]]&&e[1]!=='QB')&&(p.f[ziel(p)][0]==='d'||p.qb.at(-1)[1]===ziel(p)));
   ok(N+': Raum, zwei auf einmal, Fehler',p.karte.length===3&&p.karte.every(k=>k[1].endsWith('.')));
 }
+// Film: dreimal genau der gleiche Spielzug, zuerst schaut man auf den Ball, dann auf eine Person, dann auf die ganze Defense. Ein Durchgang beginnt vor dem Snap
+ok('Film: dreimal der gleiche Spielzug, jedes Mal mit anderem Blick',FILM.length===3&&FILM.every(p=>p.f===OFFENSE[0].f&&p.still===0&&p.ph[0][1]===0&&!p.rolle&&!p.karte&&!p.k)&&FILM[0].fokus.join()==='ball'&&FILM[1].fokus.length===1&&FILM[1].f[FILM[1].fokus[0]][0]==='o'&&FILM[2].fokus.length===5&&FILM[2].fokus.every(k=>FILM[2].f[k][0]==='d')&&/zuerst den Ball, dann eine Person, dann die Defense/.test(JSON.stringify(SEITEN.film)));
 ok('die fünf Zonen: jede anders',new Set(ZONEN.map(z=>z.n)).size===5&&new Set(ZONEN.map(z=>z.zonen+'/'+z.zone)).size===5);
 ok('die vier Coverages: Man ohne Raum, dann 1, 2 und 3 tief',DEFENSE.map(p=>p.zonen||0).join()==='0,1,2,3');
 console.log(schlecht?`${schlecht} von ${n} FEHLT`:`ok   Grundkurs: Lektionen, Begriffe, Routen, Strafen, Spielzüge und Zonen stimmen in sich (${n} Prüfungen)`);process.exit(schlecht?1:0);

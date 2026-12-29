@@ -121,6 +121,31 @@ export const SEITEN={
   ['fein','Frag deinen Coach, von welchen Spielen es Videos gibt.']],
 };
 
+// ---- How to watch film, ausführlich: im Reiter «Lernen» unter «Filmstudy» (teile/lernen.js) ----
+export const SCHAUEN=[
+  ['lead','Film schauen heisst: eine Frage haben, stoppen, nochmals schauen und eine Sache mitnehmen.'],
+  ['karte','Deine 15 Minuten',ol('<b>2 Minuten:</b> Such dir eine Frage aus, zum Beispiel: Warum war niemand frei?','<b>8 Minuten:</b> Nimm vier Spielzüge und schau jeden dreimal.','<b>3 Minuten:</b> Schreib pro Spielzug einen Satz auf, dazu die Zeit im Video.','<b>2 Minuten:</b> Wähle eine Sache, die du im nächsten Training probierst.')],
+  ['titel','Übung: dreimal der gleiche Spielzug'],
+  ['film'],
+  ['karte','Stopp vor dem Snap','<p>Halte an, sobald alle stehen. Stell dir jedes Mal die gleichen Fragen:</p>'+ol('Der wievielte Versuch ist es, und wie weit müssen sie noch?','Wie stehen die Receiver: verteilt, in Trips oder in Bunch?','Wie viele aus der Defense stehen tief, und wer blitzt?','Was kommt jetzt? Rate zuerst, dann lass es laufen.')],
+  ['falten',[
+   ['Als QB',ul('Such zuerst die Safety. Bleibt sie nach dem Snap in der Mitte, oder geht sie auf eine Seite?','Halte beim Wurf an. Wer war in diesem Moment frei, und hast du diese Person gesehen?','Zähle vom Snap bis zum Wurf. Du hast 7 Sekunden, der Blitzer ist viel früher da.','Schau auf deine Augen und deine Schulter. Zeigst du zu früh, wohin du wirfst?','Kam der Ball auf die Seite, die weg vom Verteidiger ist?')],
+   ['Als Receiver oder Center',ul('Schau auf die Hüfte vom Verteidiger. Wann dreht er sie, und auf welche Seite?','Wie viel Abstand lässt er? Steht er weit weg, ist der kurze Pass frei.','Vergleiche deine Routen. Sehen die ersten Schritte immer gleich aus?','Schau auch die Spielzüge an, in denen der Ball nicht zu dir kam. Hast du jemanden mitgezogen?','Wo kommt der Ball an, vor dir oder hinter dir? Besprich das mit dem QB.')],
+   ['In der Defense',ul('Zu wem wirft der QB am meisten, und welche Route läuft diese Person dann?','Wohin schaut der QB zuerst? Oft wirft er auch dorthin.','Stehst du in deiner Zone richtig? Siehst du den QB und die Receiver gleichzeitig?','Sitzt der erste Griff nach der Flagge? Wenn nicht: Wie nahe warst du, und wo waren deine Füsse?','Als Blitzer: Auf welche Seite weicht der QB aus?')],
+   ['Dich selber anschauen',ul('Beginne mit dem, was gut war. Das willst du wiederholen.','Drei Fragen helfen: Stand ich am richtigen Ort? Kannte ich meine Aufgabe? Bin ich bis zum Schluss gelaufen?','Nimm dir pro Spiel nur eine Sache vor, die du verbessern willst.')],
+   ['Den nächsten Gegner anschauen',ul('Schau zuerst eine Halbzeit ohne Stopp. So siehst du, wie sie spielen.','Zähle danach mit: Wie oft spielen sie Man, wie oft Zone? Wie oft kommt der Blitz, und von welcher Seite?','Wer bekommt den Ball beim dritten und beim vierten Versuch?','Was spielen sie in der No-Run-Zone und beim Extrapunkt? Dort wiederholt sich vieles.','Bring dem Team höchstens drei Punkte mit. Mehr merkt sich am Gameday niemand.')],
+   ['Notizen, die helfen',ul('Schreib die Zeit dazu. Dann finden alle die Stelle wieder.','Schreib auf, was du siehst, und nicht, wie du es findest.','<b>Hilft:</b> 02:14, die Safety steht tief, die Mitte ist offen.','<b>Hilft nicht:</b> Schlecht verteidigt.')],
+   ['Zusammen schauen',ul('Jede Person beginnt bei sich selber.','Niemand wird blossgestellt. Fehler gehören dazu, sonst bräuchte es keine Filmstudy.','Eine halbe Stunde reicht. Danach hört kaum noch jemand zu.','Am Schluss sagt jede Person eine Sache, die sie mitnimmt.')],
+   ['Selber filmen',ul('Handy quer, möglichst hoch oben und hinter der Offense. So sieht man alle zehn.','Vor dem Snap beginnen, erst nach dem Pull stoppen.','Nicht dem Ball folgen und nicht hineinzoomen. Was ohne Ball passiert, ist genauso wichtig.','Frag vorher beide Teams, ob sie einverstanden sind.')]],'Worauf du achtest'],
+  ['karte','Das bremst viele',ul('Nur dem Ball nachschauen','Durchschauen, ohne zu stoppen','Alles auf einmal verbessern wollen','Nur Fehler suchen')],
+  ['zu','begriffe','Begriffe','Coverage, Trips, Motion: kurz erklärt']];
+// ---- Was ist Hudl? Wie Einladung, Konto und Profilseite gehen, steht so in der Hilfe von Hudl (hudl.com/support, geprüft am 29. Dezember 2026) ----
+export const HUDL=[
+  ['lead','Hudl ist eine Website und eine App. Dort legen Teams die Videos ihrer Spiele ab, damit alle sie anschauen können.'],
+  ['karte','Was du dort findest',ul('Ganze Spiele und einzelne Spielzüge','Kommentare und Zeichnungen der Coaches direkt im Video','Playlists: mehrere Szenen zu einem Thema')],
+  ['karte','So kommst du hinein',ol('Gib deinem Coach die E-Mail-Adresse, die du bei Hudl brauchen willst.','Du bekommst eine Einladung per E-Mail oder einen Code vom Coach.','Wähle ein Passwort, und du bist drin.')],
+  ['karte','Gut zu wissen',ul('Hudl gehört nicht zum Verein und nicht zu dieser App. Du hast dort ein eigenes Konto, und es gilt die Datenschutzerklärung von Hudl.','Wer in einem Team ist, bekommt bei Hudl eine öffentliche Profilseite. Schau nach der Anmeldung nach, was dort über dich steht.','Teile Videos, auf denen andere zu sehen sind, nur weiter, wenn sie einverstanden sind.')]];
+
 // ---- Routen eines Receivers, der links aussen steht: Name, was man läuft, wann sie passt, Weg in Yards ----
 export const ROUTEN=[
  ['Hitch','Fünf Schritte nach vorne, stoppen, zum QB drehen.','Schnell und sicher, wenn der Verteidiger weit weg steht.',[[7,0],[7,5],[7.7,4.2]]],

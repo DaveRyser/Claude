@@ -6,7 +6,7 @@ import {shrinkVideo,needShrink,recType,plays} from './video.js';
 const TYP={mov:'video/quicktime',mp4:'video/mp4',m4v:'video/x-m4v',webm:'video/webm'};
 export const MB=50;
 export const fmt=s=>s==null?'':`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`,mega=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
-const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+export const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 // Kann dieses Handy Videos kleiner machen, und lohnt es sich bei diesem?
 export const kann=()=>!!recType(),klein=f=>kann()&&needShrink(f);
 // Videos im Speicher löschen, die niemand mehr braucht. Klappt das nicht, bleibt die Datei liegen, die App läuft weiter.
@@ -36,13 +36,13 @@ async function upload(box,file,over){
 }
 
 // Solange etwas kleiner wird und hochlädt: ein Fenster über allem, mit Vorschau, Fortschritt und «Abbrechen».
-// Mit file wird zuerst das Video kleiner. Das muss gleich beim Antippen starten, nur dann darf das Handy es mit Ton abspielen.
-export function arbeit(file,dauer){
+// Mit file wird zuerst das Video kleiner. Das muss gleich beim Antippen starten, nur dann darf das Handy es mit Ton abspielen. gross: Bildschirmaufnahme, bleibt schärfer.
+export function arbeit(file,dauer,gross){
   const o=document.createElement('div'),stop=new AbortController();o.innerHTML=T('o-busy');document.body.append(o);root.inert=$('#nav').inert=true;
   const p=byId('ob-p'),bar=byId('ob-bar'),j={dauer};let closed=false;
   byId('ob-stop').onclick=()=>stop.abort();byId('ob-stop').focus();
   const tick=f=>{if(closed)return;bar.style.width=Math.round(f*100)+'%';const rest=j.dauer?Math.max(0,Math.round(j.dauer*(1-f))):null;p.textContent=`${Math.round(f*100)} Prozent${rest?`, noch etwa ${rest} Sekunde${rest===1?'':'n'}`:''}`;};
-  if(file){j.done=shrinkVideo(file,{show:(v,c)=>byId('ob-v').append(v,c),tick,signal:stop.signal});j.done.catch(()=>{});} // was schiefging, sagt «hochladen»
+  if(file){j.done=shrinkVideo(file,{show:(v,c)=>byId('ob-v').append(v,c),tick,signal:stop.signal,gross});j.done.catch(()=>{});} // was schiefging, sagt «hochladen»
   return Object.assign(j,{
     up(titel='Video wird hochgeladen'){if(closed)return;byId('ob-t').textContent=titel;byId('ob-v').hidden=true;byId('ob-stop').hidden=true;j.stand(1,'Fast fertig …');byId('ob-x').textContent='Lass die App offen, bis es fertig ist.';},
     stand(f,text){if(closed)return;bar.style.width=Math.round(f*100)+'%';p.textContent=text;},

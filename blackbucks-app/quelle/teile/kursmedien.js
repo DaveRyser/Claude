@@ -4,7 +4,7 @@
 import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,sheet,v31} from './hilfe.js';
 import {draw} from '../app.js';
 import {shrink} from './fotos.js';
-import {MAXSEC,RATE} from './video.js';
+import {MAXSEC,RATE,RATE_GROSS} from './video.js';
 import {MB,fmt,mega,klein,weg,videoInfo,arbeit,hochladen,abspielen} from './medien.js';
 import {SEITEN} from './kursdaten.js';
 
@@ -57,35 +57,38 @@ const still=()=>$$('#app video').forEach(v=>v.pause());
 const fokus=p=>byId('sheet')||byId('km-h-'+p)?.focus({preventScroll:true});
 const meldung=(t,x)=>sheet(t,fill(T('km-meldung'),{TEXT:esc(x)}));
 // Das Feld für Dateien liegt neben der Seite. So bleibt es da, auch wenn die App sie neu zeichnet, solange man in den Fotos wählt.
-function waehlen(p){
-  still();const v=video(p),i=byId('km-datei')||document.body.appendChild(Object.assign(document.createElement('input'),{type:'file',id:'km-datei',hidden:true}));
+function dateien(v,nimm){
+  still();const i=byId('km-datei')||document.body.appendChild(Object.assign(document.createElement('input'),{type:'file',id:'km-datei',hidden:true}));
   i.accept=v?'video/mp4,video/quicktime,video/x-m4v,video/webm,video/*':'image/*';i.multiple=!v;i.value='';
-  i.onchange=()=>{const l=[...i.files];if(l.length)v?fragen(p,l[0]):bilder(p,l);};i.click();
+  i.onchange=()=>{const l=[...i.files];if(l.length)nimm(l);};i.click();
 }
+// Ein Video wählen und hochladen. ziel sagt, wie es heisst, ob es ein anderes ersetzt, wie es gespeichert wird, ob es eine Bildschirmaufnahme ist (gross) und wo es danach weitergeht. So braucht es auch «Hudl» (teile/lernen.js).
+export const videoWahl=ziel=>dateien(true,l=>fragen(ziel,l[0]));
+const waehlen=p=>video(p)?videoWahl({titel:titel(p),alt:da(p).length,speichern:(neu,i)=>rpc('save_kurs_medium',{p_punkt:p,p_video:neu,p_dauer:i.dauer,p_data:i.poster,p_b:i.b,p_h:i.h}),frisch,fokus:()=>fokus(p)}):dateien(false,l=>bilder(p,l));
 const geht=i=>i.zu?TEXT.zu:i.dauer>MAXSEC?TEXT.lang:'';
 // Zuerst zeigen, was gewählt ist. Erst der Tipp auf «Hochladen» startet, und nur nach einem Tipp darf das Handy das Video mit Ton abspielen.
-function fragen(p,file){
+function fragen(ziel,file){
   const kl=klein(file);if(!kl&&file.size>MB*1048576)return meldung('Zu gross',TEXT.gross);
-  const info=videoInfo(file),alt=da(p).length;let trotz=false;
-  sheet(`Video: ${titel(p)}`,fill(T('km-frage'),{NAME:esc(file.name),SUB:mega(file.size),TEXT:(alt?'Es ersetzt das bisherige Video. ':'')+(kl?'Die App macht es zuerst kleiner. Das dauert so lange wie das Video, lass die App dabei offen.':'Das Hochladen dauert einen Moment, lass die App dabei offen.')}),b=>b.dataset.km&&hoch(p,file,info,trotz));
+  const info=videoInfo(file),alt=ziel.alt;let trotz=false;
+  sheet(`Video: ${ziel.titel}`,fill(T('km-frage'),{NAME:esc(file.name),SUB:mega(file.size),TEXT:(alt?'Es ersetzt das bisherige Video. ':'')+(kl?'Die App macht es zuerst kleiner. Das dauert so lange wie das Video, lass die App dabei offen.':'Das Hochladen dauert einen Moment, lass die App dabei offen.')}),b=>b.dataset.km&&hoch(ziel,file,info,trotz));
   const e=byId('km-info');info.then(i=>{
     if(!e.isConnected)return;const x=geht(i),los=byId('km-los');
-    if(i.dauer!=null)e.textContent=`${fmt(i.dauer)}, ${mega(file.size)}${kl&&!x?`, wird etwa ${mega(Math.max(1e5,i.dauer*RATE))}`:''}`;
+    if(i.dauer!=null)e.textContent=`${fmt(i.dauer)}, ${mega(file.size)}${kl&&!x?`, wird etwa ${mega(Math.max(1e5,i.dauer*(ziel.gross?RATE_GROSS:RATE)))}`:''}`;
     if(x)byId('km-text').textContent=x;
     // Was dieses Gerät nicht öffnen kann, geht erst nach dieser Warnung. Vielleicht irrt es sich.
     if(i.zu){trotz=true;los.textContent='Trotzdem hochladen';}else if(x)los.remove();
   });
 }
-async function hoch(p,file,info,trotz){
-  const kl=klein(file),job=arbeit(kl&&file);let neu=null;if(!kl)job.up();
+async function hoch(ziel,file,info,trotz){
+  const kl=klein(file),job=arbeit(kl&&file,null,ziel.gross);let neu=null;if(!kl)job.up();
   try{
     const i=await info,x=i.zu&&trotz?'':geht(i);if(x)throw {message:x};job.dauer=i.dauer;
     neu=await hochladen(B,file,job);
-    const r=gut(await rpc('save_kurs_medium',{p_punkt:p,p_video:neu,p_dauer:i.dauer,p_data:i.poster,p_b:i.b,p_h:i.h}));
-    neu=null;weg(B,r.weg);await frisch();toast('Gespeichert. Alle Mitglieder sehen das Video jetzt.');
+    const r=gut(await ziel.speichern(neu,i));
+    neu=null;weg(B,r.weg);await ziel.frisch();toast('Gespeichert. Alle Mitglieder sehen das Video jetzt.');
   }catch(e){if(neu)weg(B,[neu]);job.close();if(e?.name==='AbortError')toast('Abgebrochen. Es ist nichts gespeichert.');else meldung('Das hat nicht geklappt',grund(e));}
   finally{job.close();}
-  fokus(p);
+  ziel.fokus?.();
 }
 async function bilder(p,l){
   const frei=BILDER-da(p).length,zuviel=l.length>frei,job=arbeit();l=l.slice(0,frei);let n=0,fehler=zuviel?`Pro Oberpunkt sind ${BILDER} Bilder möglich. Die übrigen sind nicht gespeichert.`:'';

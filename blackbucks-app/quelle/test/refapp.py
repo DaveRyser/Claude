@@ -39,7 +39,7 @@ with sync_playwright() as p:
     tab(g,'ref')
     ok('erstes Öffnen: Tutorial der Ref-App',g.inner_text('h1')=='Die Ref-App' and g.locator('#tut-go').count()==1 and g.evaluate("document.getElementById('nav').inert")
        and g.get_attribute('#n-ref','aria-current')=='page' and g.evaluate("localStorage.getItem('bb-reftut')")==sql("select id from public.profiles where number=3") and 'tutref' in sql("select array_to_string(done,',') from public.profiles where number=3"))
-    snap(g,'tutr_0')
+    snap(g,'tutr_0'); g.click('#tw-lang')
     titel=[]
     for n in range(1,7):
         g.click('#tut-go'); g.wait_for_timeout(200); titel.append(g.inner_text('h1')); snap(g,f'tutr_{n}')
@@ -222,5 +222,6 @@ with sync_playwright() as p:
     s.click('.sheet [data-close]'); s.evaluate("localStorage.removeItem('bb-reftut')"); sql("update public.profiles set done='{}' where number=3"); tab(s,'start'); s.reload(); s.wait_for_selector('#nav:not([hidden])'); s.wait_for_timeout(600); tab(s,'ref')
     for n in range(0,7):
         snap(s,f'tutr320_{n}'); ok(f'320: Folie {n} passt',s.evaluate("document.documentElement.scrollWidth<=innerWidth") and s.locator('#tut-go').count()==1)
+        if n==0: s.click('#tw-lang')
         s.click('#tut-go'); s.wait_for_timeout(200)
     print('Fehler:',errs); ok('keine Fehler in der Seite',not errs,errs)

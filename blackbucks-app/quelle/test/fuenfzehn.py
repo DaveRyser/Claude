@@ -51,8 +51,8 @@ with sync_playwright() as p:
     m.wait_for_timeout(1600); ok('danach wieder frei',not m.is_disabled('#k-wa'))
     m.click('#close'); drin(m)
     # ---- Tutorial für Coaches, Folie 3: nur dieses eine Training ----
-    tab(m,'kontakt'); m.click('#profil'); falte(m,'konto'); m.click('#tut-coach'); m.wait_for_selector('#tut-go')
+    tab(m,'kontakt'); m.click('#profil'); falte(m,'konto'); m.click('#tut-coach'); m.wait_for_selector('#tut-go'); m.click('#tw-lang')
     for i in range(3): m.click('#tut-go'); m.wait_for_timeout(250)
-    t=m.inner_text('#app'); ok('Folie 3: klar, dass nur dieses Training abgesagt wird','tippe auf das Training und dann auf «Training absagen»' in t and 'Die anderen Trainings bleiben, wie sie sind.' in t and 'jedes Training' not in t); snap(m,'fz_folie3')
+    t=m.inner_text('#app'); ok('Folie 3: klar, wie man ein einzelnes Training absagt','auf das Training tippen, dann auf «Training absagen»' in t and 'jedes Training' not in t,t); snap(m,'fz_folie3')
     m.click('#tut-weg'); drin(m)
     ok('keine Fehler im Browser',not errs,errs)

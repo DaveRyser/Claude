@@ -19,7 +19,11 @@ const START={
   {id:'n4',t:'begriffe',a:'Kurz erklärt',b:z('QB: Quarterback. Wirft den Ball und liest die Defense.','WR: Wide Receiver. Läuft Routen und fängt Pässe.','DB: Defensive Back. Deckt die Receiver.','Blitz: Jemand aus der Defense rennt direkt auf den QB.','Pull: Flagge ziehen. Damit ist der Spielzug vorbei.')}]},
  ref:{blocks:[{id:'r1',t:'text',a:'',b:'Als Ref leitest du Spiele der Schweizer Meisterschaft. Im Kurs lernst du Regeln, Zeichen und Laufwege. Vorwissen brauchst du keines.'}],rule:'Jedes Team braucht 5 lizenzierte Refs. Welche Stufen es sein müssen, hängt von der Liga ab.',need:5,have:{}},
 };
-export const TITLE={info:'Info: Verein',verband:'Info: Verband',neu:'Neu im Team',ref:'Refkurse'};
+// Wie man Hudl braucht (teile/lernen.js): ein Anfang, den Admins und Vorstand ergänzen. Einladung, Konto und App stehen so in der Hilfe von Hudl.
+const HUDL2={t:'text',a:'Ein Video anschauen',b:z('- Öffne in dieser App die Filmstudy und tippe auf «Auf Hudl ansehen».','- Halte vor dem Snap an und schau die Szene mehrmals.','- Die Notizen vom Coach stehen in dieser App, mit der Zeit im Video.')};
+START['hudl-handy']={blocks:[{id:'hh1',t:'text',a:'Einrichten',b:z('- Lade die App «Hudl» im App Store oder bei Google Play.','- Öffne die Einladung in deinen E-Mails, oder gib den Code vom Coach ein.','- Melde dich an und wähle dein Team.')},{id:'hh2',...HUDL2}]};
+START['hudl-laptop']={blocks:[{id:'hl1',t:'text',a:'Einrichten',b:z('- Öffne https://www.hudl.com im Browser und melde dich an.','- Noch kein Konto? Öffne zuerst die Einladung in deinen E-Mails, oder gib den Code vom Coach ein.')},{id:'hl2',...HUDL2}]};
+export const TITLE={'hudl-handy':'Hudl: Smartphone','hudl-laptop':'Hudl: Laptop',info:'Info: Verein',verband:'Info: Verband',neu:'Neu im Team',ref:'Refkurse'};
 export const page=k=>{const d=S.kurse?.pages?.[k]||{};return {...START[k],...d,blocks:Array.isArray(d.blocks)?d.blocks:d.text?[{id:'r1',t:'text',a:'',b:d.text}]:START[k].blocks};};
 export const canEdit=()=>leitung(S.data)&&'new_days'in S.data.me;
 

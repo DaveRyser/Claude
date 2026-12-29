@@ -7,7 +7,9 @@ export const fill=(h,o)=>h.replace(/%%(\w+)%%/g,(m,k)=>o[k]??'');
 // Ein Platzhalter steht immer in Anführungszeichen, sonst macht der Browser ihn beim Lesen der Seite klein. Darum wird data-aus erst hier zu «disabled».
 export const aus=(h,ja)=>h.replace(/ data-aus="[^"]*"/,ja?' disabled':'');
 
-export const toast=t=>{const b=$('#toast');b.textContent=t;b.hidden=false;clearTimeout(b.t);b.t=setTimeout(()=>b.hidden=true,3500);};
+// Mit «Einfache Sprache» ersetzt teile/einfach.js hier schwierige Texte
+export const sprache={wort:t=>t};
+export const toast=t=>{const b=$('#toast');b.textContent=sprache.wort(t);b.hidden=false;clearTimeout(b.t);b.t=setTimeout(()=>b.hidden=true,3500);};
 export const hush=()=>{$('#toast').hidden=true;};
 // Klappt etwas auf, geht oft etwas anderes darüber zu. Das Angetippte bleibt trotzdem am gleichen Ort auf dem Bildschirm.
 export const halte=(b,tu)=>{const y=()=>byId(b.id)?.getBoundingClientRect().top,war=y();tu();const ist=y();if(war!=null&&ist!=null)scrollBy(0,ist-war);};

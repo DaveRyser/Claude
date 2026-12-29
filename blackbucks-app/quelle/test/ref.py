@@ -24,7 +24,7 @@ with sync_playwright() as p:
     n=phone(b); reg(n,'nico@x.ch','Nico Beispiel','7')
     w=phone(b); reg(w,'wanda@x.ch','Wanda Weiss','5','white')
     c.reload(); drin(c); c.wait_for_timeout(500)
-    ok('Reiter Ref nach Kalender, für Coach und Mitglied',tabs(c)==['Start','Training','Kalender','Ref','Ordner','Info','Kontakt'] and tabs(m)==['Start','Training','Kalender','Ref','Info','Kontakt'],(tabs(c),tabs(m)))
+    ok('Reiter Ref nach Kalender, für Coach und Mitglied',tabs0(c)==['Start','Training','Kalender','Ref','Ordner','Info','Kontakt'] and tabs0(m)==['Start','Training','Kalender','Ref','Info','Kontakt'],(tabs0(c),tabs0(m)))
     # ---- Coach: Training → Ref-Einsätze ----
     tab(c,'training'); ok('drei Teile im Training',c.inner_text('.seg3').split('\n')==['Trainings','Auswertung','Ref-Einsätze'])
     c.click('#seg-ref'); c.wait_for_timeout(300)

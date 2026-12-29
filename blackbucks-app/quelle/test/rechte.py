@@ -11,7 +11,10 @@ CO=['coach','admin','sport','global']; AD=['admin','sport','global']; VO=['vorst
 JAHR=(lambda d:d.year+(d.month>=6))(T0+dt.timedelta(20)); TAG=f"'{D(20)}'::date"; JPG="'/9j/AAAA'"; EP="'https://fcm.googleapis.com/fcm/send/%s'"
 
 SP='50000000-0000-4000-8000-%012d' # Spiele: 1 von Black, 2 von White
-KV='60000000-0000-4000-8000-%012d.mp4' # Videos im Grundkurs: 1 steht in einer Karte, 2 nicht mehr
+KV='60000000-0000-4000-8000-%012d.mp4' # Videos im Grundkurs: 1 steht in einer Karte, 2 nicht mehr, 5 bei «Wie verwende ich Hudl?»
+OV='70000000-0000-4000-8000-%012d.mp4' # Videos im Ordner: 1 im Reiter «Lernen», 2 in einem geteilten Training
+DK='80000000-0000-4000-8000-%012d.pdf' # Dokumente: 1 steht in der Liste, 2 nicht mehr
+FO='30000000-0000-4000-8000-%012d'
 WELT=f"""
 create role pruefer; create schema pruef;
 insert into auth.users (id,email) values {','.join(f"({q(r)},'{r}@x.ch')" for r in WER)};
@@ -56,7 +59,19 @@ insert into private.photos (id,kurs,data) values ('30000000-0000-4000-8000-00000
 insert into private.kurs_medien (id,punkt,video,dauer,bild,b,h) overriding system value values (801,'technik-flagge','{KV%1}',9,'30000000-0000-4000-8000-000000000004',16,9),(802,'material-weg',null,null,'30000000-0000-4000-8000-000000000005',4,3); select setval(pg_get_serial_sequence('private.kurs_medien','id'),9000);
 delete from private.aktionstage where (monat,tag)=(extract(month from private.today()),extract(day from private.today())) or (monat,tag) in ((6,1),(7,1),(7,2)); update private.aktionstage set an=true;
 insert into private.aktionstage (id,monat,tag,name,farbe) overriding system value values (901,7,1,'Probetag','#112233'); insert into private.aktionstage (id,monat,tag,name,farbe) overriding system value select 902,extract(month from private.today()),extract(day from private.today()),'Heute','#445566' where not exists (select 1 from private.aktionstage where (monat,tag)=(extract(month from private.today()),extract(day from private.today()))); select setval(pg_get_serial_sequence('private.aktionstage','id'),9000);
-insert into storage.objects (bucket_id,name,metadata) values ('kurs','{KV%1}','{{"size":1000}}'),('kurs','{KV%2}','{{"size":1000}}');
+insert into storage.objects (bucket_id,name,metadata) values ('kurs','{KV%1}','{{"size":1000}}'),('kurs','{KV%2}','{{"size":1000}}'),('kurs','{KV%5}','{{"size":1000}}'),('ordner','{OV%1}','{{"size":1000}}'),('ordner','{OV%2}','{{"size":1000}}'),('dokumente','{DK%1}','{{"size":1000}}'),('dokumente','{DK%2}','{{"size":1000}}');
+-- Schritt 33: Abstimmungen (205 ohne Namen, 201 und 202 mit), ein Gameday von White, je eine Filmstudy, drei Pläne (901 geteilt mit einem Mitglied), Hudl und Dokumente
+insert into public.events (id,kind,teams,title,place,starts_at,signup_until,about,pic) overriding system value values (209,'gameday','{{white}}','Spiel','Ort',now()+interval '12 days',private.today()+5,'',null),(210,'event','{{black}}','Filmstudy','Ort',now()+interval '5 days',private.today()+4,'','film'),(211,'event','{{white}}','Filmstudy','Ort',now()+interval '6 days',private.today()+4,'','film');
+insert into private.event_plan (event_id,plan,frage,antworten,namen) values (201,'[]','Bus?','{{Ja,Nein}}',true),(202,'[]','Bus?','{{Ja,Nein}}',true),(205,'[{{"z":"08:00","t":"Treffpunkt"}}]','Bus?','{{Ja,Nein}}',false);
+insert into private.event_wahl (event_id,user_id,antwort) values (201,{q('white')},2),(202,{q('white')},2),(205,{q('ordner')},2);
+insert into private.photos (id,ordner,data) values ('{FO%6}',true,{JPG}),('{FO%7}',true,{JPG});
+insert into private.eintraege (id,thema,titel,pos,approved_at,bild,video,lernen) overriding system value values (503,401,'Für alle',3,now(),'{FO%6}','{OV%1}','{{alle}}'),(504,401,'Im Plan',4,now(),'{FO%7}','{OV%2}','{{}}');
+insert into private.plaene (id,titel,vorlage,training_id,teams,start,ende,teile) overriding system value select 901,'Geteilt',false,id,teams,starts_at,ends_at,'[{{"u":504,"t":"Im Plan","m":10,"n":""}}]' from public.trainings where id=101;
+insert into private.plaene (id,titel,vorlage,teile) overriding system value values (902,'Vorlage',true,'[]'); insert into private.plaene (id,titel,vorlage,training_id,teams,start,ende) overriding system value select 903,'Vorbei',false,id,teams,starts_at,ends_at from public.trainings where id=103;
+insert into private.plan_leute (plan_id,user_id) values (901,{q('mitglied')}),(901,{q('g_mitglied')});
+insert into private.hudl (team,link) values ('black','https://www.hudl.com/1'); insert into private.hudl_videos (id,art,titel,video,dauer,b,h) overriding system value values (851,'laptop','Erstes Mal','{KV%5}',9,16,9);
+delete from private.dokumente; insert into private.dokumente (id,gruppe,titel,art,datei,text,pos) overriding system value values (861,'dok','Statuten','pdf','{DK%1}','',1),(862,'dok','Text','text',null,'Hallo',2),(863,'info','Noch leer','text',null,'',3);
+select setval(pg_get_serial_sequence(t,'id'),9000) from unnest(array['public.events','private.eintraege','private.plaene','private.hudl_videos','private.dokumente']) t;
 -- Fingerabdruck aller Tabellen: alles, und alles ohne die eigenen Zeilen
 create function pruef.fp(p_ich uuid) returns text[] language plpgsql as $$
 declare t record; r text[] := array['','']; a text; f text; begin
@@ -95,6 +110,17 @@ F=[('abo_link(true)',[],AKTIV,AKTIV),(f'add_ordner_photo({JPG})',OE,OE,0),(f"add
  ('kurs_medien()',[],[],AKTIV),(f"save_kurs_medium('technik-flagge','{KV%3}',12,{JPG},16,9)",OE,OE,0),(f"save_kurs_medium('technik-fangen','{KV%3}',null,null,16,9)",OE,OE,0),(f"save_kurs_medium('material-weg',null,null,{JPG},16,9)",OE,OE,0),('remove_kurs_medium(801)',OE,OE,0),('remove_kurs_medium(802)',OE,OE,0),("photos(array['30000000-0000-4000-8000-000000000004']::uuid[])",[],[],AKTIV),
  # Aktionstage (ab Schritt 32): Die Liste sehen und ändern nur Admins. Der heutige Tag kommt bei allen mit der Übersicht.
  ('aktionstage()',[],[],AD),('set_aktionstage(false)',AD,AD,0),("save_aktionstag(null,6,1,'Neuer Tag','#112233','A','B','C',null,true)",AD,AD,0),("save_aktionstag(901,7,2,'Anderer Name','regenbogen','','','','https://a.ch',false)",AD,AD,0),('remove_aktionstag(901)',AD,AD,0),("overview()->'me'->'aktion'->'heute'",[],[],AKTIV),
+ # Planen (ab Schritt 33): Ablauf und Abstimmung bei Events, «Be a Fan», Trainings zusammenstellen, Filmstudy und Hudl, Dokumente
+ *[(f"save_ablauf({i},'[{{\"z\":\"09:00\",\"t\":\"Neu\"}}]'::jsonb,'Bus?',array['Ja','Nein'],null,false)",w,w,0) for i,w in ((205,CV),(201,VO),(202,VO))],
+ ('vote_frage(205,1)',[],B,0),('vote_frage(201,1)',[],['white'],0),('vote_frage(202,1)',[],AKTIV,0),('frage_leute(205)',[],[],CV),('frage_leute(201)',[],[],['white','vorstand','admin','sport','global']),('frage_leute(202)',[],[],AKTIV),
+ ('fan_seite()',[],[],AKTIV),('fan(209,true)',[],AKTIV,0),('fan(205,true)',[],[],0),
+ ('plaene(false)',[],[],AKTIV),("plaene(true)->'plaene'",[],[],CO+['mitglied']),("plaene(false)->'frei'",[],[],CO),('plan(901)',[],[],CO+['mitglied']),("plan(901)->'leute'",[],[],CO),('plan(902)',[],[],CO),('plan(903)',[],[],CO),('plan_namen()',[],[],CO),
+ ("save_plan(null,'Neu',null,'[]'::jsonb,null)",CO,CO,0),("save_plan(null,'Neu',102,'[]'::jsonb,null)",CO,CO,0),(f"save_plan(901,'Anders',101,'[]'::jsonb,array[{q('white')}])",CO,CO,0),('remove_plan(901)',CO,CO,0),('rate_plan(903,4)',CO,CO,0),('rate_plan(901,4)',[],[],0),
+ ('lernen()',[],[],AKTIV),("lernen()->'uebungen'",[],[],AKTIV),("lernen()->'filme'->0->>'n'",[],[],CO),("save_film(210,'https://www.hudl.com/2','{}'::jsonb)",CO,CO,0),("save_film(211,'https://www.hudl.com/2','{}'::jsonb)",AD,AD,0),
+ ('film_gesehen(210,true)',[],B,0),('film_gesehen(211,true)',[],['white'],0),("save_hudl('black','https://www.hudl.com/3')",CO,CO,0),("save_hudl('white','https://www.hudl.com/3')",AD,AD,0),("set_lernen(501,'{qb}')",OE,OE,0),
+ (f"save_hudl_video(null,'handy','Neu','{KV%6}',9,{JPG},16,9)",OE,OE,0),("save_hudl_video(851,null,'Anders',null,null,null,null,null)",OE,OE,0),('remove_hudl_video(851)',OE,OE,0),("save_page('hudl-laptop','{\"text\":\"x\"}')",VO,VO,0),(f"add_page_photo('hudl-handy',{JPG})",VO,VO,0),
+ ('weiteres()',[],[],AKTIV),("weiteres()->'liste'->2",[],[],VO),("save_dokument(null,'dok','Neu','','text',null,null,'Text')",VO,VO,0),("save_dokument(862,'info','Anders','','link',null,'https://a.ch','')",VO,VO,0),('remove_dokument(861)',VO,VO,0),('move_dokument(862)',VO,VO,0),
+ (f"photos(array['{FO%6}']::uuid[])",[],[],AKTIV),(f"photos(array['{FO%7}']::uuid[])",[],[],OE+['mitglied']),
  # Saison und MVP: Die laufende und die nächste tragen Admins ein, was vorbei ist, nur ein Globaladmin (ab Schritt 29) oder Sportverantwortliche (ab Schritt 30). Ansehen alle. Wählen darf, wer im Team ist, auch ein Admin ohne Code, aber niemand sich selbst. Während der Wahl trägt niemand einen MVP von Hand ein.
  ("save_season(901,'2020','2020-01-02',null,null,null,null,null)",SA,SA,0),("save_season(null,'2019','2018-12-01',null,null,null,null,null)",SA,SA,0),('remove_season(904)',SA,SA,0),("save_season_team(901,'black','Team Nacht','grau',5,2,0)",SA,SA,0),("save_season_team(901,null,'Team Früher','grau',null,null,null)",SA,SA,0),("save_season_team(902,'black','Team Nacht','grau',5,2,0)",[],[],0),
  ("drop_season_team(901,'black',true)",SA,SA,0),("drop_season_team(901,'white',false)",SA,SA,0),("show_season_team(901,'black','stats',false)",SA,SA,0),("show_season_team(902,'black','beste',false)",SA,SA,0),("show_season_team(903,'black','beste',false)",[],[],0),
@@ -151,8 +177,11 @@ ok(f'{len(F)} Aufrufe in {len(ROLLEN)} Rollen und ohne Anmeldung: genau die rich
 
 # Dateien im Speicher und die Tabellen direkt, am Weg der Funktionen vorbei
 ich="(select auth.uid()::text)"; V='11111111-0000-4000-8000-000000000001.mp4'
-S=[('Video hochladen',f"with x as (insert into storage.objects (bucket_id,name) values ('ordner','{V}') returning 1) select count(*) from x",OE,1),('Videos ansehen',"select count(*) from storage.objects where bucket_id='ordner'",OE,0),
- ('Video löschen, das zu keiner Übung gehört',"with x as (delete from storage.objects where bucket_id='ordner' returning 1) select count(*) from x",OE,1),
+S=[('Video hochladen',f"with x as (insert into storage.objects (bucket_id,name) values ('ordner','{V}') returning 1) select count(*) from x",OE,1),('Videos ansehen',"select count(*) from storage.objects where bucket_id='ordner' and name like '0%'",OE,0),('Video einer Übung im Reiter «Lernen»',f"select count(*) from storage.objects where name='{OV%1}'",AKTIV,0),('Video aus einem geteilten Training',f"select count(*) from storage.objects where name='{OV%2}'",OE+['mitglied'],0),
+ ('Video löschen, das zu keiner Übung gehört',"with x as (delete from storage.objects where bucket_id='ordner' and name like '0%' returning 1) select count(*) from x",OE,1),('Video löschen, das zu einer Übung gehört',f"with x as (delete from storage.objects where name='{OV%1}' returning 1) select count(*) from x",[],1),
+ ('Video löschen, das bei Hudl steht',f"with x as (delete from storage.objects where name='{KV%5}' returning 1) select count(*) from x",[],1),
+ ('Dokument hochladen',f"with x as (insert into storage.objects (bucket_id,name) values ('dokumente','{DK%3}') returning 1) select count(*) from x",VO,1),('Dokumente ansehen',"select count(*) from storage.objects where bucket_id='dokumente'",AKTIV,0),
+ ('Dokument löschen, das in der Liste steht',f"with x as (delete from storage.objects where name='{DK%1}' returning 1) select count(*) from x",[],1),('Dokument löschen, das nicht mehr in der Liste steht',f"with x as (delete from storage.objects where name='{DK%2}' returning 1) select count(*) from x",VO,1),
  ('Video in den Grundkurs hochladen',f"with x as (insert into storage.objects (bucket_id,name) values ('kurs','{V}') returning 1) select count(*) from x",OE,1),('Videos im Grundkurs ansehen',"select count(*) from storage.objects where bucket_id='kurs'",AKTIV,0),
  ('Video löschen, das im Grundkurs steht',f"with x as (delete from storage.objects where name='{KV%1}' returning 1) select count(*) from x",[],1),('Video löschen, das nicht mehr im Grundkurs steht',f"with x as (delete from storage.objects where name='{KV%2}' returning 1) select count(*) from x",OE,1),
  ('Kalender-Datei in den eigenen Ordner',f"with x as (insert into storage.objects (bucket_id,name) values ('kalender',{ich}||'/abcdefgh2.ics') returning 1) select count(*) from x",AKTIV,1),

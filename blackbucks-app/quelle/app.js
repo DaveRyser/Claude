@@ -23,12 +23,16 @@ import {sichtbar} from './teile/reiter.js';
 import {kontrolleLaden} from './teile/kontrolle.js';
 import {loadTage} from './teile/aktionstage.js';
 import {pruefe,seite,bindNeu} from './teile/neues.js';
+import {darfPlaene} from './teile/plaene.js';
+import {feldBis} from './teile/feld.js';
+import {lernen} from './teile/lernen.js';
+import {einfach,seite as einfachSeite,woerter} from './teile/einfach.js';
 
 // ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin, der Vorstand dazu Vorstand ----------------
-const PAGES={start,training,kalender,ref:refapp,ordner,info,kontakt,neu,vorstand,admin},nav=$('#nav');
+const PAGES={start,training,kalender,ref:refapp,ordner,lernen,info,kontakt,neu,vorstand,admin},nav=$('#nav');
 // Ordner: ab Schritt 9 für alle mit Zugang, davor nur der leere Platz für Coaches
 // Ref: die Ref-App für alle, sie braucht keine Datenbank
-export const darf=d=>['start','training','kalender','ref',('ordner'in d.me?d.me.ordner:coachy(d.me))&&'ordner','info','kontakt',d.me.new_days!=null&&'neu',rank(d)?'admin':imVorstand(d)&&'vorstand'].filter(Boolean);
+export const darf=d=>['start','training','kalender','ref',(('ordner'in d.me?d.me.ordner:coachy(d.me))||darfPlaene(d))&&'ordner',(d.me.db||0)>=33&&'lernen','info','kontakt',d.me.new_days!=null&&'neu',rank(d)?'admin':imVorstand(d)&&'vorstand'].filter(Boolean);
 // Was davon unten steht: Ref-App, Ordner und «Neu» lassen sich im Profil ausblenden (teile/reiter.js)
 export const tabsOf=d=>darf(d).filter(k=>sichtbar(d,k));
 const keep=p=>{try{p?sessionStorage.setItem('bb-reiter',p):sessionStorage.removeItem('bb-reiter');}catch(e){}};
@@ -42,11 +46,12 @@ export function draw(top){
   const tabs=tabsOf(S.data);if(!tabs.includes(S.page))S.page='start';
   const y=S.view==='app'&&!top?scrollY:0,f=document.activeElement?.id;
   S.view='app';S.shown=JSON.stringify(S.data);keep(S.page);seite();document.body.classList.remove('dunkel');
-  root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindRef();bindSpiele();bindCal();bindLate();bindProfil();bindBlocks(open);bindNeu();privacy();paint();
+  const p=einfachSeite(S.page)||PAGES[S.page];document.body.classList.toggle('einfach',einfach());
+  root.innerHTML=p.html();bar(tabs);if(einfach())woerter(root);p.bind();bindCards();bindEvents();bindRef();bindSpiele();bindCal();bindLate();bindProfil();bindBlocks(open);bindNeu();privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
 // Einen Reiter öffnen, immer in seinem Anfangszustand: alles zugeklappt. balken: im Admin gleich diesen Balken öffnen
-export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.nt='start';S.ku=null;S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.rf=S.sa=S.saT=S.person=S.jsure=S.tg=null;S.ja=S.jt=S.jk=S.jx=S.koAdd=S.koRm=null;S.saN=10;S.rfm=S.jm=S.kr=false;S.ssure=null;S.bar=balken;
+export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.nt='start';S.ku=null;S.tr=S.open=S.ask=S.rm=S.ev=S.eask=S.who=S.ga=S.oz=S.le=S.weT=S.rf=S.sa=S.saT=S.person=S.jsure=S.tg=null;S.ja=S.jt=S.jk=S.jx=S.koAdd=S.koRm=null;S.saN=10;S.rfm=S.jm=S.kr=S.fanAlle=false;if(S.pl)Object.assign(S.pl,{id:null,plan:null,ueb:null,alle:false,auf:{},n:5});S.ssure=null;S.bar=balken;
   // im Archiv bleibt nur offen, worin noch etwas nicht gespeichert ist
   if(p==='admin'){if(!S.arDraft[S.arOpen])S.arOpen=null;S.arAdd=S.arRm=false;}
   if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();if(S.bar==='tage')loadTage();if(['saison','saisons'].includes(S.bar)&&v28())loadJahre();}if(p==='vorstand')loadZahlen();if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
@@ -106,7 +111,7 @@ const IDLE=CONFIG.idle||10*6e4,LAST='bb-zuletzt';let mem=0,ending=false;
 export const seen=()=>{mem=Date.now();try{localStorage.setItem(LAST,String(mem));}catch(e){}};
 // gilt, was gespeichert ist. Nur ohne Speicher im Browser zählt, was die offene Seite selbst weiss.
 // Läuft die Uhr der Ref-App, zählt das als Benutzung, bis 10 Minuten nach dem Ende der Halbzeit (teile/refapp.js)
-const stamp=()=>{let t=null;try{t=localStorage.getItem(LAST);}catch(e){}return t!=null?+t||0:mem;},idle=()=>Date.now()-Math.max(stamp(),refBis())>IDLE;
+const stamp=()=>{let t=null;try{t=localStorage.getItem(LAST);}catch(e){}return t!=null?+t||0:mem;},idle=()=>Date.now()-Math.max(stamp(),refBis(),feldBis())>IDLE;
 const touch=()=>{if(Date.now()-stamp()>1e4)seen();};
 async function expire(){
   if(ending||!S.session)return;ending=true;S.idleOut=S.session.user?.email||'';
@@ -130,7 +135,7 @@ else{
   const fresh=async first=>{
     try{
       const r=await fetch(`stand-${document.documentElement.dataset.stand}.txt`,{method:'HEAD',cache:'no-store'});
-      const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft,...S.koDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value)||refBis()>Date.now();
+      const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft,...S.koDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value)||refBis()>Date.now()||S.view==='feld';
       if(r.status!==404||busy||$('.busy')||!(LIVEV.includes(S.view)||first))return;
       if(Date.now()-(+sessionStorage.getItem('bb-neu')||0)<6e4)return;
       sessionStorage.setItem('bb-neu',Date.now());await fetch(location.href,{cache:'reload'});location.reload();

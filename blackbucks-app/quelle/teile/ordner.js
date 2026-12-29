@@ -2,11 +2,12 @@
 // Lesen dürfen Coaches, Admins mit dem Code aus der Authenticator-App und Mitglieder, die ihn bei «Kontakt» freigeschaltet haben.
 // Bearbeiten dürfen Coaches und Admins. Ab Schritt 11 warten ihre neuen Übungen auf die Prüfung durch die Verwaltung des Ordners,
 // erst nach der Freigabe stehen sie im Ordner. Videos liegen im Speicher «ordner» von Supabase, Bilder in der Datenbank.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,main,head,back,root,sheet,v9,v11} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,main,head,back,root,sheet,v9,v11,v33} from './hilfe.js';
 import {draw,load,go} from '../app.js';
 import {paint,shrink} from './fotos.js';
 import {ausgeblendet,zeige} from './reiter.js';
 import {MAXSEC,RATE} from './video.js';
+import {darfPlaene,liste,seite,bindPlaene} from './plaene.js';
 import {MB,fmt,mega,kann,klein,weg,videoInfo,arbeit,hochladen,abspielen} from './medien.js';
 
 const B='ordner',busy=new Set(),failed=new Set();
@@ -55,13 +56,15 @@ const row=t=>{const n=total(t),k=kids(t.id);return fill(T('o-row'),{ID:t.id,N:n,
 const erow=e=>fill(T(e.video?'o-erow-v':'o-erow-t'),{ID:e.id,PIC:e.bild||'',NAME:esc(e.titel),SUB:esc(cut(e.schritte.length?e.schritte.slice(0,3).join(', '):e.kurz||'',64)),
   BADGE:e.video?fill(T('o-badge'),{T:e.video.startsWith('https://')?'Link':fmt(e.dauer)||'Video'}):''});
 const list=h=>`<div style="display:flex;flex-direction:column;gap:10px">${h}</div>`;
+// Oben umschalten zwischen den Übungen und den Trainings daraus (ab Schritt 33). Wer nur einen geteilten Plan sieht, hat nichts zum Umschalten.
+const seg=()=>darfPlaene(S.data)&&S.data.me.ordner?fill(T('pl-seg'),{U:!z().pl,P:!!z().pl}):'';
 function toc(){
   const o=S.ord,top=themen().filter(t=>t.parent==null),rows=top.map(row).join(''),n=o.offen||0;
   const code=o.edit?fill(T('o-code'),{CODE:o.code?o.code.replace(/(\d{3})(\d{3})/,'$1 $2'):'–'}):'';
   // Rotes Feld «New»: es warten Übungen von Coaches auf die Prüfung
   const neu=pruef()&&chef()&&n?fill(T('o-new'),{N:n,LABEL:`${n} neue ${many(n)} prüfen`}):'',plus=o.edit?T('o-plus'):'';
   return head('Trainingsordner',neu&&plus?`<div style="display:flex;gap:8px">${neu}${plus}</div>`:neu||plus,o.edit?'':'Zum Trainieren für dich. Neue Übungen schlagen die Coaches vor.',neu?WIDE2:WIDE)
-    +main(code+(rows?list(rows):`<p style="margin:0;line-height:1.5">${chef()?'Noch leer. Tippe oben auf das Plus und erstelle das erste Thema.':'Hier stehen bald Übungen.'}</p>`),18);
+    +main(seg()+code+(rows?list(rows):`<p style="margin:0;line-height:1.5">${chef()?'Noch leer. Tippe oben auf das Plus und erstelle das erste Thema.':'Hier stehen bald Übungen.'}</p>`),18);
 }
 function topic(t){
   const k=kids(t.id),l=S.ordT?.[t.id],edit=S.ord.edit;
@@ -70,7 +73,7 @@ function topic(t){
     +(l?l.length?list(l.map(erow).join('')):k.length?'':`<p style="margin:0;line-height:1.5">${edit?'Noch keine Übungen. Tippe oben auf das Plus.':'Hier stehen bald Übungen.'}</p>`:failed.has(t.id)?T('o-again'):'<p style="margin:0">Wird geladen …</p>');
   return back(esc(t.name),t.parent?esc(thema(t.parent)?.name||''):'',size(t.name),edit?chef()?`<div style="display:flex;gap:8px">${T('o-pen')}${T('o-plus')}</div>`:T('o-plus'):'')+main(body,22);
 }
-function entry(e,q){
+export function entry(e,q){
   const v=e.video,media=v?v.startsWith('https://')?fill(T('o-vlink'),{HREF:esc(v),PIC:e.bild||'',LABEL:'Video ansehen'}):fill(T('o-video'),{PIC:e.bild||'',LABEL:`Video ${fmt(e.dauer)}`.trim()})
     :e.bild?fill(T('o-bild'),{PIC:e.bild}):'';
   const sec=(t,b)=>fill(T('o-sec'),{TITLE:t,BODY:b});
@@ -78,12 +81,15 @@ function entry(e,q){
   // In der Prüfung: oben, dass sie noch nicht im Ordner steht, unten Freigeben und Ändern für die Verwaltung, Löschen für alle
   const info=q?fill(T('o-qinfo'),{TITLE:'Wird geprüft',TEXT:esc(chef()?`Von ${e.von||'einem Coach'} am ${am(e.am)} eingereicht. Sie steht erst im Ordner, wenn du sie freigibst.`
     :`Eingereicht am ${am(e.am)}. Sie steht im Ordner, sobald die Verwaltung des Ordners sie freigibt. Ändern kannst du sie nicht mehr, nur noch löschen.`)}):'';
-  return back(esc(e.titel),esc(thema(e.thema)?.name||''),size(e.titel),!q&&chef()?T('o-pen'):'')+main(info+media
+  return back(esc(e.titel),esc(thema(e.thema)?.name||''),size(e.titel),!q&&e.thema!=null&&chef()?T('o-pen'):'')+main(info+media
     +(e.kurz?sec('Kurzbeschrieb',para(e.kurz)):'')+(e.text?sec('Durchführung',para(e.text)):'')
     +(e.schritte.length?sec('Ablauf',`<ol style="margin:0;padding:0;display:flex;flex-direction:column;gap:10px">${e.schritte.map((s,i)=>{const m=/^([^:]{2,60}):\s+([\s\S]+)$/.exec(s);return m?fill(T('o-step2'),{N:i+1,TITLE:esc(m[1]),BODY:esc(m[2])}):fill(T('o-step'),{N:i+1,TEXT:esc(s)});}).join('')}</ol>`):'')
     +(mat?sec('Material',`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px">${mat}</div>`):'')
-    +(q?(chef()?T('o-qact'):'')+T('o-del'):''),26);
+    +(q?(chef()?T('o-qact'):'')+T('o-del'):lernBox(e)),26);
 }
+// Ab Schritt 33 geben Coaches eine Übung für den Reiter «Lernen» frei, für alle oder für eine Position. Dort sehen sie auch Mitglieder ohne Ordner.
+const FUER=[['alle','Alle'],['qb','QB'],['receiver','Receiver'],['defense','Defense']];
+const lernBox=e=>v33()&&S.ord?.edit&&e.lernen&&e.thema!=null?fill(T('o-lernen'),{ITEMS:FUER.map(([K,TEXT])=>fill(T('o-lern'),{K,TEXT,ON:e.lernen.includes(K)})).join('')}):'';
 // Liste der Übungen in der Prüfung
 const qrow=e=>{const t=thema(e.thema),w=t?(t.parent!=null?`${thema(t.parent)?.name||''}: `:'')+t.name:'';
   return fill(T(e.video?'o-qrow-v':'o-qrow-t'),{ID:e.id,PIC:e.bild||'',NAME:esc(e.titel),SUB:esc((chef()?`Von ${e.von||'einem Coach'}, ${am(e.am)}`:`Eingereicht am ${am(e.am)}`)+(w?`, ${w}`:'')),
@@ -119,6 +125,8 @@ async function approve(ev){
 export const ordner={
   html(){
     if(!v9())return head('Trainingsordner','','',WIDE)+main(T('soon-ordner'));
+    if(!S.data.me.ordner&&darfPlaene(S.data))z().pl=true;
+    if(z().pl&&darfPlaene(S.data))return S.pl?.id!=null?seite(entry):liste(seg());
     if(!S.ord)return head('Trainingsordner','','',WIDE)+main(failed.has('o')?T('o-again'):'<p style="margin:0">Wird geladen …</p>');
     const p=z();
     if(p.q&&pruef()){if(!S.ordQ)return queue();if(p.e!=null){const e=cur();if(e)return entry(e,true);p.e=null;}return queue();}
@@ -129,6 +137,11 @@ export const ordner={
   },
   bind(){
     if(!v9())return;
+    $$('#app [data-os]').forEach(b=>b.onclick=()=>{z().pl=b.dataset.os==='1';draw(true);byId(b.id)?.focus({preventScroll:true});});
+    if(z().pl&&darfPlaene(S.data)){bindPlaene();
+      if($('#back'))$('#back').onclick=()=>{const p=S.pl;if(p.ueb!=null)p.ueb=null;else p.id=p.plan=null;draw(true);};
+      if($('#o-play')?.tagName==='BUTTON')$('#o-play').onclick=e=>abspielen(B,S.pl.plan.teile[S.pl.ueb].u.video,e.currentTarget,'o-vid');
+      return;}
     if($('#o-again'))$('#o-again').onclick=()=>{failed.clear();draw();};
     if(!S.ord){if(!failed.has('o'))loadOrdner();return;}
     const p=z();
@@ -139,6 +152,8 @@ export const ordner={
     $$('#app [data-oe]').forEach(b=>b.onclick=()=>{p.e=+b.dataset.oe;draw(true);});
     $$('#app [data-oq]').forEach(b=>b.onclick=()=>{p.e=+b.dataset.oq;draw(true);});
     if($('#o-new'))$('#o-new').onclick=openQ;
+    $$('#app [data-ol]').forEach(b=>b.onclick=async()=>{const e=cur(),k=b.dataset.ol,l=e.lernen.includes(k)?e.lernen.filter(x=>x!==k):[...e.lernen,k];$$('#app [data-ol]').forEach(x=>x.disabled=true);
+      try{const r=await rpc('set_lernen',{p_id:e.id,p_fuer:l});if(r!=='ok')toast(msg(r));else{e.lernen=l;S.lern=null;toast(l.length?'Steht im Reiter «Lernen».':'Steht nicht mehr im Reiter «Lernen».');}}catch(x){toast(why(x));}draw();byId('ol-'+k)?.focus({preventScroll:true});});
     if($('#o-plus'))$('#o-plus').onclick=plus;
     if($('#oq-ok'))$('#oq-ok').onclick=approve;
     if($('#oq-edit'))$('#oq-edit').onclick=()=>entryForm(cur());

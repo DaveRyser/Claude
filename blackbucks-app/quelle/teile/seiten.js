@@ -1,11 +1,13 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,JOBS,titel,halte,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,v30,v32,abschnitt,privacy,pushUhr,pause} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,JOBS,titel,halte,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,v30,v32,v33,abschnitt,privacy,pushUhr,pause} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
 import {codeBox,bindCode} from './ordner.js';
 import {draw,load,go,bar,darf,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
+import {weiteres,bindWeiteres} from './weiteres.js';
+import {einfach,stelle,woerter} from './einfach.js';
 import {card,naechstes} from './training.js';
 import {kontrolle,kontrolleBis,bindKontrolle} from './kontrolle.js';
 import {card as event,bigCard,show} from './kalender.js';
@@ -38,7 +40,8 @@ const hero=()=>{
 // Coach, Team Black: das Team steht dabei, wenn es sich nicht von selbst versteht
 const job=(p,keys,team)=>list(keys.filter(k=>p.roles.includes(k)).map(jobName).filter(Boolean))+(team.length?`, ${names(team)}`:'');
 // Hinweise ganz oben: jemand wartet auf die Freigabe, Zwei-Faktor fehlt noch, Vereinspasswort ist alt
-const hints=()=>{const d=S.data,n=d.me.code_age,a=d.me.antraege;return (a?fill(T('h-antrag'),{TITLE:a===1?'Neue Anmeldung':`${a} neue Anmeldungen`,TEXT:a===1?'Jemand wartet auf deine Freigabe.':'Sie warten auf deine Freigabe.'}):'')+(zf(d)==='einrichten'?fill(T('h-zf'),{TITLE:'Zwei-Faktor einrichten',TEXT:'Ohne Zwei-Faktor bleibt der Bereich Admin geschlossen. Das Einrichten dauert zwei Minuten.'}):'')+(top(d)&&n>=60?fill(T('h-code'),{TITLE:'Neues Vereinspasswort',TEXT:`Das jetzige gilt seit ${n} Tagen. Zeit für ein neues.`}):'');};
+export const hints=()=>{const d=S.data,n=d.me.code_age,a=d.me.antraege;return (a?fill(T('h-antrag'),{TITLE:a===1?'Neue Anmeldung':`${a} neue Anmeldungen`,TEXT:a===1?'Jemand wartet auf deine Freigabe.':'Sie warten auf deine Freigabe.'}):'')+(zf(d)==='einrichten'?fill(T('h-zf'),{TITLE:'Zwei-Faktor einrichten',TEXT:'Ohne Zwei-Faktor bleibt der Bereich Admin geschlossen. Das Einrichten dauert zwei Minuten.'}):'')+(top(d)&&n>=60?fill(T('h-code'),{TITLE:'Neues Vereinspasswort',TEXT:`Das jetzige gilt seit ${n} Tagen. Zeit für ein neues.`}):'');};
+export function bindHints(){if($('#h-antrag'))$('#h-antrag').onclick=()=>go('admin','antraege');if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');}
 const today=d=>iso(d)===iso(Date.now());
 // Abmelden: auf diesem Handy kommen danach keine Push-Nachrichten mehr für dieses Konto
 export const logout=async()=>{await leave().catch(()=>{});sb.auth.signOut({scope:'local'});};
@@ -65,7 +68,14 @@ const tage=n=>n===0?'nur noch heute':n===1?'noch 1 Tag lang':`noch ${n} Tage lan
 const REITER={
   ref:['Ref-App',on=>on?'Ein: Unten gibt es den Reiter «Ref».':'Aus: Tippst du bei einem Ref-Einsatz auf «Ref-App öffnen», ist der Reiter an diesem Tag wieder da.'],
   ordner:['Trainingsordner',on=>on?'Ein: Unten gibt es den Reiter «Ordner».':'Aus: Die Übungen bleiben da. Schalte den Reiter wieder ein, wenn du sie brauchst.'],
-  neu:['Neu im Team',on=>on?`Ein: Unten gibt es den Reiter «Neu», ${tage(S.data?.me?.new_days)}.`:`Aus: Du kannst ihn ${tage(S.data?.me?.new_days)} wieder einschalten. Den Grundkurs findest du auch unter «Info».`]};
+  lernen:['Lernen',on=>on?'Ein: Unten gibt es den Reiter «Lernen» mit Grundkurs, Filmstudy und Übungen.':'Aus: Rund um eine Filmstudy ist der Reiter trotzdem da, 4 Tage vorher bis 4 Tage nachher.'],
+  neu:['Neu im Team',on=>on?`Ein: Unten gibt es den Reiter «Neu», ${tage(S.data?.me?.new_days)}.`:`Aus: Du kannst ihn ${tage(S.data?.me?.new_days)} wieder einschalten. Den Grundkurs findest du auch unter «${v33()?'Lernen':'Info'}».`]};
+// Im Profil: «Einfache Sprache» (teile/einfach.js). Wirkt sofort, auch auf die Leiste unten.
+const EINFACH=on=>on?'Ein: kurze Sätze, grosse Buttons, nur das Wichtigste.':'Weniger Text, kurze Sätze und nur das Wichtigste.';
+function bindEinfach(){
+  const c=byId('p-ei');if(!c)return;c.checked=einfach();if(c.checked)woerter(root);
+  c.onchange=async()=>{const on=c.checked;c.disabled=true;try{await stelle(on);toast(on?'Einfache Sprache ist ein.':'Einfache Sprache ist aus.');}catch(e){c.checked=!on;toast(why(e));}c.closest('label').querySelector('small').textContent=EINFACH(c.checked);if(c.checked)woerter(root);document.body.classList.toggle('einfach',c.checked);bar(tabsOf(S.data));pause(c);};
+}
 const reiterBox=()=>Array.isArray(S.data.me.done)?fill(T('p-reiter'),{ROWS:darf(S.data).filter(k=>REITER[k]).map(k=>fill(T('p-reiter-sw'),{KEY:k,TITLE:REITER[k][0],SUB:REITER[k][1](!ausgeblendet(S.data,k))})).join('')}):'';
 // Im Profil: «Meine Stats» auf der eigenen Seite zeigen oder nicht. Die Seite ist versteckt, darum steht der Schalter erst da,
 // wenn jemand sie gefunden hat (saison in profiles.done), und bei Admins immer.
@@ -125,7 +135,7 @@ export const start={
     const next=alle.filter(x=>drei.includes(x)||S.rfm&&rest.includes(x)).map(x=>x.h()).join('')+(rest.length?fill(T('rf-rest'),{TEXT:S.rfm?'Weniger anzeigen':vorText(...rest.map(x=>x.k))+(rest.length===1?'1 weiterer Ref-Einsatz':rest.length+' weitere Ref-Einsätze')}):'')+neuImKalender(more.filter(e=>!drei.some(x=>x.e===e)));
     return hero()+main(testKarte()+notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr(),MEHR:pushMehr()}):'')+body.replace('<section','<section id="naechstes"')+ko+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
-  bind(){if(S.tg&&heuteTag())return tagSeite.bind();if(S.sa&&v25())return saison.bind();bindTag();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>go('admin','antraege');if($('#rf-rest'))$('#rf-rest').onclick=()=>{S.rfm=!S.rfm;draw();};if($('#ev-neu'))$('#ev-neu').onclick=e=>{const id=+e.currentTarget.dataset.zu;go('kalender');show(id);};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
+  bind(){if(S.tg&&heuteTag())return tagSeite.bind();if(S.sa&&v25())return saison.bind();bindTag();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#rf-rest'))$('#rf-rest').onclick=()=>{S.rfm=!S.rfm;draw();};if($('#ev-neu'))$('#ev-neu').onclick=e=>{const id=+e.currentTarget.dataset.zu;go('kalender');show(id);};bindHints();bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};
     if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};
     if($('#hc-go'))$('#hc-go').onclick=karteAuf;
@@ -180,7 +190,7 @@ export function profil(){
   const m=S.data.me,neu=!!S.data.events,f1=first(m),job=hasRole(m);if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
   // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Benachrichtigungen (Push-Nachrichten und Aktionstage) und Dein Konto
   S.view='form';hush();const falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
-  root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button funktioniert trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
+  root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',EINFACH:Array.isArray(m.done)?fill(T('p-einfach'),{SUB:EINFACH(einfach())}):'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button funktioniert trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
     +falte('reiter','Reiter unten',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Benachrichti&shy;gungen',(v14()?T('p-push'):'')+tageBox())+falte('refqr','Ref-App für alle',fill(T('p-refqr'),{QR:qr(refLink()),LINK:esc(refLink()),ZEIGE:esc(refLink().replace(/^https?:\/\//,'').replace(/\/$/,''))}))+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#f-tel').hidden=true;$('#alt').hidden=false;}
@@ -191,7 +201,7 @@ export function profil(){
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();paint();privacy();
   const von=S.page;$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();schalter('stats-an','stats',STATS,on=>{byId('kn-stats').textContent=on?'Ein':'Aus';});schalter('tage-an','tage',TAGE);bindPush();$('#rq-teilen').onclick=()=>teilen('Ref-App',refLink(),toast);
-  bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
+  bindEinfach();bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   $('#close').onclick=()=>draw(true);
   submit(async()=>{
     const a=f.pfirst.value.trim().replace(/\s+/g,' '),b=f.plast.value.trim().replace(/\s+/g,' '),n=(a+' '+b).trim(),z=f.pnumber.value.trim();if(!a||n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);
@@ -209,17 +219,18 @@ const stand=k=>{const d=S.kurse?.updated?.[k];return d?fill(T('stand'),{TEXT:`St
 export const info={
   html(){
     if(S.ku)return lektion();
-    const k=S.inf,seg=fill(T('i-seg'),{A:k==='info',B:k==='verband',C:k==='kurs'});if(k==='kurs')return head('Info')+main(seg+kursStart());
+    // Ab Schritt 33 steht der Grundkurs im Reiter «Lernen», hier kommt dafür «Weiteres» dazu (teile/weiteres.js)
+    const k=S.inf==='kurs'&&v33()?'info':S.inf,seg=v33()?fill(T('i-seg33'),{A:k==='info',B:k==='verband',C:k==='weiteres'}):fill(T('i-seg'),{A:k==='info',B:k==='verband',C:k==='kurs'});if(k==='weiteres')return weiteres(seg);if(k==='kurs')return head('Info')+main(seg+kursStart());
     const b=page(k).blocks.length;
     return head('Info',pen(k))+main(seg+(b?blocks(k)+stand(k):S.kurse?fill(T('soon-info'),{TEXT:canEdit()?'Tippe oben auf den Stift und schreib das Wichtigste auf.':'Hier steht bald alles Wichtige vom Verein.'}):'<p style="margin:0">Wird geladen …</p>'));
   },
-  bind(){$$('#app [data-inf]').forEach(b=>b.onclick=()=>{S.inf=b.dataset.inf;draw(true);byId('seg-'+S.inf)?.focus({preventScroll:true});});bindKurs();}};
+  bind(){$$('#app [data-inf]').forEach(b=>b.onclick=()=>{S.inf=b.dataset.inf;draw(true);byId('seg-'+S.inf)?.focus({preventScroll:true});});S.inf==='weiteres'?bindWeiteres():bindKurs();}};
 // Neumitglieder haben diesen Reiter 60 Tage lang: Erste Schritte und Grundkurs (teile/kurs.js). Den Kurs gibt es für alle auch unter «Info», dort bleibt er.
 export const neu={
   html(){
     if(S.ku)return lektion();
     const n=S.data.me.new_days,kurs=S.nt==='kurs',seg=fill(T('neu-seg'),{A:!kurs,B:kurs}),kopf=head('Neu im Team',kurs?'':pen('neu'),'Alles für deine ersten 60 Tage');
-    if(kurs)return kopf+main(seg+kursStart()+T('ku-bleibt'));
+    if(kurs)return kopf+main(seg+kursStart()+fill(T('ku-bleibt'),{WO:v33()?'Lernen':'Info'}));
     return kopf+main(seg+fill(T('neu-tage'),{N:n||'Heute',TEXT:n===0?'ist dieser Reiter zum letzten Mal da':n===1?'Tag bleibt dieser Reiter noch da':'Tage bleibt dieser Reiter noch da',PCT:Math.max(8,Math.min(100,(60-n)/60*100))})+blocks('neu')+T('ku-los'));
   },
   bind(){

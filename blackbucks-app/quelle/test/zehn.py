@@ -40,7 +40,7 @@ with sync_playwright() as p:
     auf(a,'Gameday Mehrteam'); a.locator('[data-eact=aendern]').click(); a.wait_for_timeout(300); a.locator('.fw label:has-text("Verein")').click(); ok('Verein: Teams fallen weg',a.evaluate("[...document.querySelectorAll('[name=teams]:checked')].map(x=>x.value)")==['']); fertig(a)
     tick(w); ok('jetzt sieht es auch White','Gameday Mehrteam' in main(w))
     auf(a,'Gameday Mehrteam'); a.locator('[data-eact=aendern]').click(); a.wait_for_timeout(300); a.locator('.fw label:has-text("Verein")').click(); a.click('form [type=submit]'); ok('ohne Auswahl geht nicht','mindestens ein Team' in msg(a)); a.click('#close')
-    tick(k); tab(k,'kalender'); k.click('#plus'); k.click('[data-neu=event]'); ok('Coach mit einem Team: steht fest',k.locator('[name=teams],[name=team]').count()==0 and 'Team Black' in main(k)); k.click('#close')
+    tick(k); tab(k,'kalender'); k.click('#plus'); k.click('[data-neu=event]'); ok('Coach mit einem Team: steht fest','Dein Team ist immer dabei' in main(k) if schritt33() else k.locator('[name=teams],[name=team]').count()==0 and 'Team Black' in main(k)); k.click('#close')
     # ---- Kontakt: Vorstand, Verantwortliche, Spielervertretung auf Start ----
     sql("update public.profiles set roles='{vorstand,finanzen,material}' where number=7; update public.profiles set roles='{praesidium}' where number=29; update public.profiles set roles='{spielervertretung}',teams='{white,black}' where number=9")
     tick(m); tab(m,'kontakt'); v=m.locator('section:has(h2:text-is("Vorstand"))').inner_text(); r_=m.locator('section:has(h2:text-is("Verantwortliche"))').inner_text()

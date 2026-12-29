@@ -41,7 +41,7 @@ with sync_playwright() as p:
     if MIT13: ok('ab Schritt 13 Coach: Teams zum Ankreuzen',k.locator('[name=teams]').count()==3) # Schritt 13: Coaches planen für alle Teams
     else: ok('Coach: keine Teams zum Ankreuzen',k.locator('[name=teams]').count()==0)
     k.click('#close')
-    tab(a,'training'); a.click('#plus'); a.wait_for_selector('form'); ok('Admin: Teams zum Ankreuzen, ohne Verein',a.locator('[name=teams]').count()==3 and a.locator('.fw label:has-text("Verein")').count()==0)
+    tab(a,'training'); a.click('#plus'); a.wait_for_selector('form'); ok('Admin: Teams zum Ankreuzen, ohne Verein',a.locator('[name=teams]').count()==3 and a.locator('.fw label:has-text("Verein")').count()==0); ok('der Hinweis passt zu Trainings','wenn sie zusammen trainieren' in main(a) and 'einzuladen' not in main(a))
     a.locator('.fw label:has-text("White")').click(); a.fill('#day',D(5)); a.fill('#from','18:15'); a.fill('#to','19:45'); a.fill('#place','Neufeld'); snap(a,'zw_training_form',True); send(a); a.wait_for_selector('form',state='detached'); a.wait_for_timeout(500)
     t_=sql("select id from public.trainings where place='Neufeld'"); ok('für Black und White',sql(f"select array_to_string(teams,',') from public.trainings where id={t_}")=='black,white')
     for g in (m,w): tick(g); tab(g,'training')

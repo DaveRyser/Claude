@@ -10,6 +10,7 @@ export const rpc=async(f,a)=>{if(EIGEN.test(f))S.eigen=Date.now();const {data,er
 // Was die App gerade weiss. view: 'app' = ein Reiter ist offen, 'form' = ein Formular, sonst Anmeldung.
 export const S={session:null,data:null,view:'',page:'start',shown:'',
  tr:null,open:null,ask:null,many:5,team:null,       // Trainings: aufgeklappte Karte, darin «Wer kommt?», Rückfrage beim Absagen
+ fan:null,fanAlle:false,                              // Kalender, «Be a Fan» (ab Schritt 33, teile/fan.js): Resultate und Gamedays aller Teams, auch die weiteren zeigen
  cal:'events',ev:null,eask:null,who:null,kurse:null, // Kalender: offenes Event, Rückfrage, «Wer kommt?», Kurse
  inf:'info',                                        // Info: Verein, Verband oder Grundkurs
  nt:'start',ku:null,kz:null,km:null,                 // Neu im Team: Erste Schritte oder Grundkurs. Grundkurs: offene Lektion, Stand darin (teile/kurs.js), Videos und Bilder (teile/kursmedien.js)
@@ -20,6 +21,10 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  hold:false,epoch:0,                                // Passwort zurücksetzen: in dieser Zeit lädt die App nichts
  skip:false,factor:null,                             // Zwei-Faktor: «Jetzt nicht» angetippt; hat eine Authenticator-App, falls die Datenbank es nicht sagt
  ga:null,blocks:null,zfl:null,bq:'',bsure:null,dsure:null,zsure:null,gsure:null,gwas:'dazu',gcode:'', // Globaladmin: offene Seite, Listen, Rückfragen
+ eiN:null,                                          // Einfache Sprache: wie viele Termine der Kalender zeigt (teile/einfach.js)
+ pl:null,                                           // Trainings im Ordner (ab Schritt 33, teile/plaene.js)
+ le:null,lern:null,                                  // Lernen: offene Seite und was darin steht (ab Schritt 33, teile/lernen.js)
+ we:null,weT:null,                                   // Info, «Weiteres»: Liste und offener Text (ab Schritt 33, teile/weiteres.js)
  ord:null,ordT:null,ordQ:null,oz:null,              // Trainingsordner: Inhaltsverzeichnis, Übungen je Thema, Übungen in der Prüfung, offene Seite
  notes:null,                                        // Mitteilungen im Admin
  rf:null,rfm:false,                                 // Ref-Einsätze auf der Startseite: offene Karte, auch die weiteren zeigen
@@ -40,6 +45,8 @@ export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_
  saison_gibts_nicht:'Diese Saison gibt es nicht mehr.',saison_jahr:'Gib das Jahr mit vier Ziffern ein, zum Beispiel 2027.',saison_start:'Trage ein, wann die Offseason beginnt.',saison_folge:'Die Daten müssen der Reihe nach kommen: Jeder Abschnitt beginnt nach dem davor.',saison_passt:'Diese Daten passen nicht zum Jahr der Saison. Prüfe, ob überall das richtige Jahr steht.',saison_reihe:'Die Saisons müssen der Reihe nach beginnen. Prüfe den Start der Offseason.',saison_luecke:'Dann würde keine Saison mehr laufen. Diese muss schon begonnen haben.',saison_laeuft:'Die Saison läuft noch. MVP und beste Spieler gibt es erst, wenn die nächste begonnen hat.',
  record_falsch:'Beim Record sind ganze Zahlen von 0 bis 99 möglich.',ehrung_falsch:'Diese Angaben passen nicht zusammen. Geh zurück und versuche es nochmals.',ehrung_doppelt:'Unter den besten drei kann jede Person nur einmal stehen.',mvp_gewaehlt:'Das Team hat seinen MVP gewählt. Das lässt sich nicht ändern.',mvp_laeuft:'Die Wahl des MVP läuft noch. Von Hand geht es erst nach der HV, falls das Team niemanden wählt.',
  hall_weg:'Diesen Eintrag gibt es nicht mehr.',hall_voll:'Mehr als 200 Einträge sind nicht möglich.',hall_jahr:'Dieses Jahr stimmt nicht. Schreib es mit vier Ziffern, zum Beispiel 2019.',hall_schon:'Diese Person steht hier schon.',sport:'Diese Rolle gibt und nimmt nur ein Globaladmin.',
+ ablauf:'Beim Ablauf stimmt etwas nicht. Jede Zeile braucht eine Zeit und einen Text (höchstens 80 Zeichen).',frage:'Die Frage braucht 2 bis 120 Zeichen.',antworten:'Gib 2 bis 6 verschiedene Antworten ein (höchstens 40 Zeichen).',frage_weg:'Diese Abstimmung hat sich geändert. Schau sie nochmals an.',frage_zu:'Die Abstimmung ist zu.',eigenes_team:'Dein eigenes Team muss dabei sein.',
+ plan_weg:'Dieses Training gibt es im Ordner nicht mehr.',plan_schon:'Für dieses Training gibt es schon einen Plan.',teile:'Höchstens 25 Teile, jeder mit Titel und 1 bis 180 Minuten.',sterne:'Wähle 0 bis 5 Sterne.',notizen:'Bei den Notizen stimmt etwas nicht. Schreib die Zeit so: 02:14.',dokument_weg:'Diesen Eintrag gibt es nicht mehr.',pdf:'Diese Datei lässt sich nicht verwenden. Es muss ein PDF sein.',
  tag_name:'Gib dem Tag einen Namen (2 bis 40 Zeichen).',tag_datum:'Wähle Tag und Monat. Dieses Datum muss es geben.',tag_schon:'An diesem Datum gibt es schon einen Aktionstag.',tag_voll:'Mehr als 60 Aktionstage sind nicht möglich.',tag_weg:'Diesen Aktionstag gibt es nicht mehr.',
  mvp_zu:'Die Wahl ist nicht mehr offen.',mvp_schon:'Du hast schon gewählt.',mvp_hv:'Melde dich zuerst für die HV an.',mvp_team:'Du kannst nur in deinem eigenen Team wählen.',mvp_selbst:'Dich selbst kannst du nicht wählen.',mvp_person:'Diese Person steht nicht mehr zur Wahl.',
  geht_nicht:'Supabase lässt das nicht zu. Setze es im Supabase-Dashboard bei der Person zurück.',code_alt:'Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken.',gleich:'Nimm ein anderes Passwort als bisher.',mail_aus:'Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin.',mail_falsch:'Prüfe deine E-Mail-Adresse.',nur_admin:'Das kann jetzt nur noch ein Admin einstellen.',
@@ -115,6 +122,8 @@ export const v30=()=>(S.data?.me?.db||0)>=30;
 export const v31=()=>(S.data?.me?.db||0)>=31;
 // ab Schritt 32: Aktionstage
 export const v32=()=>(S.data?.me?.db||0)>=32;
+// ab Schritt 33: Ablauf, Abstimmung, «Be a Fan», Trainings planen, Lernen, «Weiteres»
+export const v33=()=>(S.data?.me?.db||0)>=33;
 // So heissen die Abschnitte einer Saison. Die Saison selbst kommt zweimal vor, vor und nach der Sommerpause.
 export const PHASE={off:'Offseason',pre:'Preseason',saison:'Saison',pause:'Sommerpause',weiter:'Saison',playoffs:'Playoffs'};
 // «Offseason 2027». Ohne Abschnitte (die erste Saison) «Saison 2026». Ein Name, der kein Jahr ist, hätte im Tacho nicht neben jedem Abschnitt Platz.

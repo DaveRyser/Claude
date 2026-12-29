@@ -44,6 +44,10 @@ http.createServer(async(q,r)=>{const parts=[];for await(const c of q)parts.push(
    if(m&&q.method==='POST'){const [, bk,n]=m,name=decodeURIComponent(n),j=b?JSON.parse(b):{};
      const ok=await als(T,c=>c.query('select 1 from storage.objects where bucket_id=$1 and name=$2',[bk,name]));if(!ok.rowCount)return err(400,'not_found','Object not found');
      const exp=Math.floor(Date.now()/1000)+(+j.expiresIn||60);return send(200,{signedURL:`/object/sign/${bk}/${name}?token=${sign(bk+'/'+name,exp)}`});}
+   // mehrere Links auf einmal. Was die Person nicht sehen darf, kommt mit einem Fehler statt mit einem Link zurück.
+   m=P.match(/^\/storage\/v1\/object\/sign\/([\w-]+)$/);
+   if(m&&q.method==='POST'){const j=b?JSON.parse(b):{},l=Array.isArray(j.paths)?j.paths:[],x=await als(T,c=>c.query('select name from storage.objects where bucket_id=$1 and name = any($2::text[])',[m[1],l])),da=new Set(x.rows.map(o=>o.name)),exp=Math.floor(Date.now()/1000)+(+j.expiresIn||60);
+     return send(200,l.map(n=>da.has(n)?{error:null,path:n,signedURL:`/object/sign/${m[1]}/${n}?token=${sign(m[1]+'/'+n,exp)}`}:{error:'Either the object does not exist or you do not have access to it',path:n,signedURL:null}));}
    // Inhalt eines Ordners wie bei Supabase: nur, was die Person sehen darf, Namen ohne den Ordner davor
    m=P.match(/^\/storage\/v1\/object\/list\/([\w-]+)$/);
    if(m&&q.method==='POST'){const j=b?JSON.parse(b):{};let pre=String(j.prefix||'');if(pre&&!pre.endsWith('/'))pre+='/';

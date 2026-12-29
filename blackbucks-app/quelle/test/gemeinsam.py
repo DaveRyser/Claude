@@ -42,6 +42,7 @@ MIT29=bool(os.environ.get('MIT29')) # und auf Schritt 28 gleich Schritt 29
 MIT30=bool(os.environ.get('MIT30')) # und auf Schritt 29 gleich Schritt 30
 MIT31=bool(os.environ.get('MIT31')) # und auf Schritt 30 gleich Schritt 31
 MIT32=bool(os.environ.get('MIT32')) # und auf Schritt 31 gleich Schritt 32
+MIT33=bool(os.environ.get('MIT33')) # und auf Schritt 32 gleich Schritt 33
 def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
     for x in n:
         sql(open(os.environ['W']+f'/{x}.sql').read())
@@ -72,6 +73,7 @@ def step(*n,nur=False): # einen oder mehrere Schritte der Datenbank ausführen
         elif MIT30 and x=='29-alte-saisons': step('30-hall-of-fame')
         elif MIT31 and x=='30-hall-of-fame': step('31-kursmedien')
         elif MIT32 and x=='31-kursmedien': step('32-aktionstage')
+        elif MIT33 and x=='32-aktionstage': step('33-planen')
 def ok(name,cond,info=''): print(('ok   ' if cond else 'FEHLT ')+name,info); assert cond,name
 def browser(p): return p.chromium.launch(executable_path='/usr/bin/google-chrome')
 def phone(b,w=390,h=844,zone='Europe/Zurich'):
@@ -113,6 +115,7 @@ def out(g): tab(g,'kontakt'); (g.click('#profil'),falte(g,'konto')) if g.locator
 def tick(g): g.wait_for_timeout(8700) # so lange, bis die Liste sicher neu geladen hat
 def toast(g): g.wait_for_timeout(700); return g.inner_text('#toast')
 def tabs(g): return [x.strip() for x in g.locator('#nav button').all_inner_texts()]
+def tabs0(g): return [x for x in tabs(g) if x!='Lernen'] # «Lernen» gibt es erst ab Schritt 33, die älteren Tests zählen den Reiter nicht mit
 main=lambda g:g.inner_text('main').replace('\xad',''); head=lambda g:g.inner_text('#app header').replace('\n',' | ').replace('\xa0',' ')
 small=lambda g:g.evaluate("[...document.querySelectorAll('button,input')].filter(b=>b.offsetParent&&!['checkbox','radio'].includes(b.type)&&b.getBoundingClientRect().height<44).map(b=>b.id+' '+b.innerText)")
 # am Formular vorbei direkt an die Schnittstelle, als die angemeldete Person
@@ -136,6 +139,7 @@ def schritt29(): return schritt23() and int(sql('select private.stand()'))>=29
 def schritt30(): return schritt23() and int(sql('select private.stand()'))>=30
 def schritt31(): return schritt23() and int(sql('select private.stand()'))>=31
 def schritt32(): return schritt23() and int(sql('select private.stand()'))>=32
+def schritt33(): return schritt23() and int(sql('select private.stand()'))>=33
 def schritt27(): return schritt23() and int(sql('select private.stand()'))>=27
 # Ab Schritt 27 zählt alles erst ab dem Beginn der Saison, in den Tests ist das der 1. Januar. Damit sie auch im Januar stimmen, beginnt sie hier früher.
 def saison_weit(): schritt27() and sql("update private.saisons set ab=now()-interval '200 days'")

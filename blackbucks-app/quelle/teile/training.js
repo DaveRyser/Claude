@@ -7,6 +7,7 @@ import {paint} from './fotos.js';
 import {late} from './personen.js';
 import {draw,load} from '../app.js';
 import {punkt} from './neues.js';
+import {oeffne} from './plaene.js';
 
 const ST={offen:'open',statt:'on',wartet:'wait',abgesagt:'off'},DONE={zugesagt:'Zugesagt. Das Team sieht «findet statt».',abgesagt:'Abgesagt. Das Team sieht es in der App.'};
 export const tiles=a=>a.map(p=>`<div class="chip"><b data-foto="${p.photo||''}">${p.number??'–'}</b><span>${esc(p.name)}</span></div>`).join('');
@@ -36,12 +37,15 @@ export function card(t){
   d.FOOT=[sure?'f-sure':can&&st==='wait'?'f-ask':offen?'f-who':'',acts.length?'f-row':''].filter(Boolean).map(k=>fill(T(k),d)).join('');
   // Anmeldeschluss vorbei: Mitglieder schreiben dem Coach
   if(!t.open&&t.before_start&&st!=='off'&&v!=='x'&&!can)d.FOOT+=late(key,`Training am ${d.DATE}`);
+  // Zu diesem Training gibt es einen Plan im Ordner: Er hängt unten an der Karte
+  if(t.plan&&st!=='off')d.FOOT+=fill(T('tr-plan'),{ID:t.plan.id,TITLE:esc(t.plan.titel)});
   return fill(T(`c${mehr?'':'0'}-${st}-${v}`),d);
 }
 const find=id=>[...S.data.trainings,S.data.next].find(t=>t?.id===id);
 export function bindCards(){
   $$('#app [data-v]').forEach(b=>b.onclick=()=>vote(+b.dataset.id,b.dataset.v==='1'));
   $$('#app [data-tr]').forEach(b=>b.onclick=()=>halte(b,()=>{const id=+b.dataset.tr;S.tr=S.tr===id?null:id;S.open=S.ask=null;draw();}));
+  $$('#app [data-trp]').forEach(b=>b.onclick=()=>oeffne(+b.dataset.trp));
   $$('#app [data-who]').forEach(b=>b.onclick=()=>{S.open=S.open===+b.dataset.who?null:+b.dataset.who;draw();});
   $$('#app [data-act]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,k=b.dataset.act;
     if(k==='fragen'){S.ask=id;draw();byId('z'+id)?.focus();}

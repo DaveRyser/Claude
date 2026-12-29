@@ -12,7 +12,8 @@ rows=lambda g:g.evaluate("[...document.querySelectorAll('[data-rt]')].map(x=>x.d
 done=lambda n:sql(f"select array_to_string(done,',') from public.profiles where name='{n}'").split(',')
 offen=lambda g:g.evaluate("[...document.querySelectorAll('[data-klapp]')].filter(x=>x.getAttribute('aria-expanded')==='true').map(x=>x.dataset.klapp).join()")
 gestern=lambda g:g.evaluate("(()=>{const [d,u]=localStorage.getItem('bb-ref-heute').split(' '),t=new Date(d+'T12:00Z');t.setUTCDate(t.getUTCDate()-1);localStorage.setItem('bb-ref-heute',t.toISOString().slice(0,10)+' '+u)})()")
-MITGLIED=['Start','Training','Kalender','Ref','Info','Kontakt']; OHNE=[x for x in MITGLIED if x!='Ref']
+NEU=schritt33(); L=',lernen' if NEU else ''; KURS='Lernen' if NEU else 'Info' # ab Schritt 33 gibt es den Reiter «Lernen», auch er lässt sich ausblenden
+MITGLIED=['Start','Training','Kalender','Ref',*(['Lernen'] if NEU else []),'Info','Kontakt']; OHNE=[x for x in MITGLIED if x!='Ref']
 with sync_playwright() as p:
     b=browser(p)
     c=phone(b); reg(c,'coach@x.ch','Ben Coach','29'); sql("update public.profiles set role='coach', roles='{coach}' where name='Ben Coach'")
@@ -30,7 +31,7 @@ with sync_playwright() as p:
     ok('Schalter in einem zugeklappten Balken werden mitgespeichert',sql("select x.name||' '||p.phone||' '||p.shown from private.phones p join public.profiles x on x.id=p.user_id where x.number=12")=='Leonie Muster +41795550112 false',sql("select x.name||' '||p.phone||' '||p.shown from private.phones p join public.profiles x on x.id=p.user_id where x.number=12"))
     sql("update public.profiles set name='Lea Muster',first_name='Lea' where number=12"); tick(m)
     # ---- Ref-App ausblenden ----
-    profil(m,'reiter'); ok('Mitglied ohne Ordner: nur die Ref-App',rows(m)=='ref' and an(m,'ref') and sub(m,'ref')=='Ein: Unten gibt es den Reiter «Ref».',(rows(m),sub(m,'ref')))
+    profil(m,'reiter'); ok('Mitglied ohne Ordner: nur die Ref-App, ab Schritt 33 auch «Lernen»',rows(m)=='ref'+L and an(m,'ref') and sub(m,'ref')=='Ein: Unten gibt es den Reiter «Ref».',(rows(m),sub(m,'ref')))
     tipp(m,'ref'); ok('Reiter ist sofort weg',tabs(m)==OHNE and not an(m,'ref') and m.is_disabled('#rt-ref'),tabs(m)); m.wait_for_timeout(500)
     ok('Erklärung passt sofort',sub(m,'ref')=='Aus: Tippst du bei einem Ref-Einsatz auf «Ref-App öffnen», ist der Reiter an diesem Tag wieder da.',sub(m,'ref')); ok('bei der Person gemerkt','ausref' in done('Lea Muster'),done('Lea Muster')); snap(m,'ln_aus')
     ok('die längere Erklärung steckt nicht unter «Speichern»',m.evaluate("document.querySelector('label:has(#rt-ref) small').getBoundingClientRect().bottom<=document.querySelector('.cta').getBoundingClientRect().top"))
@@ -53,16 +54,16 @@ with sync_playwright() as p:
     # auf dem gleichen Handy meldet sich jemand anderes an: der Tag gilt nur für die Person, die getippt hat
     einsatz(m); m.click('[data-rapp]'); m.wait_for_selector('.ra-tabs'); out(m); sql("update public.profiles set done=array_append(done,'ausref') where name='Ben Coach'"); login(m,'coach@x.ch'); m.wait_for_timeout(400); ok('gilt nur für diese Person','Ref' not in tabs(m),tabs(m)); out(m); login(m,'lea@x.ch'); m.wait_for_timeout(400); ok('Lea sieht ihn heute noch',tabs(m)==MITGLIED); gestern(m); sql("update public.profiles set done=array_remove(done,'ausref') where name='Ben Coach'")
     # ---- Trainingsordner ----
-    c.reload(); drin(c); profil(c,'reiter'); ok('Coach: Ref-App und Trainingsordner',rows(c)=='ref,ordner' and sub(c,'ordner')=='Ein: Unten gibt es den Reiter «Ordner».',rows(c)); tipp(c,'ordner'); c.wait_for_timeout(500); ok('Ordner ausgeblendet','Ordner' not in tabs(c) and 'ausordner' in done('Ben Coach') and 'Die Übungen bleiben da' in sub(c,'ordner'),tabs(c)); zu(c)
+    c.reload(); drin(c); profil(c,'reiter'); ok('Coach: Ref-App und Trainingsordner',rows(c)=='ref,ordner'+L and sub(c,'ordner')=='Ein: Unten gibt es den Reiter «Ordner».',rows(c)); tipp(c,'ordner'); c.wait_for_timeout(500); ok('Ordner ausgeblendet','Ordner' not in tabs(c) and 'ausordner' in done('Ben Coach') and 'Die Übungen bleiben da' in sub(c,'ordner'),tabs(c)); zu(c)
     sql("insert into public.pages(key,data) values('info','"+json.dumps({'blocks':[{'id':'x1','t':'link','a':'Zum Ordner','b':'Alle Übungen','url':'app:ordner'}]})+"') on conflict(key) do update set data=excluded.data"); c.reload(); drin(c); tab(c,'info'); c.wait_for_selector('[data-app="ordner"]'); c.click('[data-app="ordner"]'); c.wait_for_timeout(500)
     ok('ein Link in der App führt trotzdem hin','Trainingsordner' in head(c) and 'Ordner' in tabs(c),head(c)); tab(c,'start'); ok('nachher wieder weg','Ordner' not in tabs(c),tabs(c))
     code=sql('select ordner_code from private.club'); tab(m,'kontakt'); m.fill('#ocode',code); m.click('#oc [type=submit]'); m.wait_for_timeout(1200); ok('Mitglied schaltet den Ordner frei','Ordner' in tabs(m) and 'Trainingsordner' in head(m),tabs(m))
-    profil(m,'reiter'); ok('jetzt auch ein Schalter für den Ordner',rows(m)=='ref,ordner'); tipp(m,'ordner'); m.wait_for_timeout(600); zu(m); ok('ausgeblendet','Ordner' not in tabs(m)); sql("update public.profiles set ordner_at=null where name='Lea Muster'"); tick(m)
-    profil(m,'reiter'); ok('ohne Zugang kein Schalter',rows(m)=='ref',rows(m)); zu(m); m.fill('#ocode',code); m.click('#oc [type=submit]'); m.wait_for_timeout(1500); tab(m,'start'); ok('neuer Code: der Reiter ist wieder da, und bleibt','Ordner' in tabs(m) and 'ausordner' not in done('Lea Muster'),tabs(m))
+    profil(m,'reiter'); ok('jetzt auch ein Schalter für den Ordner',rows(m)=='ref,ordner'+L); tipp(m,'ordner'); m.wait_for_timeout(600); zu(m); ok('ausgeblendet','Ordner' not in tabs(m)); sql("update public.profiles set ordner_at=null where name='Lea Muster'"); tick(m)
+    profil(m,'reiter'); ok('ohne Zugang kein Schalter',rows(m)=='ref'+L,rows(m)); zu(m); m.fill('#ocode',code); m.click('#oc [type=submit]'); m.wait_for_timeout(1500); tab(m,'start'); ok('neuer Code: der Reiter ist wieder da, und bleibt','Ordner' in tabs(m) and 'ausordner' not in done('Lea Muster'),tabs(m))
     # ---- «Neu» gibt es nur, solange jemand neu ist ----
-    sql("update public.profiles set new_until=private.today()+50 where name='Lea Muster'"); tick(m); ok('neu im Team: Reiter ist da','Neu' in tabs(m)); profil(m,'reiter'); ok('mit Schalter',rows(m)=='ref,ordner,neu' and sub(m,'neu')=='Ein: Unten gibt es den Reiter «Neu», noch 50 Tage lang.',sub(m,'neu')); snap(m,'ln_drei')
-    tipp(m,'neu'); m.wait_for_timeout(600); ok('ausgeblendet','Neu' not in tabs(m) and sub(m,'neu')=='Aus: Du kannst ihn noch 50 Tage lang wieder einschalten. Den Grundkurs findest du auch unter «Info».' and 'ausneu' in done('Lea Muster'),sub(m,'neu')); zu(m)
-    for n,t in ((1,'noch 1 Tag lang'),(0,'nur noch heute')): sql(f"update public.profiles set new_until=private.today()+{n} where name='Lea Muster'"); m.reload(); drin(m); profil(m,'reiter'); ok(f'noch {n} Tage',sub(m,'neu')==f'Aus: Du kannst ihn {t} wieder einschalten. Den Grundkurs findest du auch unter «Info».',sub(m,'neu')); zu(m)
+    sql("update public.profiles set new_until=private.today()+50 where name='Lea Muster'"); tick(m); ok('neu im Team: Reiter ist da','Neu' in tabs(m)); profil(m,'reiter'); ok('mit Schalter',rows(m)=='ref,ordner'+L+',neu' and sub(m,'neu')=='Ein: Unten gibt es den Reiter «Neu», noch 50 Tage lang.',sub(m,'neu')); snap(m,'ln_drei')
+    tipp(m,'neu'); m.wait_for_timeout(600); ok('ausgeblendet','Neu' not in tabs(m) and sub(m,'neu')=='Aus: Du kannst ihn noch 50 Tage lang wieder einschalten. Den Grundkurs findest du auch unter «'+KURS+'».' and 'ausneu' in done('Lea Muster'),sub(m,'neu')); zu(m)
+    for n,t in ((1,'noch 1 Tag lang'),(0,'nur noch heute')): sql(f"update public.profiles set new_until=private.today()+{n} where name='Lea Muster'"); m.reload(); drin(m); profil(m,'reiter'); ok(f'noch {n} Tage',sub(m,'neu')==f'Aus: Du kannst ihn {t} wieder einschalten. Den Grundkurs findest du auch unter «{KURS}».',sub(m,'neu')); zu(m)
     # in der ersten Woche kreuzt man «neu» im Tutorial selbst an: dann will man den Reiter auch sehen
     sql("update public.profiles set new_until=null where name='Lea Muster'"); m.reload(); drin(m); profil(m,'konto'); m.click('#tut'); m.wait_for_selector('#bin-neu'); m.click('#bin-neu'); m.click('#tut-weg'); drin(m); m.wait_for_timeout(600); tab(m,'start'); ok('selbst als neu eingetragen: Reiter ist da','Neu' in tabs(m) and 'ausneu' not in done('Lea Muster'),tabs(m))
     # ---- Abhaken der ersten Schritte und Ausblenden kommen sich nicht in die Quere ----
@@ -77,7 +78,7 @@ with sync_playwright() as p:
         zu(s); voll=len(tabs(s))
         if w==320:
             profil(s,'reiter')
-            for k in ('ref','ordner','neu'): (tipp(s,k) if an(s,k) else None); s.wait_for_timeout(400)
-            ok('alle drei aus: noch sechs Reiter',tabs(s)==['Start','Training','Kalender','Info','Kontakt','Admin'],(voll,tabs(s))); snap(s,'ln_320_sechs'); zu(s)
+            for k in ('ref','ordner',*(['lernen'] if NEU else []),'neu'): (tipp(s,k) if an(s,k) else None); s.wait_for_timeout(400)
+            ok('alle aus: noch sechs Reiter',tabs(s)==['Start','Training','Kalender','Info','Kontakt','Admin'],(voll,tabs(s))); snap(s,'ln_320_sechs'); zu(s)
         s.context.close()
     ok('keine Fehler in der Konsole',not errs,errs[:5]); b.close()

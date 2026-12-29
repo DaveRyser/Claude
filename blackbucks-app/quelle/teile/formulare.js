@@ -1,11 +1,12 @@
 // Formulare des Kalenders: Event, Refkurs, Refquote und die Seite J+S
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,leitung,root,v10,v12} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,leitung,root,v10,v12,v33} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {allowed,auto,kindOf,label,picOf} from './bilder.js';
 import {manages} from './training.js';
 import {pic,show,fetchKurse} from './kalender.js';
 import {chooser,paint} from './fotos.js';
 import {v14} from './push.js';
+import {formTeil,bindForm} from './ablauf.js';
 
 // So steht die Seite J+S da, bis ein Admin sie ändert
 export const JS={text:'Jugend+Sport (J+S) ist das Sportförderprogramm des Bundes für Kinder und Jugendliche von 5 bis 20 Jahren. Es unterstützt Vereine mit Beiträgen und vergünstigten Kursen.',points:[['Trainings leiten','Wer bei uns Jugendliche trainiert, besucht den J+S-Leiterkurs.'],['Kosten sparen','J+S bezahlt Beiträge an Trainings und Kurse.'],['Dranbleiben','Die Anerkennung gilt nicht ewig. Mit einer Weiterbildung bleibt sie gültig.']]};
@@ -21,13 +22,15 @@ function removable(id,done,after){
 
 // Für wen? Ab Schritt 10 kreuzen Admins (ab Schritt 27 auch der Vorstand) den ganzen Verein oder beliebig viele Teams an, auch beim Ändern. Coaches wählen unter ihren Teams.
 export function eventForm(e){
-  const can=manages(),all=leitung(S.data),now=()=>iso(Date.now()),was=e&&iso(e.starts_at),answers=e?e.yes+e.no:0,keys=all?['',...teams().map(t=>t.key)]:can;
+  const can=manages(),all=leitung(S.data),now=()=>iso(Date.now()),was=e&&iso(e.starts_at),answers=e?e.yes+e.no:0;
+  // Ab Schritt 33 laden Coaches auch andere Teams ein. Ihr eigenes ist immer dabei.
+  const frei=v33()&&!all&&teams().length>1,keys=all?['',...teams().map(t=>t.key)]:frei?[...can,...teams().map(t=>t.key).filter(k=>!can.includes(k))]:can;
   const multi=v10(),cur=e?e.teams||(e.team?[e.team]:null):null,pick=multi&&keys.length>1,item=k=>({KEY:esc(k),LOOK:k?teamOf(k).look:'verein',NAME:k?esc(teamOf(k).name.replace(/^Team /,'')):'Verein'});
-  const who=pick?fill(T('w-box'),{ITEMS:keys.map(k=>fill(T('w-check'),item(k))).join(''),HINT:all?T('w-hint2'):'',NOTE:e&&answers?T('w-note'):''})
+  const who=pick?fill(T('w-box'),{ITEMS:keys.map(k=>fill(T('w-check'),item(k))).join(''),HINT:all?T('w-hint2'):frei?T('w-hint4'):'',NOTE:e&&answers?T('w-note'):''})
     :e||keys.length<2?fill(T('e-lock'),{NAME:esc(e?cur?names(cur):'Ganzer Verein':teamOf(can[0]).name)}):fill(T('w-box'),{ITEMS:keys.map(k=>fill(T('w-item'),item(k))).join(''),HINT:all?T('w-hint'):'',NOTE:''});
   // Ab Schritt 14: eine Push-Nachricht pro Event. Ist sie verschickt, steht nur noch, wann und was.
   const pu=e?.push,pushPart=!v14()?'':pu?.sent?fill(T('e-pushed'),{WHEN:esc(`${DAY(pu.sent,{weekday:'short',day:'numeric',month:'long'})}, ${HM(pu.sent)}`),TEXT:esc(pu.text||'')}):T('e-push');
-  const f=open('t-event',{TITLE:e?'Event ändern':'Event erstellen',WHO:who,CTA:e?'Speichern':'Veröffentlichen',DELETE:e?T('del-event'):'',PUSH:pushPart});
+  const f=open('t-event',{TITLE:e?'Event ändern':'Event erstellen',WHO:who,CTA:e?'Speichern':'Veröffentlichen',DELETE:e?T('del-event'):'',PUSH:pushPart,ABLAUF:formTeil()}),AB=bindForm(e,f);
   const P=f.pon?{on:f.pon,day:f.pday,time:f.ptime,text:f.ptext,typed:!!pu?.at}:null;
   if(P&&pu?.at){P.on.checked=true;P.day.value=iso(pu.at);P.time.value=HM(pu.at);P.text.value=pu.text||'';}
   if(P)P.text.addEventListener('input',()=>P.typed=true);
@@ -37,7 +40,7 @@ export function eventForm(e){
   const boxes=()=>$$('[name=teams]'),chosen=()=>boxes().filter(x=>x.checked).map(x=>x.value),same=()=>JSON.stringify([...chosen()].sort())===JSON.stringify(cur?[...cur].sort():['']);
   if(pick){
     const on=e?cur||['']:[keys[0]];boxes().forEach(x=>x.checked=on.includes(x.value));
-    boxes().forEach(x=>x.onchange=()=>{if(x.checked)boxes().forEach(y=>{if((x.value==='')!==(y.value===''))y.checked=false;});const n=byId('h-teams');if(n){const t=same()?'':'Andere Teams gewählt: Die Antworten von allen, die nicht mehr eingeladen sind, werden gelöscht.';n.textContent=t;n.hidden=!t;}retarget();});
+    boxes().forEach(x=>x.onchange=()=>{if(x.checked)boxes().forEach(y=>{if((x.value==='')!==(y.value===''))y.checked=false;});if(frei&&!chosen().some(k=>can.includes(k)))boxes().find(y=>y.value===(can.includes(x.value)?x.value:can[0])).checked=true;const n=byId('h-teams');if(n){const t=same()?'':'Andere Teams gewählt: Die Antworten von allen, die nicht mehr eingeladen sind, werden gelöscht.';n.textContent=t;n.hidden=!t;}retarget();});
   }
   // für wen: null heisst ganzer Verein
   const target=()=>{if(pick){const c=chosen();return !c.length||c.includes('')?null:c;}if(f.team)return f.team.value?[f.team.value]:null;return e?cur:can[0]?[can[0]]:null;};
@@ -83,7 +86,8 @@ export function eventForm(e){
   submit(async()=>{
     const d=f.day.value,t=f.time.value||'00:00',id=e?.id??made;if(f.title.value.trim().length<2)return say(TXT.titel);if(!d)return say(TXT.fehlt_datum);if(f.place.value.trim().length<2)return say(TXT.ort);
     if(f.multi.checked&&!(f.last.value>d))return say(TXT.letzter_tag);if(f.sign.checked&&!f.until.value)return say('Fülle «Anmelden bis» aus.');
-    const sel=pick&&chosen();if(sel&&!sel.length)return say(TXT.teams_leer);
+    const sel=pick&&chosen();if(sel&&!sel.length)return say(TXT.teams_leer);if(frei&&sel&&!sel.some(k=>can.includes(k)))return say(TXT.eigenes_team);
+    const ab=AB?.lesen();if(ab?.fehler)return say(ab.fehler);
     const at=P?.on.checked?pushAt():null;
     if(P?.on.checked){const n=P.text.value.trim().length,last=f.multi.checked?f.last.value:d;if(n<2||n>160)return say(TXT.push_text);if(!at||at<=Date.now()+6e4)return say(TXT.push_zeit);if(P.day.value>last||at>Date.now()+400*864e5)return say(TXT.push_spaet);}
     const rest={p_title:f.title.value,p_place:f.place.value,p_day:d,p_time:t,p_last:f.multi.checked?f.last.value:null,p_until:f.sign.checked?f.until.value:null,p_about:f.about.value,p_photo:own?cut.data():photo?null:e?'':null};
@@ -92,6 +96,7 @@ export function eventForm(e){
     if(r.r!=='ok')return say(TXT[r.r]||r.r);
     if(!e)made=r.id??made;
     if(P&&(P.on.checked||pu?.at)){const x=await rpc('save_event_push',{p_id:r.id??id,p_on:P.on.checked,p_at:at?at.toISOString():null,p_text:P.on.checked?P.text.value:null});if(x!=='ok')return say(TXT[x]||x);}
+    if(AB){const x=await AB.speichern(r.id??id);if(x!=='ok')return say(TXT[x]||x);}
     S.page='kalender';S.cal='events';S.who=S.eask=null;S.ev=e?e.id:null;await load();show(r.id??id);toast(e?'Gespeichert.':'Event veröffentlicht.');
   });
   if(e)removable(e.id,'Event gelöscht.',()=>{S.ev=null;return load();});

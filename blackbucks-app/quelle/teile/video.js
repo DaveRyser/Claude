@@ -1,25 +1,28 @@
 // Videos verkleinern, bevor sie in den Trainingsordner kommen: höchstens 640 × 360 Punkte, etwa 1 MB für 10 Sekunden.
+// Bildschirmaufnahmen («Wie verwende ich Hudl?») brauchen mehr Punkte, sonst lässt sich die Schrift nicht lesen: höchstens 1280 × 720.
 // Das Handy spielt das Video dafür einmal ab und nimmt dabei eine kleine Kopie auf. Das dauert so lange wie das Video.
 // Den Ton nimmt die App über den Browser mit, ohne dass er zu hören ist. Geht das nicht, bleibt die Kopie stumm.
 // Kann der Browser das alles nicht, oder geht etwas schief, entscheidet ordner.js, ob das Original hochgeladen wird.
 
-const W=640,H=360,VBPS=800000,ABPS=64000,FPS=30;
-export const MAXSEC=180,RATE=(VBPS+ABPS)/8;
-const TYPES=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
-export const recType=()=>{
+const KLEIN=[640,360,800000],GROSS=[1280,720,1600000],ABPS=64000,FPS=30;
+export const MAXSEC=180,RATE=(KLEIN[2]+ABPS)/8,RATE_GROSS=(GROSS[2]+ABPS)/8;
+// H.264 Stufe 3.0 reicht für 640 × 360, für 1280 × 720 braucht es 3.1
+const TYPES=s=>[`video/mp4;codecs=avc1.42E0${s},mp4a.40.2`,'video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+export const recType=gross=>{
   if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)return '';
-  for(const t of TYPES)try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}
+  for(const t of TYPES(gross?'1F':'1E'))try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}
   return '';
 };
 // kleine MP4- und WebM-Videos bleiben, wie sie sind. MOV vom iPhone wird immer neu gemacht, damit es auf allen Handys läuft.
 export const needShrink=f=>f.size>3*1048576||!/^video\/(mp4|webm)$/.test(f.type);
 const even=n=>Math.max(2,Math.round(n/2)*2);
-export const dims=(w,h)=>{const k=Math.min(1,W/Math.max(w,h),H/Math.min(w,h));return [even(w*k),even(h*k)];};
+export const dims=(w,h,[W,H]=KLEIN)=>{const k=Math.min(1,W/Math.max(w,h),H/Math.min(w,h));return [even(w*k),even(h*k)];};
 
 // Muss direkt beim Antippen von «Speichern» starten: nur dann darf das Handy das Video mit Ton abspielen.
-// show(v): wo die Vorschau hinkommt. tick(0 bis 1): Fortschritt. signal: Abbrechen.
-export function shrinkVideo(file,{show,tick,signal}){
-  const type=recType(),base=type.split(';')[0],url=URL.createObjectURL(file),v=document.createElement('video'),c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false});
+// show(v): wo die Vorschau hinkommt. tick(0 bis 1): Fortschritt. signal: Abbrechen. gross: für Bildschirmaufnahmen.
+export function shrinkVideo(file,{show,tick,signal,gross}){
+  const M=gross?GROSS:KLEIN,[W,H,VBPS]=M;
+  const type=recType(gross),base=type.split(';')[0],url=URL.createObjectURL(file),v=document.createElement('video'),c=document.createElement('canvas'),g=c.getContext('2d',{alpha:false});
   let ctx=null,dest=null,rec=null,done=false,last=Date.now(),watch=0,ton=false;const chunks=[];
   // Ton: über den Browser, nicht über den Lautsprecher
   try{const A=window.AudioContext||window.webkitAudioContext;ctx=new A();const src=ctx.createMediaElementSource(v);dest=ctx.createMediaStreamDestination();src.connect(dest);ctx.resume().catch(()=>{});}
@@ -37,12 +40,12 @@ export function shrinkVideo(file,{show,tick,signal}){
     const stop=()=>end(Object.assign(new Error('Abgebrochen'),{name:'AbortError'}));
     if(signal?.aborted)return stop();signal?.addEventListener('abort',stop);
     document.addEventListener('visibilitychange',vis);
-    v.onloadedmetadata=()=>{const [w,h]=dims(v.videoWidth||W,v.videoHeight||H);c.width=w;c.height=h;};
+    v.onloadedmetadata=()=>{const [w,h]=dims(v.videoWidth||W,v.videoHeight||H,M);c.width=w;c.height=h;};
     v.onerror=()=>end(new Error('Das Video lässt sich auf diesem Handy nicht öffnen.'));
     const paint=()=>{if(done)return;try{g.drawImage(v,0,0,c.width,c.height);}catch(e){}const d=isFinite(v.duration)&&v.duration>0?v.duration:0;if(d)tick(Math.min(1,v.currentTime/d));last=Date.now();};
     v.onplaying=()=>{
       if(rec||done)return;
-      if(!c.width){const [w,h]=dims(v.videoWidth||W,v.videoHeight||H);c.width=w;c.height=h;}
+      if(!c.width){const [w,h]=dims(v.videoWidth||W,v.videoHeight||H,M);c.width=w;c.height=h;}
       paint();
       const s=c.captureStream(FPS);
       // Ton nur, wenn der Browser ihn wirklich durchlässt

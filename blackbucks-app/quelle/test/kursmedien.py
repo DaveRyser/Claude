@@ -8,7 +8,7 @@ def film(n,dauer,groesse,*x):
 def bild(n,b,h,f): Image.new('RGB',(b,h),f).save(datei(n)); return datei(n)
 QUER=film('quer.mp4',12,'640x360','-b:v','200k'); HOCH=film('hoch.mp4',5,'360x640','-b:v','200k'); GROSS=film('gross.mp4',5,'1920x1080','-b:v','8M','-minrate','8M','-maxrate','8M','-bufsize','16M'); LANG=film('lang.mov',200,'160x90','-b:v','20k')
 NIX='11111111-1111-4111-8111-111111111111.mp4'; PUNKTE=['flagge','fangen','werfen','snappen','handoff','rueckwaerts']; h1=lambda g:g.inner_text('h1').replace('\n',' '); drin=lambda g:g.wait_for_selector('#nav:not([hidden])')
-def kurs(g,k,wo='info'): tab(g,wo); g.click('#seg-kurs'); g.click('#ku-'+k); g.wait_for_timeout(500)
+def kurs(g,k,wo='info'): (tab(g,'lernen'),g.click('#le-kurs')) if wo=='info' and schritt33() else (tab(g,wo),g.click('#seg-kurs')); g.click('#ku-'+k); g.wait_for_timeout(500) # ab Schritt 33 im Reiter «Lernen»
 def hoch(g,punkt,*f): # Button antippen und Dateien wählen
     with g.expect_file_chooser() as c: g.click('#km-h-'+punkt)
     c.value.set_files(list(f) if c.value.is_multiple() else f[0]); return c.value.is_multiple()
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     m.click('[data-kmv]'); m.wait_for_function("document.querySelector('#app video')?.currentTime>.3"); r=m.locator('#app video').bounding_box(); ok('spielt am gleichen Ort',abs(r['width']/r['height']-640/360)<.02,r)
     # ---- nichts an der App vorbei ----
     pfad=speicher()[0]; ok('Mitglied: kann nichts hochladen, ändern oder löschen',m.evaluate(DIREKT,['',NIX,'POST'])==403 and call(m,'save_kurs_medium',p_punkt='technik-flagge',p_video=NIX,p_dauer=3,p_data=None,p_b=16,p_h=9)=={'r':'kein_coach'} and call(m,'remove_kurs_medium',p_id=int(sql('select id from private.kurs_medien')))=={'r':'kein_coach'} and (m.evaluate(DIREKT,['',pfad,'DELETE']),speicher())[1]==[pfad])
-    k.evaluate(DIREKT,['',pfad,'DELETE']); ok('auch ein Coach löscht kein Video, das noch im Kurs steht',speicher()==[pfad] and sql("select count(*) from storage.objects where bucket_id='kurs'")=='1')
+    k.evaluate(DIREKT,['',pfad,'DELETE']); ok('auch ein Coach löscht kein Video, das noch im Kurs steht',speicher()==[pfad] and sql(f"select count(*) from storage.objects where bucket_id='kurs' and name='{pfad}'")=='1')
     # ---- ersetzen, diesmal hochkant ----
     hoch(k,'technik-flagge',HOCH); k.wait_for_function("document.querySelector('#km-info')?.textContent.startsWith('0:05')"); ok('sagt, dass es das bisherige ersetzt','Es ersetzt das bisherige Video.' in fenster(k)); k.click('#km-los'); weg_(k); k.wait_for_timeout(700)
     ok('ersetzt: nur noch das neue, die alte Datei und das alte Bild sind weg',zeilen()=='technik-flagge:.mp4:360x640' and len(speicher())==1 and speicher()!=[pfad] and fotos()==1,(zeilen(),speicher(),fotos())); r=k.locator('[data-kmv]').bounding_box(); ok('hochkant: nicht höher als 440 Punkte',r['height']==440,r); snap(k,'km_hochkant')

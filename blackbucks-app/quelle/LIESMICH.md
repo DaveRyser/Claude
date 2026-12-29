@@ -5,6 +5,7 @@ Aus diesen Dateien entsteht `../index.html` und dazu die Ref-App für alle in `.
 - `app.js` und `teile/`: was die App macht (Reiter und Laden der Daten, Anmeldung, Tutorial, Training, Kalender mit seinen Formularen, Start mit Info, Kontakt und Profil, Fotos, Admin mit Archiv, Seiten aus Bausteinen, Zwei-Faktor für Admins, Bereich der Globaladmins, Vorstand, Saisons mit Übersicht pro Jahr und MVP-Wahl, Trainingsordner, Videos verkleinern, Mitteilungen, Resultate und Stats, Hall of Fame)
 - `refapp/`: was die Ref-App für alle eigenes hat (siehe unten)
 - `vorlagen.mjs` mit `vorlagen-planen.mjs` und `vorlagen-tutorials.mjs`, `stil.css` und `design/`: wie sie aussieht
+- `sprachen/`: die Texte auf Englisch und Französisch (siehe unten bei «Drei Sprachen»)
 - `build.mjs`: baut daraus pro App eine einzige Datei
 - `datenbank/`: die Texte für den SQL Editor, der Reihe nach. In Teil 1 trägt man dort das Vereinspasswort ein, nie hier.
 - `test/`: prüft Regeln, Rechte und Bedienung mit einer eigenen Testdatenbank
@@ -180,6 +181,24 @@ Version 4.7 **lädt seltener nach**, damit die Datenbank auch mit mehr Mitgliede
 
 Version 4.8 macht die **Beispielbilder der Tutorials** neu, für Mitglieder, einfache Sprache, Coaches und Admins. Jedes Bild ist jetzt ein Ausschnitt aus der App: weisser Grund, oben oft der Kopf des Reiters, darin die gleichen Karten, Buttons und Bilder wie auf der Seite. Die Folien stehen in `vorlagen-tutorials.mjs` und nehmen dafür die Vorlagen der Seiten selbst (`schnitt`, `oben`, `training`, `event` und so weiter). Ändert sich eine Karte, ändert sich das Beispiel beim Bauen mit. Auf der Folie zur Startseite stehen der eigene Name, die Nummer und das Team. Das Bild ist nicht antippbar (`inert`), Kennungen und Verweise nimmt `ruhig` in `vorlagen.mjs` heraus. Die Folien der Ref-App stehen weiterhin in `vorlagen.mjs`. `test/tutorials.py` vergleicht die Karten auf den Folien mit den echten Karten, Element für Element.
 
-Die App zeigt die Version seit dem 25. Dezember 2026 **mit Punkt**: 3.6 statt 36 (`package.json`, davon die ersten zwei Zahlen, siehe `build.mjs`). Danach kommen 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7 und 4.8. Eine kleine Korrektur heisst 3.6.1 und zeigt weiterhin 3.6. In diesem Text und in den alten Commits stehen die Nummern noch ohne Punkt: Version 36 ist 3.6, Version 28 ist 2.8 und Version 9 ist 0.9.
+Version 4.9 gibt es auf **Deutsch, Englisch und Französisch**. Gewählt wird die Sprache auf der Seite zum Anmelden oben rechts und im Profil. Das Handy merkt sie sich, ohne Wahl ist alles deutsch. Eine Änderung an der Datenbank braucht das nicht.
+
+Die App zeigt die Version seit dem 25. Dezember 2026 **mit Punkt**: 3.6 statt 36 (`package.json`, davon die ersten zwei Zahlen, siehe `build.mjs`). Danach kommen 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8 und 4.9. Eine kleine Korrektur heisst 3.6.1 und zeigt weiterhin 3.6. In diesem Text und in den alten Commits stehen die Nummern noch ohne Punkt: Version 36 ist 3.6, Version 28 ist 2.8 und Version 9 ist 0.9.
 
 Der Testserver liest die Werte seit Version 29 wie Supabase aus dem JSON (`json_to_record`), nach den Typen der Funktion. Vorher kam eine leere Liste bei einem `jsonb`-Wert falsch an.
+
+## Drei Sprachen
+
+Im Programm und in den Vorlagen steht alles auf **Deutsch**. Die Übersetzungen stehen daneben in `sprachen/`, eine Zeile pro Text: `Deutsch ¦¦ Englisch ¦¦ Französisch`.
+
+- `app.txt`: alle Seiten der Mitglieder, die Meldungen, die einfache Sprache und die Tutorials für Mitglieder
+- `lernen.txt` und `kurs.txt`: der Reiter «Lernen» mit dem Grundkurs, nur auf Englisch. Wer Französisch wählt, sieht «Lernen» auf Englisch und oben einen Hinweis.
+- `anfang.txt`: Texte, mit denen einige Seiten beginnen (Verband, Neu, Kurse, Hudl). Hat der Verein so einen Text geändert, erscheint seiner, in jeder Sprache gleich.
+
+**Einen Text verbessern:** in der Liste nur den mittleren oder den rechten Teil ändern, dann bauen. **Fehlt ein Text in der Liste, erscheint der deutsche.** Wer einen deutschen Text in der App ändert, ändert ihn auch links in der Liste, sonst findet ihn die App dort nicht mehr. `node test/sprachen.mjs` sagt, was fehlt und was niemand mehr braucht. Hat ein französisches Wort keinen Platz, steht das englische, zum Beispiel «Practice» in der Leiste.
+
+**Deutsch bleiben** der Trainingsordner, Admin, Vorstand, alles für Coaches (Formulare, Auswertung, Anwesenheit, die Nachricht für WhatsApp), die Tutorials für Coaches und Admins, die Ref-App, Push-Nachrichten, der abonnierte Kalender, die Seiten der Aktionstage und der Datenschutz. Was der Verein selbst schreibt, übersetzt die App nicht. Welche Vorlagen und Teile das sind, steht in `sprachen/regeln.mjs`, welche Seiten in `teile/hilfe.js` bei `sprache.deutsch`.
+
+So geht es: Beim Bauen sucht `sprachen/einbauen.mjs` jeden Text im Programm in den Listen und macht daraus `_t(deutsch, englisch, französisch, Werte)`. In der Quelle ist davon nichts zu sehen, ausser zwei Zeichen direkt vor einem Text: `/*de*/` heisst, er bleibt deutsch, und `/*@liste*/` heisst, in der Liste steht er als `Text@liste`, weil das gleiche deutsche Wort dort etwas anderes bedeutet oder weniger Platz hat. Die Texte der Vorlagen kommen als Wörterbuch dazu, und `teile/sprache.js` setzt sie ein, wenn eine Seite die Vorlage braucht. Ein Satz mit einem Datum steht am besten ganz an einer Stelle und nimmt `datum()` oder `TAG()` aus `teile/basis.js`, die das Datum in der richtigen Sprache schreiben. Nach dem Wechsel fängt die App neu an. Mit Deutsch läuft von all dem nichts.
+
+`test/sprachen.py` öffnet jede Seite der Mitglieder auf Englisch und auf Französisch und sucht nach deutschen Resten, auch in der einfachen Sprache, in den Tutorials und auf schmalen Handys. Dazu prüft es, dass die Seiten für Coaches und Admins deutsch bleiben.

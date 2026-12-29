@@ -35,7 +35,7 @@ with sync_playwright() as p:
     ok('Lea ist dazugekommen, Dave bleibt',rollen()=='Dave globaladmin, Lea globaladmin, Nico admin' and a.inner_text('#toast')=='Lea Muster ist jetzt auch Globaladmin.' and zeilen(a)[0]=='Globaladmins: 2 von 2 | 29 Dave Test (du) Das bist du | 12 Lea Muster Globaladmin Wegnehmen',(rollen(),a.inner_text('#toast'),zeilen(a)))
     tab(l,'start'); tick(l); ok('Lea: ohne Neuladen Globaladmin, mit der Karte fürs Tutorial','Globaladmin' in head(l) and l.locator('#h-admin').count()==1,head(l)); l.click('#hc-go'); l.wait_for_selector('#tut-go'); l.click('#tw-lang')
     while 'Nur für Globaladmins' not in l.inner_text('h1').replace('\n',' '): l.click('#tut-go'); l.wait_for_timeout(200)
-    t=l.inner_text('#app'); ok('die Folie für Globaladmins nennt den zweiten','einen zweiten Globaladmin dazu' in t and 'Zweiten dazunehmen oder übergeben' in t,t); snap(l,'ga_folie')
+    t=l.inner_text('#app'); ok('die Folie für Globaladmins nennt den zweiten','einen zweiten Globaladmin dazu' in t and 'Zweiten dazunehmen oder die Rolle übergeben' in t,t); snap(l,'ga_folie')
     if schritt29(): l.click('#tut-go'); l.wait_for_timeout(300); ok('danach die zu den alten Saisons','Alte Saisons' in l.inner_text('h1') and l.inner_text('#tut-go')==('Weiter' if schritt30() else 'Los geht’s'),l.inner_text('h1'))
     if schritt30(): l.click('#tut-go'); l.wait_for_timeout(300); ok('zuletzt die Hall of Fame','Hall of Fame' in l.inner_text('h1') and l.inner_text('#tut-go')=='Los geht’s',l.inner_text('h1'))
     l.click('#tut-go'); drin(l)

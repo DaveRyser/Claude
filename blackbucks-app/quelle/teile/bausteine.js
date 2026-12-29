@@ -1,6 +1,7 @@
 // Seiten aus Bausteinen: Info vom Verein und vom Verband, Neu im Team, Refkurse. Admins und Vorstand ändern sie hier selbst.
 import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,leitung,root,sheet,linked} from './hilfe.js';
 import {draw} from '../app.js';
+import {anfang} from './sprache.js';
 import {paint,shrink} from './fotos.js';
 
 // So stehen die Seiten da, bis ein Admin sie ändert. Interna des Vereins gehören nie hierher, sondern in die Datenbank: Diese Datei ist öffentlich.
@@ -35,13 +36,13 @@ export const prose=t=>{const out=[];for(const x of lines(t)){const m=x.match(/^[
 const key=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return 's'+h.toString(36);};
 const url=u=>/^https?:\/\//i.test(u||'')?u:'';
 function block(b){
-  const A=esc(b.a),title=k=>b.a?fill(T(k),{A}):'';
-  if(b.t==='termine')return fill(T('b-termine'),{H:title('b-title'),B:lines(b.b).map(x=>{const [d,w]=pair(x);return d?fill(T('b-zeile'),{A:esc(d),B:linked(w)}):fill(T('b-zwischen'),{A:esc(w)});}).join('')});
-  if(b.t==='schritte')return fill(T('b-group'),{H:title('b-h2'),B:`<div>${lines(b.b).map(x=>{const K=key(x);return fill(T('b-schritt-'+(S.data.me.done?.includes(K)?1:0)),{A:esc(x),KEY:K});}).join('')}</div>`});
-  if(b.t==='begriffe')return fill(T('b-group'),{H:title('b-h2'),B:`<dl class="begriffe">${lines(b.b).map(x=>{const [w,e]=pair(x);return fill(T('b-term'),{A:esc(w||'?'),B:linked(e)});}).join('')}</dl>`});
+  const A=esc(anfang(b.a)),title=k=>b.a?fill(T(k),{A}):'';
+  if(b.t==='termine')return fill(T('b-termine'),{H:title('b-title'),B:lines(b.b).map(x=>{const [d,w]=pair(anfang(x));return d?fill(T('b-zeile'),{A:esc(d),B:linked(w)}):fill(T('b-zwischen'),{A:esc(w)});}).join('')});
+  if(b.t==='schritte')return fill(T('b-group'),{H:title('b-h2'),B:`<div>${lines(b.b).map(x=>{const K=key(x);return fill(T('b-schritt-'+(S.data.me.done?.includes(K)?1:0)),{A:esc(anfang(x)),KEY:K});}).join('')}</div>`});
+  if(b.t==='begriffe')return fill(T('b-group'),{H:title('b-h2'),B:`<dl class="begriffe">${lines(b.b).map(x=>{const [w,e]=pair(anfang(x));return fill(T('b-term'),{A:esc(w||'?'),B:linked(e)});}).join('')}</dl>`});
   if(b.t==='bild')return b.photo?fill(T('b-bild'),{PIC:esc(b.photo),W:+b.w||16,HH:+b.h||9,H:b.a?fill(T('b-cap'),{A}):''}):'';
-  if(b.t==='link')return /^app:\w+$/.test(b.url||'')?fill(T('b-app'),{A,B:esc(b.b),URL:esc(b.url.slice(4))}):url(b.url)?fill(T('b-link'),{A,B:esc(b.b),URL:esc(url(b.url))}):'';
-  return fill(T(b.gold?'b-gold':'b-text'),{H:title('b-title'),B:prose(b.b)});
+  if(b.t==='link')return /^app:\w+$/.test(b.url||'')?fill(T('b-app'),{A,B:esc(anfang(b.b)),URL:esc(b.url.slice(4))}):url(b.url)?fill(T('b-link'),{A,B:esc(anfang(b.b)),URL:esc(url(b.url))}):'';
+  return fill(T(b.gold?'b-gold':'b-text'),{H:title('b-title'),B:prose(lines(b.b).map(anfang).join('\n'))});
 }
 // Karten stehen nah beieinander, Listen mit Titel bekommen mehr Luft
 export const blocks=k=>{const out=[];for(const b of page(k).blocks){const h=block(b),frei=b.t==='schritte'||b.t==='begriffe';if(!h)continue;if(!frei&&out[out.length-1]?.eng)out[out.length-1].h+=h;else out.push({eng:!frei,h});}

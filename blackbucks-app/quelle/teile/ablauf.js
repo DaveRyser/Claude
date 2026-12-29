@@ -1,12 +1,12 @@
 // Events ab Schritt 33: der Ablauf mit Zeiten, eine Abstimmung (zum Beispiel «Fährst du mit dem Bus?»), wer was gewählt hat, und die fertige Nachricht für WhatsApp.
-import {$,$$,T,byId,esc,fill,aus,rpc,S,TXT,why,toast,say,DAY,HM,iso,plus,mine,coachy,leitung,group,main,back,sheet,v33} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,aus,rpc,S,TXT,why,toast,say,datum,HM,iso,plus,mine,coachy,leitung,group,main,back,sheet,aufDeutsch,mitZahl,v33} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {tiles} from './training.js';
 import {meine} from './ref.js';
 import {when} from './kalender.js';
 import {POS} from './ref.js';
 
-const tag=s=>{const d=s+'T12:00Z';return `${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long'})}`;};
+const tag=s=>datum(s+'T12:00Z');
 const teamsOf=e=>e.teams||(e.team?[e.team]:null),ende=e=>e.last_day||iso(e.starts_at);
 const siehtNamen=e=>coachy(S.data.me)||leitung(S.data)||!!e.extra?.namen;
 // Die Zeilen vom Ablauf. Pfeift das Team am gleichen Tag, kommen diese Spiele von selbst dazu. Ohne eigene Zeilen gibt es keinen Ablauf.
@@ -15,11 +15,10 @@ export function zeilen(e){
   const ts=teamsOf(e),ref=(S.data.refs||[]).filter(r=>r.day===iso(e.starts_at)&&(!ts||ts.includes(r.team))).flatMap(r=>{const ich=meine(r);return r.games.map(g=>({z:g.at,t:'Wir refen',s:[g.name,...ich.filter(x=>x.g===g).map(x=>`Du bist ${POS[x.p-1]}`)].filter(Boolean).join('. '),ref:true}));});
   return [...p,...ref].map((x,i)=>({...x,i})).sort((a,b)=>a.z<b.z?-1:a.z>b.z?1:a.i-b.i);
 }
-const bis=x=>x.bis?` bis ${tag(x.bis)}`:'';
 export function abstimmung(e){
   const x=e.extra;if(!x?.frage)return '';
   const weg=e.mine===false,zu=!x.offen||weg,summe=x.zahlen.reduce((a,b)=>a+b,0)||1;
-  const sub=weg&&x.offen?'Du hast abgesagt.':!x.offen?e.member?'Die Abstimmung ist zu.':`Offen${bis(x)}`:x.bis?(x.meine?'Ändern':'Abstimmen')+bis(x):x.meine?'Du kannst deine Antwort noch ändern.':'Wähle deine Antwort.';
+  const bis=x.bis&&tag(x.bis),sub=weg&&x.offen?'Du hast abgesagt.':!x.offen?e.member?'Die Abstimmung ist zu.':bis?`Offen bis ${bis}`:'Offen':bis?x.meine?`Ändern bis ${bis}`:`Abstimmen bis ${bis}`:x.meine?'Du kannst deine Antwort noch ändern.':'Wähle deine Antwort.';
   return fill(T('fr-box'),{FRAGE:esc(x.frage),SUB:sub,ITEMS:x.antworten.map((a,i)=>aus(fill(T('fr-w'),{ID:e.id,I:i+1,ON:x.meine===i+1&&!weg,PCT:Math.round(x.zahlen[i]/summe*100),TEXT:esc(a),N:x.zahlen[i]}),zu)).join(''),MEHR:siehtNamen(e)?fill(T('fr-mehr'),{ID:e.id}):''});
 }
 // Was in der offenen Karte unter dem Text steht
@@ -41,13 +40,13 @@ export function bindExtra(){
 // ---- Wer hat was gewählt? ----
 export function frageSeite(e){
   const w=S.who,x=e.extra,l=w.leute?.leute;
-  const teil=(t,a)=>a.length?group(`${esc(t)}: ${a.length}`,`<div class="chips gross">${tiles(a)}</div>`):'';
+  const teil=(t,a)=>a.length?group(mitZahl(esc(t),a.length),`<div class="chips gross">${tiles(a)}</div>`):'';
   const offene=l?.filter(p=>!p.a)||[],body=!l?'<p style="margin:0">Wird geladen …</p>':x.antworten.map((a,i)=>teil(a,l.filter(p=>p.a===i+1))).join('')+teil('Noch keine Antwort',offene)||'<p style="margin:0;line-height:1.5">Noch hat niemand abgestimmt.</p>';
-  return back(esc(x.frage),`${esc(e.title)}${e.last_day?',':' am'} ${when(e)}`,x.frage.length>28?26:31)+main(body+(l?.some(p=>p.a)?T('fr-teilen'):''));
+  return back(esc(x.frage),e.last_day?`${esc(e.title)}, ${when(e)}`:`${esc(e.title)} am ${when(e)}`,x.frage.length>28?26:31)+main(body+(l?.some(p=>p.a)?T('fr-teilen'):''));
 }
 export async function bindFrage(e){
   const w=S.who,key=JSON.stringify(e.extra);
-  if($('#fr-teilen'))$('#fr-teilen').onclick=()=>teilen([`*${e.extra.frage}*`,`${e.title}, ${when(e)}`,...e.extra.antworten.map((a,i)=>{const n=w.leute.leute.filter(p=>p.a===i+1);return `\n${a}: ${n.length}${n.length?'\n'+n.map(p=>p.name).join('\n'):''}`;})].join('\n'));
+  if($('#fr-teilen'))$('#fr-teilen').onclick=()=>teilen(aufDeutsch(()=>[`*${e.extra.frage}*`,`${e.title}, ${when(e)}`,...e.extra.antworten.map((a,i)=>{const n=w.leute.leute.filter(p=>p.a===i+1);return `\n${a}: ${n.length}${n.length?'\n'+n.map(p=>p.name).join('\n'):''}`;})].join('\n')));
   if(w.key===key)return;w.key=key;
   try{w.leute=await rpc('frage_leute',{p_id:e.id})||{leute:[]};if(S.who===w&&S.view==='app'&&S.page==='kalender')draw();}catch(x){w.key=null;toast(why(x));}
 }
@@ -73,7 +72,7 @@ export function teilen(t,titel='Nachricht für die Gruppe'){
   const link=()=>$('#wa-auf').href='https://wa.me/?text='+encodeURIComponent(f.value);f.oninput=link;link();
   $('#wa-kopie').onclick=async()=>{try{await navigator.clipboard.writeText(f.value);toast('Kopiert. Jetzt in der Gruppe einfügen.');}catch(e){f.focus();f.select();toast('Der Text ist markiert. Tippe auf «Kopieren».');}};
 }
-export const nachricht=e=>teilen(text(e));
+export const nachricht=e=>teilen(aufDeutsch(()=>text(e))); // die Gruppe liest deutsch
 
 // ---- Im Formular: Ablauf und Abstimmung ----
 export const formTeil=()=>v33()?T('ab-form'):'';
@@ -91,7 +90,7 @@ export function bindForm(e,f){
   };
   // unter zwei Antworten gibt es nichts zu wählen, darum lassen sich die letzten zwei nicht entfernen
   const stand=()=>{$('#ab-neu span').textContent=rows.children.length?'Zeile hinzufügen':'Ablauf hinzufügen';[...ans.children].forEach((r,i)=>{r.querySelector('input').setAttribute('aria-label',`Antwort ${i+1}`);r.querySelector('button').hidden=ans.children.length<3;});};
-  (x.plan||[]).forEach(r=>zeile(r.z,r.t));(x.frage?x.antworten:['Ja','Nein']).forEach(a=>antwort(a));stand();
+  (x.plan||[]).forEach(r=>zeile(r.z,r.t));(x.frage?x.antworten:[/*de*/'Ja',/*de*/'Nein']).forEach(a=>antwort(a));stand();
   $('#ab-neu').onclick=()=>{if(rows.children.length)return zeile('','',true);zeile('','',false);if(f.time.value)zeile(f.time.value,'Beginn');rows.querySelector('input').focus();};
   $('#fr-neu').onclick=()=>antwort('',true);
   f.fron.checked=!!x.frage;f.frage.value=x.frage||'';f.frbis.value=x.bis||'';f.frnamen.checked=!!x.namen;

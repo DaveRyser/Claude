@@ -1,0 +1,808 @@
+# Die Texte der App in drei Sprachen. Eine Zeile pro Text: Deutsch ¦¦ Englisch ¦¦ Französisch
+# Wer etwas verbessern will, ändert hier nur den mittleren oder den rechten Teil. Der deutsche Teil links ist der Schlüssel: Er muss genau so in der App stehen.
+# Fehlt ein Text hier, erscheint in der App der deutsche. Wie es funktioniert, steht in LIESMICH.md bei «Drei Sprachen».
+#  %1, %2 und %%NAME%% setzt die App ein, zum Beispiel einen Namen oder eine Zahl. Sie müssen in jeder Sprache vorkommen.
+#  Text@reiter: gleicher deutscher Text, anderer Sinn oder weniger Platz, hier in der Leiste unten.
+#  Französisch: {s} wird zu «s», wenn die Zahl davor grösser als 1 ist. «jusqu’%1» wird zu «jusqu’au jeu. 6 mai» oder «jusqu’à aujourd’hui».
+#  Hat ein französisches Wort keinen Platz, steht dort das englische. Den festen Abstand vor ? ! : ; und bei « » setzt die App selbst.
+
+# Reiter und Allgemeines
+Start ¦¦ Home ¦¦ Accueil
+Training ¦¦ Practice ¦¦ Entraînement
+Training@reiter ¦¦ Practice ¦¦ Practice
+Training@schmal ¦¦ Practice ¦¦ Practice
+Kalender ¦¦ Calendar ¦¦ Agenda
+Ref ¦¦ Ref ¦¦ Arbitre
+Ordner ¦¦ Folder ¦¦ Dossier
+Lernen ¦¦ Learn ¦¦ Learn
+Info ¦¦ Info ¦¦ Infos
+Kontakt ¦¦ Contact ¦¦ Contact
+Profil ¦¦ Profile ¦¦ Profil
+Neu ¦¦ New ¦¦ Nouveau
+Vorstand ¦¦ Board ¦¦ Comité
+Admin ¦¦ Admin ¦¦ Admin
+Mehr ¦¦ More ¦¦ Plus
+Reiter ¦¦ Tabs ¦¦ Onglets
+Weitere Reiter ¦¦ More tabs ¦¦ Autres onglets
+Start, es gibt Neues ¦¦ Home, there's something new ¦¦ Accueil, il y a du nouveau
+Neu: ¦¦ New: ¦¦ Nouveau :
+Zurück ¦¦ Back ¦¦ Retour
+Schliessen ¦¦ Close ¦¦ Fermer
+Abbrechen ¦¦ Cancel ¦¦ Annuler
+Speichern ¦¦ Save ¦¦ Enregistrer
+Gespeichert. ¦¦ Saved. ¦¦ Enregistré.
+Gelöscht. ¦¦ Deleted. ¦¦ Supprimé.
+Ändern ¦¦ Change ¦¦ Modifier
+Weiter ¦¦ Continue ¦¦ Continuer
+Öffnen ¦¦ Open ¦¦ Ouvrir
+Mehr anzeigen ¦¦ Show more ¦¦ Afficher plus
+Weniger anzeigen ¦¦ Show less ¦¦ Afficher moins
+Alle %1 anzeigen ¦¦ Show all %1 ¦¦ Afficher les %1
+Wird geladen … ¦¦ Loading … ¦¦ Chargement …
+Wird vorbereitet … ¦¦ Getting ready … ¦¦ Préparation …
+Wird geprüft … ¦¦ Checking … ¦¦ Vérification …
+Ansicht ¦¦ View ¦¦ Affichage
+Bild vergrössern ¦¦ Enlarge picture ¦¦ Agrandir l’image
+Das hat nicht geklappt ¦¦ That didn't work ¦¦ Ça n’a pas marché
+Das hat nicht geklappt. ¦¦ That didn't work. ¦¦ Ça n’a pas marché.
+Das hat nicht geklappt: ¦¦ That didn't work: ¦¦ Ça n’a pas marché :
+unbekannter Fehler ¦¦ unknown error ¦¦ erreur inconnue
+Nochmals versuchen ¦¦ Try again ¦¦ Réessayer
+Das hat nicht geklappt. Tippe, um es nochmals zu versuchen. ¦¦ That didn't work. Tap to try again. ¦¦ Ça n’a pas marché. Touche pour réessayer.
+und ¦¦ and ¦¦ et
+Heute ¦¦ Today ¦¦ Aujourd’hui
+heute ¦¦ today ¦¦ aujourd’hui
+, heute ¦¦ , today ¦¦ , aujourd’hui
+, morgen ¦¦ , tomorrow ¦¦ , demain
+Ganzer Verein ¦¦ Whole club ¦¦ Tout le club
+Mehrere Teams ¦¦ Several teams ¦¦ Plusieurs équipes
+Team ¦¦ Team ¦¦ Équipe
+Teams ¦¦ Teams ¦¦ Équipes
+Verein ¦¦ Club ¦¦ Club
+Verband ¦¦ Federation ¦¦ Fédération
+Coach ¦¦ Coach ¦¦ Coach
+Globaladmin ¦¦ Global admin ¦¦ Admin global
+Neumitglied ¦¦ New member ¦¦ Nouveau membre
+WhatsApp ¦¦ WhatsApp ¦¦ WhatsApp
+WhatsApp: %%NAME%% ¦¦ WhatsApp: %%NAME%% ¦¦ WhatsApp : %%NAME%%
+Wem schreibst du? ¦¦ Who do you want to message? ¦¦ À qui veux-tu écrire ?
+Dieser Teil ist auf Deutsch. ¦¦ This part is in German. ¦¦ Cette partie est en allemand.
+Dieser Teil ist auf Englisch. ¦¦ This part is in English. ¦¦ Cette partie est en anglais.
+Sprache ¦¦ Language ¦¦ Langue
+Speichere zuerst, was du geändert hast. ¦¦ Save your changes first. ¦¦ Enregistre d’abord tes modifications.
+Die App ist jetzt auf Deutsch. ¦¦ The app is now in English. ¦¦ L’app est maintenant en français.
+Was der Verein selbst schreibt, bleibt in der Sprache, in der es geschrieben ist. ¦¦ Anything the club writes itself stays in the language it was written in. ¦¦ Ce que le club écrit lui-même reste dans la langue d’origine.
+
+# Anmelden
+Blackbucks Uni Bern ¦¦ Blackbucks Uni Bern ¦¦ Blackbucks Uni Bern
+Anmelden ¦¦ Sign in ¦¦ Connexion
+Abmelden ¦¦ Sign out ¦¦ Se déconnecter
+Neu hier? So funktioniert die Anmeldung ¦¦ New here? How to sign up ¦¦ Première fois ici ? Voici comment faire
+So funktioniert die Anmeldung ¦¦ How to sign up ¦¦ Comment t’inscrire
+E-Mail ¦¦ Email ¦¦ E-mail
+Passwort ¦¦ Password ¦¦ Mot de passe
+Passwort vergessen? ¦¦ Forgot your password? ¦¦ Mot de passe oublié ?
+Noch kein Konto? Konto erstellen ¦¦ No account yet? Create account ¦¦ Pas encore de compte ? Créer un compte
+Schon ein Konto? Anmelden ¦¦ Already have an account? Sign in ¦¦ Déjà un compte ? Se connecter
+Datenschutz ¦¦ Privacy ¦¦ Confidentialité
+Konto erstellen ¦¦ Create account ¦¦ Créer un compte
+Mindestens 8 Zeichen. Nimm eines, das du sonst nirgends verwendest. ¦¦ At least 8 characters. Use one that you don't use anywhere else. ¦¦ Au moins 8 caractères. Choisis-en un que tu n’utilises nulle part ailleurs.
+Ich habe die ¦¦ I have read the ¦¦ J’ai lu la
+Datenschutz&shy;erklärung ¦¦ privacy policy ¦¦ déclaration de confi&shy;dentialité
+Datenschutzerklärung@titel ¦¦ Privacy policy ¦¦ Déclaration de confi­dentialité
+gelesen. Dort steht, welche Daten die App speichert und wer sie sieht. ¦¦ in full. It says which data the app stores and who can see it. ¦¦ en entier. Elle indique quelles données l’app enregistre et qui les voit.
+Scrolle im Text ganz nach unten, dann setzt die App den Haken. ¦¦ Scroll to the end of the text and the app will tick the box. ¦¦ Fais défiler le texte jusqu’en bas, l’app cochera alors la case.
+Scrolle ganz nach unten, dann setzt die App den Haken. ¦¦ Scroll all the way down and the app will tick the box. ¦¦ Fais défiler jusqu’en bas, l’app cochera alors la case.
+Gelesen. Der Haken ist gesetzt. ¦¦ Read. The box is ticked. ¦¦ Lu. La case est cochée.
+Diese Erklärung gibt es nur auf Deutsch. Verstehst du etwas nicht, frag uns. ¦¦ This policy is only available in German. If anything is unclear, just ask us. ¦¦ Cette déclaration n’existe qu’en allemand. Si quelque chose n’est pas clair, demande-nous.
+Passwort vergessen ¦¦ Forgot password ¦¦ Mot de passe oublié
+Wir schicken dir einen Code per E-Mail. Damit wählst du ein neues Passwort. ¦¦ We'll email you a code. You can use it to choose a new password. ¦¦ Nous t’envoyons un code par e-mail. Il te permet de choisir un nouveau mot de passe.
+Code schicken ¦¦ Send code ¦¦ Envoyer le code
+Zurück zum Anmelden ¦¦ Back to sign-in ¦¦ Retour à la connexion
+Neues Passwort ¦¦ New password ¦¦ Nouveau mot de passe
+Code ¦¦ Code ¦¦ Code
+Code aus der Authenticator-App ¦¦ Code from your authenticator app ¦¦ Code de l’app d’authentification
+Passwort speichern ¦¦ Save password ¦¦ Enregistrer le mot de passe
+Code nochmals schicken ¦¦ Send the code again ¦¦ Renvoyer le code
+E-Mail bestätigen ¦¦ Confirm your email ¦¦ Confirmer l’e-mail
+Bestätigen ¦¦ Confirm ¦¦ Confirmer
+Ein neuer Code ist unterwegs. ¦¦ A new code is on its way. ¦¦ Un nouveau code est en route.
+Zur Sicherheit abgemeldet: Du hast die App 10 Minuten nicht benutzt. Melde dich wieder an. ¦¦ Signed out for your security: you haven't used the app for 10 minutes. Please sign in again. ¦¦ Déconnexion par sécurité : tu n’as pas utilisé l’app pendant 10 minutes. Connecte-toi à nouveau.
+Wir haben dir einen Code an %1 geschickt. Schau auch im Spam nach. Das braucht es nur einmal, danach meldest du dich mit E-Mail und Passwort an. ¦¦ We've sent a code to %1. Check your spam folder too. You only need this once. After that you sign in with your email and password. ¦¦ Nous avons envoyé un code à %1. Regarde aussi dans les spams. C’est nécessaire une seule fois : ensuite, tu te connectes avec ton e-mail et ton mot de passe.
+Gib deine E-Mail-Adresse ein. ¦¦ Enter your email address. ¦¦ Entre ton adresse e-mail.
+Wir haben dir einen Code an %1 geschickt. Schau auch im Spam nach. ¦¦ We've sent a code to %1. Check your spam folder too. ¦¦ Nous avons envoyé un code à %1. Regarde aussi dans les spams.
+Gibt es ein Konto mit %1, ist der Code unterwegs. Schau auch im Spam nach. ¦¦ If there is an account for %1, the code is on its way. Check your spam folder too. ¦¦ S’il existe un compte avec %1, le code est en route. Regarde aussi dans les spams.
+Wähle ein neues Passwort für dein Konto. ¦¦ Choose a new password for your account. ¦¦ Choisis un nouveau mot de passe pour ton compte.
+Gib die 6 Ziffern aus der Authenticator-App ein. ¦¦ Enter the 6 digits from your authenticator app. ¦¦ Entre les 6 chiffres de l’app d’authentification.
+Du hast Zwei-Faktor eingerichtet. Gib zuerst den Code aus deiner Authenticator-App ein. ¦¦ You have two-factor sign-in turned on. First enter the code from your authenticator app. ¦¦ Tu as activé la double authentification. Entre d’abord le code de ton app d’authentification.
+Neues Passwort gespeichert. ¦¦ New password saved. ¦¦ Nouveau mot de passe enregistré.
+Noch nicht verbunden ¦¦ Not connected yet ¦¦ Pas encore connecté
+Die App ist da, aber die Datenbank fehlt noch. ¦¦ The app is here, but the database is still missing. ¦¦ L’app est là, mais la base de données manque encore.
+Sobald das Supabase-Projekt eingerichtet ist, kannst du dich hier anmelden. ¦¦ You can sign in here as soon as the Supabase project is set up. ¦¦ Tu pourras te connecter ici dès que le projet Supabase sera prêt.
+
+# Dem Verein beitreten
+Vereinspasswort ¦¦ Club password ¦¦ Mot de passe du club
+Du bekommst es vom Globaladmin. ¦¦ You get it from the global admin. ¦¦ Tu le reçois de l’admin global.
+Dein Name ¦¦ Your name ¦¦ Prénom et nom
+Trikotnummer ¦¦ Jersey number ¦¦ Numéro de maillot
+Wenn du noch keine hast, lass das Feld leer. ¦¦ If you don't have one yet, leave this blank. ¦¦ Si tu n’en as pas encore, laisse le champ vide.
+Welche Daten die App speichert und wer sie sieht, steht in der ¦¦ To see which data the app stores and who can see it, read the ¦¦ Pour savoir quelles données l’app enregistre et qui les voit, lis la
+Beitreten ¦¦ Join ¦¦ Rejoindre
+Noch offen ¦¦ Not decided yet ¦¦ Pas encore défini
+Weisst du noch nicht, wo du spielst? Wähle «Noch offen». Ein Admin teilt dich später ein. ¦¦ Don't know yet where you'll play? Choose “Not decided yet”. An admin will add you to a team later. ¦¦ Tu ne sais pas encore où tu joues ? Choisis « Pas encore défini ». Un admin t’ajoutera à une équipe plus tard.
+Wähle dein Team oder «Noch offen». ¦¦ Choose your team or “Not decided yet”. ¦¦ Choisis ton équipe ou « Pas encore défini ».
+Nummer ¦¦ Number ¦¦ Numéro
+Team noch offen ¦¦ Team not decided yet ¦¦ Équipe pas encore définie
+Warte auf die Freigabe ¦¦ Waiting for approval ¦¦ En attente de validation
+Ein Admin prüft, ob du zum Verein gehörst, und gibt dich frei. Danach geht es hier von selbst weiter. Du kannst die App auch schliessen und dich später wieder anmelden. ¦¦ An admin checks that you belong to the club and approves you. After that, things continue here automatically. You can also close the app and sign in again later. ¦¦ Un admin vérifie que tu fais partie du club et valide ton inscription. Ensuite, tout continue ici automatiquement. Tu peux aussi fermer l’app et te reconnecter plus tard.
+Deine Angaben ¦¦ Your details ¦¦ Tes données
+Anmeldung zurückziehen ¦¦ Withdraw registration ¦¦ Retirer l’inscription
+Anmeldung zurückziehen? ¦¦ Withdraw your registration? ¦¦ Retirer l’inscription ?
+Dein Konto und deine Angaben werden gelöscht. ¦¦ Your account and your details will be deleted. ¦¦ Ton compte et tes données seront supprimés.
+Zurückziehen und löschen ¦¦ Withdraw and delete ¦¦ Retirer et supprimer
+Anmeldung zurückgezogen, Konto gelöscht. ¦¦ Registration withdrawn, account deleted. ¦¦ Inscription retirée, compte supprimé.
+Dein Zugang ist gesperrt ¦¦ Your access is blocked ¦¦ Ton accès est bloqué
+Frag beim Vorstand nach, wenn du denkst, das sei ein Fehler. ¦¦ If you think this is a mistake, ask the board. ¦¦ Si tu penses que c’est une erreur, demande au comité.
+Vorstand schreiben ¦¦ Message the board ¦¦ Écrire au comité
+# Zwei-Faktor beim Anmelden, nur für Admins
+Bestätige, dass du es bist ¦¦ Confirm that it's you ¦¦ Confirme que c’est bien toi
+Du bist Admin. Gib den Code aus deiner Authenticator-App ein. ¦¦ You are an admin. Enter the code from your authenticator app. ¦¦ Tu es admin. Entre le code de ton app d’authentification.
+Jetzt nicht ¦¦ Not now ¦¦ Pas maintenant
+Ohne Code siehst du die App wie ein Mitglied. Du brauchst ihn nach jedem Anmelden einmal. ¦¦ Without the code you see the app like a member. You need it once after each sign-in. ¦¦ Sans code, tu vois l’app comme un membre. Il te le faut une fois après chaque connexion.
+Gib die 6 Ziffern aus der App ein. ¦¦ Enter the 6 digits from the app. ¦¦ Entre les 6 chiffres de l’app.
+Für dieses Konto ist keine Authenticator-App eingerichtet. ¦¦ No authenticator app is set up for this account. ¦¦ Aucune app d’authentification n’est configurée pour ce compte.
+Bestätigt. ¦¦ Confirmed. ¦¦ Confirmé.
+
+# So funktioniert die Anmeldung
+Konto erstellen: ¦¦ Create an account: ¦¦ Crée un compte :
+Tippe unten auf «Noch kein Konto? Konto erstellen». Gib deine E-Mail-Adresse ein und wähle ein ¦¦ Tap “No account yet? Create account” at the bottom. Enter your email address and choose ¦¦ Touche « Pas encore de compte ? Créer un compte » en bas. Entre ton adresse e-mail et choisis
+eigenes Passwort ¦¦ your own password ¦¦ ton propre mot de passe
+mit mindestens 8 Zeichen. Das ist nicht das Vereinspasswort. ¦¦ with at least 8 characters. This is not the club password. ¦¦ avec au moins 8 caractères. Ce n’est pas le mot de passe du club.
+E-Mail bestätigen: ¦¦ Confirm your email: ¦¦ Confirme ton e-mail :
+Du bekommst einen Code per E-Mail. Schau auch im Spam nach. Tippe den Code in der App ein. ¦¦ You get a code by email. Check your spam folder too. Type the code into the app. ¦¦ Tu reçois un code par e-mail. Regarde aussi dans les spams. Tape le code dans l’app.
+Dem Verein beitreten: ¦¦ Join the club: ¦¦ Rejoins le club :
+Gib das Vereinspasswort ein, das du vom Globaladmin bekommst, dazu deinen Namen, deine Trikotnummer und dein Team. Kennst du dein Team noch nicht, wähle «Noch offen». ¦¦ Enter the club password you get from the global admin, plus your name, jersey number and team. If you don't know your team yet, choose “Not decided yet”. ¦¦ Entre le mot de passe du club que te donne l’admin global, puis ton prénom et ton nom, ton numéro de maillot et ton équipe. Si tu ne connais pas encore ton équipe, choisis « Pas encore défini ».
+Auf die Freigabe warten: ¦¦ Wait for approval: ¦¦ Attends la validation :
+Ein Admin prüft, ob du zum Verein gehörst, und gibt dich frei. Das kann etwas dauern. ¦¦ An admin checks that you belong to the club and approves you. This can take a while. ¦¦ Un admin vérifie que tu fais partie du club et valide ton inscription. Cela peut prendre un peu de temps.
+Danach: ¦¦ After that: ¦¦ Ensuite :
+Du meldest dich immer mit deiner E-Mail-Adresse und deinem eigenen Passwort an. ¦¦ You always sign in with your email address and your own password. ¦¦ Tu te connectes toujours avec ton adresse e-mail et ton propre mot de passe.
+Passwort vergessen? Tippe beim Anmelden auf «Passwort vergessen?». Du bekommst einen Code per E-Mail und wählst ein neues Passwort. ¦¦ Forgot your password? Tap “Forgot your password?” when signing in. You get a code by email and choose a new password. ¦¦ Mot de passe oublié ? Touche « Mot de passe oublié ? » lors de la connexion. Tu reçois un code par e-mail et tu choisis un nouveau mot de passe.
+
+# Meldungen, die Mitglieder sehen können
+Gib den Code aus der E-Mail ein, ohne Buchstaben. ¦¦ Enter the code from the email, digits only. ¦¦ Entre le code reçu par e-mail, uniquement des chiffres.
+Der Code stimmt nicht oder ist abgelaufen. Lass dir einen neuen schicken. ¦¦ The code is wrong or has expired. Request a new one. ¦¦ Le code est faux ou a expiré. Demande un nouveau code.
+Nimm ein anderes Passwort als bisher. ¦¦ Choose a different password than before. ¦¦ Choisis un mot de passe différent de l’ancien.
+Die App kann im Moment keine E-Mails verschicken. Melde dich bei einem Admin. ¦¦ The app can't send emails right now. Contact an admin. ¦¦ L’app ne peut pas envoyer d’e-mails pour le moment. Contacte un admin.
+Prüfe deine E-Mail-Adresse. ¦¦ Check your email address. ¦¦ Vérifie ton adresse e-mail.
+Keine Verbindung. Versuche es nochmals, sobald du wieder Internet hast. ¦¦ No connection. Try again once you're back online. ¦¦ Pas de connexion. Réessaie dès que tu as de nouveau Internet.
+E-Mail oder Passwort stimmt nicht. ¦¦ Wrong email or password. ¦¦ E-mail ou mot de passe incorrect.
+Mit dieser E-Mail gibt es schon ein Konto. Melde dich an. ¦¦ There is already an account with this email. Please sign in. ¦¦ Il existe déjà un compte avec cet e-mail. Connecte-toi.
+Das Passwort braucht mindestens 8 Zeichen. ¦¦ The password needs at least 8 characters. ¦¦ Le mot de passe doit avoir au moins 8 caractères.
+Zu viele Versuche. Warte kurz und versuche es nochmals. ¦¦ Too many attempts. Wait a moment and try again. ¦¦ Trop d’essais. Attends un moment et réessaie.
+Das Vereinspasswort stimmt nicht. ¦¦ The club password is wrong. ¦¦ Le mot de passe du club est incorrect.
+Zu viele Fehlversuche. Versuche es in einer Stunde nochmals. ¦¦ Too many failed attempts. Try again in an hour. ¦¦ Trop d’essais incorrects. Réessaie dans une heure.
+Trage deinen Namen ein (2 bis 40 Zeichen). ¦¦ Enter your name (2 to 40 characters). ¦¦ Entre ton prénom et ton nom (2 à 40 caractères).
+Die Trikotnummer geht von 0 bis 99. ¦¦ Jersey numbers go from 0 to 99. ¦¦ Le numéro de maillot va de 0 à 99.
+Diese Anmeldung ist schon erledigt. ¦¦ This registration has already been handled. ¦¦ Cette inscription est déjà traitée.
+Im Moment warten zu viele Anmeldungen auf die Freigabe. Versuche es später nochmals. ¦¦ Too many registrations are waiting for approval right now. Try again later. ¦¦ Trop d’inscriptions attendent une validation en ce moment. Réessaie plus tard.
+Dein Konto gibt es nicht mehr. Frag beim Verein nach, wenn du denkst, das sei ein Fehler. ¦¦ Your account no longer exists. If you think this is a mistake, ask the club. ¦¦ Ton compte n’existe plus. Si tu penses que c’est une erreur, demande au club.
+Dieses Konto gibt es nicht mehr. ¦¦ This account no longer exists. ¦¦ Ce compte n’existe plus.
+Dein Konto ist gesperrt oder hat noch kein Profil. ¦¦ Your account is blocked or doesn't have a profile yet. ¦¦ Ton compte est bloqué ou n’a pas encore de profil.
+Die Anmeldung ist geschlossen. Schreib dem Coach. ¦¦ Sign-up is closed. Message your coach. ¦¦ Les inscriptions sont fermées. Écris au coach.
+Dieses Training ist abgesagt. ¦¦ This practice is canceled. ¦¦ Cet entraînement est annulé.
+Das kann nur ein Coach. ¦¦ Only a coach can do that. ¦¦ Seul un coach peut le faire.
+Das kann nur ein Admin. ¦¦ Only an admin can do that. ¦¦ Seul un admin peut le faire.
+Das Training hat schon angefangen. ¦¦ Practice has already started. ¦¦ L’entraînement a déjà commencé.
+Dieses Training gibt es nicht mehr. ¦¦ This practice no longer exists. ¦¦ Cet entraînement n’existe plus.
+Diese Handynummer stimmt nicht. Schreib sie so: 079 555 01 24. Nummern aus dem Ausland beginnen mit +49, +43 und so weiter. ¦¦ This phone number isn't right. Write it like this: 079 555 01 24. Numbers from abroad start with +49, +43 and so on. ¦¦ Ce numéro de téléphone n’est pas correct. Écris-le ainsi : 079 555 01 24. Les numéros étrangers commencent par +33, +49, etc.
+Dieses Foto lässt sich nicht verwenden. Nimm ein anderes. ¦¦ This photo can't be used. Choose another one. ¦¦ Cette photo ne peut pas être utilisée. Choisis-en une autre.
+Du hast keine Handynummer eingetragen. ¦¦ You haven't entered a phone number. ¦¦ Tu n’as pas entré de numéro de téléphone.
+Das gibt es nicht mehr. ¦¦ This no longer exists. ¦¦ Cela n’existe plus.
+Dieses Event ist abgesagt. ¦¦ This event is canceled. ¦¦ Cet événement est annulé.
+Diese Mitteilung gibt es nicht mehr. ¦¦ This announcement no longer exists. ¦¦ Cette annonce n’existe plus.
+Dieses Handy liess sich nicht für Push-Nachrichten anmelden. Versuche es nochmals. ¦¦ This phone couldn't be registered for push notifications. Try again. ¦¦ Ce téléphone n’a pas pu être inscrit aux notifications push. Réessaie.
+Schalte zuerst Push-Nachrichten auf diesem Handy ein. ¦¦ First turn on push notifications on this phone. ¦¦ Active d’abord les notifications push sur ce téléphone.
+Warte eine Minute bis zur nächsten Testnachricht. ¦¦ Wait a minute before sending the next test message. ¦¦ Attends une minute avant le prochain message de test.
+Die Wahl ist nicht mehr offen. ¦¦ Voting is closed. ¦¦ Le vote est terminé.
+Du hast schon gewählt. ¦¦ You have already voted. ¦¦ Tu as déjà voté.
+Melde dich zuerst für die HV an. ¦¦ First sign up for the annual meeting (HV). ¦¦ Inscris-toi d’abord à l’assemblée générale (HV).
+Du kannst nur in deinem eigenen Team wählen. ¦¦ You can only vote in your own team. ¦¦ Tu ne peux voter que dans ta propre équipe.
+Dich selbst kannst du nicht wählen. ¦¦ You can't vote for yourself. ¦¦ Tu ne peux pas voter pour toi-même.
+Diese Person steht nicht mehr zur Wahl. ¦¦ This person is no longer up for election. ¦¦ On ne peut plus voter pour cette personne.
+Diese Abstimmung hat sich geändert. Schau sie nochmals an. ¦¦ This poll has changed. Take another look. ¦¦ Ce sondage a changé. Regarde-le à nouveau.
+Die Abstimmung ist zu. ¦¦ The poll is closed. ¦¦ Le sondage est terminé.
+Diesen Ref-Einsatz gibt es nicht mehr. ¦¦ This ref assignment no longer exists. ¦¦ Cet arbitrage n’existe plus.
+Das Spiel hat schon begonnen. ¦¦ The game has already started. ¦¦ Le match a déjà commencé.
+Der Code stimmt nicht. Nimm den aktuellen aus der App. ¦¦ The code is wrong. Use the current one from the app. ¦¦ Le code est faux. Prends le code actuel de l’app.
+Der Code ist abgelaufen. Gib den aktuellen ein. ¦¦ The code has expired. Enter the current one. ¦¦ Le code a expiré. Entre le code actuel.
+Gib zuerst den Code aus deiner Authenticator-App ein. ¦¦ First enter the code from your authenticator app. ¦¦ Entre d’abord le code de ton app d’authentification.
+Gib den Code aus deiner Authenticator-App nochmals ein. ¦¦ Enter the code from your authenticator app again. ¦¦ Entre à nouveau le code de ton app d’authentification.
+
+# Startseite
+Hey %%NAME%% ¦¦ Hey %%NAME%% ¦¦ Salut %%NAME%%
+Mein Profil ¦¦ My profile ¦¦ Mon profil
+Meine Saison: Record und Stats ¦¦ My season: record and stats ¦¦ Ma saison : bilan et stats
+%1 von %2 %3 ¦¦ %1 of %2 %3 ¦¦ %1 sur %2 %3
+Trainings ¦¦ practices ¦¦ entraînements
+Training@tacho ¦¦ practice ¦¦ entraînement
+Noch kein Training vorbei ¦¦ No practice yet ¦¦ Pas encore d’entraînement
+Dabei: %1 Prozent, %2 ¦¦ Attended: %1 percent, %2 ¦¦ Présence : %1 pour cent, %2
+Als Nächstes ¦¦ Up next ¦¦ À venir
+Nächstes Training ¦¦ Next practice ¦¦ Prochain entraînement
+Im Moment ist kein Training geplant. ¦¦ No practice is planned at the moment. ¦¦ Aucun entraînement n’est prévu pour l’instant.
+Du bist noch in keinem Team. Ein Admin teilt dich ein. ¦¦ You're not in a team yet. An admin will add you to one. ¦¦ Tu n’es pas encore dans une équipe. Un admin va t’ajouter.
+Nächste Events ¦¦ Next events ¦¦ Prochains événements
+Deine Coaches ¦¦ Your coaches ¦¦ Tes coachs
+Spielervertretung ¦¦ Player reps ¦¦ Représentant·es de l’équipe
+Neu im Kalender: %1 ¦¦ New in the calendar: %1 ¦¦ Nouveau dans l’agenda : %1
+Neu im Kalender: %1 Events ¦¦ New in the calendar: %1 events ¦¦ Nouveau dans l’agenda : %1 événements
+1 weiterer Ref-Einsatz ¦¦ 1 more ref assignment ¦¦ 1 autre arbitrage
+%1 weitere Ref-Einsätze ¦¦ %1 more ref assignments ¦¦ %1 autres arbitrages
+
+# Karte und Schalter für Push-Nachrichten
+Push-Nachrichten ¦¦ Push notifications ¦¦ Notifications push
+Kein Training mehr vergessen ¦¦ Never forget a practice again ¦¦ N’oublie plus aucun entraînement
+Um %%UHR%% erinnert dich die App, wenn du dich noch nicht angemeldet hast. %%MEHR%% ¦¦ At %%UHR%% the app reminds you if you haven't signed up yet. %%MEHR%% ¦¦ À %%UHR%%, l’app te fait un rappel si tu n’as pas encore répondu. %%MEHR%%
+Einschalten ¦¦ Turn on ¦¦ Activer
+Später fragen ¦¦ Ask later ¦¦ Demander plus tard
+Testnachricht schicken ¦¦ Send a test message ¦¦ Envoyer un message de test
+Push-Nachrichten sind für diese App blockiert. Erlaube sie in den Einstellungen des Handys bei «Mitteilungen», dann schalte sie hier ein. ¦¦ Push notifications are blocked for this app. Allow them in your phone's settings under “Notifications”, then turn them on here. ¦¦ Les notifications push sont bloquées pour cette app. Autorise-les dans les réglages du téléphone sous « Notifications », puis active-les ici.
+Push-Nachrichten gehen auf dem iPhone nur, wenn die App auf dem Home-Bildschirm liegt (ab iOS 16.4). Öffne sie dort und schalte sie hier ein. ¦¦ On the iPhone, push notifications only work if the app is on your Home Screen (iOS 16.4 or later). Open it from there and turn them on here. ¦¦ Sur l’iPhone, les notifications push ne marchent que si l’app se trouve sur l’écran d’accueil (dès iOS 16.4). Ouvre-la depuis là et active-les ici.
+Auf diesem Gerät oder in diesem Browser sind keine Push-Nachrichten möglich. ¦¦ Push notifications aren't possible on this device or in this browser. ¦¦ Les notifications push ne sont pas possibles sur cet appareil ou dans ce navigateur.
+Push-Nachrichten sind noch nicht eingerichtet. Das macht der Globaladmin in Supabase. ¦¦ Push notifications aren't set up yet. The global admin does that in Supabase. ¦¦ Les notifications push ne sont pas encore configurées. L’admin global s’en charge dans Supabase.
+Ohne deine Erlaubnis kann die App keine Push-Nachrichten schicken. ¦¦ The app can't send push notifications without your permission. ¦¦ Sans ton autorisation, l’app ne peut pas envoyer de notifications push.
+Dazu kommen Nachrichten zu Events und Ref-Einsätzen. ¦¦ You also get messages about events and ref assignments. ¦¦ Tu reçois aussi des messages sur les événements et les arbitrages.
+Dazu kommen Nachrichten zu Events. ¦¦ You also get messages about events. ¦¦ Tu reçois aussi des messages sur les événements.
+Als Admin erfährst du auch, wenn sich jemand neu anmeldet. ¦¦ As an admin you're also told when someone new registers. ¦¦ En tant qu’admin, tu es aussi averti quand quelqu’un s’inscrit.
+Die Nachrichten selbst kommen auf Deutsch. ¦¦ The messages themselves are in German. ¦¦ Les messages eux-mêmes sont en allemand.
+Ein ¦¦ On ¦¦ Activé
+Aus ¦¦ Off ¦¦ Désactivé
+Ein: Um %1 erinnert dich die App auf diesem Handy, wenn du dich für ein Training noch nicht angemeldet hast. ¦¦ On: at %1 the app reminds you on this phone if you haven't answered for a practice yet. ¦¦ Activé : à %1, l’app te fait un rappel sur ce téléphone si tu n’as pas encore répondu pour un entraînement.
+Aus: Keine Push-Nachrichten auf diesem Handy. ¦¦ Off: no push notifications on this phone. ¦¦ Désactivé : aucune notification push sur ce téléphone.
+Push-Nachrichten sind eingeschaltet. ¦¦ Push notifications are on. ¦¦ Les notifications push sont activées.
+Push-Nachrichten sind ausgeschaltet. ¦¦ Push notifications are off. ¦¦ Les notifications push sont désactivées.
+Die Testnachricht kommt in etwa einer Minute. ¦¦ The test message will arrive in about a minute. ¦¦ Le message de test arrive dans une minute environ.
+
+# Mitteilungen auf der Startseite
+Mitteilung «%%TITLE%%» ausblenden ¦¦ Hide announcement “%%TITLE%%” ¦¦ Masquer l’annonce « %%TITLE%% »
+Mitteilung vom %%WHEN%% ¦¦ Announcement from %%WHEN%% ¦¦ Annonce du %%WHEN%%
+Alle %%N%% Mitteilungen anzeigen ¦¦ Show all %%N%% announcements ¦¦ Afficher les %%N%% annonces
+1 weitere Mitteilung ¦¦ 1 more announcement ¦¦ 1 autre annonce
+%1 weitere Mitteilungen ¦¦ %1 more announcements ¦¦ %1 autres annonces
+
+# Kontakt
+Vorstand und Verantwortliche erscheinen hier, sobald ein Admin ihnen eine Rolle gibt. ¦¦ The board and people in charge appear here as soon as an admin gives them a role. ¦¦ Le comité et les responsables apparaissent ici dès qu’un admin leur donne un rôle.
+Verantwortliche ¦¦ People in charge ¦¦ Responsables
+Globaladmin (App) ¦¦ Global admin (app) ¦¦ Admin global (app)
+Noch kein Team ¦¦ No team yet ¦¦ Pas encore d’équipe
+Von allen Teams. Das sehen nur die Spielervertretung und die Admins. ¦¦ From all teams. Only the player reps and the admins see this. ¦¦ De toutes les équipes. Seuls les représentant·es et les admins voient cela.
+Noch hat niemand diese Rolle. ¦¦ Nobody has this role yet. ¦¦ Personne n’a encore ce rôle.
+Handynummer eintragen ¦¦ Add phone number ¦¦ Ajouter un numéro de téléphone
+Doch anders? Schreib dem Coach ¦¦ Changed your mind? Message your coach ¦¦ Tu as changé d’avis ? Écris au coach
+Trainingsordner freischalten ¦¦ Unlock the practice folder ¦¦ Débloquer le dossier d’entraînement
+Willst du selbst trainieren? Den Code bekommst du von deinem Coach. ¦¦ Want to train on your own? You get the code from your coach. The folder is in German. ¦¦ Tu veux t’entraîner seul·e ? Ton coach te donne le code. Le dossier est en allemand.
+Der Code hat 6 Ziffern. ¦¦ The code has 6 digits. ¦¦ Le code a 6 chiffres.
+Der Trainingsordner ist offen. ¦¦ The practice folder is unlocked. ¦¦ Le dossier d’entraînement est débloqué.
+Der Code stimmt nicht. Frag deinen Coach nach dem aktuellen. ¦¦ The code is wrong. Ask your coach for the current one. ¦¦ Le code est faux. Demande le code actuel à ton coach.
+Spielervertreter:in ¦¦ Player rep ¦¦ Représentant·e de l’équipe
+Präsident:in ¦¦ President ¦¦ Président·e
+Co-Präsident:in ¦¦ Co-president ¦¦ Coprésident·e
+Finanzen ¦¦ Finances ¦¦ Finances
+Sportverantwortlich ¦¦ Head of sports ¦¦ Responsable du sport
+Materialverantwortlich ¦¦ Equipment manager ¦¦ Responsable du matériel
+Hudl-Verantwortlich ¦¦ Hudl manager ¦¦ Responsable Hudl
+Trainingsordner (Verwaltung) ¦¦ Practice folder (management) ¦¦ Dossier d’entraînement (gestion)
+Vorstand SPV ¦¦ Board SPV ¦¦ Comité SPV
+Vorstand SP ¦¦ Board SP ¦¦ Comité SP
+Offseason ¦¦ Offseason ¦¦ Offseason
+Preseason ¦¦ Preseason ¦¦ Preseason
+Saison ¦¦ Season ¦¦ Saison
+Saison %1 ¦¦ Season %1 ¦¦ Saison %1
+Sommerpause ¦¦ Summer break ¦¦ Pause d’été
+Playoffs ¦¦ Playoffs ¦¦ Playoffs
+
+# Profil
+Profil bearbeiten ¦¦ Edit profile ¦¦ Modifier le profil
+Foto wählen ¦¦ Choose photo ¦¦ Choisir une photo
+Anderes Foto ¦¦ Another photo ¦¦ Autre photo
+Foto entfernen ¦¦ Remove photo ¦¦ Supprimer la photo
+Verschiebe das Foto mit dem Finger, bis es passt. ¦¦ Move the photo with your finger until it fits. ¦¦ Déplace la photo avec le doigt jusqu’à ce qu’elle soit bien placée.
+Ausschnitt, verschiebbar mit dem Finger oder den Pfeiltasten ¦¦ Crop area, move it with your finger or the arrow keys ¦¦ Cadrage, à déplacer avec le doigt ou les flèches du clavier
+Grösse ¦¦ Size ¦¦ Taille
+Dein Foto sehen alle Mitglieder statt der Nummer. ¦¦ All members see your photo instead of your number. ¦¦ Tous les membres voient ta photo à la place du numéro.
+Ohne Foto erscheint deine Trikotnummer. ¦¦ Without a photo, your jersey number is shown. ¦¦ Sans photo, c’est ton numéro de maillot qui apparaît.
+Vorname ¦¦ First name ¦¦ Prénom
+Nachname ¦¦ Last name ¦¦ Nom
+Handynummer ¦¦ Phone number ¦¦ Téléphone
+Für Foto und Handynummer braucht die Datenbank noch den Text von Schritt 6. ¦¦ For photo and phone number, the database still needs the text from step 6. ¦¦ Pour la photo et le numéro, il manque encore le texte de l’étape 6 dans la base de données.
+Dafür braucht die Datenbank noch den Text von Schritt 6. ¦¦ For this, the database still needs the text from step 6. ¦¦ Pour cela, il manque encore le texte de l’étape 6 dans la base de données.
+Anrufe und WhatsApp ¦¦ Calls and WhatsApp ¦¦ Appels et WhatsApp
+Handynummer anzeigen ¦¦ Show phone number ¦¦ Afficher le numéro
+Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button funktioniert trotzdem. ¦¦ On: your number is shown next to your name and people can call you. Off: it isn't shown in the app, but the WhatsApp button still works. ¦¦ Activé : ton numéro figure à côté de ton nom, on peut t’appeler. Désactivé : il n’est pas affiché dans l’app, mais le bouton WhatsApp marche quand même.
+Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen. ¦¦ Only takes effect once you have a role, for example as a coach. Then your number is shown next to your name and people can call you. ¦¦ N’a d’effet qu’avec un rôle, par exemple comme coach. Ton numéro figure alors à côté de ton nom et on peut t’appeler.
+Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann erscheint bei deinem Namen ein WhatsApp-Button, damit man dir direkt schreiben kann. ¦¦ Only takes effect once you have a role, for example as a coach. Then a WhatsApp button appears next to your name so people can message you directly. ¦¦ N’a d’effet qu’avec un rôle, par exemple comme coach. Un bouton WhatsApp apparaît alors à côté de ton nom pour qu’on puisse t’écrire directement.
+Ein: Bei deinem Namen steht ein WhatsApp-Button, bei Kontakt und auf der Startseite. So kann man dir direkt schreiben. ¦¦ On: there is a WhatsApp button next to your name, under Contact and on the home page. That way people can message you directly. ¦¦ Activé : un bouton WhatsApp figure à côté de ton nom, sous Contact et sur la page d’accueil. On peut ainsi t’écrire directement.
+Aus: Kein WhatsApp-Button bei deinem Namen. Über die App kann dir niemand auf WhatsApp schreiben. ¦¦ Off: no WhatsApp button next to your name. Nobody can message you on WhatsApp through the app. ¦¦ Désactivé : pas de bouton WhatsApp à côté de ton nom. Personne ne peut t’écrire sur WhatsApp via l’app.
+Deine Handynummer ¦¦ Your phone number ¦¦ Ton numéro de téléphone
+WhatsApp ist eingeschaltet. ¦¦ WhatsApp is on. ¦¦ WhatsApp est activé.
+WhatsApp ist ausgeschaltet. ¦¦ WhatsApp is off. ¦¦ WhatsApp est désactivé.
+Handynummer löschen ¦¦ Delete phone number ¦¦ Supprimer le numéro
+Handynummer löschen? ¦¦ Delete phone number? ¦¦ Supprimer le numéro ?
+Sie verschwindet ganz aus der App. Danach kann dir niemand mehr über die App auf WhatsApp schreiben. Du kannst sie jederzeit wieder eintragen. ¦¦ It disappears from the app completely. After that, nobody can message you on WhatsApp through the app. You can add it again at any time. ¦¦ Il disparaît complètement de l’app. Ensuite, plus personne ne peut t’écrire sur WhatsApp via l’app. Tu peux le remettre à tout moment.
+Ja, löschen ¦¦ Yes, delete ¦¦ Oui, supprimer
+Deine Handynummer ist gelöscht. ¦¦ Your phone number has been deleted. ¦¦ Ton numéro est supprimé.
+Keine Handynummer gespeichert. ¦¦ No phone number saved. ¦¦ Aucun numéro enregistré.
+Einfache Sprache ¦¦ Easy language ¦¦ Langage simplifié
+Ein: kurze Sätze, grosse Buttons, nur das Wichtigste. ¦¦ On: short sentences, big buttons, only the essentials. ¦¦ Activé : phrases courtes, gros boutons, seulement l’essentiel.
+Weniger Text, kurze Sätze und nur das Wichtigste. ¦¦ Less text, short sentences and only the essentials. ¦¦ Moins de texte, des phrases courtes et seulement l’essentiel.
+Einfache Sprache ist ein. ¦¦ Easy language is on. ¦¦ Le langage simplifié est activé.
+Einfache Sprache ist aus. ¦¦ Easy language is off. ¦¦ Le langage simplifié est désactivé.
+Reiter «Mehr» ¦¦ “More” tab ¦¦ Onglet « Plus »
+«Start» steht immer zuerst. Die anderen verschiebst du mit den Pfeilen. ¦¦ “Home” always comes first. You can move the others with the arrows. ¦¦ « Accueil » est toujours en premier. Tu déplaces les autres avec les flèches.
+Immer zuerst ¦¦ Always first ¦¦ Toujours en premier
+Reihenfolge zurücksetzen ¦¦ Reset order ¦¦ Rétablir l’ordre
+%1 nach oben ¦¦ Move %1 up ¦¦ Monter %1
+%1 nach unten ¦¦ Move %1 down ¦¦ Descendre %1
+%1 zeigen ¦¦ Show %1 ¦¦ Afficher %1
+nur noch heute ¦¦ only today ¦¦ aujourd’hui encore
+noch 1 Tag lang ¦¦ for 1 more day ¦¦ encore 1 jour
+noch %1 Tage lang ¦¦ for %1 more days ¦¦ encore %1 jours
+Tippst du bei einem Ref-Einsatz auf «Ref-App öffnen», ist er an diesem Tag wieder da. ¦¦ If you tap “Open ref app” on a ref assignment, it's back for that day. ¦¦ Si tu touches « Ouvrir l’app Ref » pour un arbitrage, il revient pour ce jour-là.
+Dein Bild auf dem Start öffnet es weiterhin. ¦¦ Your picture on the home page still opens it. ¦¦ Ta photo sur la page d’accueil l’ouvre toujours.
+Die Übungen bleiben da. ¦¦ The drills are kept. ¦¦ Les exercices restent là.
+Rund um eine Filmstudy ist er trotzdem da, 4 Tage vorher bis 4 Tage nachher. ¦¦ It still appears around a film study, from 4 days before until 4 days after. ¦¦ Il reste visible autour d’une Film Study, de 4 jours avant à 4 jours après.
+Ist %1 da. ¦¦ Here %1. ¦¦ Visible %1.
+Du kannst ihn %1 wieder einschalten. Den Grundkurs findest du auch unter «%2». ¦¦ You can turn it back on %1. You'll also find the basics course under “%2”. ¦¦ Tu peux le réactiver %1. Tu trouves aussi le cours de base sous « %2 ».
+Ein: Unten stehen höchstens 6 Reiter. Sind es mehr, kommen die übrigen unter «Mehr». ¦¦ On: at most 6 tabs at the bottom. If there are more, the rest go under “More”. ¦¦ Activé : 6 onglets au maximum en bas. S’il y en a plus, les autres vont sous « Plus ».
+Aus: Alle Reiter stehen unten nebeneinander, dafür kleiner. ¦¦ Off: all tabs are shown side by side at the bottom, but smaller. ¦¦ Désactivé : tous les onglets sont côte à côte en bas, mais plus petits.
+Meine Stats ¦¦ My stats ¦¦ Mes stats
+Stats zeigen ¦¦ Show stats ¦¦ Afficher les stats
+Ein: Hinter dem Tacho auf der Startseite siehst du deine TD, XP, INT, Flag Pulls, Sacks und Safetys. ¦¦ On: behind the gauge on the home page you see your TDs, XPs, INTs, flag pulls, sacks and safeties. ¦¦ Activé : derrière le compteur de la page d’accueil, tu vois tes TD, XP, INT, flag pulls, sacks et safeties.
+Aus: Hinter dem Tacho stehen keine Stats. Record, Gamedays und Spiele bleiben. ¦¦ Off: no stats behind the gauge. Record, gamedays and games stay. ¦¦ Désactivé : pas de stats derrière le compteur. Bilan, Gamedays et matchs restent.
+Benachrichti&shy;gungen ¦¦ Notifications ¦¦ Notifications
+Benachrichtigungen ¦¦ Notifications ¦¦ Notifications
+Aktionstage ¦¦ Awareness days ¦¦ Journées d’action
+Ein: An Tagen wie dem Weltkrebstag hat deine Startseite eine andere Farbe. ¦¦ On: on days like World Cancer Day your home page has a different color. ¦¦ Activé : lors de journées comme la Journée mondiale contre le cancer, ta page d’accueil change de couleur.
+Aus: Deine Startseite bleibt immer gleich. ¦¦ Off: your home page always stays the same. ¦¦ Désactivé : ta page d’accueil reste toujours la même.
+Ref-App für alle ¦¦ Ref app for everyone ¦¦ App Ref pour tous
+Ref-App für alle öffnen ¦¦ Open the ref app for everyone ¦¦ Ouvrir l’app Ref pour tous
+QR-Code: %1 ¦¦ QR code: %1 ¦¦ Code QR : %1
+Ref-App ¦¦ Ref app ¦¦ App Ref
+Für Refs, die kein Konto in dieser App haben. QR-Code scannen, dann geht es los: Uhr, Münzwurf, Punkte und Fouls. Den Spielbericht schicken sie danach über WhatsApp. ¦¦ For refs who don't have an account in this app. Scan the QR code and off you go: clock, coin toss, points and fouls. Afterwards they send the game report via WhatsApp. The ref app is in German. ¦¦ Pour les arbitres sans compte dans cette app. Il suffit de scanner le QR code : chronomètre, tirage au sort, points et fautes. Ils envoient ensuite le rapport de match par WhatsApp. L’app Ref est en allemand.
+Link weitergeben ¦¦ Share link ¦¦ Partager le lien
+Dein Konto ¦¦ Your account ¦¦ Ton compte
+Tutorial ansehen ¦¦ View tutorial ¦¦ Voir le tutoriel
+Passwort zurücksetzen ¦¦ Reset password ¦¦ Réinitialiser le mot de passe
+Konto löschen ¦¦ Delete account ¦¦ Supprimer le compte
+Konto löschen? ¦¦ Delete account? ¦¦ Supprimer le compte ?
+Dein Konto, dein Name und alle deine Antworten werden gelöscht. Das lässt sich nicht rückgängig machen.%%GLOBAL%% ¦¦ Your account, your name and all your answers will be deleted. This can't be undone.%%GLOBAL%% ¦¦ Ton compte, ton nom et toutes tes réponses seront supprimés. C’est définitif.%%GLOBAL%%
+Du bist Globaladmin. ¦¦ You are the global admin. ¦¦ Tu es l’admin global.
+Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr. ¦¦ Hand over the role in Admin first, or nobody may have it afterwards. ¦¦ Transmets d’abord ce rôle dans Admin, sinon plus personne ne l’aura peut-être.
+Endgültig löschen ¦¦ Delete for good ¦¦ Supprimer définitivement
+Konto gelöscht. ¦¦ Account deleted. ¦¦ Compte supprimé.
+
+# Info, Neu
+Noch keine Infos ¦¦ No info yet ¦¦ Pas encore d’infos
+Hier steht bald alles Wichtige vom Verein. ¦¦ Everything important about the club will be here soon. ¦¦ Tu trouveras bientôt ici l’essentiel sur le club.
+Stand %1 ¦¦ As of %1 ¦¦ État au %1
+Weiteres ¦¦ Documents ¦¦ Documents
+Grundkurs ¦¦ Basics course ¦¦ Cours de base
+Neu im Team ¦¦ New to the team ¦¦ Nouveau dans l’équipe
+Alles für deine ersten 60 Tage ¦¦ Everything for your first 60 days ¦¦ Tout pour tes 60 premiers jours
+Erste Schritte ¦¦ First steps ¦¦ Premiers pas
+ist dieser Reiter zum letzten Mal da ¦¦ is the last day this tab is here ¦¦ est le dernier jour de cet onglet
+Tag bleibt dieser Reiter noch da ¦¦ day left for this tab ¦¦ jour restant pour cet onglet
+Tage bleibt dieser Reiter noch da ¦¦ days left for this tab ¦¦ jours restants pour cet onglet
+Dokumente ¦¦ Documents ¦¦ Documents
+Gut zu wissen ¦¦ Good to know ¦¦ Bon à savoir
+Hier stehen bald Dokumente und Links vom Verein. ¦¦ Documents and links from the club will be here soon. ¦¦ Tu trouveras bientôt ici des documents et des liens du club.
+Öffnet eine Website ¦¦ Opens a website ¦¦ Ouvre un site web
+Link ¦¦ Link ¦¦ Lien
+Text ¦¦ Text ¦¦ Texte
+Noch leer. Das sehen nur Admins und Vorstand. ¦¦ Still empty. Only admins and the board see this. ¦¦ Encore vide. Seuls les admins et le comité voient cela.
+Die Datei wird geladen. Tippe gleich nochmals. ¦¦ The file is loading. Tap again in a moment. ¦¦ Le fichier se charge. Touche encore une fois dans un instant.
+Tutorial für Coaches ¦¦ Coach tutorial (in German) ¦¦ Tutoriel pour coachs (en allemand)
+Tutorial für Admins ¦¦ Admin tutorial (in German) ¦¦ Tutoriel pour admins (en allemand)
+Tutorial der Ref-App ¦¦ Ref app tutorial (in German) ¦¦ Tutoriel de l’app Ref (en allemand)
+J+S-Kurs ¦¦ J+S course ¦¦ Cours J+S
+Hudl ¦¦ Hudl ¦¦ Hudl
+Pro ¦¦ Pro ¦¦ Pro
+Trainingsordner ¦¦ Practice folder ¦¦ Dossier d’entraînement
+Noch keine Übungen ¦¦ No drills yet ¦¦ Pas encore d’exercices
+Hier erscheint bald euer Trainingsordner mit allen Übungen. ¦¦ Your practice folder with all drills will be here soon. ¦¦ Votre dossier d’entraînement avec tous les exercices arrive bientôt.
+
+# Bild und Video zum Wischen (ab 4.6)
+Bild und Video ¦¦ Picture and video ¦¦ Image et vidéo
+Bild ¦¦ Picture ¦¦ Image
+Video ¦¦ Video ¦¦ Vidéo
+Video abspielen ¦¦ Play video ¦¦ Lire la vidéo
+Video anhalten ¦¦ Pause video ¦¦ Mettre la vidéo en pause
+Ton ¦¦ Sound ¦¦ Son
+Im Vollbild ansehen ¦¦ View in full screen ¦¦ Voir en plein écran
+Das Video lässt sich gerade nicht laden. Versuche es nochmals. ¦¦ The video can't be loaded right now. Try again. ¦¦ La vidéo ne peut pas être chargée pour le moment. Réessaie.
+
+# Trainings
+Dabei ¦¦ Coming ¦¦ Présent
+Nicht dabei ¦¦ Not coming ¦¦ Absent
+dabei ¦¦ coming ¦¦ présents
+nicht dabei ¦¦ not coming ¦¦ absents
+offen ¦¦ no answer ¦¦ sans réponse
+Noch keine Antwort ¦¦ No answer yet ¦¦ Sans réponse
+Dabei@liste ¦¦ Coming ¦¦ Présents
+Nicht dabei@liste ¦¦ Not coming ¦¦ Absents
+%%N%% dabei ¦¦ %%N%% coming ¦¦ %%N%% présent{s}
+%%YES%% dabei ¦¦ %%YES%% coming ¦¦ %%YES%% présent{s}
+%1 dabei ¦¦ %1 coming ¦¦ %1 présent{s}
+Wer kommt? ¦¦ Who's coming? ¦¦ Qui vient ?
+findet statt ¦¦ is on ¦¦ a lieu
+abgesagt ¦¦ canceled ¦¦ annulé
+Es fehlt 1 bis 10. ¦¦ 1 more needed for 10. ¦¦ Il en manque 1 pour être 10.
+Es fehlen %1 bis 10. ¦¦ %1 more needed for 10. ¦¦ Il en manque %1 pour être 10.
+Noch hat niemand zugesagt. ¦¦ Nobody has said yes yet. ¦¦ Personne n’a encore dit oui.
+%1 bis %2 ¦¦ %1 to %2 ¦¦ %1 à %2
+%1 bis %2@tage ¦¦ %1 to %2 ¦¦ %1 au %2
+ab %1 ¦¦ from %1 ¦¦ dès %1
+%1, ab %2 ¦¦ %1, from %2 ¦¦ %1, dès %2
+Anmeldung offen bis %1, 12:00 ¦¦ Sign-up open until %1, 12:00 ¦¦ Inscription ouverte jusqu’à %1, 12:00
+Anmeldung offen bis 12:00 am Trainingstag ¦¦ Sign-up open until 12:00 on practice day ¦¦ Inscription ouverte jusqu’à 12:00 le jour même
+Bist du dabei? Antworte bis %1, 12:00 ¦¦ Are you coming? Answer by %1, 12:00 ¦¦ Tu viens ? Réponds avant %1, 12:00
+Bist du dabei? ¦¦ Are you coming? ¦¦ Tu viens ?
+Ändern bis %1, 12:00 ¦¦ Change by %1, 12:00 ¦¦ Modifiable jusqu’à %1, 12:00
+Ändern bis 12:00 am Trainingstag ¦¦ Change by 12:00 on practice day ¦¦ Modifiable jusqu’à 12:00 le jour même
+An- und abmelden bis 12:00 am Trainingstag ¦¦ Sign up or cancel by 12:00 on practice day ¦¦ Réponds avant 12:00 le jour de l’entraînement
+Training am %1 ¦¦ Practice on %1 ¦¦ Entraînement du %1
+Mehr Infos gibt es noch nicht. ¦¦ There's no more info yet. ¦¦ Il n’y a pas encore plus d’infos.
+Tippe oben auf das Plus, um eines zu erstellen. ¦¦ Tap the plus at the top to create one. ¦¦ Touche le plus en haut pour en créer un.
+Ref-Einsätze ¦¦ Ref assignments ¦¦ Arbitrages
+# Trainings, nur Coaches (auf den gleichen Karten)
+Training erstellen ¦¦ Create practice ¦¦ Créer un entraînement
+
+# Kalender und Events
+Events ¦¦ Events ¦¦ Événements
+Events@seg ¦¦ Events ¦¦ Events
+Be a Fan ¦¦ Be a Fan ¦¦ Be a Fan
+Kurse ¦¦ Courses ¦¦ Cours
+Download@seg ¦¦ Download ¦¦ Download
+Noch keine Events ¦¦ No events yet ¦¦ Pas encore d’événements
+Hier stehen bald Gamedays und andere Events. ¦¦ Gamedays and other events will be here soon. ¦¦ Tu trouveras bientôt ici les Gamedays et d’autres événements.
+Tippe oben auf das Plus, um das erste zu erstellen. ¦¦ Tap the plus at the top to create the first one. ¦¦ Touche le plus en haut pour créer le premier.
+# FR: %1 ist «au jeu. 6 mai» oder «à aujourd’hui», darum «jusqu’%1»
+Anmelden bis %1 ¦¦ Sign up by %1 ¦¦ S’inscrire jusqu’%1
+Ändern bis %1 ¦¦ Change by %1 ¦¦ Modifiable jusqu’%1
+Anmeldung vorbei ¦¦ Sign-up closed ¦¦ Inscriptions fermées
+Abstimmung offen ¦¦ Poll open ¦¦ Sondage ouvert
+Die Anmeldung ist offen bis %1. ¦¦ Sign-up is open until %1. ¦¦ Les inscriptions sont ouvertes jusqu’%1.
+Die Anmeldung ist geschlossen. ¦¦ Sign-up is closed. ¦¦ Les inscriptions sont fermées.
+Noch hat sich niemand angemeldet. ¦¦ Nobody has signed up yet. ¦¦ Personne ne s’est encore inscrit.
+%1 am %2 ¦¦ %1 on %2 ¦¦ %1, %2
+Video und Notizen ¦¦ Video and notes ¦¦ Vidéo et notes
+
+# Kurse
+Refkurs ¦¦ Ref course ¦¦ Cours d’arbitre
+Refkurse ¦¦ Ref courses ¦¦ Cours d’arbitre
+Pflicht für alle. Hier steht, wie du dich anmeldest. ¦¦ Mandatory for everyone. Here's how to sign up. ¦¦ Obligatoire pour tous. Voici comment t’inscrire.
+J+S-Kurse ¦¦ J+S courses ¦¦ Cours J+S
+Was Jugend+Sport im Flagfootball bedeutet. ¦¦ What Jugend+Sport (J+S) means in flag football. ¦¦ Ce que Jeunesse+Sport (J+S) signifie pour le flag football.
+Nächste Kurse ¦¦ Next courses ¦¦ Prochains cours
+Tippe auf einen Kurs, dann öffnet sich die Anmeldung im Browser. ¦¦ Tap a course to open the sign-up page in your browser. ¦¦ Touche un cours pour ouvrir l’inscription dans le navigateur.
+Unsere Refquote ¦¦ Our ref quota ¦¦ Notre quota d’arbitres
+%%A%% von %%B%% ¦¦ %%A%% of %%B%% ¦¦ %%A%% sur %%B%%
+Was heisst das für uns? ¦¦ What does that mean for us? ¦¦ Et pour nous, ça veut dire quoi ?
+J+S im Flagfootball ¦¦ J+S in flag football ¦¦ J+S et flag football
+Fragen zu J+S ¦¦ Questions about J+S ¦¦ Questions sur J+S
+
+# Kalender auf dem eigenen Handy
+In meinen Kalender ¦¦ Add to my calendar ¦¦ Ajouter à mon agenda
+Google Kalender ¦¦ Google Calendar ¦¦ Google Agenda
+Öffnet einen ausgefüllten Termin ¦¦ Opens a filled-in entry ¦¦ Ouvre un rendez-vous déjà rempli
+Kalender-Datei ¦¦ Calendar file ¦¦ Fichier d’agenda
+Für Samsung Kalender und andere Kalender-Apps ¦¦ For Samsung Calendar and other calendar apps ¦¦ Pour Samsung Calendar et d’autres apps d’agenda
+Für andere Kalender-Apps ¦¦ For other calendar apps ¦¦ Pour d’autres apps d’agenda
+Apple Kalender ¦¦ Apple Calendar ¦¦ Calendrier Apple
+Auf dem iPhone geht das, sobald in der Datenbank Schritt 16 ausgeführt ist. Sag es deinem Admin. ¦¦ On the iPhone this works as soon as step 16 has been run in the database. Tell your admin. ¦¦ Sur l’iPhone, cela marchera dès que l’étape 16 sera faite dans la base de données. Dis-le à ton admin.
+Öffnet den Termin in deinem Kalender ¦¦ Opens the entry in your calendar ¦¦ Ouvre le rendez-vous dans ton agenda
+Öffnet die %1 Termine in deinem Kalender ¦¦ Opens the %1 entries in your calendar ¦¦ Ouvre les %1 rendez-vous dans ton agenda
+Kalender abonnieren ¦¦ Subscribe to the calendar ¦¦ S’abonner à l’agenda
+Alle Trainings und Events deiner Teams und des Vereins, ohne Refkurse, dazu deine Ref-Einsätze. Neue, verschobene und abgesagte Termine werden von selbst angepasst. ¦¦ All practices and events of your teams and the club, without ref courses, plus your ref assignments. New, moved and canceled dates are updated automatically. ¦¦ Tous les entraînements et événements de tes équipes et du club, sans les cours d’arbitre, avec tes arbitrages. Les dates nouvelles, déplacées ou annulées se mettent à jour toutes seules.
+Abonnieren ¦¦ Subscribe ¦¦ S’abonner
+Einzelne Termine ¦¦ Single dates ¦¦ Dates individuelles
+Kalender-Abo ¦¦ Calendar subscription ¦¦ Abonnement à l’agenda
+Abonnieren, die Termine bleiben aktuell ¦¦ Subscribe, and the dates stay up to date ¦¦ S’abonner, les dates restent à jour
+Öffnet Google Kalender zum Abonnieren ¦¦ Opens Google Calendar to subscribe ¦¦ Ouvre Google Agenda pour s’abonner
+Link kopieren ¦¦ Copy link ¦¦ Copier le lien
+%%HINT%%Der Link ist nur für dich. Wer ihn hat, sieht die Termine deiner Teams, aber keine Namen. ¦¦ %%HINT%%This link is only for you. Anyone who has it can see your teams' dates, but no names. ¦¦ %%HINT%%Ce lien est seulement pour toi. Toute personne qui l’a voit les dates de tes équipes, mais aucun nom.
+Neuen Link machen ¦¦ Make a new link ¦¦ Créer un nouveau lien
+Der alte Link funktioniert dann nicht mehr. Wo du den Kalender schon abonniert hast, verschwinden die Termine. Abonniere ihn dort neu. ¦¦ The old link will stop working. The dates will disappear wherever you've already subscribed. Subscribe there again. ¦¦ L’ancien lien ne marchera plus. Les dates disparaîtront là où tu es déjà abonné. Abonne-toi de nouveau à cet endroit.
+Alle kommenden Termine sind ausgewählt. Wähle ab, was du nicht willst, und übernimm den Rest mit dem Button unten in deinen Kalender. ¦¦ All upcoming dates are selected. Deselect what you don't want and add the rest to your calendar with the button below. ¦¦ Toutes les dates à venir sont sélectionnées. Désélectionne ce que tu ne veux pas et ajoute le reste à ton agenda avec le bouton en bas.
+Auf Android öffnest du die Datei nach dem Herunterladen. Samsung Kalender übernimmt alle Termine. Die App Google Kalender übernimmt nur einen pro Datei. Für alle auf einmal importierst du die Datei am Computer unter calendar.google.com. ¦¦ On Android, open the file after downloading it. Samsung Calendar adds all dates. The Google Calendar app only adds one per file. To add them all at once, import the file on a computer at calendar.google.com. ¦¦ Sur Android, ouvre le fichier après le téléchargement. Samsung Calendar ajoute toutes les dates. L’app Google Agenda n’en ajoute qu’une par fichier. Pour tout ajouter en une fois, importe le fichier sur un ordinateur à l’adresse calendar.google.com.
+Auf dem iPhone zeigt dir der Kalender danach alle Termine. Tippe dort auf «Alle hinzufügen». ¦¦ On the iPhone, the calendar then shows you all dates. Tap “Add All” there. ¦¦ Sur l’iPhone, l’agenda t’affiche ensuite toutes les dates. Touche « Tout ajouter ».
+Die App Google Kalender kann selbst nicht abonnieren. Tippe auf «Google Kalender», oder füge den Link am Computer bei calendar.google.com unter «Andere Kalender», «Per URL» ein. ¦¦ The Google Calendar app can't subscribe on its own. Tap “Google Calendar”, or add the link on a computer at calendar.google.com under “Other calendars”, “From URL”. ¦¦ L’app Google Agenda ne peut pas s’abonner elle-même. Touche « Google Agenda », ou ajoute le lien sur un ordinateur à l’adresse calendar.google.com, sous « Autres agendas », « À partir de l’URL ».
+Neuer Link ist bereit ¦¦ New link is ready ¦¦ Le nouveau lien est prêt
+Link kopiert. ¦¦ Link copied. ¦¦ Lien copié.
+Das Kopieren hat nicht geklappt. ¦¦ Copying didn't work. ¦¦ La copie n’a pas marché.
+Heruntergeladen. Öffne die Datei, dann übernimmt dein Kalender die Termine. ¦¦ Downloaded. Open the file and your calendar will add the dates. ¦¦ Téléchargé. Ouvre le fichier, ton agenda ajoutera les dates.
+Die Kalender-Datei ist heruntergeladen. ¦¦ The calendar file has been downloaded. ¦¦ Le fichier d’agenda est téléchargé.
+Diesen Termin gibt es nicht mehr. ¦¦ This date no longer exists. ¦¦ Cette date n’existe plus.
+Im Moment steht nichts an, was du in deinen Kalender übernehmen kannst. ¦¦ There's nothing coming up that you can add to your calendar right now. ¦¦ Il n’y a rien à ajouter à ton agenda pour le moment.
+Alle abwählen ¦¦ Deselect all ¦¦ Tout désélectionner
+Alle auswählen ¦¦ Select all ¦¦ Tout sélectionner
+1 Termin in den Kalender ¦¦ Add 1 date to calendar ¦¦ Ajouter 1 date à l’agenda
+%1 Termine in den Kalender ¦¦ Add %1 dates to calendar ¦¦ Ajouter %1 dates à l’agenda
+Training %1 ¦¦ Practice %1 ¦¦ Entraînement %1
+An- und abmelden in der Blackbucks App bis %1. ¦¦ Sign up or cancel in the Blackbucks app by %1. ¦¦ Réponds dans l’app Blackbucks avant : %1.
+An- und abmelden in der Blackbucks App. ¦¦ Sign up or cancel in the Blackbucks app. ¦¦ Réponds dans l’app Blackbucks.
+Beginn: %1 ¦¦ Start: %1 ¦¦ Début : %1
+Anmeldung: %1 ¦¦ Sign-up: %1 ¦¦ Inscription : %1
+Zu- oder absagen in der Blackbucks App. ¦¦ Accept or decline in the Blackbucks app. ¦¦ Accepte ou refuse dans l’app Blackbucks.
+
+# Ablauf und Abstimmung bei einem Event
+Ablauf ¦¦ Schedule ¦¦ Programme
+Abstimmung ¦¦ Poll ¦¦ Sondage
+Du hast abgesagt. ¦¦ You said you're not coming. ¦¦ Tu as répondu non.
+Offen bis %1 ¦¦ Open until %1 ¦¦ Ouvert jusqu’%1
+Offen ¦¦ Open ¦¦ Ouvert
+Abstimmen bis %1 ¦¦ Vote by %1 ¦¦ Voter jusqu’%1
+Abstimmen ¦¦ Vote ¦¦ Voter
+Wähle deine Antwort. ¦¦ Choose your answer. ¦¦ Choisis ta réponse.
+Du kannst deine Antwort noch ändern. ¦¦ You can still change your answer. ¦¦ Tu peux encore changer ta réponse.
+Wer hat was gewählt? ¦¦ Who voted for what? ¦¦ Qui a voté quoi ?
+Noch hat niemand abgestimmt. ¦¦ Nobody has voted yet. ¦¦ Personne n’a encore voté.
+Wir refen ¦¦ We ref ¦¦ On arbitre
+Du bist %1 ¦¦ You are %1 ¦¦ Tu es %1
+
+# Be a Fan
+Letzte Resultate ¦¦ Latest results ¦¦ Derniers résultats
+Mehr Resultate und Stats ¦¦ More results and stats ¦¦ Plus de résultats et de stats
+Nächste Gamedays ¦¦ Next gamedays ¦¦ Prochains Gamedays
+Im Moment ist kein Gameday geplant. ¦¦ No gameday is planned at the moment. ¦¦ Aucun Gameday n’est prévu pour l’instant.
+Dein Team spielt ¦¦ Your team is playing ¦¦ Ton équipe joue
+Ich komme ¦¦ I'm coming ¦¦ Je viens
+Noch kommt niemand ¦¦ Nobody is coming yet ¦¦ Personne ne vient encore
+1 Person kommt zuschauen ¦¦ 1 person is coming to watch ¦¦ 1 personne vient regarder
+%1 kommen zuschauen ¦¦ %1 are coming to watch ¦¦ %1 viennent regarder
+1 weiterer Gameday ¦¦ 1 more gameday ¦¦ 1 autre Gameday
+%1 weitere Gamedays ¦¦ %1 more gamedays ¦¦ %1 autres Gamedays
+
+# Resultate bei einem Gameday
+Resultate: ¦¦ Results: ¦¦ Résultats :
+Resultate ¦¦ Results ¦¦ Résultats
+gegen ¦¦ vs. ¦¦ contre
+Gegen ¦¦ Vs. ¦¦ Contre
+Noch kein Resultat ¦¦ No result yet ¦¦ Pas encore de résultat
+Sieg ¦¦ Win ¦¦ Victoire
+Siege ¦¦ Wins ¦¦ Victoires
+Niederlage ¦¦ Loss ¦¦ Défaite
+Niederlagen ¦¦ Losses ¦¦ Défaites
+Unentschieden ¦¦ Tie ¦¦ Match nul
+Spiel %1 ¦¦ Game %1 ¦¦ Match %1
+Spiel ¦¦ game ¦¦ match
+Spiele ¦¦ games ¦¦ matchs
+Gameday ¦¦ Gameday ¦¦ Gameday
+Gamedays ¦¦ Gamedays ¦¦ Gamedays
+
+# Ref-Einsätze, was Mitglieder sehen
+Ref-Einsatz ¦¦ Ref assignment ¦¦ Arbitrage
+Ref-Einsatz: %1 ¦¦ Ref assignment: %1 ¦¦ Arbitrage : %1
+Du pfeifst %1: Sag zu oder ab ¦¦ You're reffing %1: accept or decline ¦¦ Tu arbitres %1 : accepte ou refuse
+Du hast abgesagt ¦¦ You declined ¦¦ Tu as refusé
+Du pfeifst %1, %2 abgesagt ¦¦ You're reffing %1, %2 declined ¦¦ Tu arbitres %1, %2 refusé{s}
+Du pfeifst %1, zugesagt ¦¦ You're reffing %1, accepted ¦¦ Tu arbitres %1, accepté
+Zugesagt. ¦¦ Accepted. ¦¦ Accepté.
+Abgesagt. Der Coach bekommt eine Push-Nachricht. ¦¦ Declined. The coach gets a push notification. ¦¦ Refusé. Le coach reçoit une notification push.
+%%POS%% um %%AT%% ¦¦ %%POS%% at %%AT%% ¦¦ %%POS%% à %%AT%%
+Zusagen ¦¦ Accept ¦¦ Accepter
+Absagen@ref ¦¦ Decline ¦¦ Refuser
+zugesagt ¦¦ accepted ¦¦ accepté
+abgesagt@ref ¦¦ declined ¦¦ refusé
+noch keine Antwort ¦¦ no answer yet ¦¦ sans réponse
+Ref-App öffnen ¦¦ Open ref app ¦¦ Ouvrir l’app Ref
+Du ¦¦ You ¦¦ Toi
+offen@ref ¦¦ open ¦¦ libre
+Liga ¦¦ League ¦¦ Ligue
+Junioren ¦¦ Juniors ¦¦ Juniors
+Head Ref ¦¦ Head Ref ¦¦ Head Ref
+Down Judge ¦¦ Down Judge ¦¦ Down Judge
+Line Judge ¦¦ Line Judge ¦¦ Line Judge
+Field Judge ¦¦ Field Judge ¦¦ Field Judge
+
+# Eigene Seite hinter dem Tacho
+Ich ¦¦ Me ¦¦ Moi
+Mein Record ¦¦ My record ¦¦ Mon bilan
+Noch keine Spiele ¦¦ No games yet ¦¦ Pas encore de matchs
+Alle Saisons: %1 ¦¦ All seasons: %1 ¦¦ Toutes les saisons : %1
+Diese Saison: %1 von %2 ¦¦ This season: %1 of %2 ¦¦ Cette saison : %1 sur %2
+Letzte 12 Monate: %1 von %2 ¦¦ Last 12 months: %1 of %2 ¦¦ 12 derniers mois : %1 sur %2
+Diese Saison noch keines vorbei ¦¦ None yet this season ¦¦ Encore aucun cette saison
+Noch keines vorbei ¦¦ None yet ¦¦ Encore aucun
+Trainings@saison ¦¦ Practices ¦¦ Entraînements
+Leader ¦¦ Leader ¦¦ Leader
+Leader in %1 Teams ¦¦ Leader in %1 teams ¦¦ Leader dans %1 équipes
+Leader von %1 ¦¦ Leader of %1 ¦¦ Leader de %1
+Meine Spiele ¦¦ My games ¦¦ Mes matchs
+Hier stehen deine Spiele, sobald ein Coach die Resultate einträgt und bestätigt, dass du da warst. ¦¦ Your games appear here once a coach enters the results and confirms that you were there. ¦¦ Tes matchs apparaissent ici dès qu’un coach saisit les résultats et confirme que tu étais là.
+Letzte Spiele: %1 ¦¦ Last games: %1 ¦¦ Derniers matchs : %1
+Diese Saison noch keine Spiele ¦¦ No games yet this season ¦¦ Pas encore de matchs cette saison
+Noch sind keine Resultate eingetragen. ¦¦ No results have been entered yet. ¦¦ Aucun résultat n’est encore saisi.
+MVP ¦¦ MVP ¦¦ MVP
+MVP der Saison %1 ¦¦ MVP of the %1 season ¦¦ MVP de la saison %1
+Vom Team gewählt ¦¦ Voted by the team ¦¦ Élu·e par l’équipe
+Punkt ¦¦ point ¦¦ point
+Punkte ¦¦ points ¦¦ points
+Gleich viele Punkte wie Platz 3: %1. ¦¦ Same number of points as 3rd place: %1. ¦¦ Autant de points que la 3e place : %1.
+So zählt es: TD 6, INT 3, XP 2, Safety und Sack 2, XP 1 und Flag Pull 1. ¦¦ How it's counted: TD 6, INT 3, XP 2, safety and sack 2, XP 1 and flag pull 1. ¦¦ Le décompte : TD 6, INT 3, XP 2, safety et sack 2, XP 1 et flag pull 1.
+Die Wahl des MVP läuft bis zur HV am %1. ¦¦ The MVP vote runs until the annual meeting (HV) on %1. ¦¦ Le vote du MVP dure jusqu’à l’assemblée générale (HV) du %1.
+1 von %1 hat gewählt. ¦¦ 1 of %1 has voted. ¦¦ 1 sur %1 a voté.
+%1 von %2 haben gewählt. ¦¦ %1 of %2 have voted. ¦¦ %1 sur %2 ont voté.
+Die besten drei ¦¦ Top three ¦¦ Les trois meilleurs
+Für diese Saison ist noch nichts eingetragen. ¦¦ Nothing has been entered for this season yet. ¦¦ Rien n’est encore saisi pour cette saison.
+Für diese Saison ist nichts eingetragen. ¦¦ Nothing has been entered for this season. ¦¦ Rien n’est saisi pour cette saison.
+Keine Spiele eingetragen ¦¦ No games entered ¦¦ Aucun match saisi
+1 ältere Saison anzeigen ¦¦ Show 1 older season ¦¦ Afficher 1 saison plus ancienne
+%1 ältere Saisons anzeigen ¦¦ Show %1 older seasons ¦¦ Afficher %1 saisons plus anciennes
+läuft ¦¦ current ¦¦ en cours
+Touchdowns ¦¦ Touchdowns ¦¦ Touchdowns
+Interceptions ¦¦ Interceptions ¦¦ Interceptions
+Flag Pull ¦¦ Flag pull ¦¦ Flag pull
+Flag Pulls ¦¦ Flag pulls ¦¦ Flag pulls
+Sack ¦¦ Sack ¦¦ Sack
+Sacks ¦¦ Sacks ¦¦ Sacks
+Safety ¦¦ Safety ¦¦ Safety
+Safetys ¦¦ Safeties ¦¦ Safeties
+Unsere Geschichte ¦¦ Our history ¦¦ Notre histoire
+Hall of Fame ¦¦ Hall of Fame ¦¦ Hall of Fame
+Ehrenmitglieder ¦¦ Honorary members ¦¦ Membres d’honneur
+Alle Saisons ¦¦ All seasons ¦¦ Toutes les saisons
+Noch ist niemand eingetragen. ¦¦ Nobody has been added yet. ¦¦ Personne n’est encore inscrit.
+
+# Wahl des MVP an der HV
+Wer war der MVP von ¦¦ Who was the MVP of ¦¦ Qui était le MVP de
+? Deine Stimme ist geheim. Auch Admins und Coaches sehen nicht, wen du wählst. ¦¦ ? Your vote is secret. Not even admins and coaches can see who you vote for. ¦¦ ? Ton vote est secret. Même les admins et les coachs ne voient pas pour qui tu votes.
+Du hast eine Stimme und kannst sie danach nicht mehr ändern. Die Wahl ist offen bis zum Beginn der HV, %%BIS%%.%%TEIL%% ¦¦ You have one vote and can't change it afterwards. Voting is open until the annual meeting (HV) starts, %%BIS%%.%%TEIL%% ¦¦ Tu as une voix et tu ne peux plus la changer ensuite. Le vote est ouvert jusqu’au début de l’assemblée générale (HV), %%BIS%%.%%TEIL%%
+MVP der Saison %%SAISON%% ¦¦ MVP of the %%SAISON%% season ¦¦ MVP de la saison %%SAISON%%
+Dein MVP ¦¦ Your MVP ¦¦ Ton MVP
+Person auswählen ¦¦ Choose a person ¦¦ Choisir une personne
+%1 wählen ¦¦ Vote for %1 ¦¦ Voter pour %1
+Wähle zuerst eine Person aus ¦¦ Choose a person first ¦¦ Choisis d’abord une personne
+Danke, deine Stimme zählt. ¦¦ Thank you, your vote counts. ¦¦ Merci, ta voix compte.
+Danach kommt dein anderes Team. ¦¦ Your other team comes next. ¦¦ Ensuite vient ton autre équipe.
+Deine Stimme ist abgegeben. ¦¦ Your vote has been cast. ¦¦ Ton vote est enregistré.
+Deine Stimmen sind abgegeben. ¦¦ Your votes have been cast. ¦¦ Tes votes sont enregistrés.
+Wen du gewählt hast, ist nirgends gespeichert. Wer MVP ist, erfährst du an der HV. ¦¦ Who you voted for isn't stored anywhere. You'll find out who the MVP is at the annual meeting (HV). ¦¦ Ton choix n’est enregistré nulle part. Tu sauras qui est le MVP lors de l’assemblée générale (HV).
+Aus deinem Team ist sonst noch niemand in der App. ¦¦ Nobody else from your team is in the app yet. ¦¦ Personne d’autre de ton équipe n’est encore dans l’app.
+
+# Einfache Sprache
+Hallo %1 ¦¦ Hello %1 ¦¦ Bonjour %1
+Du bist noch in keinem Team. ¦¦ You are not in a team yet. ¦¦ Tu n’es pas encore dans une équipe.
+Im Moment gibt es kein Training. ¦¦ There is no practice at the moment. ¦¦ Il n’y a pas d’entraînement en ce moment.
+Im Moment gibt es keinen Termin. ¦¦ There are no dates at the moment. ¦¦ Il n’y a pas de date en ce moment.
+Du leitest ein Spiel ¦¦ You are the referee of a game ¦¦ Tu arbitres un match
+Nächste Termine ¦¦ Next dates ¦¦ Prochaines dates
+Hast du Fragen? ¦¦ Do you have questions? ¦¦ Tu as des questions ?
+Heute, %1 ¦¦ Today, %1 ¦¦ Aujourd’hui, %1
+Morgen, %1 ¦¦ Tomorrow, %1 ¦¦ Demain, %1
+bis %1 ¦¦ until %1 ¦¦ jusqu’au %1
+%1 Uhr ¦¦ %1 ¦¦ %1
+%1 bis %2 Uhr ¦¦ %1 to %2 ¦¦ %1 à %2
+Wir spielen gegen andere Teams. ¦¦ We play against other teams. ¦¦ On joue contre d’autres équipes.
+Wir schauen zusammen ein Video und lernen. ¦¦ We watch a video together and learn. ¦¦ On regarde une vidéo ensemble et on apprend.
+Das ist die Versammlung vom Verein. ¦¦ This is the meeting of the club. ¦¦ C’est l’assemblée du club.
+Wir sind ein ganzes Wochenende zusammen. ¦¦ We spend a whole weekend together. ¦¦ On passe tout un week-end ensemble.
+Wir trainieren. ¦¦ We practice. ¦¦ On s’entraîne.
+Das sind die wichtigsten Spiele der Saison. ¦¦ These are the most important games of the season. ¦¦ Ce sont les matchs les plus importants de la saison.
+Wir spielen hier bei uns. ¦¦ We play here at home. ¦¦ On joue ici, chez nous.
+Das ist ein grosses Turnier. ¦¦ This is a big tournament. ¦¦ C’est un grand tournoi.
+Das findet nicht statt. ¦¦ This is canceled. ¦¦ C’est annulé.
+Du kommst. ¦¦ You are coming. ¦¦ Tu viens.
+Du kommst nicht. ¦¦ You are not coming. ¦¦ Tu ne viens pas.
+Kommst du? ¦¦ Are you coming? ¦¦ Tu viens ?
+Du hast nicht geantwortet. ¦¦ You did not answer. ¦¦ Tu n’as pas répondu.
+# FR: %1 ist «au mardi 5 janvier, 12:00» oder «à aujourd’hui, 12:00»
+Antworte bis %1. ¦¦ Answer by %1. ¦¦ Réponds jusqu’%1.
+Du kannst das bis %1 ändern. ¦¦ You can change this until %1. ¦¦ Tu peux changer jusqu’%1.
+Ja ¦¦ Yes ¦¦ Oui
+Nein ¦¦ No ¦¦ Non
+Übungen ansehen ¦¦ See the drills ¦¦ Voir les exercices
+Weniger ¦¦ Less ¦¦ Moins
+Mehr dazu ¦¦ More about this ¦¦ En savoir plus
+Mehr Trainings ¦¦ More practices ¦¦ Plus d’entraînements
+Mehr Termine ¦¦ More dates ¦¦ Plus de dates
+Alles zeigen ¦¦ Show everything ¦¦ Tout afficher
+Meine Daten ¦¦ My details ¦¦ Mes données
+Meine Daten ändern ¦¦ Change my details ¦¦ Changer mes données
+Diese Personen helfen dir ¦¦ These people help you ¦¦ Ces personnes t’aident
+Vorstand (leitet den Verein) ¦¦ Board (runs the club) ¦¦ Comité (dirige le club)
+Schreib dem Coach ¦¦ Write to the coach ¦¦ Écris au coach
+Nachrichten auf dem Handy ¦¦ Messages on your phone ¦¦ Messages sur le téléphone
+Telefon und WhatsApp ¦¦ Phone and WhatsApp ¦¦ Téléphone et WhatsApp
+So läuft der Tag ¦¦ This is the plan for the day ¦¦ Le programme du jour
+Eine Frage an dich ¦¦ A question for you ¦¦ Une question pour toi
+Du kommst nicht. Darum kannst du nicht antworten. ¦¦ You are not coming. That is why you cannot answer. ¦¦ Tu ne viens pas. Donc tu ne peux pas répondre.
+Du kannst nicht mehr antworten. ¦¦ You can no longer answer. ¦¦ Tu ne peux plus répondre.
+Tippe auf deine Antwort ¦¦ Tap your answer ¦¦ Touche ta réponse
+Du kannst das ändern ¦¦ You can change this ¦¦ Tu peux changer
+Nachricht vom %1 ¦¦ Message from %1 ¦¦ Message du %1
+Mehr Nachrichten: %1 ¦¦ More messages: %1 ¦¦ Autres messages : %1
+Mehr Nachrichten: 1 ¦¦ More messages: 1 ¦¦ Autres messages : 1
+Mitteilung vom %1 ¦¦ Announcement from %1 ¦¦ Annonce du %1
+Du leitest %1. Kommst du? ¦¦ You are the referee of %1. Are you coming? ¦¦ Tu arbitres %1. Tu viens ?
+Du leitest %1. Du kommst. ¦¦ You are the referee of %1. You are coming. ¦¦ Tu arbitres %1. Tu viens.
+Antworte bis %1 ¦¦ Answer by %1 ¦¦ Réponds jusqu’%1
+Du kannst das bis %1 ändern ¦¦ You can change this until %1 ¦¦ Tu peux changer jusqu’%1
+
+# Tutorial für Mitglieder
+Willkommen bei den Blackbucks, %%NAME%% ¦¦ Welcome to the Blackbucks, %%NAME%% ¦¦ Bienvenue chez les Blackbucks, %%NAME%%
+Das ist die App vom Verein. ¦¦ This is the club's app. ¦¦ Voici l’app du club.
+Wir zeigen dir die App. Wie viel möchtest du sehen? ¦¦ We'll show you the app. How much do you want to see? ¦¦ On te présente l’app. Version courte ou longue ?
+Tutorial ¦¦ Tutorial ¦¦ Tutoriel
+Kurz ¦¦ Short ¦¦ Court
+Lang ¦¦ Long ¦¦ Long
+%%K%% Schritte ¦¦ %%K%% steps ¦¦ %%K%% étapes
+%%L%% Schritte ¦¦ %%L%% steps ¦¦ %%L%% étapes
+Kurzes Tutorial, %%K%% Schritte ¦¦ Short tutorial, %%K%% steps ¦¦ Tutoriel court, %%K%% étapes
+Langes Tutorial, %%L%% Schritte ¦¦ Long tutorial, %%L%% steps ¦¦ Tutoriel long, %%L%% étapes
+Tutorial starten ¦¦ Start tutorial ¦¦ Commencer le tutoriel
+Überspringen ¦¦ Skip ¦¦ Passer
+Los geht’s ¦¦ Let's go ¦¦ C’est parti
+Schritt %1 von %2 ¦¦ Step %1 of %2 ¦¦ Étape %1 sur %2
+Ich bin Neumitglied ¦¦ I'm a new member ¦¦ Je viens d’arriver au club
+60 Tage lang hast du den Reiter «Neu», mit allem für den Anfang. ¦¦ For 60 days you get the “New” tab with everything you need to start. ¦¦ Pendant 60 jours, tu as l’onglet « Nouveau », avec tout pour bien commencer.
+Kurze Sätze, grosse Buttons und nur das Wichtigste. ¦¦ Short sentences, big buttons and only the essentials. ¦¦ Phrases courtes, gros boutons et seulement l’essentiel.
+«%1» steht unter «Mehr». ¦¦ You'll find “%1” under “More”. ¦¦ « %1 » se trouve sous « Plus ».
+Deine Startseite ¦¦ Your home page ¦¦ Ta page d’accueil
+7 von 10 Trainings ¦¦ 7 of 10 practices ¦¦ 7 sur 10 entraînements
+Team Black ¦¦ Team Black ¦¦ Team Black
+Hier steht, was als Nächstes kommt. Ein roter Punkt heisst: Das ist neu.%%TACHO%% ¦¦ Here you see what's coming up. A red dot means: this is new.%%TACHO%% ¦¦ Tu vois ici ce qui vient ensuite. Un point rouge veut dire : c’est nouveau.%%TACHO%%
+Tippst du auf den Tacho, siehst du deine Saison und die Resultate aller Teams. ¦¦ Tap the gauge to see your season and the results of all teams. ¦¦ Touche le compteur pour voir ta saison et les résultats de toutes les équipes.
+Di ¦¦ Tue ¦¦ mar.
+Do ¦¦ Thu ¦¦ jeu.
+März ¦¦ Mar ¦¦ mars
+Sportplatz Neufeld ¦¦ Sportplatz Neufeld ¦¦ Sportplatz Neufeld
+19:30 bis 21:00 ¦¦ 19:30 to 21:00 ¦¦ 19:30 à 21:00
+Sag bis 12:00, ob du kommst ¦¦ Say if you're coming by 12:00 ¦¦ Dis avant 12:00 si tu viens
+Grünes Häkchen heisst dabei, rotes Kreuz heisst nicht dabei. Nach dem Anmeldeschluss schreibst du dem Coach auf WhatsApp. ¦¦ The green check means you're coming, the red cross means you're not. After the deadline, message your coach on WhatsApp. ¦¦ La coche verte veut dire que tu viens, la croix rouge que tu ne viens pas. Après le délai, écris au coach sur WhatsApp.
+Allmend, Bern ¦¦ Allmend, Bern ¦¦ Allmend, Berne
+Sa 8. Mai, 10:00 ¦¦ Sat 8 May, 10:00 ¦¦ sam. 8 mai, 10:00
+Ändern bis Do 6. Mai ¦¦ Change by Thu 6 May ¦¦ Modifiable jusqu’au jeu. 6 mai
+14. bis 16. Mai ¦¦ 14 to 16 May ¦¦ 14 au 16 mai
+Anmelden bis Mi 5. Mai ¦¦ Sign up by Wed 5 May ¦¦ S’inscrire jusqu’au mer. 5 mai
+Lions gegen Hawks ¦¦ Lions vs. Hawks ¦¦ Lions contre Hawks
+Grundkurs@bild ¦¦ Basics course ¦¦ Basics course
+Filmstudy@bild ¦¦ Film study ¦¦ Film study
+Fangen im Lauf@bild ¦¦ Catching on the run ¦¦ Catching on the run
+Ball, Hütchen@bild ¦¦ Ball, cones ¦¦ Ball, cones
+Alles, was ansteht ¦¦ Everything coming up ¦¦ Tout ce qui est prévu
+Bei Gamedays und Events meldest du dich an wie fürs Training. %%KALENDER%%Unter «Download» holst du alle Termine in deinen eigenen Kalender. ¦¦ You sign up for gamedays and events just like for practice. %%KALENDER%%Under “Download” you can add all dates to your own calendar. ¦¦ Pour les Gamedays et les événements, tu réponds comme pour l’entraînement. %%KALENDER%%Sous « Download », tu ajoutes toutes les dates à ton propre agenda.
+«Be a Fan» zeigt dir Resultate und Gamedays aller Teams. ¦¦ “Be a Fan” shows you the results and gamedays of all teams. ¦¦ « Be a Fan » te montre les résultats et les Gamedays de toutes les équipes.
+Refkurse und J+S findest du unter «Kurse». ¦¦ You'll find ref courses and J+S under “Courses”. ¦¦ Tu trouves les cours d’arbitre et J+S sous « Cours ».
+Sa 8. Mai, ab 10:00 ¦¦ Sat 8 May, from 10:00 ¦¦ sam. 8 mai, dès 10:00
+Du pfeifst 2 Spiele: Sag zu oder ab ¦¦ You're reffing 2 games: accept or decline ¦¦ Tu arbitres 2 matchs : accepte ou refuse
+Wenn du pfeifst ¦¦ When you ref ¦¦ Quand tu arbitres
+Teilt dich dein Coach als Ref ein, sagst du auf der Startseite zu oder ab. Uhr, Punkte und Fouls findest du im Reiter «Ref». ¦¦ If your coach assigns you as a ref, accept or decline on the home page. You'll find the clock, points and fouls in the “Ref” tab. The ref app is in German. ¦¦ Si ton coach te désigne comme arbitre, accepte ou refuse sur la page d’accueil. Tu trouves le chronomètre, les points et les fautes dans l’onglet « Arbitre ». Cette partie est en allemand.
+Jahresprogramm ¦¦ Annual program ¦¦ Programme annuel
+Alle Termine auf einen Blick ¦¦ All dates at a glance ¦¦ Toutes les dates en un coup d’œil
+Statuten ¦¦ Club bylaws ¦¦ Statuts
+Lektionen, Spielzüge und Begriffe ¦¦ Lessons, plays and terms ¦¦ Leçons, jeux et termes
+Nachlesen, was gilt ¦¦ Look up how things work ¦¦ Relire ce qui compte
+Hier steht das Wichtigste vom Verein und vom Verband. %%INFO%% ¦¦ Here you'll find the most important things about the club and the federation. What the club writes is in German. %%INFO%% ¦¦ Tu trouves ici l’essentiel sur le club et la fédération. Ce que le club écrit est en allemand. %%INFO%%
+Dokumente und Links findest du unter «Weiteres». ¦¦ You'll find documents and links under “Documents”. ¦¦ Tu trouves les documents et les liens sous « Documents ».
+Der «Grundkurs» erklärt dir Regeln, Routen, Offense und Defense. ¦¦ The “Basics course” explains rules, routes, offense and defense. ¦¦ Le « Cours de base » t’explique les règles, les routes, l’offense et la défense.
+Kim ¦¦ Kim ¦¦ Kim
+Noa ¦¦ Noa ¦¦ Noa
+Material ¦¦ Gear ¦¦ Matériel
+Wer wofür da ist ¦¦ Who does what ¦¦ Qui fait quoi
+Hier erreichst du Vorstand und Verantwortliche auf WhatsApp. Mit dem Code vom Coach schaltest du ganz unten den Trainingsordner frei. ¦¦ Here you can reach the board and the people in charge on WhatsApp. With the code from your coach, you unlock the practice folder at the very bottom. ¦¦ Tu peux joindre ici le comité et les responsables sur WhatsApp. Avec le code du coach, tu débloques tout en bas le dossier d’entraînement.
+Dein Profil ¦¦ Your profile ¦¦ Ton profil
+Im Reiter «Profil» wählst du dein Foto und deine Sprache, schaltest Benachrichtigungen ein und ordnest deine Reiter. Auch dieses Tutorial findest du dort wieder. ¦¦ In the “Profile” tab you choose your photo, your language and your notifications, and arrange your tabs. You'll also find this tutorial there again. ¦¦ Dans l’onglet « Profil », tu choisis ta photo, ta langue et tes notifications, et tu ranges tes onglets. Tu y retrouves aussi ce tutoriel.
+Filmstudy ¦¦ Film study ¦¦ Film Study
+Besser werden ¦¦ Get better ¦¦ Progresser
+Hier findest du den Grundkurs, die Filmstudy mit den Notizen deiner Coaches und Übungen für deine Position. ¦¦ Here you'll find the basics course, the film study with your coaches' notes and drills for your position. The notes and drills are in German. ¦¦ Tu trouves ici le cours de base (en anglais), la Film Study avec les notes de tes coachs et des exercices pour ta position (en allemand).
+# Tutorial in einfacher Sprache
+Dienstag, 16. März ¦¦ Tuesday 16 March ¦¦ mardi 16 mars
+19:30 bis 21:00 Uhr ¦¦ 19:30 to 21:00 ¦¦ 19:30 à 21:00
+Turnhalle Neufeld ¦¦ Turnhalle Neufeld ¦¦ Turnhalle Neufeld
+Hier sind die Trainings. Tippe auf Ja oder auf Nein. ¦¦ Here are the practices. Tap Yes or No. ¦¦ Voici les entraînements. Touche Oui ou Non.
+Samstag, 8. Mai ¦¦ Saturday 8 May ¦¦ samedi 8 mai
+10:00 Uhr ¦¦ 10:00 ¦¦ 10:00
+Spiele und Treffen ¦¦ Games and meetings ¦¦ Matchs et rencontres
+Hier sind alle anderen Termine. Tippe auch hier auf Ja oder auf Nein. ¦¦ Here are all the other dates. Tap Yes or No here too. ¦¦ Voici toutes les autres dates. Ici aussi, touche Oui ou Non.
+Hier sind die Personen vom Verein. Du kannst ihnen auf WhatsApp schreiben. ¦¦ Here are the people from the club. You can write to them on WhatsApp. ¦¦ Voici les personnes du club. Tu peux leur écrire sur WhatsApp.

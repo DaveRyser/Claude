@@ -1,7 +1,7 @@
 // Übersicht pro Saison (ab Schritt 28): das Jahr aufklappen, dann ein Team, dann MVP, die besten drei und alle Stats.
 // Die gleiche Übersicht steht bei «Teams» hinter dem Tacho für alle, dazu im Admin und im Vorstand im Balken «Alle Saisons». Dort haben Globaladmins und Sportverantwortliche zusätzlich die Buttons aus teile/jahrteam.js.
 // Zuerst stehen nur drei Saisons da, die laufende und die zwei davor. Alle zeigt die Seite «Mehr» (teile/halle.js), im Admin und im Vorstand der Link darunter.
-import {$,$$,T,byId,esc,fill,aus,rpc,S,why,toast,halte,teamOf,DAY,HM} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,aus,rpc,S,why,toast,halte,teamOf,datum,HM} from './hilfe.js';
 import {draw} from '../app.js';
 import {satz,strich,zeile} from './spiele.js';
 import {ARTEN,beste} from './stats.js';
@@ -11,9 +11,9 @@ import {werkzeug,unten,bindWerkzeug} from './jahrteam.js';
 export const record=r=>r[2]?`<span class="d3">${strich(r)}</span>`:strich(r);
 // Der Pfeil steht nie allein auf einer Zeile, er bleibt beim letzten Wort (ausser das ist sehr lang)
 export const mitPfeil=(name,pfeil)=>{const w=name.split(' '),l=w.pop();return esc(w.join(' '))+` <span${l.length>14?'':' style="white-space:nowrap"'}>${esc(l)}&nbsp;${pfeil}</span>`;};
-export const tag=d=>{const x=d+'T12:00Z';return `${DAY(x,{day:'numeric'})}. ${DAY(x,{month:'short'})}`;};
+export const tag=d=>datum(d+'T12:00Z','short','');
 // Bis wann: 3. Dezember, 19:00. Hat die HV noch keine Zeit, ist schon am Abend davor Schluss.
-export const bis=t=>{const nacht=HM(t)==='00:00',d=nacht?new Date(new Date(t)-6e4):t;return `${DAY(d,{day:'numeric'})}.\u00a0${DAY(d,{month:'long'})}${nacht?'':', '+HM(d)}`;};
+export const bis=t=>{const nacht=HM(t)==='00:00',d=nacht?new Date(new Date(t)-6e4):t;return datum(d,'long','').replace(' ','\u00a0')+(nacht?'':', '+HM(d));};
 const NAME={td:'Touchdowns',int:'Interceptions'};
 // So hiess das Team in diesem Jahr, und das war seine Farbe (ab Schritt 29, vorher wie heute)
 export const von=t=>({name:t.name??teamOf(t.key).name,look:t.look??teamOf(t.key).look});
@@ -57,13 +57,15 @@ function stats(t){
     return reihe(k,NAME[k]||name,a.reduce((n,p)=>n+p[k],0),()=>a.map(p=>fill(T('v-team'),{NAME:esc(p.name),LOOK:look,N:p[k],W:Math.max(4,Math.round(p[k]/max*100))})).join(''));}).join(''):''}${
     t.games.length||l.length?reihe('spiele','Spiele',t.games.length,()=>t.games.map(g=>zeile(g,tag(g.day))).join('')):''}</div>`;
 }
-const form=l=>l.length?`<span class="sa-f" role="img" aria-label="Letzte Spiele: ${l.map(c=>({S:'Sieg',N:'Niederlage',U:'Unentschieden'})[c]).join(', ')}">${l.map(c=>`<i class="${c}">${c}</i>`).join('')}</span>`:'';
+// S, N und U auf den kleinen Feldern: Sieg, Niederlage, Unentschieden
+export const BST={S:/*@form*/'S',N:/*@form*/'N',U:/*@form*/'U'};
+const form=l=>l.length?`<span class="sa-f" role="img" aria-label="Letzte Spiele: ${l.map(c=>({S:'Sieg',N:'Niederlage',U:'Unentschieden'})[c]).join(', ')}">${l.map(c=>`<i class="${c}">${BST[c]}</i>`).join('')}</span>`:'';
 // g: der Globaladmin im Balken «Alle Saisons». Er sieht jedes Team, auch wo noch nichts steht, und bearbeitet es.
 function team(t,d,g){
   const {name,look}=von(t),hand=t.best.length>0,drei=t.beste===false?[]:hand?t.best:beste(t.leute),spiele=t.fest||t.rec.some(Boolean),da=t.mvp.length||drei.length||t.leute.length||t.games.length;
   if(!da&&!spiele&&!t.zeigen&&!g&&!d.jetzt&&!d.wahl)return ''; // in einer alten Saison nur Teams, bei denen etwas steht, oder die gerade ihren MVP wählen
   const kann=da||d.wahl||g,on=kann&&S.jt===t.key,letzte=d.jetzt?t.games.slice(0,5).reverse().map(g=>g.us>g.them?'S':g.us<g.them?'N':'U'):[];
-  const wahl=d.wahl&&!t.mvp.length&&!t.eigen?`<p class="jt-w">Die Wahl des MVP läuft bis zur HV am ${bis(d.wahl)}.${t.da?` ${t.da[0]} von ${t.da[1]} ${t.da[0]===1?'hat':'haben'} gewählt.`:''}</p>`:'';
+  const wahl=d.wahl&&!t.mvp.length&&!t.eigen?`<p class="jt-w">Die Wahl des MVP läuft bis zur HV am ${bis(d.wahl)}.${!t.da?'':t.da[0]===1?` 1 von ${t.da[1]} hat gewählt.`:` ${t.da[0]} von ${t.da[1]} haben gewählt.`}</p>`:'';
   const body=on?`<div class="jt-i">${wahl}${t.mvp.map(m=>banner(m)).join('')}${drei.length?`<div class="jt-d"><h3>Die besten drei</h3>${podest(drei,t.mvp,hand)}</div>`:''}${t.leute.length||t.games.length?stats(t):drei.length||t.mvp.length||spiele||wahl?'':'<p class="fein">Für diese Saison ist noch nichts eingetragen.</p>'}${g?werkzeug(t,d):''}</div>`:'';
   return fill(T(kann?'jt':'sa-team0'),{KEY:esc(t.key),LOOK:esc(look),TITLE:kann?mitPfeil(name,T(on?'ev-up':'ev-down')):esc(name),SUB:spiele?satz(t.rec):d.jetzt?'Noch keine Spiele':'Keine Spiele eingetragen',V:record(t.rec),X:form(letzte),EXP:on,BODY:body});
 }
@@ -73,7 +75,7 @@ export const aeltere=()=>Math.max(0,gelaufen().length-DREI);
 export function jahre(g,alle){
   if(!S.jl)return '<p style="margin:0">Wird geladen …</p>';
   const on=offen(),l=gelaufen(),mehr=S.jm||l.findIndex(s=>s.id===on)>=DREI,n=aeltere();
-  const link=alle||!n||S.page==='start'?'':fill(T('jr-mehr'),{TEXT:mehr?'Weniger anzeigen':n===1?'1 ältere Saison anzeigen':n+' ältere Saisons anzeigen',AUF:mehr});
+  const link=alle||!n||S.page==='start'?'':fill(T('jr-mehr'),{TEXT:mehr?'Weniger anzeigen':n===1?'1 ältere Saison anzeigen':`${n} ältere Saisons anzeigen`,AUF:mehr});
   return `<div class="jr-l">${(alle||mehr?l:l.slice(0,DREI)).map(s=>{const auf=s.id===on,d=S.jd[s.id];
     return fill(T('jr'),{ID:s.id,NAME:esc(s.name),SUB:s.jetzt?'<i>läuft</i>':'',EXP:auf,CHEV:T(auf?'jr-auf':'jr-zu'),
       BODY:auf?`<div class="jr-i">${d?d.teams.map(t=>team(t,d,g)).join('')||'<p class="fein">Für diese Saison ist nichts eingetragen.</p>':'<p style="margin:0">Wird geladen …</p>'}${g&&d&&!s.jetzt?unten(d)+fill(T('zs-alt'),{ID:s.id,NAME:esc(s.name)}):''}</div>`:''});}).join('')}</div>${link}`;
@@ -87,4 +89,4 @@ export function bindJahre(g){
   const id=offen();if(id&&S.jl&&!S.jd[id])holeJahr(id);
 }
 // Auf der eigenen Seite: Wer einmal MVP war, sieht das zuoberst
-export const meinMvp=l=>(l||[]).map(m=>fill(T('mv'),{TITLE:'MVP der Saison '+esc(m.s),NAME:esc(m.name??teamOf(m.team).name),SUB:'',SQ:''})).join('');
+export const meinMvp=l=>(l||[]).map(m=>fill(T('mv'),{TITLE:`MVP der Saison ${esc(m.s)}`,NAME:esc(m.name??teamOf(m.team).name),SUB:'',SQ:''})).join('');

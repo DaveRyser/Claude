@@ -1,7 +1,7 @@
 // Aktionstage (ab Schritt 32): An Tagen wie dem Weltkrebstag hat die Startseite eine andere Farbe, und unter dem Teamnamen steht, was für ein Tag es ist.
 // Ein Tipp darauf öffnet eine kurze Seite dazu. Welche Tage es gibt, steht in der Datenbank. Sie schickt den Tag mit, sobald er da ist (me.aktion.heute).
 // Ausschalten geht zweimal: im Admin für alle (me.aktion.an), im Profil unter «Benachrichtigungen» nur für sich («austage» in profiles.done, teile/reiter.js).
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,DAY,iso,why,say,toast,hush,submit,root,main,linked,pause,names,mine,v32} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,DAY,iso,why,say,toast,hush,submit,root,main,linked,pause,names,mine,aufDeutsch,v32} from './hilfe.js';
 import {ausgeblendet} from './reiter.js';
 import {draw,go,load} from '../app.js';
 
@@ -20,15 +20,15 @@ const am=t=>`2024-${String(t.monat).padStart(2,'0')}-${String(t.tag).padStart(2,
 const anruf=t=>linked(t).split(/(<a .*?<\/a>)/).map((s,i)=>i%2?s:s.replace(/\b0\d{2,3}(?: \d{2,3}){2,3}\b/g,n=>`<a href="tel:${n.replace(/ /g,'')}">${n}</a>`).replace(/((?:unter|nummer|telefon) )(1\d\d)\b/gi,'$1<a href="tel:$2">$2</a>')).join('');
 const test=wo=>S.agTest?fill(T('at-test'),{TEXT:wo}):'',ende=()=>{if(byId('at-ende'))byId('at-ende').onclick=()=>{const id=S.agTest.id;S.agTest=null;go('admin','tage');const b=byId('tt-'+id);b?.scrollIntoView({block:'center'});b?.focus({preventScroll:true});};};
 export const tagSeite={
-  html(){
+  html:()=>aufDeutsch(()=>{ // Den Text dazu schreibt der Verein, darum bleibt die ganze Seite deutsch
     const t=heuteTag(),teil=(TITEL,x)=>x?fill(T('at-teil'),{TITEL,TEXT:anruf(x).replace(/\n+/g,'<br>')}):'',teile=teil('Worum geht es?',t.worum)+teil('Warum dieses Datum?',t.warum)+teil('Was hilft?',t.hilft);
     return fill(T('back-t'),{...farben(t.farbe),TITLE:esc(t.name),SUB:datum(t),SIZE:t.name.length>22?28:32})+main(test('Diese Seite öffnet sich, wenn man auf den Namen des Tages tippt.')+(teile||'<p style="margin:0">Zu diesem Tag steht hier noch nichts.</p>')
       +(t.link?fill(T('at-link'),{LINK:esc(t.link),TEXT:esc('Mehr auf '+t.link.replace(/^https?:\/\/(www\.)?/,'').replace(/[/?#].*$/,''))}):'')+T('at-aus'));
-  },
+  }),
   bind(){$('#back').onclick=()=>{S.tg=null;draw(true);byId('ta-tag')?.focus({preventScroll:true});};ende();}
 };
 // Auf der Startseite: der Name unter dem Team, und beim Testen ein Hinweis
-export const testKarte=()=>S.agTest?test(`So sieht die Startseite am ${datum(S.agTest)} aus. Das siehst nur du, die anderen merken nichts davon.`):'';
+export const testKarte=()=>S.agTest?aufDeutsch(()=>test(`So sieht die Startseite am ${datum(S.agTest)} aus. Das siehst nur du, die anderen merken nichts davon.`)):'';
 export function bindTag(){if(byId('ta-tag'))byId('ta-tag').onclick=()=>{S.tg=true;draw(true);$('#back').focus({preventScroll:true});};ende();}
 
 // ---- Admin: alle Tage ----

@@ -1,0 +1,896 @@
+# Der Grundkurs: Deutsch ¦¦ Englisch. Links steht der Text aus teile/kursdaten.js, genau gleich. ⏎ ist eine neue Zeile.
+
+Blitz ¦¦ Blitz
+Jemand aus der Defense rennt direkt auf den QB. ¦¦ Someone from the defense runs straight at the QB.
+Bunch ¦¦ Bunch
+Aufstellung: Die Receiver stehen ganz eng beieinander. ¦¦ Formation: the receivers stand very close together.
+Center ¦¦ Center
+Gibt den Ball beim Snap nach hinten. ¦¦ Gives the ball back at the snap.
+Completion ¦¦ Completion
+Ein gefangener Pass. ¦¦ A pass that is caught.
+Cover 0 bis 3 ¦¦ Cover 0 to 3
+Die Zahl sagt, wie viele tief decken. Cover 0 ist reine Manndeckung. ¦¦ The number tells you how many defenders cover deep. Cover 0 is pure man coverage.
+Coverage ¦¦ Coverage
+Art, wie die Defense deckt, zum Beispiel Man oder Cover 2. ¦¦ The way the defense covers, for example man or Cover 2.
+Cut ¦¦ Cut
+Schneller Richtungswechsel. ¦¦ A quick change of direction.
+DB ¦¦ DB
+Defensive Back. Sammelname für Cornerback und Safety. ¦¦ Defensive back. The general name for cornerback and safety.
+Dead Ball ¦¦ Dead ball
+Der Spielzug ist fertig, der Ball ist tot. ¦¦ The play is over, the ball is dead.
+Down ¦¦ Down
+Ein Versuch. Man hat vier davon. ¦¦ One attempt. You get four of them.
+Drive ¦¦ Drive
+Ein ganzer Angriff vom ersten Versuch bis zum Ballwechsel oder Touchdown. ¦¦ One whole attack, from the first down until the ball changes hands or a touchdown is scored.
+Drop ¦¦ Drop
+Ein Ball, den man hätte fangen müssen. ¦¦ A ball that should have been caught.
+Endzone ¦¦ End zone
+Zone am Ende des Feldes, 10 Yards tief. Hier gibt es Touchdowns. ¦¦ The area at the end of the field, 10 yards deep. This is where touchdowns are scored.
+Fake ¦¦ Fake
+Eine Täuschung, zum Beispiel eine angetäuschte Übergabe. ¦¦ Tricking the other team, for example by pretending to hand off the ball.
+Film ¦¦ Film
+Videos von Spielen oder Trainings, aus denen man lernt. ¦¦ Videos of games or practices that you learn from.
+First Down ¦¦ First down
+Vier neue Versuche, sobald man über die Mittellinie kommt. ¦¦ Four new downs as soon as you get past the midfield line.
+Flag Guarding ¦¦ Flag guarding
+Die eigene Flagge schützen. Verboten. ¦¦ Protecting your own flag. Not allowed.
+Flag Pull ¦¦ Flag pull
+Flagge ziehen. Damit ist der Spielzug vorbei. ¦¦ Pulling a flag. That ends the play.
+Flat ¦¦ Flat
+Kurzer Raum aussen an der Seitenlinie. ¦¦ The short area outside, next to the sideline.
+Flood ¦¦ Flood
+Drei Receiver laufen auf die gleiche Seite, auf verschiedenen Höhen. ¦¦ Three receivers run to the same side, at different depths.
+Handoff ¦¦ Handoff
+Der Ball wird von Hand zu Hand übergeben. ¦¦ The ball is passed from hand to hand.
+Hook ¦¦ Hook
+Kurzer Raum in der Mitte, zwischen den beiden Flats. ¦¦ The short area in the middle, between the two flats.
+Huddle ¦¦ Huddle
+Kurze Besprechung im Kreis vor dem Spielzug. ¦¦ A quick team talk in a circle before the play.
+Incomplete ¦¦ Incomplete
+Ein Pass, der nicht gefangen wurde. ¦¦ A pass that wasn't caught.
+Interception ¦¦ Interception
+Die Defense fängt den Pass ab. Kurz INT oder Pick. ¦¦ The defense catches the pass. INT or pick for short.
+Line of Scrimmage ¦¦ Line of scrimmage
+Linie, auf der der Ball vor dem Snap liegt. Kurz LOS. Bei den Fouls im Reiter «Ref» heisst sie Scrimmage Line. ¦¦ The line where the ball lies before the snap. LOS for short. In the fouls list in the “Ref” tab it is called Scrimmage Line.
+Man ¦¦ Man
+Manndeckung. Alle decken eine Person. ¦¦ Man coverage. Everyone covers one person.
+Motion ¦¦ Motion
+Eine Person bewegt sich vor dem Snap seitlich oder nach hinten. ¦¦ One person moves sideways or backwards before the snap.
+No-Run-Zone ¦¦ No-run zone
+Letzte 5 Yards vor der Endzone. Nur Passspielzüge erlaubt. ¦¦ The last 5 yards before the end zone. Only passing plays are allowed.
+Play Action ¦¦ Play action
+Der QB täuscht einen Lauf an und wirft dann. ¦¦ The QB fakes a run and then throws.
+Playbook ¦¦ Playbook
+Sammlung aller Spielzüge eines Teams. ¦¦ The collection of all of a team's plays.
+Read ¦¦ Read
+Was man liest: die Person, deren Bewegung zeigt, wohin der Ball soll. ¦¦ What you read: the person whose movement shows where the ball should go.
+Red Zone ¦¦ Red zone
+Bereich kurz vor der gegnerischen Endzone. ¦¦ The area just before the opponent's end zone.
+Reverse ¦¦ Reverse
+Zwei Übergaben hintereinander. Der Lauf wechselt dabei die Seite. ¦¦ Two handoffs in a row. The run switches sides.
+Route ¦¦ Route
+Abgemachter Laufweg eines Receivers. ¦¦ The path a receiver has agreed to run.
+Sack ¦¦ Sack
+Der QB verliert die Flagge hinter der Line of Scrimmage, bevor er geworfen hat. ¦¦ The QB loses a flag behind the line of scrimmage before throwing.
+Safety ¦¦ Safety
+Zwei Bedeutungen: der tiefste Verteidiger, oder 2 Punkte, wenn die Offense in der eigenen Endzone gestoppt wird. ¦¦ Two meanings: the deepest defender, or 2 points when the offense is stopped in its own end zone.
+Slot ¦¦ Slot
+Receiver zwischen dem Center und dem äusseren Receiver. ¦¦ The receiver between the center and the outside receiver.
+Snap ¦¦ Snap
+Der Center gibt den Ball frei. Der Spielzug beginnt. ¦¦ The center releases the ball. The play begins.
+Stack ¦¦ Stack
+Zwei Receiver stehen vor dem Snap hintereinander. ¦¦ Two receivers line up one behind the other before the snap.
+Touchdown ¦¦ Touchdown
+Ball in der gegnerischen Endzone. 6 Punkte. ¦¦ The ball is in the opponent's end zone. 6 points.
+Trips ¦¦ Trips
+Aufstellung: Drei Receiver stehen auf der gleichen Seite. ¦¦ Formation: three receivers line up on the same side.
+Try ¦¦ Try
+Versuch nach dem Touchdown für 1 oder 2 Extrapunkte. Heisst auch XP. ¦¦ The attempt after a touchdown for 1 or 2 extra points. Also called XP.
+Turnover ¦¦ Turnover
+Ballverlust an den Gegner. ¦¦ Losing the ball to the other team.
+Wheel ¦¦ Wheel
+Route zuerst flach nach aussen, dann der Seitenlinie entlang tief. ¦¦ A route that first goes flat to the outside, then deep along the sideline.
+Yard ¦¦ Yard
+Längenmass, 0,91 Meter. ¦¦ A unit of length, 0.91 meters.
+Zone ¦¦ Zone
+Raumdeckung. Alle decken einen Bereich. ¦¦ Zone coverage. Everyone covers an area.
+Cover 0, mit Blitz ¦¦ Cover 0, with a blitz
+Jede Person deckt genau eine andere und verfolgt sie überallhin. Hinten hilft niemand, dafür kommt der Blitz. ¦¦ Everyone covers exactly one person and follows them everywhere. Nobody helps deep, but the blitz is coming.
+QB ¦¦ QB
+WR ¦¦ WR
+CB ¦¦ CB
+LB ¦¦ LB
+Start ¦¦ Start
+Alle stehen ihrer Person gegenüber, leicht innen. Der Blitzer hebt die Hand. ¦¦ Everyone lines up across from their player, slightly to the inside. The blitzer raises a hand.
+Mitlaufen ¦¦ Run along
+Jede Person läuft rückwärts und dreht mit, sobald ihr Gegner abbiegt. ¦¦ Everyone runs backwards and turns with their player as soon as that player cuts.
+Pass ¦¦ Pass
+Der Slot biegt nach aussen ab und fängt. Der LB ist eine Armlänge weg. ¦¦ The slot cuts to the outside and catches the ball. The LB is an arm's length away.
+Pull ¦¦ Pull
+Der LB zieht sofort. Wenig Yards nach dem Fang, das ist gute Man Defense. ¦¦ The LB pulls right away. Few yards after the catch: that is good man defense.
+LB gegen den Slot ¦¦ LB on the slot
+Auf die Hüfte vom Slot. Nicht zum QB schauen. ¦¦ On the slot's hips. Don't look at the QB.
+Er kann nach innen und nach aussen. Bleib tief, bis er abbiegt, dann zu seiner Hüfte laufen und die Flagge ziehen, sobald er gefangen hat. ¦¦ The slot can go inside or outside. Stay deep until they cut, then run to their hips and pull the flag as soon as they have caught the ball.
+Kurz zum QB schauen. In diesem Moment biegt der Slot ab. ¦¦ Taking a quick look at the QB. That is exactly when the slot cuts.
+CB links ¦¦ CB left
+Auf die Hüfte vom Receiver. ¦¦ On the receiver's hips.
+Steh leicht innen, damit die Slant schwierig wird. Biegt er nach innen ab, läufst du zwischen ihm und dem QB mit, ohne ihn zu berühren. ¦¦ Stand slightly inside to make the slant difficult. If they cut inside, run along between them and the QB without touching them.
+Zu nahe stehen. Dann ist er mit zwei Schritten vorbei. ¦¦ Standing too close. Then they are past you in two steps.
+CB rechts ¦¦ CB right
+Auf die Hüfte. Bei der Go drehst du dich erst um, wenn er zum Ball schaut. ¦¦ On the hips. On a go route you only turn around when the receiver looks for the ball.
+Hinten ist niemand. Gib Abstand auf, bevor er neben dir ist, dann Hüfte öffnen und mitlaufen. ¦¦ Nobody is behind you. Start backing up before they are next to you, then open your hips and run with them.
+Rückwärts laufen, bis er auf gleicher Höhe ist. Dann bist du zu langsam. ¦¦ Running backwards until they are level with you. Then you are too slow.
+Safety gegen den Center ¦¦ Safety on the center
+Auf die Hüfte vom Center, sobald der Snap weg ist. ¦¦ On the center's hips as soon as the ball is snapped.
+Viele vergessen den Center. Er läuft oft kurz und ist die schnelle Lösung gegen den Blitz. ¦¦ Many people forget the center. They often run a short route and are the quick answer to the blitz.
+Meinen, du hättest tief zu helfen. In Cover 0 hast du eine Person. ¦¦ Thinking you have to help deep. In Cover 0 you have one player.
+Blitzer ¦¦ Blitzer
+Vor dem Snap auf den Ball: Bewegt er sich, läufst du los. Danach nur noch auf den QB, zuerst auf seinen Wurfarm, dann auf die Flagge. ¦¦ Before the snap, on the ball: when it moves, you go. After that only on the QB, first the throwing arm, then the flag.
+Mehr als 7 Yards Abstand, Hand hoch, gerader Lauf mit vollem Tempo. So hast du Vortritt. Wirft der QB, bremst du und läufst zum Ball zurück. ¦¦ More than 7 yards away, hand up, straight line at full speed. That gives you the right of way. If the QB throws, slow down and run back to the ball.
+Vor dem QB nicht abbremsen und in ihn hineinlaufen. Das kostet 10 Yards und gibt ein First Down. ¦¦ Not slowing down in front of the QB and running into them. That costs 10 yards and gives them a first down.
+Cover 1 ¦¦ Cover 1
+Man mit einer Safety, ohne Blitz ¦¦ Man with one safety, no blitz
+Vier decken ihre Person, eine Safety hilft tief. Dafür blitzt niemand, der QB hat also mehr Zeit. ¦¦ Four cover their player, one safety helps deep. In return nobody blitzes, so the QB has more time.
+Vier decken Man, die Safety steht allein tief in der Mitte. ¦¦ Four play man, the safety stands alone deep in the middle.
+Lesen ¦¦ Read
+Die Safety bleibt in der Mitte und liest die Augen und Schultern vom QB. ¦¦ The safety stays in the middle and reads the QB's eyes and shoulders.
+Ballflug ¦¦ Ball in the air
+Der QB wirft tief nach rechts. Die Safety läuft im selben Moment los. ¦¦ The QB throws deep to the right. The safety takes off at the same moment.
+INT ¦¦ INT
+Sie ist vor dem Receiver am Ball: Interception. ¦¦ The safety gets to the ball before the receiver: interception.
+Auf den QB: zuerst die Augen, dann die Schulter vom Wurfarm. ¦¦ On the QB: first the eyes, then the shoulder of the throwing arm.
+Bleib tiefer als alle Receiver und in der Mitte, bis der Ball weg ist. Dann mit vollem Tempo dorthin. ¦¦ Stay deeper than all the receivers and in the middle until the ball is gone. Then go there at full speed.
+Bei einer Täuschung nach vorne laufen. Hinter dir ist niemand. ¦¦ Running forward on a fake. Nobody is behind you.
+Du hast Hilfe tief in der Mitte. Darum kannst du etwas mehr aussen stehen und ihn zur Safety hin schicken. ¦¦ You have help deep in the middle. So you can stand a little further outside and send the receiver towards the safety.
+Dich auf die Safety verlassen und nicht mehr mitlaufen. ¦¦ Relying on the safety and no longer running with your player.
+Auf die Hüfte vom Slot. ¦¦ On the slot's hips.
+Decke vor allem kurze Routen eng. Nach hinten hast du Hilfe. ¦¦ Cover short routes tightly above all. You have help behind you.
+Dem Slot zu viel Platz geben. Kurz hilft dir niemand. ¦¦ Giving the slot too much room. Nobody helps you on short routes.
+Auf die Hüfte, dann zum Ball, wenn der Receiver hochschaut. ¦¦ On the hips, then to the ball when the receiver looks up.
+Bei der Go bleibst du nahe dran. Die Safety kommt dazu, aber sie braucht Zeit. ¦¦ On a go route, stay close. The safety will come over, but needs time.
+Den Receiver vor lauter Ball vergessen und in ihn hineinlaufen. ¦¦ Forgetting the receiver because you only watch the ball, and running into them.
+LB gegen den Center ¦¦ LB on the center
+Auf die Hüfte vom Center. ¦¦ On the center's hips.
+Ohne Blitz hat der QB bis zu 7 Sekunden. Du musst länger decken als sonst. ¦¦ Without a blitz the QB has up to 7 seconds. You have to cover for longer than usual.
+Nach 3 Sekunden abschalten. ¦¦ Switching off after 3 seconds.
+Cover 2 ¦¦ Cover 2
+Zone mit Blitz ¦¦ Zone with a blitz
+Zwei Safetys teilen sich das tiefe Feld in Hälften. Zwei CB decken davor die kurzen Räume. ¦¦ Two safeties split the deep field into halves. Two CBs cover the short areas in front of them.
+Zwei vorne, zwei tief. Niemand hat eine fixe Person, alle haben einen Raum. ¦¦ Two up front, two deep. Nobody has a fixed player, everyone has an area.
+Übergeben ¦¦ Pass off
+Der Receiver aussen läuft tief. Der CB lässt ihn ziehen und gibt ihn an die Safety weiter. ¦¦ The outside receiver runs deep. The CB lets them go and passes them on to the safety.
+Der Slot kommt in die Zone vom CB. Dieser liest den QB und startet beim Wurf. ¦¦ The slot comes into the CB's zone. The CB reads the QB and goes on the throw.
+Der CB zieht direkt nach dem Fang. ¦¦ The CB pulls right after the catch.
+CB rechts, kurz ¦¦ CB right, short
+Zuerst auf den Receiver aussen. Läuft er tief, gibst du ihn ab und schaust zum QB. ¦¦ First on the outside receiver. If they run deep, pass them off and look at the QB.
+Geh einige Yards mit nach hinten, damit der Wurf hinter dich schwierig wird. Kommt jemand kurz in deine Zone, gehst du nach vorne. ¦¦ Drop back a few yards with them to make the throw behind you difficult. If someone runs short into your zone, come forward.
+Mit dem Receiver tief mitlaufen. Dann ist deine Zone leer. ¦¦ Running deep with the receiver. Then your zone is empty.
+CB links, kurz ¦¦ CB left, short
+Zuerst auf den Receiver aussen, dann auf den QB und den Center. ¦¦ First on the outside receiver, then on the QB and the center.
+Läuft bei dir niemand kurz, schiebst du nach innen zum Center. ¦¦ If nobody runs short on your side, slide inside towards the center.
+In einer leeren Zone stehen bleiben. ¦¦ Standing still in an empty zone.
+Safety links, tief ¦¦ Safety left, deep
+Zuerst zum QB, dann auf die tiefste Person in deiner Hälfte. ¦¦ First to the QB, then on the deepest player in your half.
+Steh in der Mitte deiner Hälfte. Kommt ein Receiver tief, bleibst du hinter ihm. ¦¦ Stand in the middle of your half. If a receiver comes deep, stay behind them.
+Zu weit nach innen gehen. Dann ist die Ecke offen. ¦¦ Moving too far inside. Then the corner is open.
+Safety rechts, tief ¦¦ Safety right, deep
+Kommen zwei tief, bleibst du dazwischen und startest erst beim Wurf. Bei einem kurzen Pass kommst du nach vorne und sicherst ab. ¦¦ If two come deep, stay between them and only go on the throw. On a short pass, come forward and back up your teammates.
+Auf den kurzen Pass losrennen, solange noch jemand tief läuft. ¦¦ Rushing towards the short pass while someone is still running deep.
+Cover 3 ¦¦ Cover 3
+Drei decken je ein tiefes Drittel, eine Person deckt vorne die Mitte. Lange Pässe sind schwierig, kurze aussen erlaubt man. ¦¦ Three players each cover a deep third, one covers the middle up front. Long passes are difficult, short ones outside are allowed.
+Drei tief, einer vorne. Die beiden CB stehen weiter hinten als bei Man. ¦¦ Three deep, one up front. Both CBs stand further back than in man.
+Tief gehen ¦¦ Drop deep
+Die drei hinteren laufen rückwärts und halten alles vor sich. ¦¦ The three in the back run backwards and keep everything in front of them.
+Der Hitch aussen ist offen. Das nimmt man bei Cover 3 in Kauf. ¦¦ The outside hitch is open. In Cover 3 you accept that.
+CB und LB kommen von zwei Seiten. Wichtig ist, dass danach nichts mehr passiert. ¦¦ The CB and the LB come from two sides. What matters is that nothing more happens after the catch.
+CB rechts, tiefes Drittel ¦¦ CB right, deep third
+Zum QB und durch ihn hindurch auf den Receiver aussen. ¦¦ To the QB, and through the QB to the outside receiver.
+Bleib immer tiefer als die tiefste Person bei dir. Erst wenn der Ball kurz geworfen ist, läufst du nach vorne. ¦¦ Always stay deeper than the deepest player on your side. Only come forward once the ball has been thrown short.
+Auf den kurzen Hitch springen. Wird er nur angetäuscht, ist der Receiver allein in der Endzone. ¦¦ Jumping on the short hitch. If it is only a fake, the receiver is alone in the end zone.
+CB links, tiefes Drittel ¦¦ CB left, deep third
+Zuerst zum QB, dann auf den Receiver, der tief kommt. ¦¦ First to the QB, then on the receiver who comes deep.
+Eine Go in deinem Drittel deckst du wie bei Man, einfach von oben. ¦¦ You cover a go route in your third just like in man, only from above.
+Nach innen mitlaufen, wenn aussen noch jemand kommt. ¦¦ Running inside with a receiver while someone else is still coming outside.
+Safety, Mitte tief ¦¦ Safety, deep middle
+Auf den QB, aus dem Augenwinkel auf den Slot. ¦¦ On the QB, with the slot in the corner of your eye.
+Der Slot und der Center können beide in die Mitte kommen. Stell dich zwischen sie und den Touchdown. ¦¦ The slot and the center can both come into the middle. Put yourself between them and the touchdown.
+Zu früh auf eine Seite gehen. Die Augen vom QB täuschen oft. ¦¦ Moving to one side too early. The QB's eyes are often a trick.
+LB, Mitte kurz ¦¦ LB, short middle
+Zum QB, kurz auf den Center, wieder zum QB. ¦¦ To the QB, a quick look at the center, back to the QB.
+Du hast vorne den ganzen Raum. Decke zuerst die Mitte und lauf nach aussen, sobald der Ball unterwegs ist. ¦¦ You have the whole area up front. Cover the middle first and run outside as soon as the ball is in the air.
+Schon vor dem Wurf nach aussen laufen. Dann ist die Mitte frei. ¦¦ Running outside before the throw. Then the middle is open.
+Ball ¦¦ Ball
+Was ist passiert? ¦¦ What happened?
+Beim ersten Mal schaust du einfach den ganzen Spielzug an. ¦¦ The first time, you simply watch the whole play.
+Stopp ¦¦ Stop
+Anhalten vor dem Snap. Wo stehen alle? Wer könnte den Ball bekommen? ¦¦ Pause before the snap. Where is everyone standing? Who could get the ball?
+Der QB behält den Ball. Es gibt also keinen Handoff, sondern einen Pass. ¦¦ The QB keeps the ball. So it's not a handoff, it's a pass.
+Kurzer Wurf in die Mitte. Der Receiver von links fängt im Laufen. ¦¦ A short throw to the middle. The receiver from the left catches it on the run.
+Rund 8 Yards gewonnen. Aber warum war er so frei? Dafür schaust du nochmals. ¦¦ A gain of about 8 yards. But why was the receiver so open? That's why you watch again.
+Was macht er? ¦¦ What are they doing?
+Jetzt folgst du nur einer Person, auch wenn der Ball woanders ist. ¦¦ Now you follow just one player, even when the ball is somewhere else.
+Der Slot steht rechts vom Center. Wer steht ihm gegenüber? ¦¦ The slot stands to the right of the center. Who is across from them?
+Er wartet kurz, dann läuft er quer nach links. Der LB läuft mit. ¦¦ They wait a moment, then run across to the left. The LB runs along.
+Kreuzen ¦¦ Crossing
+In der Mitte kommt ihm der andere Receiver entgegen. Hier wird es für die Defense eng. ¦¦ In the middle, the other receiver comes towards them. This is where it gets tight for the defense.
+Den Ball hatte er nie. Trotzdem hat seine Route geholfen. ¦¦ They never had the ball. Their route still helped.
+Defense ¦¦ Defense
+Warum hat es geklappt? ¦¦ Why did it work?
+Beim dritten Mal schaust du nur auf die andere Seite. ¦¦ The third time, you only watch the other side.
+Niemand steht tief, jeder steht vor einer Person: Man mit Blitz. ¦¦ Nobody is deep, everyone stands in front of one player: man with a blitz.
+Alle laufen ihrer Person nach, der Blitzer rennt zum QB. ¦¦ Everyone runs after their player, the blitzer runs at the QB.
+Der CB von links muss um den Slot und den LB herum. Das kostet ihn zwei Schritte. ¦¦ The CB from the left has to get around the slot and the LB. That costs two steps.
+Das ist die Antwort. Notiere: Gegen Man hilft Kreuzen. ¦¦ That's the answer. Write it down: crossing helps against man.
+Hudl ist eine Website und eine App. Dort legen Teams die Videos ihrer Spiele ab, damit alle sie anschauen können. ¦¦ Hudl is a website and an app. Teams store the videos of their games there so that everyone can watch them.
+Was du dort findest ¦¦ What you'll find there
+<ul><li>Ganze Spiele und einzelne Spielzüge</li><li>Kommentare und Zeichnungen der Coaches direkt im Video</li><li>Playlists: mehrere Szenen zu einem Thema</li></ul> ¦¦ <ul><li>Whole games and single plays</li><li>Comments and drawings by the coaches right in the video</li><li>Playlists: several clips on one topic</li></ul>
+So kommst du hinein ¦¦ How to get in
+<ol><li>Gib deinem Coach die E-Mail-Adresse, die du bei Hudl brauchen willst.</li><li>Du bekommst eine Einladung per E-Mail oder einen Code vom Coach.</li><li>Wähle ein Passwort, und du bist drin.</li></ol> ¦¦ <ol><li>Give your coach the email address you want to use for Hudl.</li><li>You get an invitation by email or a code from your coach.</li><li>Choose a password and you're in.</li></ol>
+Gut zu wissen ¦¦ Good to know
+<ul><li>Hudl gehört nicht zum Verein und nicht zu dieser App. Du hast dort ein eigenes Konto, und es gilt die Datenschutzerklärung von Hudl.</li><li>Wer in einem Team ist, bekommt bei Hudl eine öffentliche Profilseite. Schau nach der Anmeldung nach, was dort über dich steht.</li><li>Teile Videos, auf denen andere zu sehen sind, nur weiter, wenn sie einverstanden sind.</li></ul> ¦¦ <ul><li>Hudl is not part of the club and not part of this app. You have your own account there, and Hudl's privacy policy applies.</li><li>Everyone on a team gets a public profile page on Hudl. After signing in, check what it says about you.</li><li>Only share videos showing other people if they agree.</li></ul>
+Das Spiel ¦¦ The game
+Ablauf, Punkte, Zeit ¦¦ How it works, points, time
+Material ¦¦ Gear
+Was du anziehst ¦¦ What to wear
+Positionen ¦¦ Positions
+Wer steht wo ¦¦ Who stands where
+Regeln ¦¦ Rules
+Was erlaubt ist und was nicht ¦¦ What's allowed and what isn't
+Technik ¦¦ Technique
+Fangen, werfen, Flagge ziehen ¦¦ Catching, throwing, pulling flags
+Routen ¦¦ Routes
+Neun Laufwege ¦¦ Nine routes
+Offense ¦¦ Offense
+Vier Spielzüge in Bewegung ¦¦ Four plays in motion
+Vier Coverages in Bewegung ¦¦ Four coverages in motion
+Zonen ¦¦ Zones
+Wo, wann und wie hinschauen ¦¦ Where, when and how to look
+Strafen ¦¦ Penalties
+Die häufigsten Fouls ¦¦ The most common fouls
+Gameday ¦¦ Gameday
+So läuft dein erstes Turnier ¦¦ What your first tournament is like
+Film schauen ¦¦ Watching film
+How to watch film ¦¦ How to watch film
+Spielzüge ¦¦ Plays
+Fünfzehn Stück in Bewegung ¦¦ Fifteen plays in motion
+Begriffe ¦¦ Terms
+Von Blitz bis Zone, mit Suche ¦¦ From blitz to zone, with search
+gegen Man ¦¦ against man
+Zwei laufen flach aneinander vorbei ¦¦ Two players run flat past each other
+Zwei Receiver laufen flach aneinander vorbei. Ihre Verteidiger müssen durch den Verkehr und kommen zu spät. ¦¦ Two receivers run flat past each other. Their defenders have to get through the traffic and arrive too late.
+Niemand steht tief, alle schauen auf ihre Person: Das ist Man mit Blitz. ¦¦ Nobody is deep, everyone looks at their player: that's man with a blitz.
+Links und Slot laufen flach aneinander vorbei, der Slot etwas tiefer. Kein Kontakt. ¦¦ The left receiver and the slot run flat past each other, the slot a bit deeper. No contact.
+Der CB musste hinten herum laufen. Der Receiver von links ist frei und fängt im Laufen. ¦¦ The CB had to run around the back. The receiver from the left is open and catches the ball on the run.
+Nach dem Fang ist viel Platz. Der CB holt ihn erst nach einigen Yards ein. ¦¦ There's a lot of space after the catch. The CB only catches up after a few yards.
+Quarterback ¦¦ Quarterback
+Zuerst zum Slot, dann sofort zum Receiver, der von links kommt. ¦¦ First to the slot, then straight to the receiver coming from the left.
+Wirf vor die Person, damit sie nicht bremsen muss. Der Ball muss weg sein, bevor der Blitzer da ist. ¦¦ Throw in front of the receiver so they don't have to slow down. The ball has to be gone before the blitzer arrives.
+Warten, bis jemand stillsteht. Beim Kreuzen wirft man in die Bewegung. ¦¦ Waiting until someone stands still. On crossing routes you throw into the movement.
+Kurz auf deinen Verteidiger, dann geradeaus. ¦¦ A quick look at your defender, then straight ahead.
+Lauf schnell tief. Damit ziehst du die Person aus der Mitte, und dort wird es frei. ¦¦ Run deep, fast. That pulls your defender out of the middle and opens it up.
+Nach dem Snap stehen bleiben. Dann bist du dem Blitzer im Weg. ¦¦ Standing still after the snap. Then you're in the blitzer's way.
+Receiver links ¦¦ Left receiver
+Zuerst auf den Slot, damit ihr nicht zusammenstosst, dann zum QB. ¦¦ First on the slot so you don't run into each other, then to the QB.
+Flach und schnell laufen, Hände früh bereit. Nach dem Fang nach vorne abdrehen. ¦¦ Run flat and fast, hands ready early. Turn upfield after the catch.
+Zu tief laufen. Dann kommt ihr euch in den Weg. ¦¦ Running too deep. Then you get in each other's way.
+Auf den Receiver, der dir entgegenkommt. ¦¦ On the receiver coming towards you.
+Warte einen Moment, bis der Blitzer vorbei ist. Dann läufst du etwas tiefer quer. ¦¦ Wait a moment until the blitzer is past. Then run across, a bit deeper.
+Den Verteidiger des anderen absichtlich blockieren. Das ist Abschirmen. ¦¦ Blocking the other player's defender on purpose. That's screening.
+Receiver rechts ¦¦ Right receiver
+Geradeaus, beim Wurf zum Ball. ¦¦ Straight ahead, then to the ball on the throw.
+Volles Tempo tief. Dein CB muss mit und fehlt vorne. ¦¦ Full speed, deep. Your CB has to follow and is missing up front.
+Joggen, weil der Ball nicht zu dir kommt. ¦¦ Jogging because the ball isn't coming to you.
+Curl und Flat ¦¦ Curl and flat
+gegen Cover 3 ¦¦ against Cover 3
+Cover 3: innen oder aussen ist frei ¦¦ Cover 3: either inside or outside is open
+Zwei Receiver nehmen eine Person in die Zange. Egal, wen sie deckt, der andere ist frei. ¦¦ Two receivers put one defender in a bind. Whoever they cover, the other one is open.
+Drei stehen tief, nur eine Person ist vorne in der Mitte: Cover 3. ¦¦ Three are deep, only one player is up front in the middle: Cover 3.
+Der LB läuft nach aussen zum Slot. Damit ist der Raum hinter ihm offen. ¦¦ The LB runs outside to the slot. That opens the area behind them.
+Der Receiver aussen dreht sich um und fängt den Curl in der Lücke. ¦¦ The outside receiver turns around and catches the curl in the gap.
+Der CB kommt von hinten und zieht. Gut 8 Yards gewonnen. ¦¦ The CB comes from behind and pulls. A good 8 yards gained.
+Nur auf den LB. Er ist die Person, die du liest. ¦¦ Only on the LB. That's the player you read.
+Läuft er nach aussen, wirfst du den Curl. Bleibt er in der Mitte, wirfst du auf den Slot im Flat. ¦¦ If they run outside, throw the curl. If they stay in the middle, throw to the slot in the flat.
+Schon vor dem Snap entscheiden, wohin der Ball geht. ¦¦ Deciding where the ball goes before the snap.
+Bis zum Stopp auf den CB, dann sofort zum QB. ¦¦ On the CB until you stop, then straight to the QB.
+Lauf los wie bei einer Go, damit der CB nach hinten geht. Dann stoppen und dem Ball entgegenkommen. ¦¦ Take off like on a go route so the CB drops back. Then stop and come back to the ball.
+Nach dem Drehen auf den Ball warten. So kommt der CB noch davor. ¦¦ Waiting for the ball after turning around. That lets the CB get in front of you.
+Zuerst auf den LB, dann früh über die Schulter zum QB. ¦¦ First on the LB, then early over your shoulder to the QB.
+Schnell und flach nach aussen. Du musst den LB aus der Mitte locken. ¦¦ Fast and flat to the outside. You have to lure the LB out of the middle.
+Zu nahe beim Curl laufen. Dann deckt eine Person beide. ¦¦ Running too close to the curl. Then one defender covers both of you.
+Zum QB, sobald du dich gedreht hast. ¦¦ To the QB as soon as you've turned around.
+Kurz links in die Lücke stellen und Hände zeigen. Du bist der Notausgang, wenn der Blitz schnell ist. ¦¦ Settle in the gap just to the left and show your hands. You're the outlet if the blitz gets there fast.
+Zu weit laufen und die Mitte verstopfen. ¦¦ Running too far and clogging the middle.
+Tief laufen, damit CB und Safety links bleiben. ¦¦ Run deep so the CB and the safety stay on the left.
+Abkürzen, weil der Spielzug nach rechts geht. ¦¦ Cutting your route short because the play goes to the right.
+Corner und Hitch ¦¦ Corner and hitch
+gegen Cover 2 ¦¦ against Cover 2
+Cover 2: vorne locken, dahinter werfen ¦¦ Cover 2: lure up front, throw behind
+Aussen kurz, dahinter tief. Der CB kann nur eines von beidem decken. Dieses Muster heisst auch Smash. ¦¦ Short outside, deep behind it. The CB can only cover one of the two. This concept is also called smash.
+Zwei stehen tief, zwei vorne: Cover 2. Die Lücke liegt aussen hinter dem CB. ¦¦ Two are deep, two up front: Cover 2. The gap is outside, behind the CB.
+Der CB bleibt beim kurzen Hitch stehen. Hinter ihm biegt der Slot nach aussen ab. ¦¦ The CB stays with the short hitch. Behind them, the slot cuts to the outside.
+Der Ball fliegt hoch über den CB, bevor die Safety aussen ankommt. ¦¦ The ball flies high over the CB before the safety gets outside.
+Die Safety zieht spät. Rund 14 Yards gewonnen. ¦¦ The safety pulls late. A gain of about 14 yards.
+Auf den CB rechts. ¦¦ On the right CB.
+Bleibt er vorne beim Hitch, wirfst du die Corner. Geht er nach hinten, wirfst du den Hitch. Die Corner braucht einen hohen Ball Richtung Seitenlinie. ¦¦ If they stay up front with the hitch, throw the corner. If they drop back, throw the hitch. The corner needs a high ball towards the sideline.
+Zu flach werfen. Dann ist der CB doch noch dran. ¦¦ Throwing too flat. Then the CB can still reach it.
+Zuerst auf die Safety, nach dem Abbiegen über die äussere Schulter zum Ball. ¦¦ First on the safety, after the cut over your outside shoulder to the ball.
+Gerade auf die Safety zulaufen, damit sie innen bleibt. Dann scharf Richtung Ecke. ¦¦ Run straight at the safety so they stay inside. Then cut sharply towards the corner.
+Zu früh abbiegen. Dann bleibst du in der Zone vom CB. ¦¦ Cutting too early. Then you stay in the CB's zone.
+Nach dem Stopp sofort zum QB. ¦¦ Straight to the QB after you stop.
+Kurz stehen bleiben und den Ball fordern. Du hältst den CB vorne. ¦¦ Stop short and call for the ball. You're holding the CB up front.
+Tief weiterlaufen. Dann nimmst du dem Slot den Platz. ¦¦ Running on deep. Then you take away the slot's space.
+In der Mitte zwischen den beiden vorderen Zonen stehen bleiben. ¦¦ Stop in the middle, between the two front zones.
+Direkt vor einen Verteidiger laufen statt in die Lücke. ¦¦ Running right in front of a defender instead of into the gap.
+Auf die linke Safety, beim Wurf zum Ball. ¦¦ On the left safety, then to the ball on the throw.
+Tief laufen und die linke Safety auf deiner Seite halten. ¦¦ Run deep and keep the left safety on your side.
+Nach innen ziehen und die Safety zum Ball mitbringen. ¦¦ Drifting inside and bringing the safety to the ball.
+Lauf mit Motion ¦¦ Run with motion
+Übergabe in vollem Tempo ¦¦ Handoff at full speed
+Der Slot läuft vor dem Snap quer und bekommt den Ball in vollem Tempo. In der No-Run-Zone geht das nicht. ¦¦ The slot runs across before the snap and gets the ball at full speed. This doesn't work in the no-run zone.
+Der Slot läuft quer hinter der Line of Scrimmage. Der LB läuft mit: Das ist Man. ¦¦ The slot runs across behind the line of scrimmage. The LB runs along: that's man.
+Kurz nach dem Snap übergibt der QB den Ball hinter der Line of Scrimmage. ¦¦ Right after the snap, the QB hands off the ball behind the line of scrimmage.
+Lauf ¦¦ Run
+Aussen ist frei, weil der Receiver links seinen CB tief mitgenommen hat. ¦¦ The outside is open because the left receiver has taken their CB deep.
+Der LB kommt von innen und zieht. Rund 8 Yards gewonnen. ¦¦ The LB comes from the inside and pulls. A gain of about 8 yards.
+Slot mit Ball ¦¦ Slot with the ball
+Bis zur Übergabe geradeaus am QB vorbei, danach auf den freien Raum aussen. ¦¦ Until the handoff, straight ahead past the QB, then on the open space outside.
+Tasche mit den Armen machen, Ball sichern, zuerst nach aussen, dann nach vorne. Vor dem Snap nur quer oder nach hinten laufen. ¦¦ Make a pocket with your arms, secure the ball, first go outside, then upfield. Before the snap, only run sideways or backwards.
+Den Ball anschauen oder mit der Hand die Flagge schützen. ¦¦ Looking at the ball or protecting the flag with your hand.
+Auf den LB während der Motion, dann auf den Bauch vom Slot. ¦¦ On the LB during the motion, then on the slot's belly.
+Ball ruhig in die Tasche legen. Danach so weiterlaufen, als hättest du den Ball noch. Das täuscht den Blitzer. ¦¦ Place the ball calmly into the pocket. Then keep running as if you still had it. That fools the blitzer.
+Dem Slot den Ball entgegenstrecken. So gibt es Fumbles. ¦¦ Reaching the ball out to the slot. That's how fumbles happen.
+Auf deinen Verteidiger. ¦¦ On your defender.
+Gerade nach vorne weglaufen und die Mitte leer machen. ¦¦ Run straight ahead and clear the middle.
+Vor den Laufweg vom Slot geraten. ¦¦ Getting into the slot's path.
+Auf den CB, erst spät zum Ball. ¦¦ On the CB, only late to the ball.
+Tief laufen und den CB mitziehen. Du darfst ihn nicht blocken und nicht vor ihm stehen bleiben. ¦¦ Run deep and take the CB with you. You may not block them or stand still in front of them.
+Stehen bleiben und zuschauen. Dann steht auch der CB dort, wo der Lauf hingeht. ¦¦ Standing still and watching. Then the CB is also standing where the run is going.
+Auf den CB. ¦¦ On the CB.
+Lauf deine Route wie bei einem Pass. Die Defense darf den Lauf nicht erkennen. ¦¦ Run your route as if it were a pass. The defense mustn't recognize the run.
+Langsam loslaufen und den Spielzug verraten. ¦¦ Starting slowly and giving away the play.
+Hitch ¦¦ Hitch
+Fünf Schritte nach vorne, stoppen, zum QB drehen. ¦¦ Five steps forward, stop, turn to the QB.
+Schnell und sicher, wenn der Verteidiger weit weg steht. ¦¦ Fast and safe when the defender is far away.
+Slant ¦¦ Slant
+Drei Schritte nach vorne, dann schräg nach innen. ¦¦ Three steps forward, then diagonally to the inside.
+Gut gegen den Blitz, weil der Ball sofort weg ist. ¦¦ Good against the blitz because the ball is gone right away.
+Out ¦¦ Out
+Etwa 5 Yards nach vorne, dann scharf nach aussen zur Seitenlinie. ¦¦ About 5 yards forward, then sharply outside to the sideline.
+Gut, wenn dich jemand von innen deckt. ¦¦ Good when someone covers you from the inside.
+In ¦¦ In
+Etwa 7 Yards nach vorne, dann scharf nach innen. Heisst auch Dig. ¦¦ About 7 yards forward, then sharply inside. Also called dig.
+Gut gegen Man, wenn du nach dem Wechsel Tempo hast. ¦¦ Good against man if you keep your speed after the cut.
+Curl ¦¦ Curl
+Etwa 8 Yards nach vorne, dann nach innen zum QB zurückdrehen. ¦¦ About 8 yards forward, then turn back inside towards the QB.
+Findet die Lücke zwischen zwei Zonen. ¦¦ Finds the gap between two zones.
+Comeback ¦¦ Comeback
+Etwa 10 Yards nach vorne, dann nach aussen zurückkommen. ¦¦ About 10 yards forward, then come back towards the outside.
+Gut, wenn der Verteidiger Angst vor dem tiefen Ball hat. ¦¦ Good when the defender is afraid of the deep ball.
+Corner ¦¦ Corner
+Etwa 10 Yards nach vorne, dann schräg nach aussen Richtung Ecke. ¦¦ About 10 yards forward, then diagonally outside towards the corner.
+Stark nahe an der Endzone und gegen zwei tiefe Verteidiger. ¦¦ Strong near the end zone and against two deep defenders.
+Post ¦¦ Post
+Etwa 10 Yards nach vorne, dann schräg nach innen Richtung Mitte der Endzone. ¦¦ About 10 yards forward, then diagonally inside towards the middle of the end zone.
+Gut, wenn in der Mitte niemand tief steht. ¦¦ Good when nobody is deep in the middle.
+Go ¦¦ Go
+Geradeaus, so schnell du kannst. Heisst auch Fly. ¦¦ Straight ahead, as fast as you can. Also called fly.
+Zieht Verteidiger mit nach hinten. Damit wird vorne Platz frei. ¦¦ Takes defenders deep with you. That opens up space in front.
+Film schauen heisst: eine Frage haben, stoppen, nochmals schauen und eine Sache mitnehmen. ¦¦ Watching film means: have a question, stop, watch again and take one thing with you.
+Deine 15 Minuten ¦¦ Your 15 minutes
+<ol><li><b>2 Minuten:</b> Such dir eine Frage aus, zum Beispiel: Warum war niemand frei?</li><li><b>8 Minuten:</b> Nimm vier Spielzüge und schau jeden dreimal.</li><li><b>3 Minuten:</b> Schreib pro Spielzug einen Satz auf, dazu die Zeit im Video.</li><li><b>2 Minuten:</b> Wähle eine Sache, die du im nächsten Training probierst.</li></ol> ¦¦ <ol><li><b>2 minutes:</b> Pick a question, for example: why was nobody open?</li><li><b>8 minutes:</b> Take four plays and watch each one three times.</li><li><b>3 minutes:</b> Write down one sentence per play, with the time in the video.</li><li><b>2 minutes:</b> Choose one thing to try at the next practice.</li></ol>
+Übung: dreimal der gleiche Spielzug ¦¦ Exercise: the same play three times
+Stopp vor dem Snap ¦¦ Stop before the snap
+<p>Halte an, sobald alle stehen. Stell dir jedes Mal die gleichen Fragen:</p><ol><li>Der wievielte Versuch ist es, und wie weit müssen sie noch?</li><li>Wie stehen die Receiver: verteilt, in Trips oder in Bunch?</li><li>Wie viele aus der Defense stehen tief, und wer blitzt?</li><li>Was kommt jetzt? Rate zuerst, dann lass es laufen.</li></ol> ¦¦ <p>Pause as soon as everyone is lined up. Ask yourself the same questions every time:</p><ol><li>Which down is it, and how far do they still have to go?</li><li>How are the receivers lined up: spread out, in trips or in a bunch?</li><li>How many defenders are deep, and who is blitzing?</li><li>What's coming? Guess first, then let it play.</li></ol>
+Als QB ¦¦ As a QB
+<ul><li>Such zuerst die Safety. Bleibt sie nach dem Snap in der Mitte, oder geht sie auf eine Seite?</li><li>Halte beim Wurf an. Wer war in diesem Moment frei, und hast du diese Person gesehen?</li><li>Zähle vom Snap bis zum Wurf. Du hast 7 Sekunden, der Blitzer ist viel früher da.</li><li>Schau auf deine Augen und deine Schulter. Zeigst du zu früh, wohin du wirfst?</li><li>Kam der Ball auf die Seite, die weg vom Verteidiger ist?</li></ul> ¦¦ <ul><li>Find the safety first. Do they stay in the middle after the snap, or move to one side?</li><li>Pause at the throw. Who was open at that moment, and did you see them?</li><li>Count from the snap to the throw. You have 7 seconds, but the blitzer gets there much sooner.</li><li>Watch your eyes and your shoulder. Do you show too early where you're throwing?</li><li>Did the ball arrive on the side away from the defender?</li></ul>
+Als Receiver oder Center ¦¦ As a receiver or center
+<ul><li>Schau auf die Hüfte vom Verteidiger. Wann dreht er sie, und auf welche Seite?</li><li>Wie viel Abstand lässt er? Steht er weit weg, ist der kurze Pass frei.</li><li>Vergleiche deine Routen. Sehen die ersten Schritte immer gleich aus?</li><li>Schau auch die Spielzüge an, in denen der Ball nicht zu dir kam. Hast du jemanden mitgezogen?</li><li>Wo kommt der Ball an, vor dir oder hinter dir? Besprich das mit dem QB.</li></ul> ¦¦ <ul><li>Watch the defender's hips. When do they turn, and to which side?</li><li>How much space do they give you? If they are far away, the short pass is open.</li><li>Compare your routes. Do the first steps always look the same?</li><li>Also watch the plays where the ball didn't come to you. Did you take a defender with you?</li><li>Where does the ball arrive, in front of you or behind you? Talk about it with the QB.</li></ul>
+In der Defense ¦¦ On defense
+<ul><li>Zu wem wirft der QB am meisten, und welche Route läuft diese Person dann?</li><li>Wohin schaut der QB zuerst? Oft wirft er auch dorthin.</li><li>Stehst du in deiner Zone richtig? Siehst du den QB und die Receiver gleichzeitig?</li><li>Sitzt der erste Griff nach der Flagge? Wenn nicht: Wie nahe warst du, und wo waren deine Füsse?</li><li>Als Blitzer: Auf welche Seite weicht der QB aus?</li></ul> ¦¦ <ul><li>Who does the QB throw to most, and which route does that player run?</li><li>Where does the QB look first? Often that's also where they throw.</li><li>Are you in the right spot in your zone? Can you see the QB and the receivers at the same time?</li><li>Do you get the flag on the first try? If not: how close were you, and where were your feet?</li><li>As a blitzer: to which side does the QB move away?</li></ul>
+Dich selber anschauen ¦¦ Watching yourself
+<ul><li>Beginne mit dem, was gut war. Das willst du wiederholen.</li><li>Drei Fragen helfen: Stand ich am richtigen Ort? Kannte ich meine Aufgabe? Bin ich bis zum Schluss gelaufen?</li><li>Nimm dir pro Spiel nur eine Sache vor, die du verbessern willst.</li></ul> ¦¦ <ul><li>Start with what went well. That's what you want to repeat.</li><li>Three questions help: Was I in the right place? Did I know my job? Did I run until the end?</li><li>Pick just one thing per game that you want to improve.</li></ul>
+Den nächsten Gegner anschauen ¦¦ Watching the next opponent
+<ul><li>Schau zuerst eine Halbzeit ohne Stopp. So siehst du, wie sie spielen.</li><li>Zähle danach mit: Wie oft spielen sie Man, wie oft Zone? Wie oft kommt der Blitz, und von welcher Seite?</li><li>Wer bekommt den Ball beim dritten und beim vierten Versuch?</li><li>Was spielen sie in der No-Run-Zone und beim Extrapunkt? Dort wiederholt sich vieles.</li><li>Bring dem Team höchstens drei Punkte mit. Mehr merkt sich am Gameday niemand.</li></ul> ¦¦ <ul><li>First watch one half without stopping. That shows you how they play.</li><li>Then start counting: how often do they play man, how often zone? How often does the blitz come, and from which side?</li><li>Who gets the ball on third and fourth down?</li><li>What do they play in the no-run zone and on the extra point? A lot repeats itself there.</li><li>Bring the team three points at most. Nobody remembers more than that on gameday.</li></ul>
+Notizen, die helfen ¦¦ Notes that help
+<ul><li>Schreib die Zeit dazu. Dann finden alle die Stelle wieder.</li><li>Schreib auf, was du siehst, und nicht, wie du es findest.</li><li><b>Hilft:</b> 02:14, die Safety steht tief, die Mitte ist offen.</li><li><b>Hilft nicht:</b> Schlecht verteidigt.</li></ul> ¦¦ <ul><li>Add the time. Then everyone can find the clip again.</li><li>Write down what you see, not what you think of it.</li><li><b>Helps:</b> 02:14, the safety is deep, the middle is open.</li><li><b>Doesn't help:</b> Bad defense.</li></ul>
+Zusammen schauen ¦¦ Watching together
+<ul><li>Jede Person beginnt bei sich selber.</li><li>Niemand wird blossgestellt. Fehler gehören dazu, sonst bräuchte es keine Filmstudy.</li><li>Eine halbe Stunde reicht. Danach hört kaum noch jemand zu.</li><li>Am Schluss sagt jede Person eine Sache, die sie mitnimmt.</li></ul> ¦¦ <ul><li>Everyone starts with themselves.</li><li>Nobody gets embarrassed. Mistakes are part of it, otherwise nobody would need film study.</li><li>Half an hour is enough. After that, hardly anyone is listening.</li><li>At the end, everyone names one thing they are taking with them.</li></ul>
+Selber filmen ¦¦ Filming yourselves
+<ul><li>Handy quer, möglichst hoch oben und hinter der Offense. So sieht man alle zehn.</li><li>Vor dem Snap beginnen, erst nach dem Pull stoppen.</li><li>Nicht dem Ball folgen und nicht hineinzoomen. Was ohne Ball passiert, ist genauso wichtig.</li><li>Frag vorher beide Teams, ob sie einverstanden sind.</li></ul> ¦¦ <ul><li>Hold the phone sideways, as high up as possible and behind the offense. That way you can see all ten players.</li><li>Start before the snap and only stop after the pull.</li><li>Don't follow the ball and don't zoom in. What happens away from the ball matters just as much.</li><li>Ask both teams beforehand if they are okay with it.</li></ul>
+Worauf du achtest ¦¦ What to look for
+Das bremst viele ¦¦ What holds many people back
+<ul><li>Nur dem Ball nachschauen</li><li>Durchschauen, ohne zu stoppen</li><li>Alles auf einmal verbessern wollen</li><li>Nur Fehler suchen</li></ul> ¦¦ <ul><li>Only following the ball</li><li>Watching all the way through without stopping</li><li>Wanting to improve everything at once</li><li>Only looking for mistakes</li></ul>
+Coverage, Trips, Motion: kurz erklärt ¦¦ Coverage, trips, motion: explained in a few words
+Fünf gegen fünf, kein Tackling, zwei Flaggen an der Hüfte. Zieht dir jemand eine Flagge, ist der Spielzug vorbei. ¦¦ Five against five, no tackling, two flags on your hips. If someone pulls one of your flags, the play is over.
+So läuft ein Spielzug ¦¦ How a play works
+<ul><li>Das ist die weisse Linie im Bild oben. Dort liegt der Ball vor dem Snap.</li><li>Bis zum Snap bleibt jedes Team auf seiner Seite.</li><li>Nach jedem Versuch liegt sie neu dort, wo der Spielzug aufgehört hat. Nach einem unvollständigen Pass bleibt sie, wo sie war.</li></ul> ¦¦ <ul><li>That's the white line in the picture above. The ball lies there before the snap.</li><li>Until the snap, each team stays on its own side.</li><li>After every down, the line moves to where the play ended. After an incomplete pass it stays where it was.</li></ul>
+Vier Versuche bis zur Mitte ¦¦ Four downs to midfield
+Die Offense hat vier Versuche bis zur Mittellinie. Schafft sie das, bekommt sie vier neue bis in die Endzone. ¦¦ The offense has four downs to get past the midfield line. If it does, it gets four new ones to reach the end zone.
+So gibt es Punkte ¦¦ How to score
+Touchdown: Ball in der gegnerischen Endzone ¦¦ Touchdown: the ball is in the opponent's end zone
+Extrapunkt von der 5-Yard-Linie ¦¦ Extra point from the 5-yard line
+Extrapunkte von der 10-Yard-Linie ¦¦ Extra points from the 10-yard line
+Safety: Die Offense wird in der eigenen Endzone gestoppt ¦¦ Safety: the offense is stopped in its own end zone
+Wer hat wann den Ball? ¦¦ Who has the ball, and when?
+<ul><li>Jeder Angriff beginnt an der eigenen 5-Yard-Linie. Kicks und Punts gibt es nicht.</li><li>Nach vier erfolglosen Versuchen ist das andere Team dran, an seiner eigenen 5-Yard-Linie.</li><li>Fängt die Defense einen Pass ab, ist das eine Interception. Sie darf damit sofort loslaufen. Wird sie gestoppt, greift ihr Team von dort aus an.</li><li>Fängt die Defense den Ball beim Extrapunkt ab und trägt ihn in die andere Endzone, gibt das 2 Punkte.</li></ul> ¦¦ <ul><li>Every drive starts at your own 5-yard line. There are no kicks or punts.</li><li>After four failed downs, it's the other team's turn, from its own 5-yard line.</li><li>If the defense catches a pass, that's an interception. It may start running right away. If it is stopped, its team attacks from there.</li><li>If the defense intercepts the ball on an extra point and carries it into the other end zone, that's 2 points.</li></ul>
+Zeit ¦¦ Time
+<ul><li>Zwei Halbzeiten zu 20 Minuten, dazwischen 2 Minuten Pause.</li><li>Die Uhr läuft durch. In den letzten 2 Minuten jeder Halbzeit stoppt sie zum Beispiel bei unvollständigen Pässen und im Aus.</li><li>Jedes Team hat 2 Timeouts pro Halbzeit.</li><li>Nach der Freigabe durch den Ref bleiben 25 Sekunden bis zum Snap.</li></ul> ¦¦ <ul><li>Two halves of 20 minutes, with a 2-minute break in between.</li><li>The clock keeps running. In the last 2 minutes of each half it stops, for example on incomplete passes and when someone goes out of bounds.</li><li>Each team has 2 timeouts per half.</li><li>Once the ref has started play, you have 25 seconds until the snap.</li></ul>
+Ein Teil davon ist Pflicht. Wer am Gameday mit falscher Ausrüstung kommt, muss vom Feld. ¦¦ Some of this is mandatory. If you turn up on gameday with the wrong gear, you have to leave the field.
+Muss dabei sein ¦¦ You need
+<ul><li><b>Hosen ohne Taschen,</b> damit niemand mit den Fingern hängen bleibt</li><li><b>Trikot,</b> in die Hose gesteckt</li><li><b>Nockenschuhe</b> mit Nocken aus Kunststoff, höchstens 1,25 cm lang</li></ul><p>Flaggengurt und Mundschutz nehmen wir vom Verein mit.</p> ¦¦ <ul><li><b>Shorts or pants without pockets,</b> so that nobody gets their fingers caught</li><li><b>Jersey,</b> tucked in</li><li><b>Cleats</b> with plastic studs, no longer than 1.25 cm</li></ul><p>We bring flag belts and mouthguards from the club.</p>
+Bleibt weg ¦¦ Leave at home
+<ul><li>Schmuck, ausser er ist komplett abgedeckt</li><li>Mützen, Caps und Stirnbänder</li><li>Metallstollen</li><li>Helm und Schulterpolster</li></ul> ¦¦ <ul><li>Jewelry, unless it is completely covered</li><li>Hats, caps and headbands</li><li>Metal studs</li><li>Helmets and shoulder pads</li></ul>
+Fürs erste Training reicht ¦¦ Enough for your first practice
+<ul><li>Sportkleider ohne Taschen</li><li>Fussball- oder Turnschuhe</li><li>Viel Wasser und warme Kleider für die Pausen</li></ul><p>Flaggengurt und Mundschutz nehmen wir vom Verein mit.</p> ¦¦ <ul><li>Sportswear without pockets</li><li>Soccer cleats or sneakers</li><li>Plenty of water and warm clothes for the breaks</li></ul><p>We bring flag belts and mouthguards from the club.</p>
+Am Anfang probierst du alles aus. In der Offense dürfen alle Pässe fangen, auch der Center. ¦¦ At the beginning you try everything. On offense, anyone can catch a pass, even the center.
+Quarterback. Sagt den Spielzug an, liest die Defense und wirft. Hat dafür 7 Sekunden. ¦¦ Quarterback. Calls the play, reads the defense and throws. Has 7 seconds to do so.
+Center. Gibt den Ball mit dem Snap nach hinten und läuft danach selber eine Route. ¦¦ Center. Snaps the ball back and then runs a route too.
+Wide Receiver. Steht aussen oder als Slot weiter innen, läuft Routen und fängt. ¦¦ Wide receiver. Lines up outside, or further inside as the slot, runs routes and catches.
+Blitzer oder Rusher. Startet mehr als 7 Yards von der Line of Scrimmage entfernt und rennt auf den QB. ¦¦ Blitzer or rusher. Starts more than 7 yards from the line of scrimmage and runs at the QB.
+Cornerback. Deckt aussen. ¦¦ Cornerback. Covers the outside.
+Linebacker oder Nickel. Deckt die Mitte und kurze Pässe. ¦¦ Linebacker or nickel. Covers the middle and short passes.
+Safety. Steht am tiefsten und lässt nichts hinter sich. ¦¦ Safety. Is the deepest player and lets nothing get behind them.
+CB und S sind Defensive Backs, kurz DB. Die Namen können je nach Team etwas anders sein. ¦¦ CB and S are defensive backs, DB for short. The names can differ a little from team to team.
+Der wichtigste Grundsatz: Kontakt vermeiden. Blocken und Tackeln sind verboten. ¦¦ The most important principle: avoid contact. Blocking and tackling are not allowed.
+Der Spielzug endet, wenn&nbsp;… ¦¦ The play is over when&nbsp;…
+<ul><li>eine Flagge gezogen ist,</li><li>der Ball den Boden berührt,</li><li>jemand mit dem Ball ins Aus tritt (die Linie gehört zum Aus),</li><li>jemand mit dem Ball anders als mit Händen oder Füssen den Boden berührt, zum Beispiel mit dem Knie,</li><li>der QB nach 7 Sekunden den Ball noch hat. Der Versuch ist dann verloren.</li></ul> ¦¦ <ul><li>a flag is pulled,</li><li>the ball touches the ground,</li><li>the player with the ball steps out of bounds (the line counts as out),</li><li>the player with the ball touches the ground with anything other than hands or feet, for example with a knee,</li><li>the QB still has the ball after 7 seconds. The down is then lost.</li></ul>
+Mit dem Ball laufen ¦¦ Running with the ball
+<ul><li>Drehen ist erlaubt. Springen und Hechten nicht.</li><li><b>Flag Guarding ist verboten:</b> Hand, Arm oder Ball dürfen die Flagge nicht schützen.</li><li>Du musst ausweichen, nicht die Defense. Bei Kontakt liegt das Foul meistens bei dir.</li><li>Kontrolliere vor jedem Spielzug deine Flaggen: an jeder Hüfte eine. Wer mit weniger als zwei Flaggen den Ball bekommt, ist sofort gestoppt.</li></ul> ¦¦ <ul><li>Spinning is allowed. Jumping and diving are not.</li><li><b>Flag guarding is not allowed:</b> your hand, arm or the ball may not protect the flag.</li><li>You have to avoid the defense, not the other way around. If there is contact, the foul is usually on you.</li><li>Check your flags before every play: one on each hip. If you get the ball with fewer than two flags, you are down immediately.</li></ul>
+Werfen und übergeben ¦¦ Throwing and handing off
+<ul><li>Pro Versuch ist ein Vorwärtspass erlaubt. Geworfen wird er hinter der Line of Scrimmage.</li><li>Der QB darf nach dem Snap nicht selber über die Line of Scrimmage laufen. Das geht erst, wenn jemand anderes den Ball hatte und ihn zurückgibt.</li><li>Handoffs sind hinter der Line of Scrimmage erlaubt, auch mehrere.</li><li>Ist der Ball einmal über die Line of Scrimmage getragen, darf er nicht mehr abgegeben werden.</li></ul> ¦¦ <ul><li>One forward pass is allowed per down. It is thrown from behind the line of scrimmage.</li><li>After the snap, the QB may not run past the line of scrimmage. That's only possible once someone else has had the ball and given it back.</li><li>Handoffs are allowed behind the line of scrimmage, even several of them.</li><li>Once the ball has been carried past the line of scrimmage, it may no longer be passed or handed off.</li></ul>
+<ul><li>In den letzten 5 Yards vor der gegnerischen Endzone ist nur ein Passspielzug erlaubt.</li><li>Ein Pass, der hinter der Line of Scrimmage gefangen wird, zählt als Lauf. Er ist in dieser Zone also auch verboten.</li><li>Der Extrapunkt für 1 Punkt startet in dieser Zone. Beim Versuch für 2 Punkte darf man laufen.</li></ul> ¦¦ <ul><li>In the last 5 yards before the opponent's end zone, only passing plays are allowed.</li><li>A pass that is caught behind the line of scrimmage counts as a run. So it isn't allowed in this zone either.</li><li>The try for 1 point starts in this zone. On the try for 2 points you may run.</li></ul>
+<ul><li>Blitzer stehen mehr als 7 Yards von der Line of Scrimmage entfernt und heben vor dem Snap deutlich eine Hand.</li><li>Höchstens zwei dürfen das anzeigen.</li><li>Laufen sie schnell und gerade los, haben sie Vortritt. Die Offense muss Platz machen.</li><li>Alle anderen in der Defense dürfen erst über die Line of Scrimmage, wenn der Ball geworfen, übergeben oder die Übergabe angetäuscht ist.</li></ul> ¦¦ <ul><li>Blitzers stand more than 7 yards from the line of scrimmage and clearly raise one hand before the snap.</li><li>No more than two players may signal.</li><li>If they take off fast and straight, they have the right of way. The offense has to make room.</li><li>Everyone else on defense may only cross the line of scrimmage once the ball has been thrown or handed off, or a handoff has been faked.</li></ul>
+Fangen ¦¦ Catching
+<ul><li>Du musst den Ball sicher kontrollieren und im Feld landen.</li><li>Landet nach einem Sprung der erste Fuss im Aus, zählt der Fang nicht.</li><li>Bevor der Ball da ist, darf dich niemand behindern oder dir die Flagge ziehen.</li></ul> ¦¦ <ul><li>You have to control the ball and land in bounds.</li><li>If your first foot lands out of bounds after a jump, the catch doesn't count.</li><li>Until the ball gets there, nobody may hinder you or pull your flag.</li></ul>
+Achtung bei Videos aus den USA ¦¦ Be careful with videos from the US
+<p>Dort gelten oft andere Regeln, zum Beispiel eine No-Run-Zone vor der Mittellinie. Bei uns wird nach den Regeln der IFAF gespielt. Was in der Schweiz anders ist, weiss dein Coach oder ein Ref.</p> ¦¦ <p>Other rules often apply there, for example a no-run zone before midfield. We play by the IFAF rules. Your coach or a ref knows what is different in Switzerland.</p>
+Lieber langsam und sauber als schnell und falsch. Das Tempo kommt später von selbst. ¦¦ Slow and clean beats fast and wrong. The speed comes later by itself.
+Flagge ziehen ¦¦ Pulling a flag
+<ol><li>Kurze, schnelle Schritte, bevor du hinkommst. Nicht hineinrennen.</li><li>Tief werden, Rücken gerade, Augen auf die Hüfte.</li><li>Mit beiden Händen zur Flagge greifen und nach unten ziehen.</li><li>Flagge hochhalten, damit der Ref sie sieht.</li></ol><p><b>Typischer Fehler:</b> Stehen bleiben und warten, bis die Person vorbei ist.</p> ¦¦ <ol><li>Short, quick steps before you get there. Don't run into the player.</li><li>Get low, back straight, eyes on the hips.</li><li>Reach for the flag with both hands and pull down.</li><li>Hold the flag up so the ref can see it.</li></ol><p><b>Typical mistake:</b> Standing still and waiting until the player is past you.</p>
+<ol><li>Hände früh zeigen, Finger gespreizt und locker.</li><li>Ball über Brusthöhe: Daumen zusammen. Darunter: kleine Finger zusammen.</li><li>Den Ball mit den Augen bis in die Hände verfolgen.</li><li>Sofort an den Körper ziehen und sichern.</li></ol><p><b>Typischer Fehler:</b> Den Ball mit der Brust fangen. Von dort springt er weg.</p> ¦¦ <ol><li>Show your hands early, fingers spread and relaxed.</li><li>Ball above chest height: thumbs together. Below that: little fingers together.</li><li>Follow the ball with your eyes all the way into your hands.</li><li>Pull it to your body right away and secure it.</li></ol><p><b>Typical mistake:</b> Catching the ball with your chest. It bounces off.</p>
+Werfen ¦¦ Throwing
+<ol><li>Finger auf die Naht, Ball nicht in die Handfläche drücken.</li><li>Seitlich stehen, Schulter zum Ziel, Ball auf Ohrhöhe.</li><li>Mit dem vorderen Fuss zum Ziel treten, die Hüfte dreht mit.</li><li>Ellbogen hoch, Ball über den Zeigefinger loslassen, Hand nach unten ausschwingen.</li></ol><p><b>Typischer Fehler:</b> Nur mit dem Arm werfen. Die Kraft kommt aus Beinen und Hüfte.</p> ¦¦ <ol><li>Fingers on the laces, don't press the ball into your palm.</li><li>Stand sideways, shoulder to the target, ball at ear height.</li><li>Step towards the target with your front foot, your hips turn with it.</li><li>Elbow up, let the ball roll off your index finger and let your hand follow through downwards.</li></ol><p><b>Typical mistake:</b> Throwing only with your arm. The power comes from your legs and hips.</p>
+Snappen ¦¦ Snapping
+<ol><li>Ball vor dich auf den Boden, breit und stabil hinstehen.</li><li>Auf das Signal des QB warten, dann eine schnelle Bewegung nach hinten.</li><li>Auf Brusthöhe des QB zielen.</li><li>Sofort loslaufen: Auch du hast eine Route.</li></ol><p><b>Typischer Fehler:</b> Den Ball vor dem Snap nochmals bewegen. Das kann ein Foul sein.</p> ¦¦ <ol><li>Ball on the ground in front of you, stand wide and stable.</li><li>Wait for the QB's signal, then one quick movement backwards.</li><li>Aim at the QB's chest.</li><li>Take off right away: you have a route too.</li></ol><p><b>Typical mistake:</b> Moving the ball again before the snap. That can be a foul.</p>
+Handoff annehmen ¦¦ Taking a handoff
+<ol><li>Die Unterarme machen eine Tasche vor dem Bauch, der innere Arm ist oben.</li><li>Augen nach vorne, nicht auf den Ball.</li><li>Der QB legt den Ball hinein, du schliesst beide Arme.</li><li>Erst sichern, dann beschleunigen.</li></ol><p><b>Typischer Fehler:</b> Mit den Händen nach dem Ball greifen. So fällt er herunter.</p> ¦¦ <ol><li>Your forearms make a pocket in front of your belly, the inside arm is on top.</li><li>Eyes forward, not on the ball.</li><li>The QB places the ball inside, you close both arms.</li><li>Secure it first, then speed up.</li></ol><p><b>Typical mistake:</b> Grabbing the ball with your hands. That's how it gets dropped.</p>
+Rückwärts laufen ¦¦ Running backwards
+<ol><li>Hüfte tief, Gewicht auf den Fussballen.</li><li>Kleine Schritte rückwärts, die Füsse bleiben nahe am Boden.</li><li>Abstand halten, bis die Person abbiegt oder an dir vorbeiwill.</li><li>Hüfte öffnen und mitlaufen, ohne die Füsse zu kreuzen.</li></ol><p><b>Typischer Fehler:</b> Aufrecht laufen. Dann kommst du bei einem Richtungswechsel zu spät.</p> ¦¦ <ol><li>Hips low, weight on the balls of your feet.</li><li>Small steps backwards, your feet stay close to the ground.</li><li>Keep your distance until the player cuts or wants to get past you.</li><li>Open your hips and run along without crossing your feet.</li></ol><p><b>Typical mistake:</b> Running upright. Then you're too late when the player changes direction.</p>
+Eine Route ist ein abgemachter Laufweg. Der QB wirft oft schon, bevor du dich umdrehst. Darum muss sie jedes Mal gleich sein. ¦¦ A route is a path you have agreed on. The QB often throws before you turn around. That's why it has to be the same every time.
+Gilt für jede Route ¦¦ True for every route
+<ul><li>Die ersten Schritte sehen immer gleich aus, egal welche Route kommt.</li><li>Vor dem Richtungswechsel tief gehen und den äusseren Fuss setzen.</li><li>Nach dem Wechsel sofort Kopf und Hände zum QB.</li><li>Nach dem Fang zuerst den Ball sichern, dann nach vorne laufen.</li></ul> ¦¦ <ul><li>The first steps always look the same, whatever route is coming.</li><li>Before the cut, get low and plant your outside foot.</li><li>After the cut, get your head and hands to the QB right away.</li><li>After the catch, secure the ball first, then run upfield.</li></ul>
+Die Distanzen sind Richtwerte. Was gilt, steht im Playbook deines Teams. ¦¦ The distances are guidelines. What counts is your team's playbook.
+Eine gute Offense findet heraus, wo die Defense Platz lässt, und wirft genau dorthin. ¦¦ A good offense finds out where the defense leaves space, and throws right there.
+Mehr Spielzüge ¦¦ More plays
+Fünfzehn Stück, auch Trips und Bunch ¦¦ Fifteen plays, including trips and bunch
+Drei Fragen vor dem Snap ¦¦ Three questions before the snap
+<ul><li><b>Wie viele stehen tief?</b> Niemand tief heisst meistens Man mit Blitz. Eine Person tief: Cover 1 oder Cover 3. Zwei tief: Cover 2.</li><li><b>Wohin schauen sie?</b> Schauen sie auf die Receiver, ist es eher Man. Schauen sie alle zum QB, ist es eher Zone.</li><li><b>Was passiert bei einer Motion?</b> Läuft jemand mit, ist es Man. Verschieben sich alle nur ein wenig, ist es Zone.</li></ul> ¦¦ <ul><li><b>How many are deep?</b> Nobody deep usually means man with a blitz. One player deep: Cover 1 or Cover 3. Two deep: Cover 2.</li><li><b>Where are they looking?</b> If they look at the receivers, it's more likely man. If they all look at the QB, it's more likely zone.</li><li><b>What happens on a motion?</b> If someone runs along, it's man. If everyone just shifts a little, it's zone.</li></ul>
+Was hilft wogegen? ¦¦ What works against what?
+<ul><li><b>Gegen Man:</b> in Bewegung bleiben, also Slant, In oder Kreuzen. Der Verteidiger muss dir nachlaufen.</li><li><b>Gegen Cover 2:</b> Corner nach aussen hinter den CB, oder Post in die Mitte zwischen die zwei Safetys.</li><li><b>Gegen Cover 3:</b> kurz und aussen, also Hitch, Out oder Flat. Dort steht niemand.</li><li><b>Gegen jede Zone:</b> in der Lücke stehen bleiben und zum QB drehen. Weiterlaufen bringt dich nur zur nächsten Person.</li></ul> ¦¦ <ul><li><b>Against man:</b> keep moving, so slant, in or crossing routes. The defender has to chase you.</li><li><b>Against Cover 2:</b> a corner to the outside behind the CB, or a post into the middle between the two safeties.</li><li><b>Against Cover 3:</b> short and outside, so hitch, out or flat. Nobody is there.</li><li><b>Against any zone:</b> stop in the gap and turn to the QB. If you keep running, you just get to the next defender.</li></ul>
+<ul><li>Entscheide vor dem Snap, wen du zuerst anschaust.</li><li>Lies eine einzige Person in der Defense. Ihre Bewegung sagt dir, wer frei ist.</li><li>Schau dein Ziel nicht die ganze Zeit an. Die Defense folgt deinen Augen.</li><li>Zähle im Kopf mit. Nach etwa 3 Sekunden ist der Blitzer da.</li></ul> ¦¦ <ul><li>Decide before the snap who you'll look at first.</li><li>Read just one player on defense. Their movement tells you who is open.</li><li>Don't stare at your target the whole time. The defense follows your eyes.</li><li>Count in your head. After about 3 seconds the blitzer is there.</li></ul>
+<ul><li>Prüfe vor dem Snap, wer dich deckt und ob die Person innen oder aussen steht.</li><li>Lauf auch dann mit vollem Tempo, wenn der Ball nicht zu dir kommt. So ziehst du Leute weg.</li><li>Lauf dem Blitzer nie in den Weg und stell dich niemandem in den Weg. Beides ist Abschirmen.</li><li>Hat jemand anderes gefangen: Abstand halten und Platz machen.</li></ul> ¦¦ <ul><li>Before the snap, check who is covering you and whether they stand inside or outside.</li><li>Run at full speed even when the ball isn't coming to you. That pulls defenders away.</li><li>Never run into the blitzer's path and don't stand in anyone's way. Both are screening.</li><li>If someone else has caught the ball: keep your distance and make room.</li></ul>
+Bei Man deckst du eine Person, bei Zone einen Raum. Davon hängt ab, wo du hinschaust. ¦¦ In man you cover a player, in zone you cover an area. That decides where you look.
+Zonen genau erklärt ¦¦ Zones explained in detail
+Wo, wann und wie du hinschaust ¦¦ Where, when and how to look
+Wohin mit den Augen? ¦¦ Where do your eyes go?
+<ul><li><b>Man:</b> auf die Hüfte deiner Person, die ganze Zeit. Zum Ball schaust du erst, wenn sie die Hände hebt oder sich zum Ball dreht.</li><li><b>Zone:</b> auf den QB. Aus dem Augenwinkel merkst du dir, wer in deinen Raum kommt. Zeigen Schulter und Arm irgendwohin, läufst du dorthin.</li><li><b>Ball in der Luft:</b> Alle schauen zum Ball und laufen hin, bei jeder Coverage.</li></ul> ¦¦ <ul><li><b>Man:</b> on your player's hips, the whole time. Only look for the ball when they raise their hands or turn to the ball.</li><li><b>Zone:</b> on the QB. In the corner of your eye, keep track of who comes into your area. When the QB's shoulder and arm point somewhere, run there.</li><li><b>Ball in the air:</b> Everyone looks at the ball and runs to it, in every coverage.</li></ul>
+Das machst du immer ¦¦ What you always do
+<ul><li><b>Vor dem Snap reden:</b> Wer deckt wen, wer blitzt, wer hat tief?</li><li><b>Innen dicht machen:</b> Steh bei Man leicht innen. Der Wurf nach aussen ist länger und schwieriger.</li><li><b>Übergeben:</b> Bei Zone laut rufen, wenn jemand deinen Raum verlässt, zum Beispiel «tief!» oder «innen!».</li><li><b>Zuerst die Flagge:</b> Auf die Interception gehst du nur, wenn du den Ball sicher erreichst.</li></ul> ¦¦ <ul><li><b>Talk before the snap:</b> Who covers whom, who blitzes, who is deep?</li><li><b>Close off the inside:</b> In man, stand slightly inside. The throw to the outside is longer and harder.</li><li><b>Pass players off:</b> In zone, call out loud when someone leaves your area, for example “deep!” or “inside!”.</li><li><b>Flag first:</b> Only go for the interception if you're sure to reach the ball.</li></ul>
+Flagge ziehen im Raum ¦¦ Pulling flags in open space
+<ul><li>Schnell hinlaufen, die letzten zwei Meter kleine Schritte.</li><li>Eine Seite zumachen, am besten zur Seitenlinie drängen. Das Aus hilft dir.</li><li>Zu zweit: Eine Person kommt von aussen, die andere von innen.</li><li>Verfehlt? Weiterlaufen. Oft bekommst du eine zweite Chance.</li></ul> ¦¦ <ul><li>Run there fast, then take small steps for the last two meters.</li><li>Close off one side, ideally push the player towards the sideline. Out of bounds helps you.</li><li>With two defenders: one comes from the outside, the other from the inside.</li><li>Missed? Keep running. You often get a second chance.</li></ul>
+In der Zone deckst du einen Raum, keine Person. Darum arbeiten deine Augen mehr als deine Beine. ¦¦ In a zone you cover an area, not a player. That's why your eyes work harder than your legs.
+Fünf Blicke, immer gleich ¦¦ Five looks, always the same
+<ol><li><b>Vor dem Snap:</b> zu den Receivern. Wie viele stehen auf deiner Seite?</li><li><b>Beim Snap:</b> zum QB. Handoff oder Pass? Dabei gehst du rückwärts in deine Zone.</li><li><b>In der Zone:</b> kurz zum Receiver, zurück zum QB, immer hin und her.</li><li><b>Vor dem Wurf:</b> auf Schulter und Arm vom QB. Sie zeigen, wohin der Ball geht.</li><li><b>Ball in der Luft:</b> nur noch zum Ball. Nach dem Fang zur Flagge.</li></ol> ¦¦ <ol><li><b>Before the snap:</b> to the receivers. How many are on your side?</li><li><b>At the snap:</b> to the QB. Handoff or pass? Meanwhile you run backwards into your zone.</li><li><b>In your zone:</b> quickly to the receiver, back to the QB, back and forth all the time.</li><li><b>Before the throw:</b> on the QB's shoulder and arm. They show where the ball is going.</li><li><b>Ball in the air:</b> only on the ball. After the catch, to the flag.</li></ol>
+Welche Zone spielst du? ¦¦ Which zone do you play?
+Wie du richtig schaust ¦¦ How to look properly
+<ul><li><b>Hüfte offen:</b> Spielst du aussen, zeigt dein Rücken zur Seitenlinie. So siehst du den QB und deine ganze Seite.</li><li><b>Nur der Kopf dreht:</b> Die Füsse laufen weiter rückwärts. Drehst du den ganzen Körper, kommst du beim Wurf zu spät.</li><li><b>Kurze Blicke:</b> höchstens eine halbe Sekunde zum Receiver, dann wieder zum QB.</li><li><b>Augenwinkel:</b> Schau den QB an und achte darauf, was sich links und rechts bewegt. Das kannst du in jedem Training üben.</li></ul> ¦¦ <ul><li><b>Open hips:</b> If you play outside, your back faces the sideline. That way you see the QB and your whole side.</li><li><b>Only your head turns:</b> Your feet keep running backwards. If you turn your whole body, you're too late when the throw comes.</li><li><b>Short looks:</b> half a second at most to the receiver, then back to the QB.</li><li><b>Corner of your eye:</b> Look at the QB and notice what moves on your left and right. You can practice this every time.</li></ul>
+Woran du den Wurf erkennst ¦¦ How to spot the throw
+<ul><li><b>Vordere Schulter:</b> Sie zeigt dorthin, wo der Ball hingeht.</li><li><b>Zweite Hand:</b> Löst sie sich vom Ball, wirft der QB jetzt.</li><li><b>Vorderer Fuss:</b> Er macht einen Schritt zum Ziel.</li><li><b>Augen:</b> Am Anfang ein guter Hinweis. Geübte QBs täuschen aber damit.</li></ul> ¦¦ <ul><li><b>Front shoulder:</b> It points to where the ball is going.</li><li><b>Second hand:</b> When it comes off the ball, the QB is throwing now.</li><li><b>Front foot:</b> It takes a step towards the target.</li><li><b>Eyes:</b> A good clue at first. But experienced QBs use them to fool you.</li></ul>
+Was du den anderen rufst ¦¦ What to call out to the others
+<ul><li><b>«Tief!»</b> Jemand läuft durch deine kurze Zone nach hinten.</li><li><b>«Innen!»</b> oder <b>«aussen!»</b> Jemand verlässt deine Zone zur Seite.</li><li><b>«Lauf!»</b> Der QB hat den Ball übergeben. Wer kurz deckt, kommt nach vorne, die tiefen warten noch einen Moment.</li><li><b>«Ball!»</b> Der Ball ist in der Luft. Alle laufen hin.</li></ul> ¦¦ <ul><li><b>“Deep!”</b> Someone is running through your short zone to the back.</li><li><b>“Inside!”</b> or <b>“outside!”</b> Someone is leaving your zone to the side.</li><li><b>“Run!”</b> The QB has handed off the ball. The short defenders come forward, the deep ones wait a moment longer.</li><li><b>“Ball!”</b> The ball is in the air. Everyone runs to it.</li></ul>
+Niemand in deiner Zone ¦¦ Nobody in your zone
+<ul><li>Schau zum QB und dann dorthin, wo er hinschaut.</li><li>Geh ein paar Schritte zur nächsten Zone und hilf mit. Bleib so nahe, dass du zurückkommst.</li><li>Dreh den Kopf auch nach hinten. Oft kommt jemand spät von der anderen Seite.</li></ul> ¦¦ <ul><li>Look at the QB, and then where the QB is looking.</li><li>Take a few steps towards the next zone and help out. Stay close enough to get back.</li><li>Turn your head to the back too. Often someone arrives late from the other side.</li></ul>
+Diese Fouls passieren am Anfang am häufigsten. Die Zahl sagt, wie viele Yards sie kosten. ¦¦ These fouls happen most often when you start out. The number tells you how many yards they cost.
+5 + LOD ¦¦ 5 + LOD
+Hand, Arm oder Ball vor der Flagge ¦¦ Hand, arm or ball in front of the flag
+Springen oder Hechten ¦¦ Jumping or diving
+Über jemanden springen oder sich nach vorne werfen ¦¦ Jumping over someone or throwing yourself forward
+Illegaler Lauf ¦¦ Illegal run
+QB läuft selber über die Line of Scrimmage, oder Lauf in der No-Run-Zone ¦¦ The QB runs past the line of scrimmage, or a run in the no-run zone
+Fehlstart ¦¦ False start
+Vor dem Snap losgezuckt ¦¦ Moving before the snap
+Abschirmen ¦¦ Screening
+Dem Blitzer oder der Defense im Weg stehen ¦¦ Standing in the way of the blitzer or the defense
+Illegaler Kontakt ¦¦ Illegal contact
+10 + LOD ¦¦ 10 + LOD
+In jemanden hineinlaufen ¦¦ Running into someone
+Zu spät geworfen ¦¦ Throwing too late
+LOD ¦¦ LOD
+Nach 7 Sekunden hat der QB den Ball noch ¦¦ The QB still has the ball after 7 seconds
+10 + AFD ¦¦ 10 + AFD
+Stossen, halten, in jemanden hineinrennen ¦¦ Pushing, holding or running into someone
+Passbehinderung ¦¦ Pass interference
+Jemanden stören, bevor der Ball da ist ¦¦ Hindering someone before the ball gets there
+Illegales Flaggenziehen ¦¦ Illegal flag pull
+Flagge bei jemandem ohne Ball gezogen ¦¦ Pulling the flag of someone without the ball
+Illegaler Blitz ¦¦ Illegal blitz
+Zu nahe gestartet und zu früh über die Line of Scrimmage ¦¦ Starting too close and crossing the line of scrimmage too early
+Offside ¦¦ Offside
+Beim Snap auf der falschen Seite der Line of Scrimmage ¦¦ On the wrong side of the line of scrimmage at the snap
+Falsches Blitzsignal ¦¦ Wrong blitz signal
+Zum Beispiel drei erhobene Hände statt höchstens zwei ¦¦ For example three raised hands instead of two at most
+LOD und AFD ¦¦ LOD and AFD
+<ul><li><b>LOD</b> heisst Loss of Down: Der Versuch ist zusätzlich verloren.</li><li><b>AFD</b> heisst Automatic First Down: Die Offense bekommt vier neue Versuche.</li><li>Unsportliches Verhalten kostet immer 10 Yards, in der Offense und in der Defense.</li></ul> ¦¦ <ul><li><b>LOD</b> means loss of down: the down is lost as well.</li><li><b>AFD</b> means automatic first down: the offense gets four new downs.</li><li>Unsportsmanlike conduct always costs 10 yards, on offense and on defense.</li></ul>
+Alle Fouls mit Strafe und Signal stehen im Reiter «Ref» unter «Fouls». ¦¦ You'll find all fouls with their penalty and signal in the “Ref” tab under “Fouls”.
+Niemand erwartet, dass du alles kannst. Wach sein, zuhören und die Flagge ziehen reicht. ¦¦ Nobody expects you to be able to do everything. Being alert, listening and pulling flags is enough.
+Am Abend davor ¦¦ The evening before
+<ul><li>Trikot, Hosen ohne Taschen und Schuhe einpacken</li><li>Essen, Wasser, Sonnencreme, Regenjacke und trockene Ersatzkleider</li></ul> ¦¦ <ul><li>Pack your jersey, pants without pockets and shoes</li><li>Food, water, sunscreen, a rain jacket and dry spare clothes</li></ul>
+Vor dem Spiel ¦¦ Before the game
+<ul><li>Mit dem Team einlaufen, einige Bälle fangen, einige Flaggen ziehen</li><li>Nachfragen, auf welcher Position du anfängst und für wen du wechselst</li><li>Mit dem QB zwei oder drei Routen laufen</li></ul> ¦¦ <ul><li>Warm up with the team, catch a few balls, pull a few flags</li><li>Ask which position you start in and who you sub in for</li><li>Run two or three routes with the QB</li></ul>
+Auf dem Feld ¦¦ On the field
+<ul><li>Im Huddle spricht nur der QB oder der Defense Captain. Nicht verstanden? Sofort fragen.</li><li>Nach jedem Spielzug Flaggen prüfen und zurück in den Huddle</li><li>Gezogene Flagge hochhalten, dann zurückgeben</li><li>Fehler passieren. Der nächste Spielzug zählt.</li></ul> ¦¦ <ul><li>In the huddle only the QB or the defense captain talks. Didn't understand? Ask right away.</li><li>After every play, check your flags and go back to the huddle</li><li>Hold up the flag you pulled, then give it back</li><li>Mistakes happen. The next play is what counts.</li></ul>
+Neben dem Feld ¦¦ Off the field
+<ul><li>Bereit bleiben und hinter der Seitenlinie stehen</li><li>Mit den Refs sprechen nur Captain oder Coach</li><li>Teams stellen auch Refs. Ein Refkurs hilft dir, das Spiel viel schneller zu verstehen.</li></ul> ¦¦ <ul><li>Stay ready and stand behind the sideline</li><li>Only the captain or the coach talks to the refs</li><li>Teams provide refs too. A ref course helps you understand the game much faster.</li></ul>
+Refkurs ¦¦ Ref course
+So meldest du dich an ¦¦ How to sign up
+Film schauen heisst nicht einfach zuschauen. Du suchst die Antwort auf eine Frage. Dafür reichen 15 Minuten. ¦¦ Watching film doesn't mean just sitting back and watching. You look for the answer to a question. 15 minutes are enough for that.
+So gehst du vor ¦¦ How to do it
+<ol><li><b>Frage:</b> Nimm dir eine vor, zum Beispiel: Warum war niemand frei?</li><li><b>Stopp vor dem Snap:</b> Halte an und schau, wie alle stehen. Rate, was jetzt kommt.</li><li><b>Dreimal schauen:</b> zuerst den Ball, dann eine Person, dann die Defense.</li><li><b>Notieren:</b> ein Satz pro Spielzug, dazu die Zeit im Video.</li><li><b>Mitnehmen:</b> Such dir eine Sache aus und probiere sie im nächsten Training.</li></ol> ¦¦ <ol><li><b>Question:</b> Pick one, for example: why was nobody open?</li><li><b>Stop before the snap:</b> Pause and look at how everyone is lined up. Guess what's coming.</li><li><b>Watch it three times:</b> first the ball, then one player, then the defense.</li><li><b>Take notes:</b> one sentence per play, with the time in the video.</li><li><b>Take it with you:</b> Choose one thing and try it at the next practice.</li></ol>
+<ul><li><b>Von hinten nach vorne:</b> Wie viele stehen tief? Dann die CB, zuletzt LB und Blitzer. Das verrät oft schon die Coverage.</li><li><b>Aufstellung:</b> Stehen die Receiver in Trips, Bunch oder verteilt? Viele Teams spielen aus der gleichen Aufstellung oft das Gleiche.</li><li><b>Motion:</b> Läuft ein Verteidiger mit, ist es Man.</li><li><b>Versuch und Distanz:</b> Der wievielte Versuch ist es, und wie weit müssen sie noch? Danach wählen sie den Spielzug.</li></ul> ¦¦ <ul><li><b>From back to front:</b> How many are deep? Then the CBs, and finally the LB and the blitzer. That often gives away the coverage.</li><li><b>Formation:</b> Are the receivers in trips, in a bunch or spread out? Many teams often run the same play from the same formation.</li><li><b>Motion:</b> If a defender runs along, it's man.</li><li><b>Down and distance:</b> Which down is it, and how far do they still have to go? That's how they choose the play.</li></ul>
+<ul><li>Schau auf die Safety. Bleibt sie nach dem Snap in der Mitte, oder geht sie auf eine Seite?</li><li>Halte beim Wurf an. Wer war in diesem Moment frei?</li><li>Zähle die Sekunden vom Snap bis zum Wurf. Wie nahe war der Blitzer?</li><li>Schau dir selber zu: Zeigst du mit Augen und Schulter zu früh, wohin du wirfst?</li></ul> ¦¦ <ul><li>Watch the safety. Do they stay in the middle after the snap, or move to one side?</li><li>Pause at the throw. Who was open at that moment?</li><li>Count the seconds from the snap to the throw. How close was the blitzer?</li><li>Watch yourself: do your eyes and shoulder show too early where you're throwing?</li></ul>
+<ul><li>Schau auf die Hüfte vom Verteidiger. Wann dreht er sie, und auf welche Seite?</li><li>Wie viel Abstand lässt er? Steht er weit weg, ist der kurze Pass frei.</li><li>Vergleiche deine Routen. Sehen die ersten Schritte immer gleich aus?</li><li>Wo kommt der Ball an, vor dir oder hinter dir? Besprich das mit dem QB.</li></ul> ¦¦ <ul><li>Watch the defender's hips. When do they turn, and to which side?</li><li>How much space do they give you? If they are far away, the short pass is open.</li><li>Compare your routes. Do the first steps always look the same?</li><li>Where does the ball arrive, in front of you or behind you? Talk about it with the QB.</li></ul>
+<ul><li>Zu wem wirft der QB am meisten, und welche Route läuft diese Person dann?</li><li>Wohin schaut der QB zuerst? Oft wirft er auch dorthin.</li><li>Was spielen sie in der No-Run-Zone und beim Extrapunkt? Dort wiederholt sich vieles.</li><li>Als Blitzer: Auf welche Seite weicht der QB aus?</li></ul> ¦¦ <ul><li>Who does the QB throw to most, and which route does that player run?</li><li>Where does the QB look first? Often that's also where they throw.</li><li>What do they play in the no-run zone and on the extra point? A lot repeats itself there.</li><li>As a blitzer: to which side does the QB move away?</li></ul>
+<ul><li>Beginne mit dem, was gut war. Das willst du wiederholen.</li><li>Drei Fragen helfen: Stand ich am richtigen Ort? Kannte ich meine Aufgabe? Bin ich bis zum Schluss gelaufen?</li><li>Nimm dir pro Spiel nur eine Sache vor, die du verbessern willst.</li><li>Schaut ihr zusammen, beginnt jede Person bei sich selber.</li></ul> ¦¦ <ul><li>Start with what went well. That's what you want to repeat.</li><li>Three questions help: Was I in the right place? Did I know my job? Did I run until the end?</li><li>Pick just one thing per game that you want to improve.</li><li>If you watch together, everyone starts with themselves.</li></ul>
+Frag deinen Coach, von welchen Spielen es Videos gibt. ¦¦ Ask your coach which games have videos.
+Gegen Man ¦¦ Against man
+Jede Person in der Defense läuft jemandem nach. Tempo und Richtungswechsel schlagen sie. ¦¦ Everyone on defense chases one player. Speed and changes of direction beat them.
+Slants ¦¦ Slants
+gegen Man mit Blitz ¦¦ against man with a blitz
+Der Ball ist weg, bevor der Blitz da ist ¦¦ The ball is gone before the blitz arrives
+Alle drei Receiver laufen eine Slant. Das geht so schnell, dass der Blitzer zu spät kommt. ¦¦ All three receivers run a slant. It happens so fast that the blitzer is too late.
+Eine Person hebt die Hand für den Blitz, alle anderen decken Man. Der Ball muss schnell weg. ¦¦ One player raises a hand for the blitz, everyone else plays man. The ball has to go quickly.
+Nach drei Schritten biegen alle nach innen ab. Der Slot zieht seinen LB mit. ¦¦ After three steps, everyone cuts inside. The slot takes their LB with them.
+Genau dort, wo der LB weg ist, kommt der Receiver von aussen und fängt. ¦¦ Right where the LB has left, the outside receiver comes in and catches the ball.
+Der CB kommt von hinten und zieht. Rund 8 Yards gewonnen. ¦¦ The CB comes from behind and pulls. A gain of about 8 yards.
+Auf den LB beim Slot. Läuft er mit dem Slot nach innen, ist der Receiver aussen frei. ¦¦ On the LB covering the slot. If they follow the slot inside, the outside receiver is open.
+Ball fangen, ein Schritt, werfen. Ziel ist die Brust, ein Stück vor dem Receiver. ¦¦ Catch the ball, one step, throw. Aim for the chest, a little in front of the receiver.
+Den Ball festhalten und warten. Nach etwa 3 Sekunden ist der Blitzer da. ¦¦ Holding on to the ball and waiting. After about 3 seconds the blitzer is there.
+Nach dem dritten Schritt sofort zum QB. Der Ball ist dann vielleicht schon unterwegs. ¦¦ To the QB right after your third step. The ball may already be on its way.
+Scharf nach innen abbiegen, damit du vor dem CB bist. Hände früh bereit. ¦¦ Cut sharply inside so you're in front of the CB. Hands ready early.
+Einen Bogen laufen. Dann kommt der CB zwischen dich und den Ball. ¦¦ Running a curve. Then the CB gets between you and the ball.
+Zuerst auf den LB, nach dem Abbiegen zum QB. ¦¦ First on the LB, after the cut to the QB.
+Schnell nach innen laufen. So ziehst du den LB weg und machst Platz für den Receiver aussen. ¦¦ Run inside fast. That pulls the LB away and makes room for the outside receiver.
+Bremsen, weil der Ball nicht zu dir kommt. Dann bleibt der LB im Weg stehen. ¦¦ Slowing down because the ball isn't coming to you. Then the LB stays in the way.
+Nach dem Abbiegen zum QB. ¦¦ To the QB after the cut.
+Gleiche Route auf der anderen Seite. Ist rechts alles zu, kommt der Ball zu dir. ¦¦ The same route on the other side. If everything on the right is covered, the ball comes to you.
+Bis in die Mitte weiterlaufen. Dort ist schon der Slot. ¦¦ Running all the way into the middle. The slot is already there.
+Kurz auf deinen Verteidiger, dann zum QB. ¦¦ A quick look at your defender, then to the QB.
+Nach dem Snap flach nach rechts laufen. Du bist der Notausgang, wenn niemand frei ist. ¦¦ After the snap, run flat to the right. You're the outlet if nobody is open.
+Stehen bleiben und zuschauen. Dann bist du dem Blitzer im Weg. ¦¦ Standing still and watching. Then you're in the blitzer's way.
+Stapel ¦¦ Stack
+Zwei starten hintereinander ¦¦ Two start one behind the other
+Zwei Receiver starten hintereinander. Die Verteidiger sehen spät, wer wohin läuft, und verlieren einen Schritt. Heisst auch Stack. ¦¦ Two receivers start one behind the other. The defenders see late who runs where, and lose a step. Also called a stack.
+vorne ¦¦ front
+hinten ¦¦ back
+Rechts stehen zwei Receiver hintereinander. Vor ihnen warten zwei Verteidiger, jeder hat eine Person. ¦¦ On the right, two receivers stand one behind the other. Two defenders wait in front of them, each with one player.
+Trennen ¦¦ Split
+Der vordere läuft nach aussen, der hintere nach innen. Die Verteidiger müssen aneinander vorbei. ¦¦ The front receiver runs outside, the back one inside. The defenders have to get past each other.
+Der hintere hat zwei Schritte Vorsprung und fängt in der Mitte. ¦¦ The back receiver is two steps ahead and catches the ball in the middle.
+Der CB holt ihn erst nach einigen Yards ein. Rund 8 Yards gewonnen. ¦¦ The CB only catches up after a few yards. A gain of about 8 yards.
+Auf die zwei Verteidiger beim Stapel. Einer von ihnen kommt zu spät. ¦¦ On the two defenders at the stack. One of them will be late.
+Meistens ist der hintere Receiver frei, weil sein CB um die anderen herumlaufen muss. Wirf vor ihn, in die Mitte. ¦¦ Usually the back receiver is open, because their CB has to run around the others. Throw in front of them, into the middle.
+Schon vor dem Snap auf den Stapel starren. Damit verrätst du, wohin der Ball geht. ¦¦ Staring at the stack before the snap. That gives away where the ball is going.
+Receiver vorne ¦¦ Front receiver
+Auf den Verteidiger vor dir, nach dem Abbiegen zum QB. ¦¦ On the defender in front of you, after the cut to the QB.
+Lauf zuerst gerade auf ihn zu, dann scharf nach aussen. Bleibt dein Verteidiger hängen, kommt der Ball zu dir. ¦¦ First run straight at them, then cut sharply outside. If your defender gets stuck, the ball comes to you.
+Zu früh abbiegen. Dann sehen die Verteidiger, wer wohin läuft. ¦¦ Cutting too early. Then the defenders see who runs where.
+Receiver hinten ¦¦ Back receiver
+Zuerst auf den Rücken vom vorderen, beim Abbiegen zum QB. ¦¦ First on the back of the player in front of you, on the cut to the QB.
+Warte einen kleinen Moment, dann läufst du schnell innen vorbei. Halte Abstand, damit ihr euch nicht berührt. ¦¦ Wait a brief moment, then run past quickly on the inside. Keep your distance so you don't touch each other.
+Den Verteidiger vom anderen absichtlich aufhalten. Das ist Abschirmen. ¦¦ Holding up the other player's defender on purpose. That's screening.
+Auf den CB, beim Wurf zum Ball. ¦¦ On the CB, then to the ball on the throw.
+Tief laufen, damit der CB links hinten bleibt. ¦¦ Run deep so the left CB stays back.
+Langsam laufen. Dann hilft dein CB in der Mitte. ¦¦ Running slowly. Then your CB helps out in the middle.
+Kurz auf die Safety, dann geradeaus. ¦¦ A quick look at the safety, then straight ahead.
+Lauf tief durch die Mitte und nimm die Safety mit. Vorne wird es frei. ¦¦ Run deep through the middle and take the safety with you. That opens up space in front.
+Kurz stehen bleiben. Genau dort läuft der hintere Receiver durch. ¦¦ Stopping briefly. That's exactly where the back receiver runs through.
+Gegen Zone ¦¦ Against zone
+Die Defense deckt Räume. Der Ball geht in die Lücke dazwischen. ¦¦ The defense covers areas. The ball goes into the gap between them.
+Drei Etagen ¦¦ Three levels
+Cover 3: drei auf der gleichen Seite ¦¦ Cover 3: three on the same side
+Drei Receiver laufen auf die gleiche Seite, auf drei Höhen. Die Zone hat dort nur zwei Leute. Heisst auch Flood. ¦¦ Three receivers run to the same side, at three depths. The zone only has two players there. Also called flood.
+Drei stehen tief, nur der LB ist vorne in der Mitte: Cover 3. ¦¦ Three are deep, only the LB is up front in the middle: Cover 3.
+Etagen ¦¦ Levels
+Rechts laufen drei Receiver auf drei Höhen: flach, mittel und tief. Der LB geht zum flachen. ¦¦ On the right, three receivers run at three depths: short, medium and deep. The LB goes to the short one.
+Der CB ist hinten beim tiefen, der LB vorne beim flachen. Dazwischen steht der Slot frei. ¦¦ The CB is in the back with the deep one, the LB up front with the short one. The slot is open in between.
+Der CB kommt zurück und zieht. Rund 10 Yards gewonnen. ¦¦ The CB comes back and pulls. A gain of about 10 yards.
+Auf den LB. Er muss sich zwischen flach und mittel entscheiden. ¦¦ On the LB. They have to decide between short and medium.
+Geht er zum flachen, wirfst du auf die mittlere Höhe zum Slot. Bleibt er in der Mitte, wirfst du flach zum Center. ¦¦ If they go to the short one, throw to the slot at medium depth. If they stay in the middle, throw short to the center.
+Auf den tiefen Receiver werfen. Er soll nur den CB mitnehmen. ¦¦ Throwing to the deep receiver. They are only there to take the CB away.
+Slot, mittlere Höhe ¦¦ Slot, medium depth
+Über die äussere Schulter zum QB, sobald du abbiegst. ¦¦ Over your outside shoulder to the QB as soon as you cut.
+Etwa 8 Yards nach vorne, dann nach aussen. Bleib vor dem CB und hinter dem LB. ¦¦ About 8 yards forward, then outside. Stay in front of the CB and behind the LB.
+Zu weit nach vorne laufen. Dann bist du beim CB. ¦¦ Running too far forward. Then you end up with the CB.
+Receiver rechts, tief ¦¦ Right receiver, deep
+Volles Tempo tief. Der CB muss mit, weil ihm das tiefe Drittel gehört. ¦¦ Full speed, deep. The CB has to follow because the deep third is theirs.
+Abbremsen. Dann bleibt der CB vorne beim Slot. ¦¦ Slowing down. Then the CB stays up front with the slot.
+Center, flach ¦¦ Center, short
+Nach dem Snap zum LB, dann zum QB. ¦¦ After the snap to the LB, then to the QB.
+Flach nach aussen laufen und Hände zeigen. Du lockst den LB an. ¦¦ Run flat to the outside and show your hands. You lure the LB.
+Zu tief laufen. Dann deckt der LB dich und den Slot gleichzeitig. ¦¦ Running too deep. Then the LB covers you and the slot at the same time.
+Auf die Safety in der Mitte, beim Wurf zum Ball. ¦¦ On the safety in the middle, then to the ball on the throw.
+Lauf eine Post. So bleibt die Safety in der Mitte und kann rechts nicht helfen. ¦¦ Run a post. That keeps the safety in the middle, so they can't help on the right.
+Stehen bleiben, weil der Spielzug nach rechts geht. ¦¦ Standing still because the play goes to the right.
+Center in die Mitte ¦¦ Center in the middle
+Cover 2: die Lücke vorne in der Mitte ¦¦ Cover 2: the gap up front in the middle
+Bei Cover 2 mit Blitz steht vorne in der Mitte niemand. Genau dort dreht sich der Center um. ¦¦ In Cover 2 with a blitz, nobody is up front in the middle. That's exactly where the center turns around.
+Zwei stehen vorne aussen, zwei tief: Cover 2. Vorne in der Mitte ist niemand. ¦¦ Two are up front on the outside, two deep: Cover 2. Nobody is up front in the middle.
+Die kurzen Routen halten beide CB aussen fest. Der Center dreht sich in der Mitte um. ¦¦ The short routes hold both CBs outside. The center turns around in the middle.
+Kurz und sicher. Nach dem Fang ist vor ihm viel Platz. ¦¦ Short and safe. After the catch there's a lot of space ahead.
+Die Safety kommt nach vorne und zieht. Rund 9 Yards gewonnen. ¦¦ The safety comes forward and pulls. A gain of about 9 yards.
+Auf die zwei CB vorne. Bleiben beide aussen, ist die Mitte frei. ¦¦ On the two CBs up front. If both stay outside, the middle is open.
+Wirf, sobald sich der Center umdreht, auf Brusthöhe. Schiebt ein CB nach innen, wirfst du zu seinem Receiver aussen. ¦¦ Throw at chest height as soon as the center turns around. If a CB slides inside, throw to their outside receiver.
+Auf einen tiefen Pass warten. Der kurze ist hier der sichere. ¦¦ Waiting for a deep pass. Here the short one is the safe one.
+Nach dem Umdrehen sofort zum QB. ¦¦ Straight to the QB after you turn around.
+Nach dem Snap 5 Yards geradeaus, umdrehen, Hände zeigen. Nach dem Fang drehst du dich und läufst in den freien Raum. ¦¦ After the snap, 5 yards straight ahead, turn around, show your hands. After the catch, turn and run into the open space.
+Weiterlaufen. Dann kommst du zu den Safetys, und der Pass wird schwierig. ¦¦ Running on. Then you get to the safeties and the pass becomes difficult.
+Nach dem Stopp zum QB. ¦¦ To the QB after you stop.
+Nach 4 bis 5 Yards stoppen. Du hältst den CB links aussen fest. ¦¦ Stop after 4 to 5 yards. You hold the left CB outside.
+Nach innen laufen. Dann nimmst du den CB mit in die Mitte. ¦¦ Running inside. Then you bring the CB into the middle.
+Früh über die Schulter zum QB. ¦¦ Early over your shoulder to the QB.
+Flach nach aussen laufen und den CB rechts festhalten. ¦¦ Run flat to the outside and hold the right CB there.
+Innen stehen bleiben. Dann ist auch der CB nahe bei der Mitte. ¦¦ Staying inside. Then the CB is close to the middle too.
+Auf die Safety rechts, beim Wurf zum Ball. ¦¦ On the right safety, then to the ball on the throw.
+Tief laufen, damit die Safety hinten bleibt. ¦¦ Run deep so the safety stays back.
+Nach innen ziehen. Dann kommt die Safety näher zum Center. ¦¦ Drifting inside. Then the safety gets closer to the center.
+Tief ¦¦ Deep
+Klappt nicht jedes Mal, bringt aber viele Yards auf einmal. ¦¦ Doesn't work every time, but gains a lot of yards at once.
+Alle tief ¦¦ All deep
+Cover 3: vier laufen, drei decken ¦¦ Cover 3: four run, three cover
+Vier laufen tief, aber nur drei decken hinten. Die Safety muss sich entscheiden. Heisst auch Four Verticals. ¦¦ Four run deep, but only three cover in the back. The safety has to decide. Also called four verticals.
+Drei stehen tief, der LB ist vorne in der Mitte: Cover 3. ¦¦ Three are deep, the LB is up front in the middle: Cover 3.
+Locken ¦¦ Lure
+Vier laufen tief, hinten sind nur drei. Der QB schaut nach rechts, und die Safety geht mit. ¦¦ Four run deep, there are only three in the back. The QB looks to the right, and the safety goes with it.
+Der Wurf geht auf die andere Seite zum Center. Dort fehlt die Safety jetzt. ¦¦ The throw goes to the other side, to the center. The safety is missing there now.
+Sie kommt zurück und zieht. Rund 15 Yards gewonnen. ¦¦ The safety comes back and pulls. A gain of about 15 yards.
+Zuerst nach rechts zum Slot. Die Safety folgt deinen Augen. Dann nach links zum Center. ¦¦ First to the right, to the slot. The safety follows your eyes. Then left to the center.
+Wirf hoch und weit zu dem, von dem sich die Safety wegbewegt. Es muss schnell gehen, der Blitz kommt. ¦¦ Throw high and far to the one the safety is moving away from. It has to be quick, the blitz is coming.
+Die ganze Zeit dein Ziel anschauen. Dann ist die Safety schon dort. ¦¦ Looking at your target the whole time. Then the safety is already there.
+Auf die Safety, beim Wurf über die Schulter zum Ball. ¦¦ On the safety, on the throw over your shoulder to the ball.
+Schräg nach links am LB vorbei, dann tief zwischen CB und Safety. ¦¦ Diagonally left past the LB, then deep between the CB and the safety.
+Direkt auf die Safety zulaufen. Dann hat sie es leicht. ¦¦ Running straight at the safety. That makes it easy for them.
+Auf die Safety, beim Wurf zum Ball. ¦¦ On the safety, then to the ball on the throw.
+Tief laufen, rechts von der Mitte. Bleibt die Safety links, kommt der Ball zu dir. ¦¦ Run deep, to the right of the middle. If the safety stays left, the ball comes to you.
+Zu nahe beim Receiver aussen laufen. Dann deckt ein CB euch beide. ¦¦ Running too close to the outside receiver. Then one CB covers you both.
+Ganz aussen bleiben und tief laufen. So bleibt der CB bei dir. ¦¦ Stay all the way outside and run deep. That keeps the CB with you.
+Nach innen ziehen und den CB zum Center mitbringen. ¦¦ Drifting inside and bringing the CB to the center.
+Gleich wie links: aussen bleiben, volles Tempo. ¦¦ Same as on the left: stay outside, full speed.
+Nach 5 Yards aufhören, weil der Ball nach links geht. ¦¦ Stopping after 5 yards because the ball goes to the left.
+gegen Cover 1, ohne Blitz ¦¦ against Cover 1, no blitz
+Cover 1: Lauf antäuschen, tief werfen ¦¦ Cover 1: fake the run, throw deep
+Sieht aus wie der Lauf mit Motion, ist aber ein Pass. Wer auf den Lauf hereinfällt, fehlt hinten. ¦¦ Looks like the run with motion, but it's a pass. Anyone who falls for the run is missing in the back.
+Genau gleich wie beim Lauf mit Motion: Der Slot läuft quer, sein LB läuft mit. ¦¦ Exactly like the run with motion: the slot runs across, their LB runs along.
+Der QB hält dem Slot den Ball hin und zieht ihn zurück. Die Safety kommt nach vorne. ¦¦ The QB holds the ball out to the slot and pulls it back. The safety comes forward.
+Rechts biegt der Receiver in die Mitte ab. Die Safety steht jetzt vor ihm statt hinter ihm. ¦¦ On the right, the receiver cuts into the middle. The safety is now in front of them instead of behind them.
+Der Ball fliegt über die Safety und kommt hinter ihr an. ¦¦ The ball flies over the safety and lands behind them.
+Der CB holt ihn erst spät ein. Rund 15 Yards gewonnen. ¦¦ The CB only catches up late. A gain of about 15 yards.
+Bis zur Täuschung auf den Slot, danach sofort auf die Safety. Kommt sie nach vorne, wirfst du tief. ¦¦ On the slot until the fake, then straight to the safety. If they come forward, throw deep.
+Halte dem Slot den Ball wirklich hin. Dann zurückziehen, zwei Schritte weg, werfen. ¦¦ Really hold the ball out to the slot. Then pull it back, two steps away, throw.
+Zu schnell täuschen. Dann glaubt es niemand. ¦¦ Faking too fast. Then nobody believes it.
+Bis zur Täuschung am QB vorbei, danach auf den freien Raum, wie beim echten Lauf. ¦¦ Past the QB until the fake, then on the open space, just like on a real run.
+Mit den Armen eine Tasche machen, über dem leeren Bauch schliessen und mit vollem Tempo weiterlaufen. ¦¦ Make a pocket with your arms, close it over your empty belly and keep running at full speed.
+Auslaufen, weil du den Ball nicht hast. Dann ist die Täuschung vorbei. ¦¦ Slowing down because you don't have the ball. Then the fake is over.
+Zuerst auf den CB, nach dem Abbiegen zum QB. ¦¦ First on the CB, after the cut to the QB.
+Etwa 8 Yards nach vorne, dann schräg in die Mitte, hinter die Safety. ¦¦ About 8 yards forward, then diagonally into the middle, behind the safety.
+Zu früh in die Mitte abbiegen. Dann bist du noch vor der Safety. ¦¦ Cutting into the middle too early. Then you're still in front of the safety.
+Tief laufen, genau wie beim echten Lauf. ¦¦ Run deep, just like on a real run.
+Zum QB schauen und damit verraten, dass ein Pass kommt. ¦¦ Looking at the QB and giving away that a pass is coming.
+Nach dem Umdrehen zum QB. ¦¦ To the QB after you turn around.
+Kurz in der Mitte stehen bleiben. Ist tief alles zu, bekommst du den Ball. ¦¦ Stop short in the middle. If everything deep is covered, you get the ball.
+Zu tief laufen. Dann bist du dort, wo der tiefe Pass hinkommt. ¦¦ Running too deep. Then you're where the deep pass is going.
+Trips und Bunch ¦¦ Trips and bunch
+Trips: drei Receiver auf der gleichen Seite. Bunch: alle ganz eng beieinander. Beides macht es der Defense schwer. ¦¦ Trips: three receivers on the same side. Bunch: everyone very close together. Both make it hard for the defense.
+Trips mit Wheel ¦¦ Trips with a wheel
+Zwei gehen nach innen, einer kommt aussen ¦¦ Two go inside, one comes outside
+Trips heisst: Drei Receiver stehen auf der gleichen Seite. Zwei ziehen ihre Verteidiger nach innen, der dritte läuft aussen in den leeren Raum. ¦¦ Trips means: three receivers line up on the same side. Two pull their defenders inside, the third runs outside into the empty space.
+aussen ¦¦ outside
+Mitte ¦¦ middle
+innen ¦¦ inside
+Links stehen drei Receiver: Das ist Trips. Niemand in der Defense steht tief, also ist es Man mit Blitz. ¦¦ Three receivers stand on the left: that's trips. Nobody on defense is deep, so it's man with a blitz.
+Platz ¦¦ Space
+Der äussere und der mittlere Receiver laufen nach vorne. Der innere läuft hinter ihnen durch nach aussen. ¦¦ The outside and the middle receiver run forward. The inside one runs behind them to the outside.
+Die beiden sind nach innen abgebogen, die Seitenlinie ist leer. Dort fängt der dritte. ¦¦ Those two have cut inside, the sideline is empty. The third one catches the ball there.
+Der LB musste um alle anderen herum und kommt spät. Rund 12 Yards gewonnen. ¦¦ The LB had to get around everyone else and is late. A gain of about 12 yards.
+Receiver innen ¦¦ Inside receiver
+Zuerst auf den Weg vor dir. An der Seitenlinie über die innere Schulter zum QB. ¦¦ First on the path in front of you. At the sideline, over your inside shoulder to the QB.
+Flach hinter den anderen nach aussen, dann der Seitenlinie entlang tief. Diese Route heisst Wheel. Lass etwa 2 Yards Platz bis zur Linie. ¦¦ Flat behind the others to the outside, then deep along the sideline. This route is called a wheel. Leave about 2 yards to the line.
+Zu früh nach vorne abbiegen. Dann triffst du auf die Verteidiger der anderen. ¦¦ Turning upfield too early. Then you run into the other players' defenders.
+Auf den LB beim inneren Receiver. Muss er um die anderen herum, ist die Wheel frei. ¦¦ On the LB covering the inside receiver. If they have to get around the others, the wheel is open.
+Wirf hoch nach aussen, ein Stück vor den Receiver. Ist es dort zu, kommt von links die In in die Mitte. ¦¦ Throw high to the outside, a little in front of the receiver. If that's covered, the in route comes from the left into the middle.
+Zu flach werfen. Dann kommt der LB noch an den Ball. ¦¦ Throwing too flat. Then the LB can still reach the ball.
+Receiver aussen ¦¦ Outside receiver
+Auf den CB, nach dem Abbiegen zum QB. ¦¦ On the CB, after the cut to the QB.
+Etwa 7 Yards nach vorne, dann scharf nach innen. So nimmst du deinen CB von der Seitenlinie weg. ¦¦ About 7 yards forward, then sharply inside. That takes your CB away from the sideline.
+Aussen bleiben. Dann steht dein CB genau dort, wo der Ball hinkommt. ¦¦ Staying outside. Then your CB is standing exactly where the ball is going.
+Receiver Mitte ¦¦ Middle receiver
+Auf deinen Verteidiger, beim Wurf zum Ball. ¦¦ On your defender, then to the ball on the throw.
+Etwa 9 Yards nach vorne, dann schräg in die Mitte. Das ist eine Post. Dein Verteidiger muss mit. ¦¦ About 9 yards forward, then diagonally into the middle. That's a post. Your defender has to follow.
+Jemandem den Weg versperren, damit der innere frei wird. Das ist Abschirmen. ¦¦ Blocking someone's path so the inside receiver gets open. That's screening.
+Auf die Safety, nach dem Abbiegen zum QB. ¦¦ On the safety, after the cut to the QB.
+5 Yards nach vorne, dann nach rechts aussen. Dort bist du mit deinem Verteidiger allein und hast viel Platz. ¦¦ 5 yards forward, then outside to the right. There you're alone with your defender and have a lot of space.
+Nach links laufen. Dort sind schon drei. ¦¦ Running to the left. There are already three players there.
+Bunch mit Curl ¦¦ Bunch with a curl
+Alle ganz eng, dann in vier Richtungen ¦¦ Very close together, then four directions
+Bunch heisst: Die Receiver stehen ganz eng beieinander, hier direkt beim Center. Nach dem Snap laufen alle in eine andere Richtung, und vorne deckt nur der LB. ¦¦ Bunch means: the receivers stand very close together, here right next to the center. After the snap everyone runs in a different direction, and only the LB covers up front.
+links ¦¦ left
+rechts ¦¦ right
+Die Receiver stehen ganz eng beim Center: Das ist Bunch. Drei Verteidiger stehen tief, vorne ist nur der LB: Cover 3. ¦¦ The receivers stand very close to the center: that's a bunch. Three defenders are deep, only the LB is up front: Cover 3.
+Jeder läuft in eine andere Richtung. Der LB geht mit dem Receiver, der vor ihm quer läuft. ¦¦ Everyone runs in a different direction. The LB goes with the receiver who runs across in front of them.
+Hinter dem LB ist jetzt Platz. Dort dreht sich der mittlere Receiver um und fängt den Curl. ¦¦ Now there's space behind the LB. The middle receiver turns around there and catches the curl.
+Auf den LB. Er deckt vorne ganz allein. ¦¦ On the LB. They cover the front all alone.
+Geht er mit dem Receiver, der quer läuft, wirfst du den Curl hinter ihm. Bleibt er stehen, wirfst du kurz auf den Receiver, der quer läuft. ¦¦ If they go with the receiver running across, throw the curl behind them. If they stay put, throw short to the receiver running across.
+Auf die tiefen Routen warten. Sie sollen hier nur die beiden CB hinten halten. ¦¦ Waiting for the deep routes. Here they are only meant to keep the two CBs back.
+Zuerst auf den LB, nach dem Stopp sofort zum QB. ¦¦ First on the LB, straight to the QB after you stop.
+Etwa 7 Yards nach vorne, stoppen, nach innen zum QB drehen. Dann stehen bleiben und Hände zeigen. ¦¦ About 7 yards forward, stop, turn inside to the QB. Then stand still and show your hands.
+Nach dem Drehen weiterlaufen. Dann bist du nicht mehr in der Lücke. ¦¦ Running on after you turn. Then you're no longer in the gap.
+Auf den LB, beim Abbiegen zum QB. ¦¦ On the LB, on the cut to the QB.
+Lass den Center zuerst weglaufen. Dann läufst du unter ihm durch nach links und lockst den LB an. ¦¦ Let the center run first. Then run underneath them to the left and lure the LB.
+Zu tief laufen. Dann kommst du dem Curl in den Weg. ¦¦ Running too deep. Then you get in the way of the curl.
+Auf den CB rechts, beim Wurf zum Ball. ¦¦ On the right CB, then to the ball on the throw.
+Nach dem Snap sofort los: 5 Yards nach vorne, dann schräg nach rechts aussen. ¦¦ Go right after the snap: 5 yards forward, then diagonally outside to the right.
+Nach dem Snap stehen bleiben. Es ist so eng, dass dann jemand in dich hineinläuft. ¦¦ Standing still after the snap. It's so tight that someone will run into you.
+Auf den CB links, beim Wurf zum Ball. ¦¦ On the left CB, then to the ball on the throw.
+Zuerst eine Out nach aussen, dann tief. Kommt der CB für die Out nach vorne, bist du hinter ihm frei. ¦¦ First an out to the outside, then deep. If the CB comes forward for the out, you're open behind them.
+Die Out nur andeuten. Dann bleibt der CB einfach hinten stehen. ¦¦ Only hinting at the out. Then the CB simply stays back.
+Nicht erlaubt in der No-Run-Zone. ¦¦ Not allowed in the no-run zone.
+Zwei Übergaben, dann die andere Seite ¦¦ Two handoffs, then the other side
+Der Lauf geht zuerst nach links. Dann wechselt der Ball die Hände und kommt nach rechts zurück, wo fast niemand mehr steht. ¦¦ The run first goes to the left. Then the ball changes hands and comes back to the right, where hardly anyone is left.
+Der Slot läuft quer wie beim normalen Lauf. Der LB läuft mit. ¦¦ The slot runs across like on a normal run. The LB runs along.
+Der Slot bekommt den Ball. Die ganze Defense schaut nach links. ¦¦ The slot gets the ball. The whole defense looks to the left.
+Nummer 2 ¦¦ Number 2
+Der Receiver kommt ihm entgegen und übernimmt den Ball. Beide sind noch hinter der Line of Scrimmage. ¦¦ The receiver comes towards the slot and takes the ball. Both are still behind the line of scrimmage.
+Rechts hat der andere Receiver seinen CB mitgenommen. Die Seite ist leer. ¦¦ On the right, the other receiver has taken their CB away. That side is empty.
+Der CB muss über das ganze Feld laufen. Rund 8 Yards gewonnen. ¦¦ The CB has to run across the whole field. A gain of about 8 yards.
+Receiver links, mit Ball ¦¦ Left receiver, with the ball
+Bis zur Übergabe auf den Slot, danach nach rechts auf den freien Raum. ¦¦ On the slot until the handoff, then to the right on the open space.
+Lauf dem Slot entgegen und bleib hinter der Line of Scrimmage. Tasche machen, Ball sichern, dann rechts aussen herum nach vorne. ¦¦ Run towards the slot and stay behind the line of scrimmage. Make a pocket, secure the ball, then go around the right side and upfield.
+Zu nahe an der Line of Scrimmage laufen. Ist der Ball einmal darüber, darf ihn niemand mehr übergeben. ¦¦ Running too close to the line of scrimmage. Once the ball is past it, nobody may hand it off anymore.
+Nach der ersten Übergabe auf den Bauch vom Receiver, der dir entgegenkommt. ¦¦ After the first handoff, on the belly of the receiver coming towards you.
+Ball vom QB nehmen und ruhig weitergeben. Danach weiterlaufen, als hättest du ihn noch. ¦¦ Take the ball from the QB and hand it on calmly. Then keep running as if you still had it.
+Den Ball zuwerfen statt in die Hände legen. So fällt er oft zu Boden. ¦¦ Tossing the ball instead of placing it in the hands. That's how it often ends up on the ground.
+Auf den Bauch vom Slot bis zur Übergabe. ¦¦ On the slot's belly until the handoff.
+Ball sauber übergeben und dann nach hinten aus dem Weg gehen. Der Receiver läuft vor dir durch. ¦¦ Hand off the ball cleanly, then step back out of the way. The receiver runs through in front of you.
+Stehen bleiben und zuschauen. Dann bist du dem eigenen Lauf im Weg. ¦¦ Standing still and watching. Then you're in the way of your own run.
+Schräg nach links weglaufen und ihn mitnehmen. Rechts muss es leer sein. ¦¦ Run diagonally to the left and take them with you. The right side has to be empty.
+Nach rechts laufen. Dort kommt gleich der Ball. ¦¦ Running to the right. That's where the ball is about to come.
+Nach vorne und dann nach innen laufen und den CB mitziehen. So wird die Seitenlinie frei. ¦¦ Run forward and then inside and take the CB with you. That opens up the sideline.
+Den CB blocken. Das ist verboten, auch bei einem Lauf. ¦¦ Blocking the CB. That's not allowed, not even on a run.
+Extrapunkt ¦¦ Extra point
+Nach einem Touchdown, von der 5-Yard-Linie. ¦¦ After a touchdown, from the 5-yard line.
+Extrapunkt aussen ¦¦ Extra point outside
+von der 5-Yard-Linie ¦¦ from the 5-yard line
+No-Run-Zone: nur ein Pass ist erlaubt ¦¦ No-run zone: only a pass is allowed
+Bis zur Endzone sind es 5 Yards, und Laufen ist verboten. Der Platz ist eng, darum geht der Ball zur Seitenlinie. ¦¦ It's 5 yards to the end zone, and running isn't allowed. Space is tight, so the ball goes to the sideline.
+Die goldene Fläche ist die Endzone. Vom Start bis dorthin gilt: nur passen, nicht laufen. ¦¦ The gold area is the end zone. From the start to there, only passes are allowed, no runs.
+Ziehen ¦¦ Clear out
+Der Receiver aussen rennt in die hintere Ecke und nimmt seinen CB mit. ¦¦ The outside receiver runs to the back corner and takes their CB along.
+Der Slot biegt in der Endzone nach aussen ab und fängt nahe an der Seitenlinie. Das gibt 1 Punkt. ¦¦ The slot cuts outside in the end zone and catches the ball close to the sideline. That's 1 point.
+Nach dem Abbiegen sofort zum QB. ¦¦ Straight to the QB after the cut.
+Zuerst über die Linie der Endzone, dann scharf nach aussen. Nach dem Fang muss der erste Fuss im Feld landen. ¦¦ First cross the goal line, then cut sharply outside. After the catch, your first foot has to land in bounds.
+Zu früh abbiegen. Fängst du vor der Endzone, musst du erst noch hineinkommen. ¦¦ Cutting too early. If you catch the ball in front of the end zone, you still have to get in.
+Auf den CB aussen. Läuft er mit nach hinten, ist der Slot frei. ¦¦ On the outside CB. If they run back with the receiver, the slot is open.
+Wirf nach aussen, dorthin, wo nur der Slot den Ball erreicht. Lieber unvollständig als abgefangen. ¦¦ Throw to the outside, where only the slot can reach the ball. Better incomplete than intercepted.
+In die Mitte werfen. Dort stehen die meisten Verteidiger. ¦¦ Throwing into the middle. That's where most defenders are.
+Mit vollem Tempo in die hintere Ecke und den CB mitnehmen. ¦¦ At full speed to the back corner, and take the CB with you.
+An der Linie der Endzone stehen bleiben. Dann ist der CB beim Slot. ¦¦ Stopping at the goal line. Then the CB is with the slot.
+Slant in die Endzone. Ist rechts alles zu, bist du die zweite Wahl. ¦¦ Slant into the end zone. If everything on the right is covered, you're the second choice.
+Vor der Endzone bleiben. Dort hilft ein Fang wenig. ¦¦ Staying in front of the end zone. A catch there doesn't help much.
+Geradeaus in die Endzone, umdrehen, Hände zeigen. ¦¦ Straight into the end zone, turn around, show your hands.
+Nahe beim QB bleiben. Ein Pass, den du hinter der Line of Scrimmage fängst, ist hier verboten. ¦¦ Staying close to the QB. A pass you catch behind the line of scrimmage isn't allowed here.
+Extrapunkt quer ¦¦ Extra point across
+Drei machen Platz, einer kommt quer ¦¦ Three make room, one comes across
+Drei laufen in die Endzone und nehmen ihre Verteidiger mit. Der Receiver rechts läuft quer unter ihnen durch und ist frei. ¦¦ Three run into the end zone and take their defenders with them. The right receiver runs across underneath them and is open.
+Zwei Receiver stehen rechts, einer links. Vom Start bis zur Endzone gilt: nur passen, nicht laufen. ¦¦ Two receivers stand on the right, one on the left. From the start to the end zone, only passes are allowed, no runs.
+Drei laufen in die Endzone, zwei davon in die Ecken. Vorne wird es leer. ¦¦ Three run into the end zone, two of them to the corners. The front empties out.
+Der Receiver von rechts läuft kurz hinter der Linie der Endzone quer durch und fängt. Das gibt 1 Punkt. ¦¦ The receiver from the right runs across just behind the goal line and catches the ball. That's 1 point.
+Lass den Slot zuerst weglaufen. Dann läufst du quer durch die Endzone, höchstens 1 Yard hinter der Linie. ¦¦ Let the slot run first. Then run across through the end zone, no more than 1 yard behind the line.
+Auf den CB rechts. Muss er um die anderen herum, ist sein Receiver frei. ¦¦ On the right CB. If they have to get around the others, their receiver is open.
+Geh ein paar Schritte nach links, weg vom Blitzer. Wirf auf Brusthöhe, ein Stück vor den Receiver. ¦¦ Take a few steps to the left, away from the blitzer. Throw at chest height, a little in front of the receiver.
+Zu lange warten. Auf der anderen Seite wird es wieder eng. ¦¦ Waiting too long. It gets tight again on the other side.
+In die Endzone, dann schräg nach rechts in die Ecke. So wird der Weg für den Receiver rechts frei. ¦¦ Into the end zone, then diagonally right to the corner. That clears the path for the right receiver.
+Innen stehen bleiben. Dann kommt niemand mehr durch. ¦¦ Stopping inside. Then nobody can get through anymore.
+Auf den CB, beim Abbiegen zum QB. ¦¦ On the CB, on the cut to the QB.
+In die Endzone, dann schräg nach links in die Ecke. Du bist die zweite Wahl. ¦¦ Into the end zone, then diagonally left to the corner. You're the second choice.
+An der Linie der Endzone warten. Dort läuft gleich der Receiver von rechts durch. ¦¦ Waiting at the goal line. The receiver from the right is about to run through there.
+Geradeaus nach hinten in die Endzone. Du ziehst die Safety aus der Mitte weg. ¦¦ Straight back into the end zone. You pull the safety out of the middle.
+Kurz stehen bleiben. Dann bleibt auch die Safety vorne. ¦¦ Stopping briefly. Then the safety stays up front too.
+Gold ist die Offense und spielt nach oben. Der Blitzer (B) steht mehr als 7 Yards weg und hebt die Hand. ¦¦ Gold is the offense and plays upwards. The blitzer (B) stands more than 7 yards away and raises a hand.
+Der Center gibt den Ball nach hinten. Ab jetzt hat der QB 7 Sekunden Zeit. ¦¦ The center snaps the ball back. From now on the QB has 7 seconds.
+Alle Receiver laufen ihren abgemachten Weg. Der Blitzer rennt auf den QB los. ¦¦ All receivers run the path they agreed on. The blitzer runs at the QB.
+Der Receiver links läuft eine Slant nach innen und fängt den Ball vor dem Verteidiger. ¦¦ The left receiver runs a slant to the inside and catches the ball in front of the defender.
+Die Safety zieht die Flagge. Hier startet der nächste Versuch. ¦¦ The safety pulls the flag. The next down starts here.
+CB bei Cover 2 ¦¦ CB in Cover 2
+Du deckst kurz und aussen. Hinter dir hilft eine Safety. ¦¦ You cover short and outside. A safety helps behind you.
+Vorher ¦¦ Before
+Auf deiner Seite stehen zwei Receiver, einer aussen und einer im Slot. ¦¦ There are two receivers on your side, one outside and one in the slot.
+Zähle, wer auf deiner Seite steht. Bei zwei läuft oft einer kurz und einer dahinter. ¦¦ Count who is on your side. With two, one often runs short and one runs behind.
+Der QB hat den Ball. Du gehst rückwärts, die beiden laufen los. ¦¦ The QB has the ball. You run backwards, the two take off.
+Kein Handoff? Dann ist es ein Pass. Dreh die Hüfte nach innen, so siehst du den QB und deine Seite. ¦¦ No handoff? Then it's a pass. Turn your hips inside so you can see the QB and your side.
+Suchen ¦¦ Search
+Der Receiver aussen stoppt. Im gleichen Moment läuft der Slot hinter dich. ¦¦ The outside receiver stops. At the same moment, the slot runs behind you.
+Kurz nach aussen, dann zum Slot. Bleib zwischen den beiden, näher beim tieferen. ¦¦ Quickly to the outside, then to the slot. Stay between the two, closer to the deeper one.
+Wurf ¦¦ Throw
+Der tiefe Pass ist zu. Darum holt der QB zum kurzen aus. ¦¦ The deep pass is covered. So the QB winds up for the short one.
+Auf Schulter und Arm. Kommt der Arm nach vorne, rennst du los. ¦¦ On the shoulder and arm. When the arm comes forward, you go.
+Der Receiver fängt, und du bist schon da. Nur 5 Yards gewonnen. ¦¦ The receiver catches the ball, and you're already there. A gain of only 5 yards.
+Nur noch der Ball. Nach dem Fang sofort zur Flagge. ¦¦ Only the ball now. After the catch, straight to the flag.
+Dein Raum ¦¦ Your area
+Von der Seitenlinie bis zur Feldmitte, etwa 8 Yards tief. Du startest bei 5 Yards. Ohne Blitz deckt jemand die Mitte, dann ist dein Raum schmaler. ¦¦ From the sideline to the middle of the field, about 8 yards deep. You start at 5 yards. Without a blitz someone covers the middle, and your area is narrower.
+Zwei in deiner Zone? ¦¦ Two in your zone?
+Bleib zwischen ihnen, näher beim tieferen. Wirft der QB kurz, läufst du nach vorne und ziehst die Flagge. Das kostet nur wenige Yards. ¦¦ Stay between them, closer to the deeper one. If the QB throws short, run forward and pull the flag. That only costs a few yards.
+Typischer Fehler ¦¦ Typical mistake
+Auf den kurzen Receiver springen, sobald er stoppt. Dann ist der Pass hinter dir offen. ¦¦ Jumping on the short receiver as soon as they stop. Then the pass behind you is open.
+Mitte kurz ¦¦ Short middle
+LB bei Cover 2, ohne Blitz ¦¦ LB in Cover 2, no blitz
+Dein Raum heisst auch Hook. Hier laufen viele durch, darum musst du übergeben können. ¦¦ Your area is also called the hook. Many players run through here, so you need to be able to pass them off.
+Drei decken kurz, zwei tief. Du stehst in der Mitte, etwa 5 Yards von der Line of Scrimmage entfernt. ¦¦ Three cover short, two deep. You stand in the middle, about 5 yards from the line of scrimmage.
+Er steht dir am nächsten. Überleg dir auch, wer von links und rechts in die Mitte kommen kann. ¦¦ The closest player to you. Also think about who can come into the middle from the left and right.
+Kein Handoff, also ein Pass. Du gehst zwei Schritte zurück. ¦¦ No handoff, so it's a pass. You take two steps back.
+Die Brust bleibt zum QB. Wer sich wegdreht, sieht den Wurf nicht. ¦¦ Your chest stays towards the QB. If you turn away, you don't see the throw.
+Der Receiver von links läuft flach durch deine Zone. ¦¦ The receiver from the left runs flat through your zone.
+Dreh nur den Kopf, wie ein Scheibenwischer. Geh ein Stück mit und ruf «aussen!», bevor er zum CB kommt. ¦¦ Turn only your head, like a windshield wiper. Go along a little and call “outside!” before they get to the CB.
+Schon kommt der Slot von rechts. Auf ihn hat der QB gewartet. ¦¦ Here comes the slot from the right. That's who the QB has been waiting for.
+Nach dem Übergeben sofort zurück zum QB. Seine Schulter zeigt auf den Slot, also läufst du in die Wurflinie. ¦¦ After passing off the receiver, straight back to the QB. Their shoulder points at the slot, so run into the passing lane.
+Du bist vor dem Slot am Ball: Interception. ¦¦ You get to the ball before the slot: interception.
+Lauf dem Ball entgegen. Erreichst du ihn nicht sicher, nimmst du die Flagge. ¦¦ Run towards the ball. If you're not sure to reach it, take the flag.
+Die Mitte zwischen den beiden CB, etwa 3 bis 9 Yards tief. Bei Cover 3 bist du vorne allein und deckst mehr Breite. ¦¦ The middle between the two CBs, about 3 to 9 yards deep. In Cover 3 you're alone up front and cover more width.
+Stell dich in die Linie zwischen dem QB und dem tieferen. Der kurze bekommt höchstens einen kleinen Pass vor dir. ¦¦ Stand in the line between the QB and the deeper one. The short one gets a small pass in front of you at most.
+Mit dem ersten Receiver bis zur Seitenlinie mitlaufen. Dann ist die Mitte leer. ¦¦ Running with the first receiver all the way to the sideline. Then the middle is empty.
+Tiefe Hälfte ¦¦ Deep half
+Safety bei Cover 2 ¦¦ Safety in Cover 2
+Du deckst hinten eine Hälfte. Alle Receiver sollen vor dir bleiben. ¦¦ You cover one half in the back. All receivers should stay in front of you.
+Zwei Receiver stehen auf deiner Seite. Beide können tief laufen. ¦¦ There are two receivers on your side. Both can run deep.
+Zähle von innen nach aussen: zuerst der Slot, dann der Receiver aussen. ¦¦ Count from the inside out: first the slot, then the outside receiver.
+Du gehst sofort rückwärts. Niemand kommt je hinter dich. ¦¦ You run backwards right away. Nobody ever gets behind you.
+Schau über die Receiver hinweg. So siehst du auch einen Handoff sofort. ¦¦ Look over the receivers. That way you also spot a handoff right away.
+Beide laufen tief. Du stellst dich genau dazwischen. ¦¦ Both run deep. You get exactly in between.
+Kurz innen, kurz aussen. Entscheide dich noch nicht, solange der QB den Ball hat. ¦¦ A quick look inside, a quick look outside. Don't decide yet, as long as the QB has the ball.
+Der QB dreht die Schulter nach aussen und holt aus. ¦¦ The QB turns their shoulder outside and winds up.
+Die vordere Schulter zeigt, wohin der Ball geht. Erst jetzt läufst du los, dann aber mit vollem Tempo. ¦¦ The front shoulder shows where the ball is going. Only now do you go, but at full speed.
+Du bist vor dem Receiver am Ball: Interception. ¦¦ You get to the ball before the receiver: interception.
+Schau den Ball an, nicht den Receiver. Fang ihn so hoch wie möglich. ¦¦ Look at the ball, not the receiver. Catch it as high as you can.
+Von der Seitenlinie bis zur Feldmitte und alles ab etwa 9 Yards. Du startest bei etwa 12 Yards. ¦¦ From the sideline to the middle of the field, and everything from about 9 yards. You start at about 12 yards.
+Genau in der Mitte zwischen beiden und tiefer als sie. So hast du zu beiden gleich weit. ¦¦ Exactly in the middle between both, and deeper than them. That way you're equally close to each.
+Dich zu früh für einen entscheiden. Der QB wirft dann zum anderen. ¦¦ Deciding on one too early. The QB then throws to the other.
+Tiefes Drittel ¦¦ Deep third
+CB bei Cover 3 ¦¦ CB in Cover 3
+Du deckst nur aussen, dafür die ganze Tiefe. Kurze Pässe gehören dem LB. ¦¦ You only cover the outside, but the full depth. Short passes belong to the LB.
+Du stehst etwa 7 Yards tief und leicht ausserhalb vom Receiver. ¦¦ You stand about 7 yards deep and slightly outside the receiver.
+Von hier siehst du ihn und hinter ihm den QB, ohne den Kopf zu drehen. ¦¦ From here you see them, and the QB behind them, without turning your head.
+Die ersten Schritte gehen immer rückwärts. ¦¦ The first steps always go backwards.
+Wirft er sofort, kommst du nach vorne. Behält er den Ball, gehst du weiter nach hinten. ¦¦ If the QB throws right away, come forward. If they keep the ball, keep going back.
+Dein Receiver biegt nach innen ab. Dafür kommt der Slot aussen hoch. ¦¦ Your receiver cuts inside. In return, the slot comes up the outside.
+Ruf «innen!» und lass den ersten ziehen, die Safety übernimmt. Such sofort die nächste Person. ¦¦ Call “inside!” and let the first one go, the safety takes over. Look for the next player right away.
+Der QB hofft, dass du nach innen mitgelaufen bist. Du bist aber noch da. ¦¦ The QB hopes you've followed the receiver inside. But you're still there.
+Schulter und Arm anschauen. Dabei bleibst du immer tiefer als der Slot. ¦¦ Look at the shoulder and arm. Meanwhile, always stay deeper than the slot.
+Der Ball kommt lang nach aussen. Du stehst richtig: Interception. ¦¦ The long ball comes to the outside. You're in the right place: interception.
+Dreh dich zum Ball und lauf ihm entgegen, nicht in den Receiver hinein. ¦¦ Turn to the ball and run towards it, not into the receiver.
+Das äussere Drittel, von etwa 8 Yards bis in die Endzone. Du startest bei 7 Yards und gehst zuerst zurück. ¦¦ The outside third, from about 8 yards to the end zone. You start at 7 yards and go back first.
+Immer der tiefere. Der kurze gehört dem LB, auch wenn er ganz frei aussieht. ¦¦ Always the deeper one. The short one belongs to the LB, even if they look wide open.
+Mit dem Receiver nach innen mitlaufen. Aussen kommt dann der Nächste und ist ganz allein. ¦¦ Running inside with the receiver. Then the next one comes outside and is all alone.
+Tiefe Mitte ¦¦ Deep middle
+Safety bei Cover 3 und Cover 1 ¦¦ Safety in Cover 3 and Cover 1
+Du bist die letzte Person. Hinter dir ist nur noch die Endzone. ¦¦ You're the last player. Behind you there's only the end zone.
+Rechts stehen zwei Receiver, links einer. Du bist die tiefste Person auf dem Feld. ¦¦ Two receivers on the right, one on the left. You're the deepest player on the field.
+Schau, wo mehr Receiver stehen. Von dort kommt am ehesten der tiefe Ball. ¦¦ Look for the side with more receivers. That's where the deep ball is most likely to come from.
+Du gehst rückwärts und bleibst genau in der Mitte. ¦¦ You run backwards and stay exactly in the middle.
+Zuerst der Ball: Handoff oder Pass? Auch bei einer Täuschung bleibst du hinten. ¦¦ The ball first: handoff or pass? Even on a fake, you stay back.
+Rechts kommt der Slot tief, links der Receiver. ¦¦ The slot comes deep on the right, the receiver on the left.
+Kopf rechts, Kopf links, dann zurück zum QB. Die Füsse bleiben in der Mitte. ¦¦ Head right, head left, then back to the QB. Your feet stay in the middle.
+Der QB hat lange nach rechts geschaut. Jetzt dreht er sich und wirft nach links. ¦¦ The QB has been looking to the right for a long time. Now they turn and throw to the left.
+Glaub der Schulter und dem Arm, nicht den Augen. Damit täuschen gute QBs. ¦¦ Trust the shoulder and the arm, not the eyes. Good QBs use them to fool you.
+Du bist mit dem Wurf losgelaufen und fängst den Ball ab. ¦¦ You took off with the throw and you intercept the ball.
+Lauf dorthin, wo der Ball hinkommt, nicht dorthin, wo der Receiver jetzt ist. ¦¦ Run to where the ball is going, not to where the receiver is now.
+Das mittlere Drittel, bei Cover 1 die ganze Breite. Du startest bei etwa 12 Yards und bleibst tiefer als alle anderen. ¦¦ The middle third, in Cover 1 the whole width. You start at about 12 yards and stay deeper than everyone else.
+Bleib zwischen ihnen und tiefer, bis der Arm vom QB nach vorne kommt. ¦¦ Stay between them and deeper, until the QB's arm comes forward.
+Bei einer Täuschung oder einem kurzen Pass nach vorne laufen. Hinter dir ist niemand. ¦¦ Running forward on a fake or a short pass. Nobody is behind you.

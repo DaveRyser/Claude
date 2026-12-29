@@ -1,0 +1,55 @@
+# Womit die Seiten «Info: Verband», «Neu im Team», «Refkurse», «J+S» und die Hudl-Hilfe beginnen (teile/bausteine.js, teile/formulare.js): Deutsch ¦¦ Englisch ¦¦ Französisch
+# Solange der Verein einen dieser Texte nicht ändert, erscheint er auch auf Englisch und Französisch. Ändert er ihn, bleibt seine Fassung stehen, so wie er sie geschrieben hat.
+
+# Info: Verband
+Wer ist der SAFV? ¦¦ What is the SAFV? ¦¦ C’est quoi, la SAFV ?
+Der Schweizerische American Football Verband (SAFV) ist der Dachverband für American Football und Flagfootball in der Schweiz. Er organisiert die Schweizer Meisterschaft. ¦¦ The Swiss American Football Federation (SAFV) is the governing body for American football and flag football in Switzerland. It runs the Swiss championship. ¦¦ La Fédération suisse de football américain (SAFV) est l’organisation faîtière du football américain et du flag football en Suisse. Elle organise le championnat suisse.
+Lizenz ¦¦ License ¦¦ Licence
+Für Spiele der Schweizer Meisterschaft brauchst du eine gültige Lizenz vom Verband. Vor jedem Spiel wird sie kontrolliert. ¦¦ For games in the Swiss championship you need a valid license from the federation. It is checked before every game. ¦¦ Pour les matchs du championnat suisse, il te faut une licence valable de la fédération. Elle est contrôlée avant chaque match.
+Regeln ¦¦ Rules ¦¦ Règles
+Gespielt wird nach den Regeln der IFAF, dem internationalen Verband. Was in der Schweiz anders ist, steht im Spielreglement vom SAFV. ¦¦ Games follow the rules of the IFAF, the international federation. Anything that differs in Switzerland is in the SAFV game rules. ¦¦ On joue selon les règles de l’IFAF, la fédération internationale. Ce qui est différent en Suisse figure dans le règlement de jeu de la SAFV.
+Refkurse ¦¦ Ref courses ¦¦ Cours d’arbitre
+Pflicht für alle bei uns ¦¦ Required for everyone in our club ¦¦ Obligatoire pour tous chez nous
+
+# Neu im Team
+Deine ersten Schritte ¦¦ Your first steps ¦¦ Tes premiers pas
+Profil ausfüllen, mit Foto und Trikotnummer ¦¦ Fill in your profile, with a photo and jersey number ¦¦ Remplir ton profil, avec photo et numéro de maillot
+Fürs erste Training anmelden ¦¦ Sign up for your first practice ¦¦ T’inscrire au premier entraînement
+Trikot und Flags abholen ¦¦ Pick up your jersey and flags ¦¦ Aller chercher ton maillot et tes flags
+Deinem Coach auf WhatsApp Hey sagen ¦¦ Say hey to your coach on WhatsApp ¦¦ Dire salut à ton coach sur WhatsApp
+Dich für den Refkurs F4 anmelden ¦¦ Sign up for the F4 ref course ¦¦ T’inscrire au cours d’arbitre F4
+Refkurs ¦¦ Ref course ¦¦ Cours d’arbitre
+So meldest du dich an ¦¦ How to sign up ¦¦ Comment t’inscrire
+Alles vom Verein ¦¦ Everything about the club ¦¦ Tout sur le club
+Jahresprogramm und das Wichtigste von der HV ¦¦ Annual program and the key points from the annual meeting (HV) ¦¦ Programme annuel et l’essentiel de l’assemblée générale (HV)
+Kurz erklärt ¦¦ Quick guide ¦¦ En bref
+QB: Quarterback. Wirft den Ball und liest die Defense. ¦¦ QB: Quarterback. Throws the ball and reads the defense. ¦¦ QB: Quarterback. Lance le ballon et lit la défense.
+WR: Wide Receiver. Läuft Routen und fängt Pässe. ¦¦ WR: Wide receiver. Runs routes and catches passes. ¦¦ WR: Wide Receiver. Court des routes et attrape les passes.
+DB: Defensive Back. Deckt die Receiver. ¦¦ DB: Defensive back. Covers the receivers. ¦¦ DB: Defensive Back. Couvre les receivers.
+Blitz: Jemand aus der Defense rennt direkt auf den QB. ¦¦ Blitz: Someone from the defense runs straight at the QB. ¦¦ Blitz: Quelqu’un de la défense court directement sur le QB.
+Pull: Flagge ziehen. Damit ist der Spielzug vorbei. ¦¦ Pull: Pulling a flag. That ends the play. ¦¦ Pull: Arracher un flag. L’action est alors terminée.
+
+# Refkurse
+Als Ref leitest du Spiele der Schweizer Meisterschaft. Im Kurs lernst du Regeln, Zeichen und Laufwege. Vorwissen brauchst du keines. ¦¦ As a ref you officiate games in the Swiss championship. In the course you learn the rules, the signals and where to move. You don't need any previous knowledge. ¦¦ Comme arbitre, tu diriges des matchs du championnat suisse. Au cours, tu apprends les règles, les signes et les déplacements. Aucune connaissance préalable n’est nécessaire.
+Jedes Team braucht 5 lizenzierte Refs. Welche Stufen es sein müssen, hängt von der Liga ab. ¦¦ Every team needs 5 licensed refs. Which levels are required depends on the league. ¦¦ Chaque équipe a besoin de 5 arbitres licenciés. Les niveaux exigés dépendent de la ligue.
+
+# J+S
+Jugend+Sport (J+S) ist das Sportförderprogramm des Bundes für Kinder und Jugendliche von 5 bis 20 Jahren. Es unterstützt Vereine mit Beiträgen und vergünstigten Kursen. ¦¦ Youth+Sport (J+S) is the Swiss government's sports program for children and young people aged 5 to 20. It supports clubs with funding and discounted courses. ¦¦ Jeunesse+Sport (J+S) est le programme d’encouragement du sport de la Confédération pour les enfants et les jeunes de 5 à 20 ans. Il soutient les clubs avec des subventions et des cours à prix réduit.
+Trainings leiten ¦¦ Running practices ¦¦ Diriger des entraînements
+Wer bei uns Jugendliche trainiert, besucht den J+S-Leiterkurs. ¦¦ Anyone who coaches young people in our club takes the J+S leader course. ¦¦ Celles et ceux qui entraînent des jeunes chez nous suivent le cours de moniteur J+S.
+Kosten sparen ¦¦ Saving money ¦¦ Réduire les coûts
+J+S bezahlt Beiträge an Trainings und Kurse. ¦¦ J+S contributes to the cost of practices and courses. ¦¦ J+S verse des contributions pour les entraînements et les cours.
+Dranbleiben ¦¦ Keeping it up ¦¦ Rester à jour
+Die Anerkennung gilt nicht ewig. Mit einer Weiterbildung bleibt sie gültig. ¦¦ The certificate doesn't last forever. Further training keeps it valid. ¦¦ La reconnaissance n’est pas valable pour toujours. Une formation continue la prolonge.
+
+# Hudl-Hilfe im Reiter «Lernen», darum nur auf Englisch
+Einrichten ¦¦ Set up
+- Lade die App «Hudl» im App Store oder bei Google Play. ¦¦ - Get the “Hudl” app from the App Store or Google Play.
+- Öffne die Einladung in deinen E-Mails, oder gib den Code vom Coach ein. ¦¦ - Open the invitation in your email, or enter the code from your coach.
+- Melde dich an und wähle dein Team. ¦¦ - Sign in and choose your team.
+- Öffne https://www.hudl.com im Browser und melde dich an. ¦¦ - Open https://www.hudl.com in your browser and sign in.
+- Noch kein Konto? Öffne zuerst die Einladung in deinen E-Mails, oder gib den Code vom Coach ein. ¦¦ - No account yet? First open the invitation in your email, or enter the code from your coach.
+Ein Video anschauen ¦¦ Watching a video
+- Öffne in dieser App die Filmstudy und tippe auf «Auf Hudl ansehen». ¦¦ - Open the film study in this app and tap “Watch on Hudl”.
+- Halte vor dem Snap an und schau die Szene mehrmals. ¦¦ - Pause before the snap and watch the scene several times.
+- Die Notizen vom Coach stehen in dieser App, mit der Zeit im Video. ¦¦ - Your coach's notes are in this app, with the time in the video.

@@ -1,10 +1,11 @@
 // Anmelden, Konto erstellen, Passwort vergessen, beitreten. Codes kommen per E-Mail und werden hier eingetippt.
-import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,names,pickTeam,privacy,sheet} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,sb,rpc,S,TXT,why,say,toast,submit,root,shut,teams,names,pickTeam,privacy,erklaerung,sheet} from './hilfe.js';
 import {bar,load,seen,draw} from '../app.js';
 import {verify} from './zweifaktor.js';
+import {bindSprache} from './sprache.js';
 export const DS_STAND='29. Dezember 2026';
 
-export const show=(v,h)=>{S.view=v;shut();bar();document.body.classList.remove('dunkel');root.innerHTML=h;scrollTo(0,0);privacy();};
+export const show=(v,h)=>{S.view=v;shut();bar();document.body.classList.remove('dunkel');root.innerHTML=h;scrollTo(0,0);privacy();bindSprache();};
 const form=(v,o,run)=>{show(v,fill(T(v),o));submit(run);};
 const mail=f=>f.email.trim(),digits=f=>f.code.replace(/\s/g,''),isCode=c=>/^\d{6,10}$/.test(c),must=({error})=>{if(error)throw error;};
 // «Code nochmals schicken»: höchstens einmal pro Minute
@@ -24,7 +25,7 @@ function signup(){
   const box=byId('ds-ok');let gelesen=false;
   function lesen(){
     byId('ds-ok').focus({preventScroll:true}); // beim Schliessen geht es hier weiter
-    sheet('Datenschutz\u00aderklärung',T('ds-oben')+T('ds')+T('ds-ende'));const s=$('.sheet');
+    sheet(/*@titel*/'Datenschutz\u00aderklärung',T('ds-oben')+erklaerung()+T('ds-ende'));const s=$('.sheet');
     const unten=()=>{if(gelesen||s.scrollHeight-s.scrollTop-s.clientHeight>40)return;gelesen=box.checked=true;byId('ds-hin').hidden=true;say('');};
     s.addEventListener('scroll',unten,{passive:true});requestAnimationFrame(unten); // passt alles auf den Bildschirm, gibt es nichts zu scrollen
   }

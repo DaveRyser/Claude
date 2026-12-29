@@ -1,5 +1,5 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,aus,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,JOBS,titel,halte,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,v30,v32,v33,abschnitt,privacy,pushUhr,pause} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,aus,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,datum,iso,num,JOBS,titel,halte,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,v30,v32,v33,abschnitt,privacy,pushUhr,pause,NUR_EN} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
@@ -23,6 +23,7 @@ import {heuteTag,farben,tagSeite,testKarte,bindTag} from './aktionstage.js';
 import {kennt,tutorial,karte,karteWeg,karteAuf,coachTutorial,adminTutorial,refTutorial} from './tutorial.js';
 import {qr,teilen,refLink} from './qr.js';
 import {leeren} from './ics.js';
+import {SP,bindSprache} from './sprache.js';
 import {state as pushState,on as pushOn,off as pushOff,test as pushTest,later as pushLater,leave,v14} from './push.js';
 
 const first=m=>m.first_name||m.name.split(' ')[0];
@@ -31,7 +32,7 @@ const arc=(r,a0,a1)=>{const p=a=>[195+r*Math.cos((a-90)*Math.PI/180),296+r*Math.
 // Unter dem Namen steht die Bezeichnung. Wer den ganzen Grundkurs abgehakt hat, ist dazu Pro: «Pro», «Coach Pro» oder «Coach Pro, Vorstand».
 const unter=m=>{const t=titel(m);return !pro()?t:t?t.replace(/^[^,]+/,'$& Pro'):'Pro';};
 const hero=()=>{
-  const m=S.data.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,d=r=>pct?arc(r,-135,-135+270*pct/100):'M0 0',count=s.total?`${s.mine} von ${s.total} ${s.total===1?'Training':'Trainings'}`:'Noch kein Training vorbei';
+  const m=S.data.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,d=r=>pct?arc(r,-135,-135+270*pct/100):'M0 0',count=s.total?`${s.mine} von ${s.total} ${s.total===1?/*@tacho*/'Training':'Trainings'}`:'Noch kein Training vorbei';
   // Ein Tipp auf den Tacho öffnet die eigene Seite. Das steht absichtlich nirgends.
   const bez=unter(m),tag=heuteTag(); // Ein langer Text rückt etwas höher, sonst berührt er auf schmalen Handys den Tacho
   return fill(T(tag?'hero-t':coachy(m)?'hero-k':'hero-m'),{...tag?{...farben(tag.farbe),TAG:esc(tag.name)}:{},TACHO:v25()?T('tacho'):'',NAME:esc(first(m)),NUM:num(m.number),PIC:m.photo||'',ROLE:bez,PT:!bez?11:bez.length>15?0:4,A:d(94),B:d(95),C:d(101),PCT:s.total?pct+'%':'–',PSIZE:s.total&&pct>=100?40:48,COUNT:count,LABEL:s.total?`Dabei: ${pct} Prozent, ${count}`:count,TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),
@@ -50,13 +51,13 @@ const PUSHTXT={blockiert:'Push-Nachrichten sind für diese App blockiert. Erlaub
   nicht:'Auf diesem Gerät oder in diesem Browser sind keine Push-Nachrichten möglich.',warte:'Push-Nachrichten sind noch nicht eingerichtet. Das macht der Globaladmin in Supabase.',
   abgelehnt:'Ohne deine Erlaubnis kann die App keine Push-Nachrichten schicken.'};
 // Was ausser der Erinnerung ans Training noch kommt: im Profil und auf der Karte am Start gleich. Bei einer neuen Anmeldung bekommen alle Admins eine Nachricht.
-const pushMehr=()=>`Dazu kommen Nachrichten zu Events${(S.data.me.db||0)>=18?' und Ref-Einsätzen':''}.${rank(S.data)&&v23()?' Als Admin erfährst du auch, wenn sich jemand neu anmeldet.':''}`;
+const pushMehr=()=>((S.data.me.db||0)>=18?'Dazu kommen Nachrichten zu Events und Ref-Einsätzen.':'Dazu kommen Nachrichten zu Events.')+(rank(S.data)&&v23()?' Als Admin erfährst du auch, wenn sich jemand neu anmeldet.':'')+(SP==='de'?'':' Die Nachrichten selbst kommen auf Deutsch.');
 // Im Profil: Push-Nachrichten auf diesem Handy
 async function bindPush(){
   const on=byId('push-on'),tb=byId('push-test');if(!on)return;tb.hidden=true;
   const show=st=>{if(!byId('p-push'))return;byId('push-sw').hidden=!['an','aus','blockiert'].includes(st);on.checked=st==='an';on.disabled=st==='blockiert';
     byId('kn-push').textContent=st==='an'?'Ein':['aus','blockiert'].includes(st)?'Aus':'';
-    byId('push-sub').textContent=st==='an'?'Ein: Um '+pushUhr()+' erinnert dich die App auf diesem Handy, wenn du dich für ein Training noch nicht angemeldet hast. '+pushMehr():'Aus: Keine Push-Nachrichten auf diesem Handy.';
+    byId('push-sub').textContent=st==='an'?`Ein: Um ${pushUhr()} erinnert dich die App auf diesem Handy, wenn du dich für ein Training noch nicht angemeldet hast. ${pushMehr()}`:'Aus: Keine Push-Nachrichten auf diesem Handy.';
     const i=byId('push-info');i.textContent=PUSHTXT[st]||'';i.hidden=!i.textContent;tb.hidden=st!=='an';};
   show(await pushState());
   on.onchange=async()=>{const want=on.checked;on.disabled=true;let r;try{r=want?await pushOn():await pushOff();}catch(x){r=why(x);}
@@ -149,7 +150,7 @@ export const start={
     // Alle Events stehen im Kalender, die Ref-Einsätze aber nur hier. Darum gibt es für die weiteren einen Link.
     const alle=[...more.map(e=>({t:new Date(e.starts_at).getTime(),e,h:()=>event(e)})),...startRefs().map(r=>({t:beginn(r),ref:true,k:'r'+r.id,frage:meine(r).some(x=>x.s.answer==null),h:()=>refCard(r)}))].sort((a,b)=>a.t-b.t);
     const drei=[...alle.filter(x=>x.frage),...alle.filter(x=>!x.frage)].slice(0,3),rest=alle.filter(x=>x.ref&&!drei.includes(x));
-    const next=alle.filter(x=>drei.includes(x)||S.rfm&&rest.includes(x)).map(x=>x.h()).join('')+(rest.length?fill(T('rf-rest'),{TEXT:S.rfm?'Weniger anzeigen':vorText(...rest.map(x=>x.k))+(rest.length===1?'1 weiterer Ref-Einsatz':rest.length+' weitere Ref-Einsätze')}):'')+neuImKalender(more.filter(e=>!drei.some(x=>x.e===e)));
+    const next=alle.filter(x=>drei.includes(x)||S.rfm&&rest.includes(x)).map(x=>x.h()).join('')+(rest.length?fill(T('rf-rest'),{TEXT:S.rfm?'Weniger anzeigen':vorText(...rest.map(x=>x.k))+(rest.length===1?'1 weiterer Ref-Einsatz':`${rest.length} weitere Ref-Einsätze`)}):'')+neuImKalender(more.filter(e=>!drei.some(x=>x.e===e)));
     return hero()+main(testKarte()+notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr(),MEHR:pushMehr()}):'')+body.replace('<section','<section id="naechstes"')+ko+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
   bind(){if(S.tg&&heuteTag())return tagSeite.bind();if(S.sa&&v25())return saison.bind();bindTag();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#rf-rest'))$('#rf-rest').onclick=()=>{S.rfm=!S.rfm;draw();};if($('#ev-neu'))$('#ev-neu').onclick=e=>{const id=+e.currentTarget.dataset.zu;go('kalender');show(id);};bindHints();bindNotes();
@@ -224,6 +225,9 @@ export const profilTab={fest:true,
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();
+  // Die Sprache gilt auf diesem Handy, und die App fängt danach neu an. Was im Formular noch nicht gespeichert ist, wäre dann weg.
+  const stand=()=>[own,gone,f.pfirst.value,f.plast.value,f.pnumber.value,f.pphone.value,f.pshow.checked].join('|'),anfangs=stand();
+  bindSprache(()=>stand()===anfangs||(toast('Speichere zuerst, was du geändert hast.'),false));byId('spr-t').hidden=SP==='de';
   const von=S.pv||'profil';$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();schalter('stats-an','stats',STATS,on=>{byId('kn-stats').textContent=on?'Ein':'Aus';});schalter('tage-an','tage',TAGE);bindPush();$('#rq-teilen').onclick=()=>teilen('Ref-App',refLink(),toast);
   bindEinfach();bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
   if($('#close'))$('#close').onclick=()=>{zurueck();draw(true);};
@@ -239,7 +243,7 @@ export const profilTab={fest:true,
 export const bindProfil=()=>$$('#app [data-profil]').forEach(b=>b.onclick=profil);
 // Seiten aus Bausteinen. Der Stift ist nur für Admins da.
 const pen=k=>canEdit()?T('stift').replace('<button ',`<button data-k="${k}" `):'';
-const stand=k=>{const d=S.kurse?.updated?.[k];return d?fill(T('stand'),{TEXT:`Stand ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long',year:'numeric'})}`}):'';};
+const stand=k=>{const d=S.kurse?.updated?.[k];return d?fill(T('stand'),{TEXT:`Stand ${datum(d,'long','')} ${DAY(d,{year:'numeric'})}`}):'';};
 export const info={
   html(){
     if(S.ku)return lektion();
@@ -254,7 +258,7 @@ export const neu={
   html(){
     if(S.ku)return lektion();
     const n=S.data.me.new_days,kurs=S.nt==='kurs',seg=fill(T('neu-seg'),{A:!kurs,B:kurs}),kopf=head('Neu im Team',kurs?'':pen('neu'),'Alles für deine ersten 60 Tage');
-    if(kurs)return kopf+main(seg+kursStart()+fill(T('ku-bleibt'),{WO:v33()?'Lernen':'Info'}));
+    if(kurs)return kopf+main(seg+NUR_EN+kursStart()+fill(T('ku-bleibt'),{WO:v33()?'Lernen':'Info'}));
     return kopf+main(seg+fill(T('neu-tage'),{N:n||'Heute',TEXT:n===0?'ist dieser Reiter zum letzten Mal da':n===1?'Tag bleibt dieser Reiter noch da':'Tage bleibt dieser Reiter noch da',PCT:Math.max(8,Math.min(100,(60-n)/60*100))})+blocks('neu')+T('ku-los'));
   },
   bind(){

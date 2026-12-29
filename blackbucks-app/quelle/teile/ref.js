@@ -1,6 +1,6 @@
 // Ref-Einsätze (ab Schritt 18): Coaches planen im Reiter Training, wer an welchem Spiel welche Position pfeift.
 // Das Team sieht die Einsätze auf der Startseite bei «Nächste Events». Wer eingeteilt ist, sagt dort zu oder ab.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,iso,plus,weekday,teamOf,mine,root,group,GOLD,RED,GREEN} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,datum,iso,plus,weekday,teamOf,mine,root,group,GOLD,RED,GREEN} from './hilfe.js';
 // ab Schritt 19: Junioren (drei Refs) und Liga (den Head Ref stellt die Liga)
 const v19=()=>(S.data?.me?.db||0)>=19;
 import {draw,load,go} from '../app.js';
@@ -20,7 +20,7 @@ const msg=r=>RT[r]||TXT[r]||r||'Das hat nicht geklappt.';
 export const refs=()=>S.data?.refs||[];
 const find=id=>refs().find(r=>r.id===id);
 // Sa 16. Januar, wie bei den Events
-const lang=s=>{const d=s+'T12:00Z';return `${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long'})}`;};
+const lang=s=>datum(s+'T12:00Z');
 // meine Plätze: Spiel und Position
 export const meine=r=>r.games.flatMap(g=>g.slots.map((s,i)=>s?.mine?{g,p:i+1,s}:null).filter(Boolean));
 const angefangen=g=>!!g.starts_at&&new Date(g.starts_at).getTime()<=Date.now();
@@ -50,13 +50,13 @@ export function refCard(r){
         if(s?.mine){const zu=angefangen(g);
           const vote=zu?'':fill(T('rf-vote'),{S:g.id,P:i+1,POS:p,AT:g.at,Y:s.answer===true,N:s.answer===false});
           return fill(T('rf-du'),{POS:p,WHO:'Du'+(zu?' '+icon(s):''),VOTE:vote});}
-        return fill(T('rf-r'),{POS:p,WHO:s?`${esc(s.name)} ${icon(s)}`:'<span class="rf-off">offen</span>'});}).join('');
+        return fill(T('rf-r'),{POS:p,WHO:s?`${esc(s.name)} ${icon(s)}`:/*@ref*/'<span class="rf-off">offen</span>'});}).join('');
       const name=[g.name,artKurz(g.art)].filter(Boolean).join(' · ');
       return fill(T('rf-game'),{AT:esc(g.at),NAME:name?` <span>${esc(name)}</span>`:'',ROWS:rows});}).join('');
     const cal=n>nein?`<div>${calBtn('r'+r.id)}</div>`:'';
     body=fill(T('rf-open'),{BODY:spiele+cal+T('rf-app')+(r.can?fill(T('rf-acts'),{ID:r.id}):'')});
   }
-  return fill(T('rf-card'),{ID:r.id,TITLE:esc(r.title||'Ref-Einsatz'),PLACE:esc(ort),TEAM:'',TIME:`${lang(r.day)}${r.games[0]?`, ab ${esc(r.games[0].at)}`:''}`,
+  return fill(T('rf-card'),{ID:r.id,TITLE:esc(r.title||'Ref-Einsatz'),PLACE:esc(ort),TEAM:'',TIME:r.games[0]?`${lang(r.day)}, ab ${esc(r.games[0].at)}`:lang(r.day),
     COL:col,HINT:fill(T('ev-hint'),{TEXT:hint,FG:n&&offen?RED:'inherit'}),PIC:punkt('r'+r.id,fill(T('pic-img'),{W:68,PIC:'',SRC:'ref-einsatz'})),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:body});
 }
 const icon=s=>T(s.answer===true?'rf-ja':s.answer===false?'rf-nein':'rf-warte');

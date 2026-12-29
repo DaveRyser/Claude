@@ -1,5 +1,5 @@
 // Blackbucks-App: Reiter und Laden der Daten. Der Rest steht in teile/.
-import {$,$$,T,byId,ready,sb,rpc,S,TXT,reset,why,say,root,teams,mine,boss,rank,zf,coachy,privacy,trainer,v28,vorstand as imVorstand} from './teile/hilfe.js';
+import {$,$$,T,byId,ready,sb,rpc,S,TXT,reset,why,say,toast,root,teams,mine,boss,rank,zf,coachy,privacy,trainer,v28,vorstand as imVorstand} from './teile/hilfe.js';
 import {askCode} from './teile/zweifaktor.js';
 import {show,login,newPw,join,wait,removed} from './teile/anmelden.js';
 import {tutorial,due,refNeu,refTutorial} from './teile/tutorial.js';
@@ -28,6 +28,7 @@ import {darfPlaene} from './teile/plaene.js';
 import {feldBis} from './teile/feld.js';
 import {lernen} from './teile/lernen.js';
 import {einfach,seite as einfachSeite,woerter} from './teile/einfach.js';
+import {eben} from './teile/sprache.js';
 
 // ---- Reiter: Neumitglieder haben dazu Neu, Coaches dazu Ordner, Admins dazu Admin, der Vorstand dazu Vorstand ----------------
 const PAGES={start,training,kalender,ref:refapp,ordner,lernen,info,kontakt,neu,vorstand,admin,profil:profilTab},nav=$('#nav');
@@ -66,6 +67,9 @@ export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.nt='sta
   if(p==='ref'&&refNeu())return refTutorial();draw(true);load(true);if(p==='admin'){loadFolk();loadJoin();if(S.bar==='notes')loadNotes();if(S.bar==='tage')loadTage();if(['saison','saisons'].includes(S.bar)&&v28())loadJahre();}if(p==='vorstand')loadZahlen();if(p==='info'||p==='neu')fetchKurse();if(p==='ordner'){S.ordT=S.ordQ=null;loadOrdner();}}
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&darf(S.data).includes(k))go(k);}
+
+// Nach dem Wechsel der Sprache fängt die App neu an. Dann sagt sie einmal, welche jetzt gilt.
+const gewechselt=()=>{if(eben())toast('Die App ist jetzt auf Deutsch.');};
 
 // Gesperrt: nur dieser Bildschirm, ohne Reiter
 function blocked(){show('gesperrt',T('gesperrt'));document.body.classList.add('dunkel');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}
@@ -113,7 +117,7 @@ export async function load(quiet){
       // Ist gerade eine Auswahlliste offen oder ein Video, wartet das Neuzeichnen, sonst ginge es einem unter dem Finger zu.
       if(nav.dataset.on===stand(aufteilen(d,tabsOf(d)))&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)||document.activeElement?.closest?.('#app select')||$('#app video')))return paint();
     }
-    draw(!quiet);if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}if(S.page==='vorstand'&&!S.zahlen)loadZahlen();
+    draw(!quiet);gewechselt();if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}if(S.page==='vorstand'&&!S.zahlen)loadZahlen();
   }catch(e){if(!quiet){show('err',T('t-err'));say(why(e));$('#again').onclick=()=>load();$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}}
 }
 
@@ -161,5 +165,5 @@ else{
     // Supabase meldet beim Öffnen manchmal zuerst SIGNED_IN, dann INITIAL_SESSION. Darum zählt hier jedes Ereignis.
     const was=S.session?.user?.id;
     if(s&&!was){if(idle()&&ev!=='PASSWORD_RECOVERY'){S.session=s;expire();return;}seen();}
-    S.session=s;setTimeout(()=>{if(!s){if(was){keep();forget();}const p=was?'start':S.page,m=S.idleOut,weg=S.weg;S.idleOut=S.weg=null;document.body.classList.remove('dunkel');reset();S.page=p;login(m??'',m!=null);if(weg)say(TXT.konto_weg);}else if(S.hold)return;else if(ev==='PASSWORD_RECOVERY'){S.epoch++;newPw();}else if(was!==s.user.id)load();},0);});
+    S.session=s;setTimeout(()=>{if(!s){if(was){keep();forget();}const p=was?'start':S.page,m=S.idleOut,weg=S.weg;S.idleOut=S.weg=null;document.body.classList.remove('dunkel');reset();S.page=p;login(m??'',m!=null);if(weg)say(TXT.konto_weg);gewechselt();}else if(S.hold)return;else if(ev==='PASSWORD_RECOVERY'){S.epoch++;newPw();}else if(was!==s.user.id)load();},0);});
 }

@@ -5,7 +5,7 @@
 //   andere Adresse öffnet das iPhone aus der App auf dem Home-Bildschirm in einem Safari-Fenster über der App. Dort zeigt es die Termine
 //   mit «Alle hinzufügen», danach geht es mit «Fertig» zurück in die App. Beim nächsten Mal löscht die App die alte Datei.
 // Android: Google Kalender oder eine Kalender-Datei. Computer: Kalender-Datei. Diese beiden gehen über keinen Server.
-import {$$,T,byId,esc,fill,rpc,sb,S,why,toast,DAY,HM,iso,names,sheet,shut} from './hilfe.js';
+import {$$,T,byId,esc,fill,rpc,sb,S,why,toast,TAG,DAY,datum,HM,iso,names,sheet,shut} from './hilfe.js';
 import {draw} from '../app.js';
 
 export const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -13,7 +13,7 @@ export const android=()=>/Android/i.test(navigator.userAgent);
 
 // ---- ein Termin, wie er in den Kalender kommt. Ohne Link: das iPhone zeigte ihn als Karte unter «Ort». Den Link zur Anmeldung eines Kurses gibt es in den Notizen. ----
 const teamsOf=x=>x.teams||(x.team?[x.team]:[]);
-const kurz=d=>`${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'short'})}, ${HM(d)}`;
+const kurz=d=>`${datum(d,'short')}, ${HM(d)}`;
 const training=t=>({uid:'t'+t.id,title:`Training ${names(teamsOf(t))}`.trim(),place:t.place,start:t.starts_at,end:t.ends_at,
   note:`${t.closes_at?`An- und abmelden in der Blackbucks App bis ${kurz(t.closes_at)}.`:'An- und abmelden in der Blackbucks App.'}`});
 // Events ohne Zeit (00:00) und solche über mehrere Tage stehen ganztägig im Kalender. Ohne Endzeit gelten 2 Stunden.
@@ -68,7 +68,7 @@ export async function leeren(){
   try{const {data}=await box.list(me,{limit:100});const alt=(data||[]).filter(f=>f.id).map(f=>me+'/'+f.name);if(alt.length)await box.remove(alt);}catch(e){}
 }
 async function ablegen(items){
-  const me=S.session?.user?.id;if(!me)throw new Error('ohne Anmeldung');
+  const me=S.session?.user?.id;if(!me)throw new Error(/*de*/'ohne Anmeldung');
   const box=sb.storage.from(KAL);await leeren();
   const name=`${me}/${rnd()}.ics`,up=await box.upload(name,new TextEncoder().encode(ics(items)),{contentType:'text/calendar',cacheControl:'0',upsert:false});
   if(up.error)throw up.error;
@@ -128,14 +128,14 @@ async function abo(neu){
 const heute=()=>iso(Date.now());
 function lists(){
   const tr=(S.dl.trainings||[]).filter(t=>t.member!==false&&t.status!=='abgesagt'&&t.before_start!==false).map(t=>({k:'t'+t.id,x:training(t),
-    a:`Training ${esc(names(teamsOf(t)))}`,b:`${DAY(t.starts_at,{weekday:'short'})} ${DAY(t.starts_at,{day:'numeric'})}. ${DAY(t.starts_at,{month:'short'})}, ${HM(t.starts_at)} bis ${HM(t.ends_at)}, ${esc(t.place)}`}));
+    a:`Training ${esc(names(teamsOf(t)))}`,b:`${datum(t.starts_at,'short')}, ${HM(t.starts_at)} bis ${HM(t.ends_at)}, ${esc(t.place)}`}));
   const ev=(S.data.events||[]).filter(e=>e.member!==false&&!e.cancelled&&(e.last_day||iso(e.starts_at))>=heute()).map(e=>({k:'e'+e.id,x:event(e),a:esc(e.title),b:esc(when(e)+', '+e.place)}));
   const ku=(S.kurse?.courses||[]).filter(c=>iso(c.starts_at)>=heute()).map(c=>({k:'e'+c.id,x:event(c),a:esc(c.title),b:esc(when(c)+', '+c.place)}));
   const rf=(S.data.refs||[]).map(r=>[r,refTermin(r)]).filter(x=>x[1]).map(([r,x])=>({k:'r'+r.id,x,a:esc(x.title),
-    b:`${DAY(x.start,{weekday:'short'})} ${DAY(x.start,{day:'numeric'})}. ${DAY(x.start,{month:'short'})}, ab ${HM(x.start)}${r.place?', '+esc(r.place):''}`}));
-  return [['t','Trainings',tr],['e','Events',ev],['r','Ref-Einsätze',rf],['k','Refkurse',ku]].filter(g=>g[2].length);
+    b:`${datum(x.start,'short')}, ${`ab ${HM(x.start)}`}${r.place?', '+esc(r.place):''}`}));
+  return [['t',/*@saison*/'Trainings',tr],['e','Events',ev],['r','Ref-Einsätze',rf],['k','Refkurse',ku]].filter(g=>g[2].length);
 }
-const when=e=>{const a=e.starts_at,t=HM(a)==='00:00'?'':`, ${HM(a)}`;return e.last_day?`${DAY(a,{day:'numeric'})}. ${DAY(a,{month:'short'})} bis ${DAY(e.last_day+'T12:00Z',{day:'numeric'})}. ${DAY(e.last_day+'T12:00Z',{month:'short'})}${t}`:`${DAY(a,{weekday:'short'})} ${DAY(a,{day:'numeric'})}. ${DAY(a,{month:'short'})}${t}`;};
+const when=e=>{const a=e.starts_at,t=HM(a)==='00:00'?'':`, ${HM(a)}`;return (e.last_day?/*@tage*/`${datum(a,'short','')} bis ${datum(e.last_day+'T12:00Z','short','')}`:datum(a,'short'))+t;};
 export function download(){
   if(!S.dl?.trainings)return `<p style="margin:0">Wird geladen …</p>`;
   const gs=lists(),off=S.dl.off,n=gs.reduce((s,g)=>s+g[2].filter(i=>!off.has(i.k)).length,0);

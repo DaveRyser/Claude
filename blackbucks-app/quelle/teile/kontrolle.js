@@ -1,7 +1,7 @@
 // Startseite für Coaches: Nach dem Training steht dort «Anwesenheit kontrollieren» statt «Nächstes Training», 24 Stunden lang oder bis jemand bestätigt hat.
 // Es ist dasselbe wie ein offenes Training im Archiv (teile/archiv.js): wegnehmen, wer fehlte, hinzufügen, wer spontan da war, und bestätigen.
 // Gezeigt werden nur Trainings der Teams, in denen der Coach selbst eingetragen ist. Ohne die Rolle Coach gibt es das nicht, auch nicht für Admins.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,halte,DAY,mine,teamOf,names,group} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,halte,DAY,mine,teamOf,names,group,aufDeutsch} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {namen,load1,mischen,resetArchive,WEG} from './archiv.js';
 
@@ -41,7 +41,7 @@ function karte(x){
   return fill(T('ko-'+teamOf(ts.find(k=>mine(m).includes(k))||ts[0]).look),{DOW:D({weekday:'short'}),DAY:D({day:'numeric'}),MON:D({month:'short'}),TITLE:'Training',INFO:`${esc(names(ts))}, ${ja.length} dabei<br><span style="font-weight:700">Noch nicht bestätigt</span>`,
     BODY:fill(T('ar-body'),{BODY:namen('Dabei',ja,true,pre)+(nein.length?t('add')+(auf?namen('Nicht dabei',nein,false,pre):''):'')+t('ok')+t(S.koRm===x.id?'sure':'del')})});
 }
-export const kontrolle=()=>S.data.ko?.length?group('Anwesenheit kontrollieren',fill(T('st-hint'),{TEXT:'Trage nach, wer da war, und bestätige. Erst dann zählt das Training in der Präsenz.'})+S.data.ko.map(karte).join('')).replace('<section','<section id="kontrolle"'):'';
+export const kontrolle=()=>S.data.ko?.length?aufDeutsch(()=>group('Anwesenheit kontrollieren',fill(T('st-hint'),{TEXT:'Trage nach, wer da war, und bestätige. Erst dann zählt das Training in der Präsenz.'})+S.data.ko.map(karte).join('')).replace('<section','<section id="kontrolle"')):'';
 
 export function bindKontrolle(){
   for(const x of S.data.ko||[]){

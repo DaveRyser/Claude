@@ -1,6 +1,7 @@
 // Gemeinsame Helfer der Vereins-App: Verbindung zu Supabase, was die App gerade weiss, Meldungen, Teams und Rollen. Was es ohne Datenbank braucht, steht in basis.js.
 import {createClient} from '@supabase/supabase-js';
-import {$,$$,root,byId,T,esc,fill,DAY,sheet} from './basis.js';
+import {$,$$,root,byId,T,esc,fill,DAY,datum,sheet,sprache} from './basis.js';
+import {SP} from './sprache.js';
 export * from './basis.js';
 export const ready=CONFIG.url&&CONFIG.key,sb=ready&&createClient(CONFIG.url,CONFIG.key);
 // eigen: Was jemand gerade selbst erstellt, ändert oder absagt, ist für diese Person nicht neu (teile/neues.js)
@@ -36,8 +37,13 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  stAll:false,kr:false,                               // Auswertung: alle Personen zeigen. Kontakt: Spielervertretung aller Teams aufgeklappt
  ag:null,agTest:null,tg:null,                          // Aktionstage (ab Schritt 32, teile/aktionstage.js): Liste im Admin, Tag, der gerade getestet wird, Seite zum Tag offen
  mw:null,mk:{},                                      // Wahl des MVP: Wahlzettel, angetippte Person pro Team
+ tut:null,                                          // welches Tutorial gerade läuft (teile/tutorial.js)
  sa:null,sai:null,saK:null,saN:10,saT:null}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele, aufgeklapptes Team
 const LEER={...S};
+// Diese Seiten gibt es nur auf Deutsch, auch wenn jemand eine andere Sprache gewählt hat: Admin, Vorstand, Trainingsordner, Formulare (ausser dem Profil), das Feld und die Tutorials für Coaches, Admins und die Ref-App (S.tut)
+let fest=0;export const aufDeutsch=f=>{fest++;try{return f();}finally{fest--;}}; // was an alle geht, zum Beispiel die Nachricht für WhatsApp
+sprache.englisch=()=>S.view==='app'&&S.page==='lernen'; // «Lernen» gibt es nicht auf Französisch, dort stehen auch die Daten englisch
+sprache.deutsch=()=>fest>0||(S.view==='form'?S.page!=='profil':S.view==='app'?['admin','vorstand','ordner'].includes(S.page)||S.page==='training'&&S.trTab!=='list':S.view==='feld'||S.view==='tut'&&S.tut!=='tut-');
 export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},koDraft:{},jd:{},mk:{},session:S.session,view:S.view});
 
 export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_globaladmin:'Das kann nur ein Globaladmin, mit dem Code aus der Authenticator-App.',gesperrt:'Diese Person ist gesperrt. Gib sie zuerst frei.',kurz:'Das Vereinspasswort braucht mindestens 8 Zeichen.',lang:'Höchstens 60 Zeichen.',
@@ -76,7 +82,7 @@ const PAUSE=1500;export const pause=el=>{el.disabled=true;setTimeout(()=>{el.dis
 
 export const iso=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
 export const plus=(s,n)=>{const d=new Date(s+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
-export const weekday=s=>DAY(s+'T12:00Z',{weekday:'long'}),short=s=>{const d=s+'T12:00Z';return `${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'short'})}`;};
+export const weekday=s=>DAY(s+'T12:00Z',{weekday:'long'}),short=s=>datum(s+'T12:00Z','short');
 
 // Teams und Rollen
 export const ROLE={coach:'Coach',admin:'Admin',globaladmin:'Globaladmin'};
@@ -157,9 +163,14 @@ export const group=(title,items)=>fill(T('group'),{TITLE:title,ITEMS:items}),mai
 export const head=(title,action='',sub='',size='36px')=>fill(T(coachy(S.data.me)?'head-k':'head-m'),{TITLE:title,ACTION:action,SUB:sub,HSIZE:size});
 export const back=(title,sub='',size=34,action='')=>fill(T(coachy(S.data.me)?'back-k':'back-m'),{TITLE:title,SUB:sub,SIZE:size,ACTION:action});
 
+// «Dabei: 8», auf Französisch mit Abstand vor dem Doppelpunkt
+export const mitZahl=(t,n)=>`${t}${sprache.loc()==='fr-CH'?'\u00a0':''}: ${n}`;
 export const num=n=>n??'–',RED='#C2231B',GREEN='#1B7A35',GOLD='#E4B009';
 
 // Datenschutz: liegt über der Seite, damit nichts verloren geht, was schon eingetippt ist
-export const privacy=()=>$$('#app [data-ds]').forEach(b=>b.onclick=()=>sheet('Datenschutz\u00aderklärung',T('ds')));
+export const privacy=()=>$$('#app [data-ds]').forEach(b=>b.onclick=()=>sheet(/*@titel*/'Datenschutz\u00aderklärung',erklaerung()));
+// Bei einer anderen Sprache steht oben, dass es diesen Teil nur auf Deutsch gibt, auf Französisch bei «Lernen», dass er auf Englisch ist
+export const NUR_DE=SP==='de'?'':'<p class="spr-n">Dieser Teil ist auf Deutsch.</p>',NUR_EN=SP==='fr'?'<p class="spr-n">Dieser Teil ist auf Englisch.</p>':'';
+export const erklaerung=()=>(SP==='de'?'':'<p style="margin:0 4px;font-size:15.5px;font-weight:700;line-height:1.45">Diese Erklärung gibt es nur auf Deutsch. Verstehst du etwas nicht, frag uns.</p>')+T('ds');
 // Text von Mitgliedern: harmlos machen, Adressen im Internet werden zu Links
 export const linked=t=>esc(t).replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);

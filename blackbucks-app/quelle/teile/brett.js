@@ -14,7 +14,7 @@ const LOS=wort(4,203,'Line of Scrimmage');
 const figur=(art,name)=>art==='o'?`<circle r="10" fill="${GOLD}"/><text y="4" ${TEXT} font-size="${name.length>1?10:12}">${name}</text>`:`<path d="M0 11L-12 -9H12Z" fill="#fff"/><text ${TEXT} font-size="9">${name}</text>`;
 const svg=(b,h,label,innen,extra='')=>`<svg viewBox="0 0 ${b} ${h}" fill="none" role="img" aria-label="${label}"${extra}>${innen}</svg>`,rahmen=h=>`<div class="ku-brett">${h}</div>`;
 // «5-Yard-Linie», «No-Run-Zone», «7 Yards» und «Cover 2» bleiben auf einer Zeile. Gilt für Texte und für Listen mit Texten.
-export const fest=x=>Array.isArray(x)?x.map(fest):typeof x==='string'?x.replace(/\d+-Yard-Linie|No-Run-Zone/g,'<span class="ku-fest">$&</span>').replace(/(\d|Cover) (?=Yards|Sekunden|Minuten|cm|\d)/g,'$1\u00a0'):x;
+export const fest=x=>Array.isArray(x)?x.map(fest):typeof x==='string'?x.replace(/\d+-Yard-Linie|No-Run-Zone|\d+-yard line|no-run zone/gi,'<span class="ku-fest">$&</span>').replace(/(\d|Cover) (?=Yards|yards|Sekunden|seconds|Minuten|minutes|cm|\d)/g,'$1\u00a0'):x;
 export const ruhig=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Nach der Wahl läuft es gleich los. Dafür rückt das Feld ganz ins Bild, die Auswahl darüber bleibt wenn möglich zu sehen.
 const insBild=el=>el.querySelector('.ku-brett:not(.ku-zk)').scrollIntoView({block:'nearest',behavior:ruhig()?'auto':'smooth'});
@@ -27,7 +27,7 @@ export const feld=()=>{
     `<path d="M0 0H100V250H0zM600 0H700V250H600z" fill="${GOLD}"/><path d="M100 0H150V250H100zM550 0H600V250H550z" fill="#35352F"/><path d="M100 0V250M600 0V250" stroke="#fff" stroke-width="4"/><path d="M350 0V250" stroke="${GOLD}" stroke-width="5"/><path d="M150 0V250M550 0V250" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/>`
     +hoch(60,'Endzone','#000')+hoch(660,'Endzone','#000')+hoch(134,'No-Run-Zone','#fff')+hoch(584,'No-Run-Zone','#fff')
     +`<path d="M168 125H312M372 125H526" stroke="${GOLD}" stroke-width="5"/><path d="M326 125l-18 -11v22zM540 125l-18 -11v22z" fill="${GOLD}"/>`
-    +w(250,92,'4 Versuche')+w(450,92,'4 Versuche')+w(164,178,'Start',{a:'start'})+w(364,232,'Mittellinie',{a:'start',f:GOLD})));
+    +w(250,92,'4 Versuche')+w(450,92,'4 Versuche')+w(164,178,/*@feld*/'Start',{a:'start'})+w(364,232,'Mittellinie',{a:'start',f:GOLD})));
 };
 export const aufstellung=()=>rahmen(svg(250,250,'Grundaufstellung: unten die Offense in Gold mit QB, Center und drei Receivern, oben die Defense in Weiss. Der Blitzer steht mehr als 7 Yards von der Line of Scrimmage entfernt',
   rasen()+[[12.5,-1.2,'C'],[12.5,-6,'QB'],[3,-1.2,'WR'],[18,-1.2,'WR'],[22.3,-1.2,'WR']].map(([x,y,n])=>`<g transform="${nach(x,y)}">${figur('o',n)}</g>`).join('')
@@ -42,7 +42,7 @@ const kopf=(titel,text)=>`<div class="ku-kopf"><h2>${fest(titel)}</h2><p>${fest(
 export function routen(el,L,st){
   halt();const ry=y=>245-y*11,P=r=>r[3].map(([x,y])=>[x*10,ry(y)]),pfad=r=>P(r).map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(''),r=L[st.n],p=P(r),l=p.slice(1).map((b,i)=>Math.hypot(b[0]-p[i][0],b[1]-p[i][1])),ganz=l.reduce((a,b)=>a+b);
   el.innerHTML=wahl(L.map((x,i)=>[i,x[0]]),st.n,'kw','Route wählen')+kopf(r[0],r[1])+rahmen(svg(250,270,`${r[0]}: ${r[1]} Die anderen acht Routen sind grau.`,
-    [5,10,15,20].map(y=>`<path d="M0 ${ry(y)}H250" stroke="${LINIE}"/>`+wort(244,ry(y)-3,y+' Yards',{a:'end'})).join('')+`<path d="M0 245H250" stroke="#fff" stroke-width="2"/>`+wort(6,260,'aussen')+wort(244,260,'innen',{a:'end'})
+    [5,10,15,20].map(y=>`<path d="M0 ${ry(y)}H250" stroke="${LINIE}"/>`+wort(244,ry(y)-3,`${y} Yards`,{a:'end'})).join('')+`<path d="M0 245H250" stroke="#fff" stroke-width="2"/>`+wort(6,260,'aussen')+wort(244,260,'innen',{a:'end'})
     +`<g stroke="#6B6B63" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${L.filter(x=>x!==r).map(x=>`<path d="${pfad(x)}"/>`).join('')}</g><path d="${pfad(r)}" stroke="${GOLD}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle r="8" fill="#fff"/>`))
     +`<div class="ku-st ku-eins"><button type="button" id="ku-play">Route zeigen</button></div><section class="ku-karte"><h3>Wann sie passt</h3><p>${fest(r[2])}</p></section>`;
   const punkt=el.querySelector('circle'),mal=()=>{let w=st.t*ganz,i=0;while(i<l.length-1&&w>l[i])w-=l[i++];const u=Math.min(1,w/l[i]);punkt.setAttribute('transform',`translate(${(p[i][0]+(p[i+1][0]-p[i][0])*u).toFixed(1)} ${(p[i][1]+(p[i+1][1]-p[i][1])*u).toFixed(1)})`);};
@@ -95,7 +95,7 @@ const teile=l=>l.map(([a,b])=>`<div><b>${a}</b><p>${fest(b)}</p></div>`).join(''
 export function spielzug(el,L,st,label,ohneTitel){
   halt();const p=L[st.n],rollen=!!p.rolle,plan=!!p.karte,film=p.fokus,blass=k=>film&&!film.includes('ball')&&!film.includes(k)?' opacity=".28"':'',sicht=rollen||plan,still=p.still??p.ph[1][1];st.ro??=p.start;st.t??=still;
   const spur=w=>w.map((q,i)=>(i?'L':'M')+X(q[1])+' '+Y(q[2])).join(''),haupt=rollen&&p.f[p.start][0]==='o'?ziel(p):'';
-  el.innerHTML=(plan?zonenkarte(L,st.n):'')+(L.length>1?wahl(L.map((q,i)=>[i,(plan||film?`<i>${i+1}</i>`:'')+q.n]),st.n,'kw',label+' wählen'):'')+(ohneTitel?'':kopf(p.u?`${p.n}: ${p.u}`:p.n,p.d||''))
+  el.innerHTML=(plan?zonenkarte(L,st.n):'')+(L.length>1?wahl(L.map((q,i)=>[i,(plan||film?`<i>${i+1}</i>`:'')+q.n]),st.n,'kw',`${label} wählen`):'')+(ohneTitel?'':kopf(p.u?`${p.n}: ${p.u}`:p.n,p.d||''))
     +`<div class="ku-brett">${svg(250,250,`${p.n}, Animation von oben. ${p.ph.map(e=>e[2]).join(' ')}`,rasen(p.ziel)+(p.los?LOS:'')
       +(RAEUME[p.zonen]||[]).map(([x,y,b,h],i)=>`<rect x="${X(x)+2}" y="${Y(y+h)+2}" width="${+(b*10-4).toFixed(1)}" height="${+(h*10-4).toFixed(1)}" fill="${GOLD}" opacity="${!plan?.24:i===p.zone?.42:.13}"/>${plan&&i===p.zone?wort(X(x)+8,p.unten?Y(y)-13:Y(y+h)+15,'Deine Zone',{f:'#FFE08A'}):''}`).join('')
       +Object.entries(p.f).filter(([,f])=>!film&&f[0]==='o'&&f[1]!=='QB').map(([k,f])=>`<path d="${spur(f[2])}" stroke="${GOLD}" stroke-width="${k===haupt?3:2}" stroke-dasharray="${k===haupt?'7 4':'4 4'}" opacity="${k===haupt?.95:.5}"/>`).join('')
@@ -123,7 +123,7 @@ export function spielzug(el,L,st,label,ohneTitel){
     }
     if(film?.length===1)q('.ku-ring').setAttribute('transform',nach(...wo(film[0])));
     const zu=p.pull&&t>=p.pull[0]-.01,fl=q('.ku-flagge');fl.style.display=zu?'':'none';if(zu){const [x,y]=wo(p.pull[1]);fl.setAttribute('transform',`translate(${X(x)+3} ${Y(y)-10})`);}
-    let i=0;p.ph.forEach((e,j)=>{if(t>=e[1]-.02)i=j;});if(i!==ph){ph=i;q('.ku-satz').textContent=p.ph[i][2];if(plan)q('.ku-blick').textContent='Blick: '+p.ph[i][3];druck('#app [data-kp]',b=>+b.dataset.kp===i);}
+    let i=0;p.ph.forEach((e,j)=>{if(t>=e[1]-.02)i=j;});if(i!==ph){ph=i;q('.ku-satz').textContent=p.ph[i][2];if(plan)q('.ku-blick').textContent=`Blick: ${p.ph[i][3]}`;druck('#app [data-kp]',b=>+b.dataset.kp===i);}
   };
   const stop=()=>{halt();st.lauf=false;los.textContent=st.t>=p.ende?'Nochmals abspielen':'Abspielen';};
   const spiel=()=>{

@@ -1,16 +1,16 @@
 // Mitteilungen: Admins und Vorstand schreiben eine Nachricht, alle sehen sie zuoberst auf der Startseite, bis sie sie wegklicken.
 // Weggeklickt wird in der Datenbank gespeichert, damit sie auch auf einem anderen Handy nicht wieder erscheint.
-import {$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,DAY,iso,linked} from './hilfe.js';
+import {$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,datum,iso,linked} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {istNeu,vorText} from './neues.js';
 
-const when=d=>`${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long'})}`,day=s=>when(s+'T12:00Z');
+const when=d=>datum(d,'long',''),day=s=>when(s+'T12:00Z');
 
 // ---- Startseite ----
 const card=n=>fill(T('m-card'),{ID:n.id,NEU:istNeu('m'+n.id)?fill(T('rp'),{K:'m'+n.id}):'',TITLE:esc(n.title),WHEN:when(n.at),TEXT:n.text?fill(T('m-text'),{TEXT:linked(n.text)}):''});
 // Ab zwei Mitteilungen ein Stapel: die neueste ganz, die anderen schauen unten hervor. Antippen zeigt alle, «Weniger anzeigen» stapelt wieder.
 export const notes=()=>{const l=S.data.notices||[],n=l.length-1;if(n<1)return l.map(card).join('');
-  return S.noteOpen?fill(T('m-all'),{CARDS:l.map(card).join('')}):fill(T('m-stack'),{TOP:card(l[0]),N:l.length,DEEP:n>1?T('m-peek'):'',MORE:`${vorText(...l.slice(1).map(x=>'m'+x.id))}${n} weitere ${n===1?'Mitteilung':'Mitteilungen'}`});};
+  return S.noteOpen?fill(T('m-all'),{CARDS:l.map(card).join('')}):fill(T('m-stack'),{TOP:card(l[0]),N:l.length,DEEP:n>1?T('m-peek'):'',MORE:vorText(...l.slice(1).map(x=>'m'+x.id))+(n===1?'1 weitere Mitteilung':`${n} weitere Mitteilungen`)});};
 export function bindNotes(){
   if(byId('m-alle'))byId('m-alle').onclick=()=>{S.noteOpen=true;draw();byId('m-weniger')?.focus({preventScroll:true});};
   if(byId('m-weniger'))byId('m-weniger').onclick=()=>{S.noteOpen=false;draw();byId('m-alle')?.focus({preventScroll:true});};

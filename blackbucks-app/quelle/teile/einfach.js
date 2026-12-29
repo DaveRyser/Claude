@@ -1,7 +1,7 @@
 // «Einfache Sprache»: nur das Wichtigste, kurze Sätze und grosse Buttons mit Ja und Nein. Für alle, die Deutsch erst lernen oder es kurz mögen.
 // Ein- und ausschalten geht im Profil und ganz unten auf der Startseite. Die Datenbank merkt es sich bei der Person (tick_step), so gilt es auf jedem Handy.
 // Start, Training und Kalender sehen hier anders aus. Die übrigen Seiten bleiben: stil.css blendet Nebensächliches aus (body.einfach), und wort() ersetzt schwierige Texte.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,plus,names,mine,coachy,trainer,list,group,main,head,num,jobName,linked,sprache} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,datum,HM,iso,plus,names,mine,coachy,trainer,list,group,main,head,num,jobName,linked,sprache} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {naechstes} from './training.js';
 import {picOf} from './bilder.js';
@@ -22,16 +22,16 @@ export async function stelle(on){
 }
 
 // ---- Karten ----
-const noon=s=>s+'T12:00Z',lang=d=>`${DAY(d,{weekday:'long'})}, ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long'})}`;
-const wann=d=>{const h=iso(Date.now()),t=iso(d);return (t===h?'Heute, ':t===plus(h,1)?'Morgen, ':'')+lang(d);};
+const noon=s=>s+'T12:00Z',lang=d=>datum(d,'long','long');
+const wann=d=>{const h=iso(Date.now()),t=iso(d);return t===h?`Heute, ${lang(d)}`:t===plus(h,1)?`Morgen, ${lang(d)}`:lang(d);};
 // was das für ein Termin ist, in einem Satz
 const WAS={gameday:'Wir spielen gegen andere Teams.',film:'Wir schauen zusammen ein Video und lernen.',hv:'Das ist die Versammlung vom Verein.',weekend:'Wir sind ein ganzes Wochenende zusammen.',training:'Wir trainieren.',playoffs:'Das sind die wichtigsten Spiele der Saison.',home:'Wir spielen hier bei uns.',bowls:'Das ist ein grosses Turnier.'};
 function karte(x){
   const antwort=x.off?'<p class="q nein">Das findet nicht statt.</p>':!x.frage?'':`<p class="q ${x.mine==null?'':x.mine?'ja':'nein'}">${x.mine!=null?x.mine?'Du kommst.':'Du kommst nicht.':x.offen?'Kommst du?':'Du hast nicht geantwortet.'}</p>`
     +(x.offen?fill(T('ei-wahl-'+x.art),{ID:x.id,JA:x.mine===true,NEIN:x.mine===false})+`<p class="s">${x.mine==null?`Antworte bis ${x.schluss}.`:`Du kannst das bis ${x.schluss} ändern.`}</p>`:x.spaet||'');
-  return fill(T('ei-karte'),{ID:x.art+x.id,CLS:x.off?'aus':x.frage?x.mine==null?'offen':x.mine?'ja':'nein':'',TITLE:esc(x.titel),WAS:x.was?`<p>${x.was}</p>`:'',WANN:x.wann,ZEIT:x.zeit,ORT:esc(x.ort),TEAM:x.team?`<p>${esc(x.team)}</p>`:'',PIC:x.pic||'',SRC:x.src,BODY:antwort+(x.mehr||'')});
+  return fill(T('ei-karte'),{ID:x.art+x.id,CLS:x.off?'aus':x.frage?x.mine==null?/*de*/'offen':x.mine?'ja':'nein':'',TITLE:esc(x.titel),WAS:x.was?`<p>${x.was}</p>`:'',WANN:x.wann,ZEIT:x.zeit,ORT:esc(x.ort),TEAM:x.team?`<p>${esc(x.team)}</p>`:'',PIC:x.pic||'',SRC:x.src,BODY:antwort+(x.mehr||'')});
 }
-const bisWann=(tag,uhr)=>`${iso(tag)===iso(Date.now())?'heute':DAY(tag,{weekday:'long'})+', '+DAY(tag,{day:'numeric'})+'. '+DAY(tag,{month:'long'})}${uhr?`, ${uhr} Uhr`:''}`;
+const bisWann=(tag,uhr)=>`${iso(tag)===iso(Date.now())?'heute':lang(tag)}${uhr?`, ${uhr} Uhr`:''}`;
 export function training(t){
   const ts=t.teams||[t.team||S.data.me.team],off=t.status==='abgesagt';
   return karte({art:'v',id:t.id,titel:'Training',was:'',wann:wann(t.starts_at),zeit:`${HM(t.starts_at)} bis ${HM(t.ends_at)} Uhr`,ort:t.place,team:mine(S.data.me).length>1||t.member===false?names(ts):'',src:'training',off,frage:t.member!==false,mine:t.mine,offen:t.open,
@@ -51,7 +51,7 @@ export const start={
   html(){
     const d=S.data,m=d.me,my=mine(m),t=naechstes(d),ev=(d.events||[]).filter(e=>e.member).slice(0,3),refs=startRefs();
     const leute=(d.coaches||[]).filter(p=>!p.me).map(p=>person(p,list(p.roles.filter(k=>['coach','spielervertretung'].includes(k)).map(jobName).filter(Boolean)))).join('');
-    return head('Hallo '+esc(m.first_name||m.name.split(' ')[0]),fill(T('ei-ich'),{NUM:num(m.number),PIC:m.photo||''}),esc(names(my)||'Du bist noch in keinem Team.'))
+    return head(`Hallo ${esc(m.first_name||m.name.split(' ')[0])}`,fill(T('ei-ich'),{NUM:num(m.number),PIC:m.photo||''}),esc(names(my)||'Du bist noch in keinem Team.'))
       +main(notes()+hints()+(coachy(m)?kontrolle():'')+group('Nächstes Training',t?training(t):nichts('Im Moment gibt es kein Training.'))+(refs.length?group('Du leitest ein Spiel',refs.map(refCard).join('')):'')+(ev.length?group('Nächste Termine',ev.map(event).join('')):'')+(leute?group('Hast du Fragen?',leute):'')+T('ei-aus'));
   },
   bind(){$('#me').onclick=profil;bindNotes();bindHints();if(coachy(S.data.me))bindKontrolle();$('#ei-aus').onclick=async e=>{e.currentTarget.disabled=true;try{await stelle(false);toast('Einfache Sprache ist aus.');}catch(x){toast(why(x));}draw(true);};}};
@@ -65,12 +65,15 @@ const termine={
 export const seite=p=>!einfach()?null:p==='start'?start:p==='training'&&!trainer(S.data)?trainings:p==='kalender'&&!S.who&&S.cal==='events'&&!trainer(S.data)?termine:null;
 
 // ---- Wörter: schwierige Texte auf den übrigen Seiten, ganz oder mit einem Muster ----
-const WORT={'Profil bearbeiten':'Meine Daten ändern','Verantwortliche':'Diese Personen helfen dir','Vorstand':'Vorstand (leitet den Verein)','Doch anders? Schreib dem Coach':'Schreib dem Coach','Benachrichtigungen':'Nachrichten auf dem Handy','Anrufe und WhatsApp':'Telefon und WhatsApp','Ablauf':'So läuft der Tag','Abstimmung':'Eine Frage an dich','Anwesenheit kontrollieren':'Wer war da?',
-  'Du hast abgesagt.':'Du kommst nicht. Darum kannst du nicht antworten.','Die Abstimmung ist zu.':'Du kannst nicht mehr antworten.','Abstimmen':'Tippe auf deine Antwort','Ändern':'Du kannst das ändern','Einsatz abgesagt':'Das findet nicht statt.'};
-const MUSTER=[[/^Mitteilung vom (.+)$/,'Nachricht vom $1'],[/^(\d+) weitere Mitteilung(en)?$/,'Mehr Nachrichten: $1'],[/^Abstimmen bis (.+)$/,'Antworte bis $1'],[/^Ändern bis (.+)$/,'Du kannst das bis $1 ändern'],[/^Du pfeifst (\d+) Spiele?: Sag zu oder ab$/,'Du leitest $1 Spiel(e). Kommst du?'],[/^Du pfeifst (\d+) Spiele?, zugesagt$/,'Du leitest $1 Spiel(e). Du kommst.']];
+// Links, wie der Text sonst heisst, rechts in einfacher Sprache. %1 steht für alles, was dort eingesetzt ist, zum Beispiel ein Datum.
+const WORT=new Map([['Profil bearbeiten','Meine Daten ändern'],['Verantwortliche','Diese Personen helfen dir'],['Vorstand','Vorstand (leitet den Verein)'],['Doch anders? Schreib dem Coach','Schreib dem Coach'],['Benachrichtigungen','Nachrichten auf dem Handy'],['Anrufe und WhatsApp','Telefon und WhatsApp'],['Ablauf','So läuft der Tag'],['Abstimmung','Eine Frage an dich'],['Anwesenheit kontrollieren','Wer war da?'],
+  ['Du hast abgesagt.','Du kommst nicht. Darum kannst du nicht antworten.'],['Die Abstimmung ist zu.','Du kannst nicht mehr antworten.'],['Abstimmen','Tippe auf deine Antwort'],['Ändern','Du kannst das ändern'],['Einsatz abgesagt','Das findet nicht statt.']]);
+const MUSTER=[['Mitteilung vom %1','Nachricht vom %1'],['1 weitere Mitteilung','Mehr Nachrichten: 1'],['%1 weitere Mitteilungen','Mehr Nachrichten: %1'],['Abstimmen bis %1','Antworte bis %1'],['Ändern bis %1','Du kannst das bis %1 ändern'],
+  ['Du pfeifst %1: Sag zu oder ab','Du leitest %1. Kommst du?'],['Du pfeifst %1, zugesagt','Du leitest %1. Du kommst.']]
+  .map(([a,b])=>[new RegExp('^'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/(jusqu’)?%1/,(m,j)=>j?'jusqu’((?:au|à) .+)':'(.+)')+'$'),b.replace(/(jusqu’)?%1/,(m,j)=>(j||'')+'$1')]);
 export function wort(s){
-  const t=s.replace(/\u00ad/g,'').trim();if(!t)return s;if(WORT[t])return s.replace(s.trim(),WORT[t]);
-  for(const [r,w] of MUSTER)if(r.test(t))return t.replace(r,w).replace('1 Spiel(e)','1 Spiel').replace('Spiel(e)','Spiele');return s;
+  const t=s.replace(/\u00ad/g,'').trim();if(!t)return s;if(WORT.has(t))return s.replace(s.trim(),()=>WORT.get(t));
+  for(const [r,w] of MUSTER)if(r.test(t))return t.replace(r,w);return s;
 }
 export function woerter(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,x=wort(n.data);if(x!==n.data)n.data=x;}}
 sprache.wort=t=>einfach()?wort(t):t;

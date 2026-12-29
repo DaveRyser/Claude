@@ -2,7 +2,7 @@
 // Lesen dürfen Coaches, Admins mit dem Code aus der Authenticator-App und Mitglieder, die ihn bei «Kontakt» freigeschaltet haben.
 // Bearbeiten dürfen Coaches und Admins. Ab Schritt 11 warten ihre neuen Übungen auf die Prüfung durch die Verwaltung des Ordners,
 // erst nach der Freigabe stehen sie im Ordner. Videos liegen im Speicher «ordner» von Supabase, Bilder in der Datenbank.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,main,head,back,root,sheet,v9,v11,v33} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,main,head,back,root,sheet,v9,v11,v33,NUR_DE} from './hilfe.js';
 import {draw,load,go} from '../app.js';
 import {paint,shrink} from './fotos.js';
 import {ausgeblendet,zeige} from './reiter.js';
@@ -65,7 +65,7 @@ function toc(){
   // Rotes Feld «New»: es warten Übungen von Coaches auf die Prüfung
   const neu=pruef()&&chef()&&n?fill(T('o-new'),{N:n,LABEL:`${n} neue ${many(n)} prüfen`}):'',plus=o.edit?T('o-plus'):'';
   return head('Trainingsordner',neu&&plus?`<div style="display:flex;gap:8px">${neu}${plus}</div>`:neu||plus,o.edit?'':'Zum Trainieren für dich. Neue Übungen schlagen die Coaches vor.',neu?WIDE2:WIDE)
-    +main(seg()+code+(rows?list(rows):`<p style="margin:0;line-height:1.5">${chef()?'Noch leer. Tippe oben auf das Plus und erstelle das erste Thema.':'Hier stehen bald Übungen.'}</p>`),18);
+    +main(NUR_DE+seg()+code+(rows?list(rows):`<p style="margin:0;line-height:1.5">${chef()?'Noch leer. Tippe oben auf das Plus und erstelle das erste Thema.':'Hier stehen bald Übungen.'}</p>`),18);
 }
 function topic(t){
   const k=kids(t.id),l=S.ordT?.[t.id],edit=S.ord.edit;

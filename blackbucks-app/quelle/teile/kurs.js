@@ -7,6 +7,8 @@ import {draw} from '../app.js';
 import {LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,OFFENSE,DEFENSE,ZONEN,FILM,SPIELZUEGE,BEGRIFFE} from './kursdaten.js';
 import {feld,aufstellung,routen,spielzug,mini,ruhig,fest} from './brett.js';
 import {ladeMedien,nachsehen,hinweis,karteMit,bindMedien} from './kursmedien.js';
+import {SP} from './sprache.js';
+if(SP!=='de')BEGRIFFE.sort((a,b)=>a[0].localeCompare(b[0],'en')); // die Begriffe nach dem englischen Wort
 
 const nr=k=>LEKTIONEN.findIndex(l=>l[0]===k),N=LEKTIONEN.length,MARKE=k=>'kurs'+k,ZUEGE=SPIELZUEGE.flatMap(g=>g[2]);
 // Vor Schritt 7 merkt sich die Datenbank nichts. Dann gibt es den Kurs ohne Fortschritt.
@@ -23,7 +25,7 @@ const MIT={spiel:'dem Spiel',film:'Film',spielzuege:'den Spielzügen',begriffe:'
 export function kursStart(){
   const n=LEKTIONEN.filter(l=>fertig(l[0])).length,w=LEKTIONEN.find(l=>!fertig(l[0]));
   const zeile=([k,A,B])=>fill(T('ku-zeile'),{KEY:k,A,B,PANEL:T(fertig(k)?'ku-i-ok':'ku-i-'+k),OK:fertig(k)?'<span class="ku-nur">Erledigt: </span>':''});
-  return (merkt()?fill(T('ku-stand'),{N:n,VON:N,PCT:n?Math.max(8,Math.round(n/N*100)):0,DAZU:w?fill(T('ku-los-0'),{KEY:w[0],WEITER:!n?'Kurs beginnen':'Weiter mit '+(MIT[w[0]]||w[1])}):T('ku-pro')}):'')+T('ku-direkt')+fill(T('ku-liste'),{ROWS:LEKTIONEN.map(zeile).join('')});
+  return (merkt()?fill(T('ku-stand'),{N:n,VON:N,PCT:n?Math.max(8,Math.round(n/N*100)):0,DAZU:w?fill(T('ku-los-0'),{KEY:w[0],WEITER:!n?'Kurs beginnen':`Weiter mit ${weiterMit(w)}`}):T('ku-pro')}):'')+T('ku-direkt')+fill(T('ku-liste'),{ROWS:LEKTIONEN.map(zeile).join('')});
 }
 
 // ---- Eine Lektion ----
@@ -38,7 +40,7 @@ const TEILE={
   strafen:(a,l)=>karte(a,`<ul class="ku-s">${l.map(([t,y,b])=>`<li><b>${t}</b><em>${y}</em><span>${b}</span></li>`).join('')}</ul>`),
   falten:(l,h='Gut zu wissen')=>`<section class="ku-rolle"><h2>${h}</h2>${l.map(([TITLE,b],i)=>fill(T('ku-falte'),{KEY:'ku'+i,TITLE,BODY:b})).join('')}</section>`,
   ...Object.fromEntries(['spielzug','routen','offense','defense','zonen','film'].map(k=>[k,()=>'<div id="ku-teil"></div>']))};
-const ende=(k,i)=>{const w=LEKTIONEN[i+1],an=fertig(k)||!merkt()?1:0;return `<div class="ku-ende">${merkt()?T('ku-ok-'+(fertig(k)?1:0)):''}${w?fill(T('ku-weiter-'+an),{KEY:w[0],A:'Nächste Lektion: '+w[1]}):T('ku-alle-'+an)}</div>`;};
+const ende=(k,i)=>{const w=LEKTIONEN[i+1],an=fertig(k)||!merkt()?1:0;return `<div class="ku-ende">${merkt()?T('ku-ok-'+(fertig(k)?1:0)):''}${w?fill(T('ku-weiter-'+an),{KEY:w[0],A:`Nächste Lektion: ${w[1]}`}):T('ku-alle-'+an)}</div>`;};
 // Seiten aus den gleichen Teilen wie eine Lektion, für «Filmstudy» und «Hudl» im Reiter «Lernen» (teile/lernen.js)
 export const teile=l=>l.map(([art,...x])=>TEILE[art](...fest(x))).join('');
 export const stand=()=>({n:LEKTIONEN.filter(l=>fertig(l[0])).length,von:N,weiter:LEKTIONEN.find(l=>!fertig(l[0])),merkt:merkt()}),weiterMit=w=>MIT[w[0]]||w[1];

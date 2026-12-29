@@ -6,7 +6,7 @@ import {satz,zeile} from './spiele.js';
 import {ARTEN} from './stats.js';
 import {ausgeblendet} from './reiter.js';
 import {gesehen} from './tutorial.js';
-import {jahre,bindJahre,loadJahre,aeltere,meinMvp,record,mitPfeil,tag} from './jahre.js';
+import {jahre,bindJahre,loadJahre,aeltere,meinMvp,record,mitPfeil,tag,BST} from './jahre.js';
 import {geschichte,loadHalle} from './halle.js';
 
 // Was sich an den Resultaten von heute geändert hat, lädt die Seite von selbst nach
@@ -28,18 +28,18 @@ const kurz=k=>teamOf(k).name.replace(/^Team /,'');
 function meineStats(m){
   const top=m.top||{},an=teams().map(t=>t.key).filter(k=>Object.values(top).some(l=>l.includes(k))),klein=new Set(Object.values(top).map(l=>[...l].sort().join())).size>1;
   const kachel=([k,name])=>{const l=top[k]||[];return `<div class="sa-t${l.length?' top':m.stats[k]?' an':''}"><b>${m.stats[k]}</b><span>${name}</span>${l.length&&klein?`<small>${esc(an.filter(k=>l.includes(k)).map(kurz).join(', '))}</small>`:l.length?'<small class="nur">Leader</small>':''}</div>`;};
-  const text=an.length>2?`Leader in ${an.length} Teams`:an.length?'Leader von '+names(an):'';
+  const text=an.length>2?`Leader in ${an.length} Teams`:an.length?`Leader von ${names(an)}`:'';
   return group('Meine Stats'+(text?fill(T('sa-top'),{TEXT:esc(text)}):''),`<div class="sa-s">${ARTEN.slice(0,3).map(kachel).join('')}</div><div class="sa-s">${ARTEN.slice(3).map(kachel).join('')}</div>`);
 }
 function ich(d){
   const m=d.me,s=S.data.stats||{total:0,mine:0},pct=s.total?Math.round(s.mine/s.total*100):0,n=m.rec.reduce((a,b)=>a+b,0);
-  return meinMvp(m.mvp)+`<div class="sa-l">${karte('Mein Record',n?satz(m.rec):'Noch keine Spiele',record(m.rec))}${karte('Gamedays','Alle Saisons: '+m.days_all,m.days)}${karte('Ref-Einsätze','Alle Saisons: '+m.refs_all,m.refs)}${karte('Trainings',s.total?`${v27()?'Diese Saison':'Letzte 12 Monate'}: ${s.mine} von ${s.total}`:v27()?'Diese Saison noch keines vorbei':'Noch keines vorbei',s.total?pct+'%':'–')}</div>`
+  return meinMvp(m.mvp)+`<div class="sa-l">${karte('Mein Record',n?satz(m.rec):'Noch keine Spiele',record(m.rec))}${karte('Gamedays',`Alle Saisons: ${m.days_all}`,m.days)}${karte('Ref-Einsätze',`Alle Saisons: ${m.refs_all}`,m.refs)}${karte(/*@saison*/'Trainings',s.total?v27()?`Diese Saison: ${s.mine} von ${s.total}`:`Letzte 12 Monate: ${s.mine} von ${s.total}`:v27()?'Diese Saison noch keines vorbei':'Noch keines vorbei',s.total?pct+'%':'–')}</div>`
     +(ausgeblendet(S.data,'stats')||m.stats_aus?'':meineStats(m))
     +group('Meine Spiele',m.games.length?`<div>${liste(m.games.slice(0,S.saN),d.year,new Set(m.games.map(g=>g.team)).size>1)}</div>${m.games.length>S.saN?T('f-more'):''}`:'<p class="fein">Hier stehen deine Spiele, sobald ein Coach die Resultate einträgt und bestätigt, dass du da warst.</p>');
 }
 // Pro Team eine Karte mit der Bilanz. Ein Tipp darauf klappt die Spiele auf, immer nur bei einem Team.
 function alle(d){
-  const form=t=>t.form?`<span class="sa-f" role="img" aria-label="Letzte Spiele: ${[...t.form].map(c=>({S:'Sieg',N:'Niederlage',U:'Unentschieden'})[c]).join(', ')}">${[...t.form].map(c=>`<i class="${c}">${c}</i>`).join('')}</span>`:'';
+  const form=t=>t.form?`<span class="sa-f" role="img" aria-label="Letzte Spiele: ${[...t.form].map(c=>({S:'Sieg',N:'Niederlage',U:'Unentschieden'})[c]).join(', ')}">${[...t.form].map(c=>`<i class="${c}">${BST[c]}</i>`).join('')}</span>`:'';
   return `<div class="sa-l">${d.teams.map(t=>{
     const l=d.games.filter(g=>g.team===t.key),on=l.length>0&&S.saT===t.key;
     return fill(T(l.length?'sa-team':'sa-team0'),{KEY:esc(t.key),LOOK:esc(teamOf(t.key).look),TITLE:l.length?mitPfeil(teamOf(t.key).name,T(on?'ev-up':'ev-down')):esc(teamOf(t.key).name),SUB:t.rec.some(Boolean)?satz(t.rec):l.length?'Diese Saison noch keine Spiele':'Noch keine Spiele',V:record(t.rec),X:form(t),
@@ -52,7 +52,7 @@ export const saison={
   html(){
     if(S.sa==='mehr')return geschichte.html();
     const m=S.data.me,d=S.sai,seg=`<div class="seg" role="group" aria-label="Ansicht"><button type="button" id="sa-ich" data-sa="ich" aria-pressed="${S.sa==='ich'}">Ich</button><button type="button" id="sa-teams" data-sa="teams" aria-pressed="${S.sa==='teams'}">Teams</button></div>`;
-    return fill(T('sa-kopf'),{NAME:esc(m.name),SIZE:m.name.length>20?22:28,SUB:esc([mine(m).length>2?'Mehrere Teams':names(mine(m)),d&&'Saison\u00a0'+d.year].filter(Boolean).join(', ')),NUM:m.number==null?'':num(m.number),MVP:S.data.mvp?T('sa-mvp'):''})+main(seg+(d?S.sa==='ich'?ich(d):v28()?jahre()+mehr():alle(d):'<p style="margin:0">Wird geladen …</p>'),20);
+    return fill(T('sa-kopf'),{NAME:esc(m.name),SIZE:m.name.length>20?22:28,SUB:esc([mine(m).length>2?'Mehrere Teams':names(mine(m)),d&&`Saison ${d.year}`.replace(' ','\u00a0')].filter(Boolean).join(', ')),NUM:m.number==null?'':num(m.number),MVP:S.data.mvp?T('sa-mvp'):''})+main(seg+(d?S.sa==='ich'?ich(d):v28()?jahre()+mehr():alle(d):'<p style="margin:0">Wird geladen …</p>'),20);
   },
   bind(){
     if(S.saK!==stand())holen();

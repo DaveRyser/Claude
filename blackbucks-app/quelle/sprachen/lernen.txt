@@ -1,0 +1,147 @@
+# «Lernen» mit Grundkurs und Filmstudy: Deutsch ¦¦ Englisch
+# Auf Französisch erscheint hier auch Englisch, und oben steht, dass dieser Teil auf Englisch ist. Die Texte der Lektionen stehen in kurs.txt.
+
+# Reiter «Lernen»
+Kurs beginnen ¦¦ Start the course
+Weiter mit %1 ¦¦ Continue with %1
+dem Spiel ¦¦ the game
+Film ¦¦ film
+den Spielzügen ¦¦ the plays
+den Begriffen ¦¦ the terms
+von %%VON%% Lektionen erledigt ¦¦ of %%VON%% lessons done
+Hast du alle erledigt, steht auf der Startseite «Pro» unter deinem Namen. ¦¦ Once you've done them all, the home page shows “Pro” under your name.
+Du bist Pro ¦¦ You're a Pro
+Das steht jetzt auf der Startseite unter deinem Namen. ¦¦ It's now on the home page under your name.
+Alles erledigt! Auf der Startseite steht jetzt «Pro» unter deinem Namen. ¦¦ All done! The home page now shows “Pro” under your name.
+Direkt zu ¦¦ Go straight to
+Routen ¦¦ Routes
+Offense ¦¦ Offense
+Defense ¦¦ Defense
+Spielzüge ¦¦ Plays
+Zonen ¦¦ Zones
+Der ganze Kurs ¦¦ The whole course
+Erledigt: ¦¦ Done:
+Der Grundkurs bleibt: Nach den 60 Tagen findest du ihn unter «%%WO%%». ¦¦ The basics course stays: after the 60 days you'll find it under “%%WO%%”.
+Noch nie Flag gespielt? ¦¦ Never played flag before?
+Der Grundkurs zeigt dir Regeln, Routen, Offense und Defense. ¦¦ The basics course shows you rules, routes, offense and defense.
+Regeln, Positionen, Routen, Spielzüge ¦¦ Rules, positions, routes, plays
+Termine, Notizen der Coaches und Hudl ¦¦ Dates, coaches' notes and Hudl
+Übungen für dich ¦¦ Drills for you
+Position ¦¦ Position
+Alle ¦¦ All
+Receiver ¦¦ Receiver
+QB ¦¦ QB
+Für diese Position gibt es noch keine Übung. ¦¦ There are no drills for this position yet.
+Öffne im Ordner eine Übung und wähle dort, für wen sie hier steht. ¦¦ Open a drill in the folder and choose there who should see it here.
+%1, angeschaut ¦¦ %1, watched
+
+# Eine Lektion
+Grundkurs, Lektion %1 von %2 ¦¦ Basics course, lesson %1 of %2
+Lektion ¦¦ Lesson
+Lektion erledigt ¦¦ Mark lesson as done
+Erledigt ¦¦ Done
+Nächste Lektion: %1 ¦¦ Next lesson: %1
+Alle Lektionen ¦¦ All lessons
+Gut zu wissen ¦¦ Good to know
+Such dir einen aus. Das kleine Bild zeigt alle Wege, in Gold den Weg zum Ball. ¦¦ Pick one. The small picture shows all paths, with the path to the ball in gold.
+Spielzug %1 ¦¦ Play %1
+Nächster Spielzug: %%A%% ¦¦ Next play: %%A%%
+Alle Spielzüge ¦¦ All plays
+Begriff suchen ¦¦ Search for a term
+Begriff ¦¦ Term
+«%1» gibt es hier nicht. Frag im Training nach. ¦¦ “%1” isn't listed here. Ask at practice.
+
+# Das Spielfeld
+Das Spielfeld: 50 Yards lang und 25 Yards breit, dazu zwei Endzonen von je 10 Yards. Start an der eigenen 5-Yard-Linie, neue Versuche ab der Mittellinie, No-Run-Zone 5 Yards vor der Endzone ¦¦ The field: 50 yards long and 25 yards wide, plus two end zones of 10 yards each. Start at your own 5-yard line, new downs from midfield, no-run zone 5 yards before the end zone
+Endzone ¦¦ End zone
+No-Run-Zone ¦¦ No-run zone
+4 Versuche ¦¦ 4 downs
+Start@feld ¦¦ Start
+Mittellinie ¦¦ Midfield
+Line of Scrimmage ¦¦ Line of scrimmage
+Grundaufstellung: unten die Offense in Gold mit QB, Center und drei Receivern, oben die Defense in Weiss. Der Blitzer steht mehr als 7 Yards von der Line of Scrimmage entfernt ¦¦ Basic formation: the offense in gold at the bottom with the QB, center and three receivers, the defense in white at the top. The blitzer stands more than 7 yards from the line of scrimmage
+mehr als ¦¦ more than
+7 Yards ¦¦ 7 yards
+%1 Yards ¦¦ %1 yards
+aussen ¦¦ outside
+innen ¦¦ inside
+Route wählen ¦¦ Choose a route
+Route zeigen ¦¦ Show route
+Wann sie passt ¦¦ When to use it
+%1: %2 Die anderen acht Routen sind grau. ¦¦ %1: %2 The other eight routes are gray.
+Spielzug ¦¦ Play
+Coverage ¦¦ Coverage
+Zone ¦¦ Zone
+Durchgang ¦¦ Round
+%1 wählen ¦¦ Choose %1
+%1, Animation von oben. %2 ¦¦ %1, animation from above. %2
+Abspielen ¦¦ Play
+Nochmals abspielen ¦¦ Play again
+Anhalten ¦¦ Pause
+Langsam ¦¦ Slow
+Deine Position ¦¦ Your position
+Position wählen ¦¦ Choose a position
+Tippe auf eine Position, hier oder auf dem Feld. Die blaue Linie zeigt, wohin sie schaut. ¦¦ Tap a position, here or on the field. The blue line shows where that player is looking.
+Wo hinschauen ¦¦ Where to look
+Darauf achten ¦¦ What to do
+Typischer Fehler ¦¦ Typical mistake
+Deine Zone ¦¦ Your zone
+Blick: %1 ¦¦ Eyes: %1
+Die blaue Linie ist dein Blick. Die weissen Punkte zeigen, wohin der QB schaut. ¦¦ The blue line is where you look. The white dots show where the QB is looking.
+Wo, wann und wie ¦¦ Where, when and how
+Vor dem Snap ¦¦ Before the snap
+Beim Snap ¦¦ At the snap
+In deiner Zone ¦¦ In your zone
+Vor dem Wurf ¦¦ Before the throw
+Ball in der Luft ¦¦ Ball in the air
+Vier Felder mit Zonen. %1 ¦¦ Four fields with zones. %1
+sonst Man ¦¦ otherwise man
+mit Blitz ¦¦ with a blitz
+ohne Blitz ¦¦ no blitz
+links ¦¦ left
+rechts ¦¦ right
+Slot ¦¦ slot
+Center ¦¦ center
+
+# Videos und Bilder im Kurs
+%%LABEL%% abspielen: %%A%% ¦¦ Play %%LABEL%%: %%A%%
+Video %1 ¦¦ Video %1
+%1, Bild %2 ¦¦ %1, picture %2
+%%A%%, vergrössern ¦¦ %%A%%, enlarge
+Das Video lässt sich gerade nicht laden. Versuche es nochmals. ¦¦ The video can't be loaded right now. Try again.
+
+# Filmstudy
+Filmstudy ¦¦ Film study
+Termine ¦¦ Dates
+Allgemein ¦¦ General
+1 weiterer Termin ¦¦ 1 more date
+%1 weitere Termine ¦¦ %1 more dates
+Angeschaut ¦¦ Watched
+Als angeschaut abhaken ¦¦ Mark as watched
+Video und Notizen sind da ¦¦ Video and notes are ready
+Das Video ist da ¦¦ The video is ready
+Notizen sind da ¦¦ Notes are ready
+%1 von %2 haben es angeschaut ¦¦ %1 of %2 have watched it
+%1 von %2 haben es angeschaut. Wer das ist, sieht niemand. ¦¦ %1 of %2 have watched it. Nobody can see who.
+Noch nicht vorbereitet ¦¦ Not prepared yet
+Darauf achten@film ¦¦ What to watch for
+Notizen ¦¦ Notes
+Hier steht noch nichts. ¦¦ Nothing here yet.
+Das Video und die Notizen kommen noch. Schau später wieder vorbei. ¦¦ The video and the notes are still to come. Check back later.
+Tippe oben auf den Stift. Dort fügst du den Link und deine Notizen ein. ¦¦ Tap the pencil at the top. That's where you add the link and your notes.
+Alle Videos vom Team ¦¦ All of the team's videos
+Trag hier den Link zu deinem Team ein ¦¦ Add the link to your team here
+How to watch film ¦¦ How to watch film
+Worauf du beim Schauen achtest ¦¦ What to look for when you watch
+Was ist Hudl? ¦¦ What is Hudl?
+Und wie du ein Konto bekommst ¦¦ And how to get an account
+Wie verwende ich Hudl? ¦¦ How do I use Hudl?
+Für Laptop und Smartphone, mit Videos ¦¦ For laptop and smartphone, with videos
+Auf Hudl ansehen ¦¦ Watch on Hudl
+Öffnet Hudl. Du meldest dich dort mit deinem eigenen Konto an. ¦¦ Opens Hudl. You sign in there with your own account.
+Video ansehen ¦¦ Watch video
+Gerät ¦¦ Device
+Laptop ¦¦ Laptop
+Smartphone ¦¦ Smartphone
+Tutorialvideos ¦¦ Tutorial videos
+Diesen Termin gibt es nicht mehr. ¦¦ This date no longer exists.

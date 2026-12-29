@@ -9,6 +9,7 @@ import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,chef,num
 import {bar,draw,load,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
 import {einfach,stelle} from './einfach.js';
+import {SP} from './sprache.js';
 
 const KEY='bb-tutorial';
 // Wurde die App mitten im Tutorial geschlossen, beginnt es beim nächsten Öffnen nochmals
@@ -26,7 +27,7 @@ const leiste=(n,N)=>`<div role="img" aria-label="Schritt ${n} von ${N}" class="s
 // Begrüssung mit der Wahl, dann die Folien der Reihe nach. pre: Anfang der Vorlagen, tab: Reiter der Begrüssung, txt: was in den Texten einzusetzen ist
 // gruss: was auf der Begrüssung noch zu wählen ist. einfach() sagt, ob statt kurz oder lang das Tutorial in einfacher Sprache kommt.
 function folge(pre,{kurz,lang},tab,done,txt={},gruss){
-  S.view='tut';hush();document.body.classList.add('dunkel');let art='kurz';
+  S.view='tut';S.tut=pre;hush();document.body.classList.add('dunkel');let art='kurz';
   const los=fokus=>{$('#tut-weg').onclick=done;if(fokus)$('#tut-go').focus({preventScroll:true});};
   const step=(ids,n,p)=>{const N=ids.length,h=fill(T(p+ids[n-1]),{...txt,SCHRITT:leiste(n,N),WEITER:n<N?'Weiter':'Los geht’s'});show(h,h.match(/data-tab="(\w+)"/)[1]);$('#tut-go').onclick=n<N?()=>step(ids,n+1,p):done;los(true);};
   const first=()=>{
@@ -49,7 +50,7 @@ export function tutorial(from){
     end();S.page=neu&&!was?'neu':back;await load();
   };
   // Auf der Folie zur Startseite steht der eigene Name, die Nummer und das Team, wie danach in der App
-  const NAME=esc(m.first_name||m.name.split(' ')[0]),kopf={NAME,NUM:num(m.number),TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),ZEIT:v28()?fill(T('ta-zeit'),{TEXT:esc(abschnitt(m.saison))}):'',TIEF:v28()?'tief':''};
+  const NAME=esc(m.first_name||m.name.split(' ')[0]),kopf={NAME,NUM:num(m.number),TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),ZEIT:v28()?fill(T('ta-zeit'),{TEXT:esc(abschnitt(m.saison))}):'',TIEF:v28()?'tief':'',DE:SP==='de',EN:SP==='en',FR:SP==='fr'};
   folge('tut-',{kurz:['training','kalender','profil'],lang:['start','training','kalender','info','kontakt','ref',v33()&&'lernen','profil'].filter(Boolean)},'start',done,{...kopf,TACHO:v25()?' Tippst du auf den Tacho, siehst du deine Saison und die Resultate aller Teams.':'',
     KALENDER:v33()?'«Be a Fan» zeigt dir Resultate und Gamedays aller Teams. ':'Refkurse und J+S findest du unter «Kurse». ',INFO:v33()?'Dokumente und Links findest du unter «Weiteres».':'Der «Grundkurs» erklärt dir Regeln, Routen, Offense und Defense.',INFOBILD:T(v33()?'tut-info-neu':'tut-info-alt')},{
     einfach,html:()=>({GRUSS:einfach()?'Das ist die App vom Verein.':'Wir zeigen dir die App. Wie viel möchtest du sehen?',NEU:(merkt(m)?T('tut-ei-'+(einfach()?1:0)):'')+(can&&!einfach()?T('tut-neu-'+(neu?1:0)):'')}),

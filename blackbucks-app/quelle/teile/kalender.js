@@ -1,11 +1,12 @@
 // Kalender: Events nach Monat, «Wer kommt?» und Kurse. Die Karten stehen auch auf der Startseite. Die Formulare sind in formulare.js.
-import {v33,halte,$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,coachy,leitung,list,group,main,head,back,sheet,linked} from './hilfe.js';
+import {v33,halte,$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,TAG,datum,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,coachy,leitung,list,group,main,head,back,sheet,linked,mitZahl} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {edit as training,manages,tiles,months} from './training.js';
 import {person,late} from './personen.js';
 import {eventForm,courseForm,pageForm,JS} from './formulare.js';
 import {page,blocks,canEdit,editPage} from './bausteine.js';
 import {pic} from './bilder.js';
+import {anfang} from './sprache.js';
 import {tidy} from './fotos.js';
 import {spiele,spieleText} from './spiele.js';
 import {calBtn,download,loadDownload,bindDownload} from './ics.js';
@@ -17,8 +18,8 @@ import {fan,bindFan} from './fan.js';
 
 // So 21. März, 09:30 oder 10. bis 11. April, 09:00. Steht die Zeit noch nicht fest (00:00), nur das Datum.
 const hm=d=>HM(d)==='00:00'?'':', '+HM(d);
-const noon=s=>s+'T12:00Z',long=d=>`${DAY(d,{weekday:'short'})} ${DAY(d,{day:'numeric'})}. ${DAY(d,{month:'long'})}`;
-export const when=e=>{const a=e.starts_at,b=e.last_day&&noon(e.last_day),D=d=>DAY(d,{day:'numeric'})+'.',M=d=>DAY(d,{month:'long'});return (b?`${D(a)}${M(a)===M(b)?'':' '+M(a)} bis ${D(b)} ${M(b)}`:long(a))+hm(a);};
+const noon=s=>s+'T12:00Z',long=d=>datum(d);
+export const when=e=>{const a=e.starts_at,b=e.last_day&&noon(e.last_day),M=d=>DAY(d,{month:'long'});return (b?/*@tage*/`${TAG(a)}${M(a)===M(b)?'':' '+M(a)} bis ${datum(b,'long','')}`:long(a))+hm(a);};
 const until=e=>(e.signup_until===iso(Date.now())?'heute':long(noon(e.signup_until)))+(e.signup_until===iso(e.starts_at)?hm(e.starts_at):'');
 const many=()=>leitung(S.data)||mine(S.data.me).length>1; // mehrere Teams im Blick: dann steht das Team auf der Karte
 // Bild eines Events: eigenes Foto oder eines der Bilder der App, passend zu Verein oder Team
@@ -31,7 +32,7 @@ const siehtAlle=()=>coachy(S.data.me)||leitung(S.data);
 export const teamsOf=e=>e.teams||(e.team?[e.team]:null);
 function parts(e,big){
   const ts=teamsOf(e),key=ts?.find(k=>mine(S.data.me).includes(k))??e.team,sign=!!e.signup_until,vote=sign&&e.member,off=e.cancelled,v=off||!vote||e.mine==null?2:+e.mine,who=e.can||!e.member;
-  const res=spieleText(e),hint=off?['abgesagt',big?'#FF9C94':RED]:res?[esc(res)]:!sign?null:who&&!big?[`${e.yes} dabei`]:e.open?[`${v===2?'Anmelden':'Ändern'} bis ${until(e)}`]:v===2&&vote&&e.before_start?['Anmeldung vorbei']:null;
+  const res=spieleText(e),hint=off?['abgesagt',big?'#FF9C94':RED]:res?[esc(res)]:!sign?null:who&&!big?[`${e.yes} dabei`]:e.open?[v===2?`Anmelden bis ${until(e)}`:`Ändern bis ${until(e)}`]:v===2&&vote&&e.before_start?['Anmeldung vorbei']:null;
   // Lange Wörter wie «Trainingsweekend» brauchen eine Stelle, an der sie getrennt werden dürfen, sonst liegt der Pfeil daneben auf dem Wort
   return {ID:e.id,TITLE:esc(e.title).replace(/(Trainings|Vereins|Mitglieder|Helfer|Sommer|Winter|Saison)(?=[a-zäöü]{5})/g,'$1&shy;'),PLACE:esc(e.place),TIME:when(e),COL:off?RED:!sign?'#000':[RED,GREEN,GOLD][v],
     TEAM:many()&&ts?fill(T('ev-team'),{NAME:esc(names(ts))}):'',HINT:(hint?fill(T('ev-hint'),{TEXT:hint[0],FG:hint[1]||(big?'#D4D4CE':'inherit')}):'')+(offen(e)?fill(T('ev-hint'),{TEXT:'Abstimmung offen',FG:big?'#FF9C94':RED}):''),
@@ -79,7 +80,7 @@ function zurFrage(id){
   if(tief>0)scrollBy({top:Math.min(tief,Math.max(0,oben)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 async function cancel(id,on){
-  try{const r=await rpc('cancel_event',{p_id:id,p_on:on});toast(r==='ok'?on?'Abgesagt. Alle sehen es in der App.':'Absage zurückgenommen.':TXT[r]||r);}catch(e){toast(why(e));}
+  try{const r=await rpc('cancel_event',{p_id:id,p_on:on});toast(r==='ok'?on?/*de*/'Abgesagt. Alle sehen es in der App.':/*de*/'Absage zurückgenommen.':TXT[r]||r);}catch(e){toast(why(e));}
   S.eask=null;S.shown='';await load(true);if(!S.shown&&S.view==='app')draw();
 }
 
@@ -91,8 +92,8 @@ function events(){
   return l.length?months(l,card):fill(T('soon-kalender'),{TEXT:planen()?'Tippe oben auf das Plus, um das erste zu erstellen.':'Hier stehen bald Gamedays und andere Events.'});
 }
 function people(e){
-  const l=S.who.list?.filter(p=>siehtAlle()||p.coming===true),part=(t,a)=>a.length?group(`${t}: ${a.length}`,`<div class="chips gross">${tiles(a)}</div>`):'';
-  return back('Wer kommt?',`${esc(e.title)}${e.last_day?',':' am'} ${when(e)}`)+main(l?part('Dabei',l.filter(p=>p.coming===true))+part('Nicht dabei',l.filter(p=>p.coming===false))+part('Noch keine Antwort',l.filter(p=>p.coming==null))||'<p style="margin:0;line-height:1.5">Noch hat sich niemand angemeldet.</p>':'<p style="margin:0">Wird geladen …</p>');
+  const l=S.who.list?.filter(p=>siehtAlle()||p.coming===true),part=(t,a)=>a.length?group(mitZahl(t,a.length),`<div class="chips gross">${tiles(a)}</div>`):'';
+  return back('Wer kommt?',e.last_day?`${esc(e.title)}, ${when(e)}`:`${esc(e.title)} am ${when(e)}`)+main(l?part(/*@liste*/'Dabei',l.filter(p=>p.coming===true))+part(/*@liste*/'Nicht dabei',l.filter(p=>p.coming===false))+part('Noch keine Antwort',l.filter(p=>p.coming==null))||'<p style="margin:0;line-height:1.5">Noch hat sich niemand angemeldet.</p>':'<p style="margin:0">Wird geladen …</p>');
 }
 async function fetchPeople(e){
   const w=S.who,key=[e.yes,e.no,e.wait].join();if(w.key===key)return;w.key=key;
@@ -103,11 +104,11 @@ const admin=(...l)=>leitung(S.data)?`<div style="display:flex;flex-wrap:wrap;gap
 function ref(){
   const p=page('ref'),need=+p.need||0,bars=teams().filter(t=>need&&Number.isInteger(p.have?.[t.key])).map(t=>fill(T('k-bar'),{NAME:esc(t.name),A:p.have[t.key],B:need,PCT:Math.max(8,Math.min(100,p.have[t.key]/need*100))})).join('');
   const l=(S.kurse.courses||[]).map(c=>fill(T('k-kurs'),{TITLE:esc(c.title),PLACE:esc(c.place),TIME:when(c),LINK:esc(c.link),ACTS:leitung(S.data)?fill(T('k-kact'),{ID:c.id}):''})).join('');
-  return back('Refkurse')+main(blocks('ref')+(bars?fill(T('k-quote'),{RULE:linked(p.rule||''),BARS:bars}):'')+(l?group('Nächste Kurse',l+fill(T('k-tip'),{TEXT:'Tippe auf einen Kurs, dann öffnet sich die Anmeldung im Browser.'})):'')+admin(canEdit()?T('k-seite'):'',fill(T('k-change'),{LABEL:'Refquote ändern'})));
+  return back('Refkurse')+main(blocks('ref')+(bars?fill(T('k-quote'),{RULE:linked(anfang(p.rule||'')),BARS:bars}):'')+(l?group('Nächste Kurse',l+fill(T('k-tip'),{TEXT:'Tippe auf einen Kurs, dann öffnet sich die Anmeldung im Browser.'})):'')+admin(canEdit()?T('k-seite'):'',fill(T('k-change'),{LABEL:'Refquote ändern'})));
 }
 function js(){
   const p=jsPage(),pts=(p.points||[]).filter(a=>a[0]||a[1]),l=(S.data.contacts||[]).filter(c=>c.roles.includes('js'));
-  return back('J+S im Flagfootball','',31)+main(txt(p.text)+(pts.length?fill(T('k-points'),{ITEMS:pts.map(([A,B])=>fill(T('k-point'),{A:esc(A),B:linked(B)})).join('')}):'')+admin(fill(T('k-change'),{LABEL:'Text ändern'}))+(l.length?group('Fragen zu J+S',l.map(c=>person(c,JOBS.js)).join('')):''));
+  return back('J+S im Flagfootball','',31)+main(txt(anfang(p.text))+(pts.length?fill(T('k-points'),{ITEMS:pts.map(([A,B])=>fill(T('k-point'),{A:esc(anfang(A)),B:linked(anfang(B))})).join('')}):'')+admin(fill(T('k-change'),{LABEL:'Text ändern'}))+(l.length?group('Fragen zu J+S',l.map(c=>person(c,JOBS.js)).join('')):''));
 }
 // Kurse und alle Seiten holen. quiet: gleich nach dem Start im Hintergrund, damit sie beim Antippen schon da sind.
 export async function fetchKurse(quiet){

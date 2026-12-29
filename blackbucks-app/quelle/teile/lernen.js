@@ -1,7 +1,7 @@
 // Reiter «Lernen» (ab Schritt 33): Grundkurs, Filmstudy mit den Notizen der Coaches, Hudl erklärt und Übungen für jede Position.
 // Den Grundkurs zeichnet teile/kurs.js. Eine Filmstudy ist ein Event mit dem Bild «Filmstudy» oder mit «Film» im Titel. Wer was sieht und ändern darf, entscheidet die Datenbank.
 // Die Videos der Spiele liegen bei Hudl, hier steht nur der Link. Wer etwas angeschaut hat, sehen Coaches nur als Zahl.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,names,teamOf,mine,main,head,back,root,sheet,group} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,names,teamOf,mine,main,head,back,root,sheet,group,NUR_EN} from './hilfe.js';
 import {draw} from '../app.js';
 import {kursStart,lektion,bindKurs,teile,stand,weiterMit,bindFilm,bindFalten,neuerStand} from './kurs.js';
 import {SCHAUEN,HUDL} from './kursdaten.js';
@@ -30,8 +30,8 @@ const tagVon=f=>iso(f.starts_at),bisTag=f=>f.last_day||tagVon(f);
 const meine=()=>{const h=iso(Date.now()),l=(S.lern?.filme||[]).filter(f=>f.member||f.can);return [...l.filter(f=>bisTag(f)>=h).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)),...l.filter(f=>bisTag(f)<h).sort((a,b)=>new Date(b.starts_at)-new Date(a.starts_at))];};
 const notiz=f=>['o','d','a'].reduce((n,k)=>n+(f.notizen[k]?.length||0),0),fertig=f=>!!(f.link||notiz(f));
 const teams=f=>f.teams?names(f.teams):'Ganzer Verein';
-const zeile=f=>fill(T('fi-termin'),{ID:f.id,DOW:DAY(f.starts_at,{weekday:'short'}),DAY:DAY(f.starts_at,{day:'numeric'}),MON:DAY(f.starts_at,{month:'short'}).replace('.',''),TITLE:esc(f.title),SUB:`${esc(teams(f))}, ${HM(f.starts_at)}`,
-  STAND:f.can?`<em>${fertig(f)?`${f.n} von ${f.von} haben es angeschaut`:'Noch nicht vorbereitet'}</em>`:f.da?'<em class="ok">Angeschaut</em>':fertig(f)?'<em>Video und Notizen sind da</em>'.replace('Video und Notizen sind',f.link?notiz(f)?'Video und Notizen sind':'Das Video ist':'Notizen sind'):''});
+const zeile=f=>fill(T('fi-termin'),{ID:f.id,DOW:DAY(f.starts_at,{weekday:'short'}),DAY:DAY(f.starts_at,{day:'numeric'}),MON:DAY(f.starts_at,{month:'short'}),TITLE:esc(f.title),SUB:`${esc(teams(f))}, ${HM(f.starts_at)}`,
+  STAND:f.can?`<em>${fertig(f)?`${f.n} von ${f.von} haben es angeschaut`:'Noch nicht vorbereitet'}</em>`:f.da?'<em class="ok">Angeschaut</em>':fertig(f)?`<em>${f.link?notiz(f)?'Video und Notizen sind da':'Das Video ist da':'Notizen sind da'}</em>`:''});
 
 // ---- Start ----
 const POS=[['alle','Alle'],['qb','QB'],['receiver','Receiver'],['defense','Defense']];
@@ -40,8 +40,8 @@ function start(){
   // Rund um einen Termin (4 Tage vorher bis 4 Tage nachher) steht die Filmstudy zuoberst
   const nah=x=>Math.abs(new Date(x+'T12:00Z')-new Date(heute+'T12:00Z'))/864e5<=4,f=S.data.me.film&&d?meine().find(x=>x.member&&(nah(tagVon(x))||nah(bisTag(x)))):null;
   const u=(d?.uebungen||[]).filter(x=>l.pos==='alle'||x.fuer.includes('alle')||x.fuer.includes(l.pos)),rest=u.length-l.n;
-  return head('Lernen')+main((f?fill(T('le-bald'),{ID:f.id,TITLE:esc(f.title),SUB:`${when(f)}${f.da?', angeschaut':''}`}):'')
-    +(s.merkt?fill(T('le-stand'),{N:s.n,VON:s.von,PCT:s.n?Math.max(8,Math.round(s.n/s.von*100)):0,WEITER:s.weiter?fill(T('le-weiter'),{KEY:s.weiter[0],TEXT:s.n?'Weiter mit '+weiterMit(s.weiter):'Kurs beginnen'}):''}):'')
+  return head('Lernen')+main(NUR_EN+(f?fill(T('le-bald'),{ID:f.id,TITLE:esc(f.title),SUB:f.da?`${when(f)}, angeschaut`:when(f)}):'')
+    +(s.merkt?fill(T('le-stand'),{N:s.n,VON:s.von,PCT:s.n?Math.max(8,Math.round(s.n/s.von*100)):0,WEITER:s.weiter?fill(T('le-weiter'),{KEY:s.weiter[0],TEXT:s.n?`Weiter mit ${weiterMit(s.weiter)}`:'Kurs beginnen'}):''}):'')
     +`<div class="karten">${T('le-kurs')}${T('le-film')}</div>`
     +(d&&(d.uebungen.length||d.edit)?group('Übungen für dich',(d.uebungen.length?fill(T('le-pos'),{ROWS:POS.map(([k,t])=>`<button type="button" id="lp-${k}" data-lp="${k}" aria-pressed="${l.pos===k}">${t}</button>`).join('')}):'')
       +(u.slice(0,l.n).map(x=>fill(T('le-ueb'),{ID:x.id,TITLE:esc(x.titel),SUB:esc(kurz(x)),BILD:x.bild?fill(T('pl-foto'),{PIC:x.bild}):T('pl-ueb')})).join('')||`<p style="margin:0;font-size:15px;line-height:1.5;color:#5A5A54">${d.uebungen.length?'Für diese Position gibt es noch keine Übung.':'Öffne im Ordner eine Übung und wähle dort, für wen sie hier steht.'}</p>`)
@@ -53,7 +53,7 @@ const kurz=x=>{const t=x.material.length?x.material.slice(0,3).join(', '):(x.kur
 function film(){
   const d=S.lern,l=L();if(!d)return back('Filmstudy')+main('<p style="margin:0">Wird geladen …</p>');
   const t=meine(),z=l.auf?t:t.slice(0,2),rest=t.length-2,darf=S.data.manages||[],ts=(mine(S.data.me).length?mine(S.data.me):darf).filter(k=>d.hudl[k]);
-  return back('Filmstudy','','33',darf.length?T('o-pen'):'')+main((t.length?group('Termine',z.map(zeile).join('')+(rest>0?fill(T('fi-alle'),{EXP:l.auf,TEXT:l.auf?'Weniger anzeigen':`${rest} weitere${rest===1?'r Termin':' Termine'}`}):'')):'')
+  return back('Filmstudy','','33',darf.length?T('o-pen'):'')+main((t.length?group('Termine',z.map(zeile).join('')+(rest>0?fill(T('fi-alle'),{EXP:l.auf,TEXT:l.auf?'Weniger anzeigen':rest===1?'1 weiterer Termin':`${rest} weitere Termine`}):'')):'')
     +group(t.length?'Allgemein':'',ts.map(k=>fill(T('fi-hudl'),{HREF:esc(d.hudl[k]),TITLE:esc(`Hudl: ${teamOf(k).name}`)})).join('')+(!ts.length&&darf.length?T('fi-hudl0'):'')+T('fi-schauen'))
     +group('Hudl',T('fi-was')+T('fi-wie')),28);
 }
@@ -64,7 +64,7 @@ function termin(){
   const seg=l.seg||SEG.find(([k])=>f.notizen[k]?.length)?.[0]||'o',n=f.notizen[seg]||[],hudl=/(^|\.)hudl\.com$/i.test(host(f.link));
   return back(esc(f.title),`${when(f)}<br>${esc(teams(f))}${f.place?', '+esc(f.place):''}`,f.title.length>18?28:33,f.can?T('o-pen'):'')+main(
     (f.link?fill(T(hudl?'fi-video':'fi-video2'),{HREF:esc(f.link)}):'')
-    +(notiz(f)?`<section class="fi-n"><h2>Darauf achten</h2><div class="seg seg-eng" role="group" aria-label="Notizen">${SEG.map(([k,t])=>`<button type="button" id="fs-${k}" data-fs="${k}" aria-pressed="${k===seg}">${t}</button>`).join('')}</div>${n.length?`<ul>${n.map(x=>`<li>${x.z?`<b>${x.z}</b>`:''}<span>${esc(x.t)}</span></li>`).join('')}</ul>`:'<p>Hier steht noch nichts.</p>'}</section>`:'')
+    +(notiz(f)?`<section class="fi-n"><h2>${/*@film*/'Darauf achten'}</h2><div class="seg seg-eng" role="group" aria-label="Notizen">${SEG.map(([k,t])=>`<button type="button" id="fs-${k}" data-fs="${k}" aria-pressed="${k===seg}">${t}</button>`).join('')}</div>${n.length?`<ul>${n.map(x=>`<li>${x.z?`<b>${x.z}</b>`:''}<span>${esc(x.t)}</span></li>`).join('')}</ul>`:'<p>Hier steht noch nichts.</p>'}</section>`:'')
     +(fertig(f)?'':`<p style="margin:0;line-height:1.5">${f.can?'Tippe oben auf den Stift. Dort fügst du den Link und deine Notizen ein.':'Das Video und die Notizen kommen noch. Schau später wieder vorbei.'}</p>`)
     +(f.member&&fertig(f)?T(f.da?'fi-da-1':'fi-da-0'):'')+(f.can&&fertig(f)?`<p class="fein">${f.n} von ${f.von} haben es angeschaut. Wer das ist, sieht niemand.</p>`:'')+T('fi-schauen'),24);
 }

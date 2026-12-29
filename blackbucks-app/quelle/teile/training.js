@@ -1,6 +1,6 @@
 // Trainings: Karten, Reiter Training, Formular für Coaches
 import {calBtn} from './ics.js';
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,halte,v12,v13,v18,v27,trainer,num,RED,GREEN,GOLD} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,datum,HM,iso,plus,weekday,short,teams,teamOf,names,mine,boss,coachy,pickTeam,main,head,root,group,halte,v12,v13,v18,v27,trainer,num,RED,GREEN,GOLD,mitZahl} from './hilfe.js';
 import {refList} from './ref.js';
 import {archive,bindArchive,loadArchive,resetArchive} from './archiv.js';
 import {paint} from './fotos.js';
@@ -8,12 +8,14 @@ import {late} from './personen.js';
 import {draw,load} from '../app.js';
 import {punkt} from './neues.js';
 import {oeffne} from './plaene.js';
+import {SCHMAL} from './sprache.js';
 
-const ST={offen:'open',statt:'on',wartet:'wait',abgesagt:'off'},DONE={zugesagt:'Zugesagt. Das Team sieht «findet statt».',abgesagt:'Abgesagt. Das Team sieht es in der App.'};
+const TITEL=SCHMAL?/*@schmal*/'Training':'Training';
+const ST={offen:'open',statt:'on',wartet:'wait',abgesagt:'off'},DONE={zugesagt:/*de*/'Zugesagt. Das Team sieht «findet statt».',abgesagt:/*de*/'Abgesagt. Das Team sieht es in der App.'};
 export const tiles=a=>a.map(p=>`<div class="chip"><b data-foto="${p.photo||''}">${p.number??'–'}</b><span>${esc(p.name)}</span></div>`).join('');
-const chips=(a,l)=>a.length?`<h3 class="gh">${l}: ${a.length}</h3><div class="chips">${tiles(a)}</div>`:'';
+const chips=(a,l)=>a.length?`<h3 class="gh">${mitZahl(l,a.length)}</h3><div class="chips">${tiles(a)}</div>`:'';
 // nach Monaten geordnet, nur der Name des Monats. Zwei Januare hintereinander bleiben getrennt.
-export const months=(l,draw)=>{const m=new Map();for(const x of l){const k=iso(x.starts_at).slice(0,7);if(!m.has(k))m.set(k,[DAY(x.starts_at,{month:'long'}),'']);m.get(k)[1]+=draw(x);}return [...m.values()].map(([n,h])=>group(n,h)).join('');};
+export const months=(l,draw)=>{const m=new Map();for(const x of l){const k=iso(x.starts_at).slice(0,7);if(!m.has(k))m.set(k,[DAY(x.starts_at,{month:'long'}).replace(/^./,c=>c.toUpperCase()),'']);m.get(k)[1]+=draw(x);}return [...m.values()].map(([n,h])=>group(n,h)).join('');};
 export const manages=()=>S.data.manages||(coachy(S.data.me)?mine(S.data.me):[]);
 
 // Das nächste eigene Training. Ab Schritt 5 sagt es die Datenbank.
@@ -26,11 +28,11 @@ export function card(t){
   // Zugeklappt steht nur das Training da. Ein Tipp darauf klappt auf: wer kommt, und für Coaches ändern und absagen.
   // Mitglieder sehen nur, wer dabei ist. Wer abgesagt oder nicht geantwortet hat, sehen Coaches und Admins (ab Schritt 30 schickt die Datenbank es den anderen gar nicht).
   const mehr=st!=='off'||coach,offen=mehr&&S.tr===t.id,zeigt=S.open===t.id;
-  const d={ID:t.id,TR:offen,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:zeigt,WHO:zeigt?`<div class="who">${chips(yes,'Dabei')}${plant?chips(no,'Nicht dabei')+chips(wait,'Noch keine Antwort'):n?'':'<p class="fein" style="margin:12px 2px 0">Noch hat niemand zugesagt.</p>'}</div>${t.status!=='abgesagt'&&t.before_start!==false?`<div class="cal" style="margin-top:10px">${calBtn('t'+t.id)}</div>`:''}`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
+  const d={ID:t.id,TR:offen,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:zeigt,WHO:zeigt?`<div class="who">${chips(yes,/*@liste*/'Dabei')}${plant?chips(no,/*@liste*/'Nicht dabei')+chips(wait,'Noch keine Antwort'):n?'':'<p class="fein" style="margin:12px 2px 0">Noch hat niemand zugesagt.</p>'}</div>${t.status!=='abgesagt'&&t.before_start!==false?`<div class="cal" style="margin-top:10px">${calBtn('t'+t.id)}</div>`:''}`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
   d.CHEV=T(offen?'ev-up':'ev-down');
-  d.TILE=punkt('t'+t.id,fill(T('tile-'+teamOf(key).look),d),true);d.DATE=`${d.DOW} ${d.DAY}. ${d.MON}`;
+  d.TILE=punkt('t'+t.id,fill(T('tile-'+teamOf(key).look),d),true);d.DATE=datum(t.starts_at,'short');
   const early=t.closes_at&&iso(t.closes_at)!==iso(t.starts_at)&&DAY(t.closes_at,{weekday:'short'});
-  d.HINT=v==='x'?`Anmeldung offen bis ${early?early+', 12:00':'12:00 am Trainingstag'}`:v===2?early?`Bist du dabei? Antworte bis ${early}, 12:00`:'Bist du dabei?':early?`Ändern bis ${early}, 12:00`:'Ändern bis 12:00 am Trainingstag';
+  d.HINT=v==='x'?early?`Anmeldung offen bis ${early}, 12:00`:'Anmeldung offen bis 12:00 am Trainingstag':v===2?early?`Bist du dabei? Antworte bis ${early}, 12:00`:'Bist du dabei?':early?`Ändern bis ${early}, 12:00`:'Ändern bis 12:00 am Trainingstag';
   // unten an der Karte: wer kommt, und für Coaches die Buttons. Was eine Antwort braucht (findet es statt?), ist immer zu sehen.
   const sure=can&&S.ask===t.id&&st!=='off',acts=can&&!sure&&offen?[st==='off'&&'a-undo',form&&'a-edit',(st==='open'||st==='on')&&'a-cancel'].filter(Boolean):[];
   d.ACTS=acts.map(k=>fill(T(k),d)).join('');
@@ -55,7 +57,7 @@ export function bindCards(){
 }
 async function vote(id,c){try{const r=await rpc('vote',{training:id,is_coming:c});if(r!=='ok')toast(TXT[r]||r);}catch(e){toast(why(e));}await load(true);}
 async function decide(id,what){
-  try{const r=await rpc('decide',{training:id,what});toast(r==='ok'?DONE[what]||'Absage zurückgenommen.':TXT[r]||r);}catch(e){toast(why(e));}
+  try{const r=await rpc('decide',{training:id,what});toast(r==='ok'?DONE[what]||/*de*/'Absage zurückgenommen.':TXT[r]||r);}catch(e){toast(why(e));}
   if(what==='abgesagt')S.tr=id; // offen lassen: dort steht «Absage zurücknehmen»
   S.ask=null;S.shown='';await load(true);if(!S.shown&&S.view==='app')draw();
 }
@@ -109,14 +111,14 @@ export const training={
   html(){
     const d=S.data,plusB=manages().length&&'total'in d?T('f-plus'):'',none=!mine(d.me).length&&!boss(d);
     const top=tabs()?v18()?fill(T('tr-seg3'),{L:!aus()&&!rfT(),A:aus(),R:rfT()}):fill(T('tr-seg'),{L:!aus(),A:aus()}):'';
-    if(aus())return head('Training',plusB,'Präsenz und Archiv deiner Teams')+main(top+stats(),24);
+    if(aus())return head(TITEL,plusB,'Präsenz und Archiv deiner Teams')+main(top+stats(),24);
     const seg=trainer(d)&&S.team?`<div class="seg" role="group" aria-label="Team">${teams().map(t=>`<button type="button" id="tab-${esc(t.key)}" data-tab="${esc(t.key)}" aria-pressed="${t.key===S.team}">${esc(t.name)}</button>`).join('')}</div>`:'';
     // Ref-Einsätze des Teams, das oben gewählt ist
     if(rfT()){const o=rfTeams(),t=o.includes(S.team)?S.team:o[0];
       const segR=o.length>1?`<div class="seg" role="group" aria-label="Team">${o.map(k=>`<button type="button" id="tab-${esc(k)}" data-tab="${esc(k)}" aria-pressed="${k===t}">${esc(teamOf(k).name)}</button>`).join('')}</div>`:'';
-      return head('Training','','Wer von deinem Team pfeift wann?')+main(top+segR+(t?refList(t):'<p style="margin:4px 2px;line-height:1.5">Du leitest noch kein Team.</p>'),24);}
+      return head(TITEL,'','Wer von deinem Team pfeift wann?')+main(top+segR+(t?refList(t):'<p style="margin:4px 2px;line-height:1.5">Du leitest noch kein Team.</p>'),24);}
     const cards=d.trainings.length?months(d.trainings,card):`<p style="margin:4px 2px;line-height:1.5">${none?'Du bist noch in keinem Team. Ein Admin teilt dich ein.':`Im Moment ist kein Training geplant.${plusB?' Tippe oben auf das Plus, um eines zu erstellen.':''}`}</p>`;
-    return head('Training',plusB,'An- und abmelden bis 12:00 am Trainingstag')+main(top+seg+cards+(d.total>d.trainings.length?T('f-more'):''),24);
+    return head(TITEL,plusB,'An- und abmelden bis 12:00 am Trainingstag')+main(top+seg+cards+(d.total>d.trainings.length?T('f-more'):''),24);
   },
   bind(){
     if($('#plus'))$('#plus').onclick=()=>edit();

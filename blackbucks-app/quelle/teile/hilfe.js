@@ -3,7 +3,9 @@ import {createClient} from '@supabase/supabase-js';
 import {$,$$,root,byId,T,esc,fill,DAY,sheet} from './basis.js';
 export * from './basis.js';
 export const ready=CONFIG.url&&CONFIG.key,sb=ready&&createClient(CONFIG.url,CONFIG.key);
-export const rpc=async(f,a)=>{const {data,error}=await sb.rpc(f,a);if(error)throw error;return data;};
+// eigen: Was jemand gerade selbst erstellt, ändert oder absagt, ist für diese Person nicht neu (teile/neues.js)
+const EIGEN=/^(save_event|cancel_event|save_notice|decide|ref_save|change_training\w*|add_trainings\w*)$/;
+export const rpc=async(f,a)=>{if(EIGEN.test(f))S.eigen=Date.now();const {data,error}=await sb.rpc(f,a);if(error)throw error;return data;};
 
 // Was die App gerade weiss. view: 'app' = ein Reiter ist offen, 'form' = ein Formular, sonst Anmeldung.
 export const S={session:null,data:null,view:'',page:'start',shown:'',

@@ -189,6 +189,8 @@ for s in 6 7 23 30 32; do lauf kurs $(bis $s); done
 lauf kursmedien $(bis 30)
 # Aktionstage: auch das mit der Datenbank davor.
 lauf aktionstage $(bis 31)
+# Roter Punkt bei Neuem auf der Startseite: braucht keinen eigenen Schritt und geht mit jeder Datenbank, die Ref-Einsätze kennt.
+for s in 18 22 26 30 32; do lauf neues $(bis $s); done
 # die älteren Tests nochmals, diesmal von Anfang an mit Schritt 7
 if [ -z "$NUR" ]; then
   export MIT7=1

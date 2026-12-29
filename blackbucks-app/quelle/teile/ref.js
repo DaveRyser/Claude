@@ -6,6 +6,7 @@ const v19=()=>(S.data?.me?.db||0)>=19;
 import {draw,load,go} from '../app.js';
 import {calBtn} from './ics.js';
 import {refHeute} from './reiter.js';
+import {punkt} from './neues.js';
 
 export const POS=['Head Ref','Down Judge','Line Judge','Field Judge'];
 // Art eines Spiels: normal vier Refs, Junioren ohne Line Judge, Liga ohne eigenen Head Ref
@@ -56,7 +57,7 @@ export function refCard(r){
     body=fill(T('rf-open'),{BODY:spiele+cal+T('rf-app')+(r.can?fill(T('rf-acts'),{ID:r.id}):'')});
   }
   return fill(T('rf-card'),{ID:r.id,TITLE:esc(r.title||'Ref-Einsatz'),PLACE:esc(ort),TEAM:'',TIME:`${lang(r.day)}${r.games[0]?`, ab ${esc(r.games[0].at)}`:''}`,
-    COL:col,HINT:fill(T('ev-hint'),{TEXT:hint,FG:n&&offen?RED:'inherit'}),PIC:fill(T('pic-img'),{W:68,PIC:'',SRC:'ref-einsatz'}),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:body});
+    COL:col,HINT:fill(T('ev-hint'),{TEXT:hint,FG:n&&offen?RED:'inherit'}),PIC:punkt('r'+r.id,fill(T('pic-img'),{W:68,PIC:'',SRC:'ref-einsatz'})),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:body});
 }
 const icon=s=>T(s.answer===true?'rf-ja':s.answer===false?'rf-nein':'rf-warte');
 

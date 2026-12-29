@@ -6,6 +6,7 @@ import {archive,bindArchive,loadArchive,resetArchive} from './archiv.js';
 import {paint} from './fotos.js';
 import {late} from './personen.js';
 import {draw,load} from '../app.js';
+import {punkt} from './neues.js';
 
 const ST={offen:'open',statt:'on',wartet:'wait',abgesagt:'off'},DONE={zugesagt:'Zugesagt. Das Team sieht «findet statt».',abgesagt:'Abgesagt. Das Team sieht es in der App.'};
 export const tiles=a=>a.map(p=>`<div class="chip"><b data-foto="${p.photo||''}">${p.number??'–'}</b><span>${esc(p.name)}</span></div>`).join('');
@@ -14,6 +15,8 @@ const chips=(a,l)=>a.length?`<h3 class="gh">${l}: ${a.length}</h3><div class="ch
 export const months=(l,draw)=>{const m=new Map();for(const x of l){const k=iso(x.starts_at).slice(0,7);if(!m.has(k))m.set(k,[DAY(x.starts_at,{month:'long'}),'']);m.get(k)[1]+=draw(x);}return [...m.values()].map(([n,h])=>group(n,h)).join('');};
 export const manages=()=>S.data.manages||(coachy(S.data.me)?mine(S.data.me):[]);
 
+// Das nächste eigene Training. Ab Schritt 5 sagt es die Datenbank.
+export const naechstes=d=>d.next!==undefined?d.next:d.trainings.find(t=>t.member!==false);
 export function card(t){
   // Ab Schritt 12 kann ein Training mehreren Teams gehören. Die Farbe ist die des eigenen Teams, sonst die des ersten.
   const m=S.data.me,yes=t.people.filter(p=>p.coming===true),no=t.people.filter(p=>p.coming===false),wait=t.people.filter(p=>p.coming==null),n=yes.length,coach=coachy(m),ts=t.teams||[t.team||m.team];
@@ -24,7 +27,7 @@ export function card(t){
   const mehr=st!=='off'||coach,offen=mehr&&S.tr===t.id,zeigt=S.open===t.id;
   const d={ID:t.id,TR:offen,DOW:DAY(t.starts_at,{weekday:'short'}),DAY:DAY(t.starts_at,{day:'numeric'}),MON:DAY(t.starts_at,{month:'short'}),PLACE:esc(t.place),TIME:`${HM(t.starts_at)} bis ${HM(t.ends_at)}`,TEAM:esc(ts.length>1?names(ts):teamOf(key).name),N:n,EXP:zeigt,WHO:zeigt?`<div class="who">${chips(yes,'Dabei')}${plant?chips(no,'Nicht dabei')+chips(wait,'Noch keine Antwort'):n?'':'<p class="fein" style="margin:12px 2px 0">Noch hat niemand zugesagt.</p>'}</div>${t.status!=='abgesagt'&&t.before_start!==false?`<div class="cal" style="margin-top:10px">${calBtn('t'+t.id)}</div>`:''}`:'',PCT:Math.min(100,n*10),MISS:n?n===9?'Es fehlt 1 bis 10.':`Es fehlen ${10-n} bis 10.`:'Noch hat niemand zugesagt.'};
   d.CHEV=T(offen?'ev-up':'ev-down');
-  d.TILE=fill(T('tile-'+teamOf(key).look),d);d.DATE=`${d.DOW} ${d.DAY}. ${d.MON}`;
+  d.TILE=punkt('t'+t.id,fill(T('tile-'+teamOf(key).look),d),true);d.DATE=`${d.DOW} ${d.DAY}. ${d.MON}`;
   const early=t.closes_at&&iso(t.closes_at)!==iso(t.starts_at)&&DAY(t.closes_at,{weekday:'short'});
   d.HINT=v==='x'?`Anmeldung offen bis ${early?early+', 12:00':'12:00 am Trainingstag'}`:v===2?early?`Bist du dabei? Antworte bis ${early}, 12:00`:'Bist du dabei?':early?`Ändern bis ${early}, 12:00`:'Ändern bis 12:00 am Trainingstag';
   // unten an der Karte: wer kommt, und für Coaches die Buttons. Was eine Antwort braucht (findet es statt?), ist immer zu sehen.

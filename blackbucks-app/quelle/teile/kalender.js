@@ -10,6 +10,7 @@ import {tidy} from './fotos.js';
 import {spiele,spieleText} from './spiele.js';
 import {calBtn,download,loadDownload,bindDownload} from './ics.js';
 import {wahlBox,bindWahl} from './mvp.js';
+import {punkt} from './neues.js';
 
 // So 21. März, 09:30 oder 10. bis 11. April, 09:00. Steht die Zeit noch nicht fest (00:00), nur das Datum.
 const hm=d=>HM(d)==='00:00'?'':', '+HM(d);
@@ -41,9 +42,9 @@ export function card(e){
   // In meinen Kalender: solange das Event nicht abgesagt und nicht vorbei ist
   const cal=!e.cancelled&&(e.last_day||iso(e.starts_at))>=iso(Date.now())?`<div style="margin-top:${sign?8:2}px">${calBtn('e'+e.id)}</div>`:'';
   const body=open?fill(T('ev-open'),{TEXT:txt,NUMS:sign&&!e.cancelled?fill(T(siehtAlle()?'ev-nums':'ev-wer'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait}):'',CAL:(e.cancelled?'':spiele(e))+cal,ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
-  return fill(T('ev-'+(o.vote?1:0)),{...o,PIC:pic(e,68),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:o.late+wahlBox(e)+body});
+  return fill(T('ev-'+(o.vote?1:0)),{...o,PIC:punkt('e'+e.id,pic(e,68)),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:o.late+wahlBox(e)+body});
 }
-export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:pic(e,104),BODY:(o.late&&`<div class="hell">${o.late}</div>`)+(e.cancelled?'':spiele(e,true))});};
+export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:punkt('e'+e.id,pic(e,104)),BODY:(o.late&&`<div class="hell">${o.late}</div>`)+(e.cancelled?'':spiele(e,true))});};
 
 const find=id=>S.data.events?.find(e=>e.id===id);
 export function bindEvents(){

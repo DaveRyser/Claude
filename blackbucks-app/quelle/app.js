@@ -22,6 +22,7 @@ import {bindSpiele} from './teile/spiele.js';
 import {sichtbar} from './teile/reiter.js';
 import {kontrolleLaden} from './teile/kontrolle.js';
 import {loadTage} from './teile/aktionstage.js';
+import {pruefe,seite,bindNeu} from './teile/neues.js';
 
 // ---- Reiter: Mitglieder 5, Neumitglieder dazu Neu, Coaches dazu Ordner, Admins dazu Admin, der Vorstand dazu Vorstand ----------------
 const PAGES={start,training,kalender,ref:refapp,ordner,info,kontakt,neu,vorstand,admin},nav=$('#nav');
@@ -40,8 +41,8 @@ export function bar(tabs){
 export function draw(top){
   const tabs=tabsOf(S.data);if(!tabs.includes(S.page))S.page='start';
   const y=S.view==='app'&&!top?scrollY:0,f=document.activeElement?.id;
-  S.view='app';S.shown=JSON.stringify(S.data);keep(S.page);document.body.classList.remove('dunkel');
-  root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindRef();bindSpiele();bindCal();bindLate();bindProfil();bindBlocks(open);privacy();paint();
+  S.view='app';S.shown=JSON.stringify(S.data);keep(S.page);seite();document.body.classList.remove('dunkel');
+  root.innerHTML=PAGES[S.page].html();bar(tabs);PAGES[S.page].bind();bindCards();bindEvents();bindRef();bindSpiele();bindCal();bindLate();bindProfil();bindBlocks(open);bindNeu();privacy();paint();
   scrollTo(0,y);if(f&&f!=='app')byId(f)?.focus({preventScroll:true});
 }
 // Einen Reiter öffnen, immer in seinem Anfangszustand: alles zugeklappt. balken: im Admin gleich diesen Balken öffnen
@@ -83,6 +84,7 @@ export async function load(quiet){
     if(d.me.blocked){if(S.view!=='gesperrt')blocked();return;}
     if(S.view==='gesperrt')return draw(true);
     if(S.view==='wartet')quiet=false; // eben freigegeben: weiter mit dem Tutorial
+    pruefe();
     if(first){fetchKurse(true);pushSync();pushAsk().then(a=>{if(a&&!S.pushAsk){S.pushAsk=true;if(S.view==='app'&&S.page==='start')draw();}});}
     if(!quiet&&due())return tutorial();
     if(!quiet&&zf(d)==='code'&&!S.skip&&S.view!=='zf')return askCode();

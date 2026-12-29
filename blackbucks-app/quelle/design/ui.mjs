@@ -61,7 +61,7 @@ export const tube=(pct,h=22,dark=false)=>`<div style="height:${h}px;border-radiu
 const LOCK='rgba(0,0,0,.07)';
 export const voteBox=(v,lock=false,yes='',no='')=>{const b=(k,sel,icn,col,h)=>`<button type="button" aria-label="${t(k)}" aria-pressed="${sel}"${lock?' disabled':''}${h||''} style="${RB}${BOX}display:flex;align-items:center;justify-content:center;background:${sel?col:lock?LOCK:'#fff'}">${ic(icn,26,sel?'#fff':lock?'#8F8F87':col,3.2)}</button>`;
  return `<div style="flex:none;width:50px;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:6px">${b('Dabei',v===1,'check',C.green,yes)}${b('Nicht dabei',v===0,'x',C.red,no)}</div>`;};
-export const ST={open:['',C.mute,C.block],on:['findet statt',C.greenT,C.greenBg],wait:['wartet auf Coachbestätigung','#6E5000',C.block],off:['abgesagt',C.red,C.block]};
+export const ST={open:['',C.mute,C.block],on:['findet statt',C.greenT,C.greenBg],wait:['wartet auf Coach&shy;bestätigung','#6E5000',C.block],off:['abgesagt',C.red,C.block]};
 const waBtnS=(label,ex='',h='')=>`<button type="button"${h} style="${RB}${BOX}box-sizing:border-box;width:100%;min-height:50px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:10px;background:${C.k};color:#fff;font-size:15.500px;font-weight:700;text-align:center;${ex}">${ic('message-circle',21)}<span>${t(label)}</span></button>`;
 export const small=(s,ex='')=>`<span style="font-size:13.500px;font-weight:650;line-height:1.3;margin-top:3px;${ex}">${s}</span>`;
 // x: ready-made parts with live values, used by the preview

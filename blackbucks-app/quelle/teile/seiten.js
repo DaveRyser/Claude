@@ -6,9 +6,10 @@ import {codeForm} from './global.js';
 import {codeBox,bindCode} from './ordner.js';
 import {draw,load,go,bar,darf,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
-import {card} from './training.js';
+import {card,naechstes} from './training.js';
 import {kontrolle,kontrolleBis,bindKontrolle} from './kontrolle.js';
-import {card as event,bigCard} from './kalender.js';
+import {card as event,bigCard,show} from './kalender.js';
+import {istNeu,vorText} from './neues.js';
 import {refCard,startRefs,beginn,meine} from './ref.js';
 import {person,tel} from './personen.js';
 import {notes,bindNotes} from './mitteilungen.js';
@@ -100,11 +101,13 @@ function bindFalten(){
     all.forEach(x=>{const o=on&&x===b;x.setAttribute('aria-expanded',o);byId('kb-'+x.dataset.klapp).hidden=!o;});scrollBy(0,y(b)-was);if(on)insBild(b.dataset.klapp);
   });
 }
+// Ein neues Event, das nicht unter den nächsten drei steht: Diese Zeile führt zu ihm in den Kalender. Hat man es dort gesehen, ist sie weg.
+const neuImKalender=l=>{const n=l.filter(e=>istNeu('e'+e.id));return n.length?fill(T('ev-neu'),{ID:n[0].id,TEXT:n.length===1?`Neu im Kalender: ${esc(n[0].title)}`:`Neu im Kalender: ${n.length} Events`}):'';};
 export const start={
   html(){
     if(S.tg&&heuteTag())return tagSeite.html();
     if(S.sa&&v25())return saison.html();
-    const d=S.data,t=d.next!==undefined?d.next:d.trainings.find(t=>t.member!==false),my=mine(d.me),ev=(d.events||[]).filter(e=>e.member),g=ev.find(e=>e.kind==='gameday'&&!e.cancelled);
+    const d=S.data,t=naechstes(d),my=mine(d.me),ev=(d.events||[]).filter(e=>e.member),g=ev.find(e=>e.kind==='gameday'&&!e.cancelled);
     // Kommt ein Gameday vor dem nächsten Training, steht er gross zuoberst
     const erst=g&&(!t||new Date(g.starts_at)<new Date(t.starts_at))?g:t;
     // Coaches: Nach dem Training nimmt «Anwesenheit kontrollieren» diesen Platz ein. Ist in dieser Zeit schon Anmeldeschluss fürs nächste Training
@@ -117,12 +120,12 @@ export const start={
     const reps=near.filter(p=>p.roles.includes('spielervertretung')&&!p.roles.includes('coach')).map(p=>person(p,job(p,['spielervertretung'],tm(p)))).join('');
     // Nächste Events: höchstens drei, nach Datum. Ref-Einsätze (ab Schritt 18), bei denen ich noch zu- oder absagen muss, gehen vor.
     // Alle Events stehen im Kalender, die Ref-Einsätze aber nur hier. Darum gibt es für die weiteren einen Link.
-    const alle=[...more.map(e=>({t:new Date(e.starts_at).getTime(),h:()=>event(e)})),...startRefs().map(r=>({t:beginn(r),ref:true,frage:meine(r).some(x=>x.s.answer==null),h:()=>refCard(r)}))].sort((a,b)=>a.t-b.t);
+    const alle=[...more.map(e=>({t:new Date(e.starts_at).getTime(),e,h:()=>event(e)})),...startRefs().map(r=>({t:beginn(r),ref:true,k:'r'+r.id,frage:meine(r).some(x=>x.s.answer==null),h:()=>refCard(r)}))].sort((a,b)=>a.t-b.t);
     const drei=[...alle.filter(x=>x.frage),...alle.filter(x=>!x.frage)].slice(0,3),rest=alle.filter(x=>x.ref&&!drei.includes(x));
-    const next=alle.filter(x=>drei.includes(x)||S.rfm&&rest.includes(x)).map(x=>x.h()).join('')+(rest.length?fill(T('rf-rest'),{TEXT:S.rfm?'Weniger anzeigen':rest.length===1?'1 weiterer Ref-Einsatz':rest.length+' weitere Ref-Einsätze'}):'');
+    const next=alle.filter(x=>drei.includes(x)||S.rfm&&rest.includes(x)).map(x=>x.h()).join('')+(rest.length?fill(T('rf-rest'),{TEXT:S.rfm?'Weniger anzeigen':vorText(...rest.map(x=>x.k))+(rest.length===1?'1 weiterer Ref-Einsatz':rest.length+' weitere Ref-Einsätze')}):'')+neuImKalender(more.filter(e=>!drei.some(x=>x.e===e)));
     return hero()+main(testKarte()+notes()+hints()+(karte()?T('h-'+karte()):S.pushAsk?fill(T('h-push'),{UHR:pushUhr(),MEHR:pushMehr()}):'')+body.replace('<section','<section id="naechstes"')+ko+(next?group('Nächste Events',next):'')+(coaches?group('Deine Coaches',coaches):'')+(reps?group('Spielervertretung',reps):''));
   },
-  bind(){if(S.tg&&heuteTag())return tagSeite.bind();if(S.sa&&v25())return saison.bind();bindTag();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>go('admin','antraege');if($('#rf-rest'))$('#rf-rest').onclick=()=>{S.rfm=!S.rfm;draw();};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
+  bind(){if(S.tg&&heuteTag())return tagSeite.bind();if(S.sa&&v25())return saison.bind();bindTag();if(byId('tacho'))byId('tacho').onclick=auf;$('#me').onclick=profil;if($('#h-antrag'))$('#h-antrag').onclick=()=>go('admin','antraege');if($('#rf-rest'))$('#rf-rest').onclick=()=>{S.rfm=!S.rfm;draw();};if($('#ev-neu'))$('#ev-neu').onclick=e=>{const id=+e.currentTarget.dataset.zu;go('kalender');show(id);};if($('#h-zf'))$('#h-zf').onclick=()=>setup('start');if($('#h-code'))$('#h-code').onclick=()=>codeForm('start');bindNotes();
     if($('#hp-on'))$('#hp-on').onclick=async e=>{e.currentTarget.disabled=true;let r;try{r=await pushOn();}catch(x){r=why(x);}S.pushAsk=false;draw();toast(r==='ok'?'Push-Nachrichten sind eingeschaltet.':PUSHTXT[r]||TXT[r]||r);};
     if($('#hp-x'))$('#hp-x').onclick=()=>{pushLater();S.pushAsk=false;draw();};
     if($('#hc-go'))$('#hc-go').onclick=karteAuf;

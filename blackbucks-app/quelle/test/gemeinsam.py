@@ -132,7 +132,21 @@ def aktiv(g,k): # der Reiter leuchtet. Steht er unter «Mehr», leuchtet «Mehr�
     i=g.evaluate("[...document.querySelectorAll('#nav [aria-current]')].map(x=>x.id).join()"); return i==('n-mehr' if k in unterMehr(g) else 'n-'+k)
 def tabs0(g): return [x for x in tabs(g) if x!='Lernen'] # «Lernen» gibt es erst ab Schritt 33, die älteren Tests zählen den Reiter nicht mit
 main=lambda g:g.inner_text('main').replace('\xad',''); head=lambda g:g.inner_text('#app header').replace('\n',' | ').replace('\xa0',' ')
-small=lambda g:g.evaluate("[...document.querySelectorAll('button,input')].filter(b=>b.offsetParent&&!['checkbox','radio'].includes(b.type)&&b.getBoundingClientRect().height<44).map(b=>b.id+' '+b.innerText)")
+small=lambda g:g.evaluate("[...document.querySelectorAll('button,input')].filter(b=>b.offsetParent&&!b.closest('[inert]')&&!['checkbox','radio'].includes(b.type)&&b.getBoundingClientRect().height<44).map(b=>b.id+' '+b.innerText)")
+# Das Beispielbild auf einer Folie der Tutorials: Es ist aus den gleichen Vorlagen wie die Seiten, aber nur ein Bild, darf also nicht antippbar sein und keine Kennungen haben.
+# Unten ist es absichtlich angeschnitten. Seitlich darf nichts hinausragen, kein Text darf in das nächste Feld laufen, und jedes Bild darin muss es geben.
+BILD='''()=>{const b=document.querySelector('.buehne'),k=b.firstElementChild,R=k.getBoundingClientRect(),aus=[];
+  if(!b.inert||b.getAttribute('aria-hidden')!=='true')aus.push('antippbar');
+  for(const e of b.querySelectorAll('[id]'))if(!['seg-fan','ta-team','ta-zeit'].includes(e.id))aus.push('#'+e.id);
+  for(const i of b.querySelectorAll('img'))if(!i.complete||!i.naturalWidth)aus.push(i.getAttribute('src'));
+  for(const e of k.querySelectorAll('*')){if(e.closest('svg')||e.closest('header'))continue;const s=getComputedStyle(e),x=e.getBoundingClientRect();if(!x.width||x.top>=R.bottom)continue;
+    if(s.position!=='absolute'&&(x.left<R.left-1||x.right>R.right+1))aus.push('seitlich: '+e.textContent.trim().slice(0,30));
+    for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim()){const r=document.createRange();r.selectNodeContents(n);const t=r.getBoundingClientRect();let p=e;while(getComputedStyle(p).display==='inline')p=p.parentElement;const q=p.getBoundingClientRect();if(t.right>q.right+1.5||t.left<q.left-1.5)aus.push('zu lang: '+n.data.trim().slice(0,30));}}
+  return aus}'''
+bildfehler=lambda g:g.evaluate(BILD)
+# Wie eine Karte gebaut ist: alle Elemente der Reihe nach, ohne den roten Punkt. So lässt sich ein Beispiel mit der echten Karte vergleichen.
+BAU='''([q,n])=>{const e=document.querySelectorAll(q)[n];return e?[...e.querySelectorAll('*')].filter(x=>!x.matches('.rp,.rpw')).map(x=>x.tagName.toLowerCase()+(x.getAttribute('class')?'.'+x.getAttribute('class'):'')).join(' '):null}'''
+bau=lambda g,q,n=0:g.evaluate(BAU,[q,n])
 # am Formular vorbei direkt an die Schnittstelle, als die angemeldete Person
 CALL='''async([f,x])=>{const s=JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>k.startsWith('sb-'))));const r=await fetch('/rest/v1/rpc/'+f,{method:'POST',headers:{authorization:'Bearer '+(x.anon?'':s.access_token)},body:JSON.stringify(x.anon?{}:x)});return await r.json()}'''
 call=lambda g,f,**x:g.evaluate(CALL,[f,x])

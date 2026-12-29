@@ -14,10 +14,12 @@ with sync_playwright() as p:
     ok('neuer Coach: Karte zuoberst auf der Startseite',k.locator('#h-coach').count()==1 and 'Hey Coach, schön, dass du da bist' in main(k) and 'Das Tutorial zeigt dir' in main(k)); snap(k,'tc_karte',True)
     k.click('#hc-go'); k.wait_for_selector('#tut-go')
     ok('Begrüssung: kurz oder lang, später im Profil','Hey Coach, schön, dass du da bist' in k.inner_text('#app') and f'{N} Schritte' in k.inner_text('#tw-lang') and '3 Schritte' in k.inner_text('#tw-kurz') and 'Profil' in k.inner_text('#app')); snap(k,'tc_0'); k.click('#tw-lang')
-    titel,texte=[],[]
+    titel,texte,BILDER=[],[],[]
     for i in range(1,N+1):
-        k.click('#tut-go'); k.wait_for_timeout(300); titel.append(k.inner_text('h1').replace('\n',' ')); texte.append(k.inner_text('#app')); snap(k,f'tc_{i}')
-        ok(f'Folie {i}: Schritt {i} von {N}, Bild ohne Knöpfe',k.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and k.locator('.buehne button,.buehne [id]').count()==0 and k.locator('#nav[inert]').count()==1)
+        k.click('#tut-go'); k.wait_for_timeout(300); titel.append(k.inner_text('h1').replace('\n',' ')); texte.append(k.inner_text('#app')); BILDER.append(k.evaluate("[...document.querySelectorAll('.buehne article [style*=\"bilder/\"]')].map(i=>i.style.backgroundImage.match(/bilder\\/([^\"')]+)/)[1])")); snap(k,f'tc_{i}')
+        ok(f'Folie {i}: Schritt {i} von {N}, Bild vollständig und nicht antippbar',k.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and bildfehler(k)==[] and k.locator('#nav[inert]').count()==1,bildfehler(k))
+    # Das Bild zum Event ist das von heute, nicht mehr der gezeichnete Football von früher
+    ok('Event: mit dem Bild vom Gameday, wie im Kalender',BILDER[titel.index('Events erstellen')]==['gameday-black.jpg'],BILDER)
     ok('Folien der Reihe nach',titel==['Trainings erstellen','Wer kommt?','Findet es statt?','Nachher bestätigen','Die Präsenz lesen',*(['Resultate und Stats'] if schritt25() else []),*(['Ref-Einsätze planen'] if REF else []),'Events erstellen','Der Trainingsordner',*(['Übungen zusammenstellen','Filmstudy vorbereiten'] if schritt33() else [])],[x.replace('\n',' ') for x in titel])
     ok('Planen: Plus, Teams, jede Woche','Plus' in texte[0] and 'Jede Woche wiederholen' in texte[0])
     ok('Wer kommt: mit Erinnerung um '+push_uhr(),'Wer kommt?' in texte[1] and 'Noch keine Antwort' in texte[1] and f'Um {push_uhr()} erinnert eine Push-Nachricht' in texte[1])

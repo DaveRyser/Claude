@@ -4,8 +4,8 @@
 //  Admin     Karte auf der Startseite, erst nach der Karte für Coaches und wenn Zwei-Faktor bestätigt ist
 //  Ref-App   beim ersten Öffnen des Reiters Ref
 // Am Anfang wählt man kurz (drei Folien, das Wichtigste) oder lang (alle). Mit «Einfache Sprache» gibt es für Mitglieder ein eigenes, noch einfacheres (tute-).
-// Danach stehen alle, die zu jemandem passen, im Profil bei «Dein Konto». Welche Folien es gibt, steht in den Listen, die Texte und Bilder in vorlagen.mjs.
-import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,chef,v23,v25,v26,v27,v28,v29,v30,v32,v33} from './hilfe.js';
+// Danach stehen alle, die zu jemandem passen, im Profil bei «Dein Konto». Welche Folien es gibt, steht in den Listen, die Texte und Bilder in vorlagen-tutorials.mjs, die der Ref-App in vorlagen.mjs.
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,chef,num,names,mine,abschnitt,v23,v25,v26,v27,v28,v29,v30,v32,v33} from './hilfe.js';
 import {bar,draw,load,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
 import {einfach,stelle} from './einfach.js';
@@ -48,9 +48,11 @@ export function tutorial(from){
     if(neu!==was)try{const r=await rpc('be_new',{p_on:neu});if(r!=='ok')toast(TXT[r]||r);else if(neu&&ausgeblendet(S.data,'neu'))await zeige('neu',true);}catch(e){toast(why(e));}
     end();S.page=neu&&!was?'neu':back;await load();
   };
-  folge('tut-',{kurz:['training','kalender','profil'],lang:['start','training','kalender','info','kontakt','ref',v33()&&'lernen','profil'].filter(Boolean)},'start',done,{TACHO:v25()?' Tippst du auf den Tacho, siehst du deine Saison und die Resultate aller Teams.':'',
+  // Auf der Folie zur Startseite steht der eigene Name, die Nummer und das Team, wie danach in der App
+  const NAME=esc(m.first_name||m.name.split(' ')[0]),kopf={NAME,NUM:num(m.number),TEAM:mine(m).length>2?'Mehrere Teams':esc(names(mine(m))),ZEIT:v28()?fill(T('ta-zeit'),{TEXT:esc(abschnitt(m.saison))}):'',TIEF:v28()?'tief':''};
+  folge('tut-',{kurz:['training','kalender','profil'],lang:['start','training','kalender','info','kontakt','ref',v33()&&'lernen','profil'].filter(Boolean)},'start',done,{...kopf,TACHO:v25()?' Tippst du auf den Tacho, siehst du deine Saison und die Resultate aller Teams.':'',
     KALENDER:v33()?'«Be a Fan» zeigt dir Resultate und Gamedays aller Teams. ':'Refkurse und J+S findest du unter «Kurse». ',INFO:v33()?'Dokumente und Links findest du unter «Weiteres».':'Der «Grundkurs» erklärt dir Regeln, Routen, Offense und Defense.',INFOBILD:T(v33()?'tut-info-neu':'tut-info-alt')},{
-    einfach,html:()=>({NAME:esc(m.first_name||m.name.split(' ')[0]),GRUSS:einfach()?'Das ist die App vom Verein.':'Wir zeigen dir die App. Wie viel möchtest du sehen?',NEU:(merkt(m)?T('tut-ei-'+(einfach()?1:0)):'')+(can&&!einfach()?T('tut-neu-'+(neu?1:0)):'')}),
+    einfach,html:()=>({GRUSS:einfach()?'Das ist die App vom Verein.':'Wir zeigen dir die App. Wie viel möchtest du sehen?',NEU:(merkt(m)?T('tut-ei-'+(einfach()?1:0)):'')+(can&&!einfach()?T('tut-neu-'+(neu?1:0)):'')}),
     bind:again=>{if($('#bin-neu'))$('#bin-neu').onclick=()=>{neu=!neu;again();$('#bin-neu').focus();};
       if($('#tut-ei'))$('#tut-ei').onclick=async e=>{e.currentTarget.disabled=true;try{await stelle(!einfach());}catch(x){toast(why(x));}if(S.view==='tut'){again();$('#tut-ei').focus();}};}});
 }
@@ -71,7 +73,7 @@ const fertig=(k,back)=>async()=>{zu();await gesehen(k);end();S.page=back;await l
 export function coachTutorial(from){
   const db=S.data.me.db||0,push=db>=14;
   folge('tutc-',{kurz:['planen','wer','best'],lang:['planen','wer','statt','best','praesenz',db>=25&&'resultate',db>=18&&'ref','events','ordner',v33()&&'plaene',v33()&&'film'].filter(Boolean)},'start',fertig(COACH,from||'start'),{PUSH1:push?` Um ${pushUhr()} erinnert eine Push-Nachricht alle, die noch fehlen.`:'',
-    PUSH6:push&&!v33()?' Mit einer Push-Nachricht erinnerst du alle zu der Zeit, die du wählst.':'',MEHR:v33()?' Dazu gehören ein Ablauf, eine Abstimmung und die fertige Nachricht für WhatsApp.':'',PUSHBILD:v33()?T('tutc-wa'):push?T('tutc-push'):'',WER:v28()?'Resultate und Stats sehen alle Mitglieder.':'Resultate sehen alle, Stats nur die Person selbst und die Coaches.'});
+    PUSH6:push&&!v33()?' Mit einer Push-Nachricht erinnerst du alle zu der Zeit, die du wählst.':'',MEHR:v33()?' Dazu gehören ein Ablauf, eine Abstimmung und die fertige Nachricht für WhatsApp.':'',PUSHBILD:v33()?T('tutc-wa'):push?T('tutc-push'):'',PFEIL:T(v33()?'ev-up':'ev-down'),WER:v28()?'Resultate und Stats sehen alle Mitglieder.':'Resultate sehen alle, Stats nur die Person selbst und die Coaches.'});
 }
 export function adminTutorial(from){
   folge('tuta-',{kurz:[v23()&&'neue','leute','mitteilung'].filter(Boolean),lang:[v23()&&'neue','leute','teams','mitteilung',v32()&&'tage','archiv',v28()?'jahr':v27()&&'saison','inhalte',S.data.me.role==='globaladmin'&&'global',v29()&&chef(S.data)&&'alt',S.data.me.role==='globaladmin'&&v30()&&'halle'].filter(Boolean)},'admin',fertig(ADMIN,from||'start'),{

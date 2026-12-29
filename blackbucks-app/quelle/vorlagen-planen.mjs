@@ -2,7 +2,7 @@
 // Aussehen und Masse kommen wie überall aus design/ui.mjs, die Klassen stehen in stil.css unter «Planen».
 import * as U from './design/ui.mjs';
 import {C,H,ic} from './design/lib.mjs';
-export default (tpl,{field,text,switchF,note,two,DT,shell,lb,h3,link,del,folien,CROP,mitte,zeile:bildZeile,segBild})=>{
+export default (tpl,{field,text,switchF,note,two,DT,shell,lb,h3,link,del})=>{
 const RB=U.RB,weg=l=>`<button type="button" class="weg" aria-label="${l}">${ic('x',22,C.red,2.75)}</button>`;
 const zeile=(attr,icon,t,sub,rechts='chevron-right')=>U.row({panel:U.iconPanel(icon),title:t,sub,right:rechts,h:attr});
 Object.assign(tpl,{
@@ -125,14 +125,5 @@ Object.assign(tpl,{
 <div class="we-w"><b>Wo steht es?</b><div class="seg">${[['dok','Dokumente'],['info','Gut zu wissen']].map(([k,l])=>`<label><input type="radio" name="gruppe" value="${k}"><span>${l}</span></label>`).join('')}</div></div>%%DEL%%`,'Speichern'),'we-del':del('Eintrag','Danach sieht ihn niemand mehr.'),
 });
 for(const [k,i] of Object.entries({pdf:'file-text',link:'link',text:'info',regeln:'scale',protokoll:'gavel',geld:'wallet',schutz:'shield-check',umgang:'heart-handshake',hilfe:'life-buoy',kleider:'shirt',termin:'calendar-days'}))tpl['we-i-'+k]=U.iconPanel(i);
-// ---- Tutorials: Folien, die mit Schritt 33 dazukamen, und das Tutorial in einfacher Sprache (teile/tutorial.js) ----
-const probe=(k,o)=>tpl[k].replace(/%%(\w+)%%/g,(m,x)=>o[x]??'');
-folien('tut-',[['lernen','lernen','Besser werden','Hier findest du den Grundkurs, die Filmstudy mit den Notizen deiner Coaches und Übungen für deine Position.',`<div style="${CROP}${mitte}">${bildZeile('book-open','Grundkurs','Regeln, Routen, Spielzüge')}${bildZeile('film','Filmstudy','Video und Notizen vom Coach')}</div>`]]);
-folien('tutc-',[['plaene','ordner','Übungen zusammenstellen','Unter «Ordner» stellst du bei «Trainings» ein Training aus Übungen zusammen. Du kannst es mit Personen teilen, und «Starten» zeigt auf dem Feld die Uhr.',`<div style="${CROP}${mitte}">${segBild(['Übungen','Trainings'],1)}${[['10','Einlaufen','19:30'],['15','Dreieck-Passen','19:40']].map(([M,TITLE,SUB])=>probe('pl-teil0',{M,TITLE,SUB})).join('')}</div>`],
- ['film','lernen','Filmstudy vorbereiten','Öffne die Filmstudy und tippe oben auf den Stift. Dort fügst du den Link von Hudl und deine Notizen für Offense, Defense oder alle ein.',`<div style="${CROP}${mitte}"><div class="fi-n">${segBild(['Offense','Defense','Alle'],0)}<ul><li><b>02:14</b><span>Safety steht tief, die Mitte ist offen</span></li><li><b>06:40</b><span>Route zu früh abgebrochen</span></li></ul></div></div>`]]);
-folien('tute-',[['training','training','Kommst du?','Hier sind die Trainings. Tippe auf Ja oder auf Nein.',`<div style="${CROP}${mitte}">${probe('ei-karte',{CLS:'offen',TITLE:'Training',WANN:'Dienstag, 16. März',ZEIT:'19:30 bis 21:00 Uhr',ORT:'Turnhalle Neufeld',SRC:'training',BODY:'<p class="q">Kommst du?</p>'+probe('ei-wahl-v',{JA:'false',NEIN:'false'})})}</div>`],
- ['kalender','kalender','Spiele und Treffen','Hier sind alle anderen Termine. Tippe auch hier auf Ja oder auf Nein.',`<div style="${CROP}${mitte}">${probe('ei-karte',{CLS:'ja',TITLE:'Gameday',WAS:'<p>Wir spielen gegen andere Teams.</p>',WANN:'Samstag, 8. Mai',ZEIT:'10:00 Uhr',ORT:'Allmend, Bern',SRC:'gameday-black',BODY:'<p class="q ja">Du kommst.</p>'+probe('ei-wahl-g',{JA:'true',NEIN:'false'})})}</div>`],
- ['kontakt','kontakt','Hast du Fragen?','Hier sind die Personen vom Verein. Du kannst ihnen auf WhatsApp schreiben.',`<div style="${CROP}${mitte}">${U.person({name:'Kim',role:'Coach',num:'5',team:'white'})}${U.person({name:'Noa',role:'Material',num:'12',team:'black'})}</div>`]]);
-for(const on of [0,1])tpl['tut-ei-'+on]=tpl['tut-neu-'+on].replace('id="bin-neu"','id="tut-ei"').replace('Ich bin Neumitglied','Einfache Sprache').replace('60 Tage lang hast du den Reiter «Neu», mit allem für den Anfang.','Kurze Sätze, grosse Buttons und nur das Wichtigste.').replace(`background:${C.g}`,'background:#fff');
 for(const k of ['black','white','verein','grau','gruen'])tpl['fan-tile-'+k]=U.tile({top:'%%DOW%%',num:'%%DAY%%',bot:'%%MON%%',team:k});
 };

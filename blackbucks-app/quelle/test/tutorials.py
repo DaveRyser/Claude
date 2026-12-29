@@ -15,17 +15,16 @@ def wahl(g,name,N,lang=True):
 def kurz(g,name,N,titel):
     wahl(g,name+' kurz',N,False); da=[]
     while True:
-        g.click('#tut-go'); g.wait_for_timeout(200); da.append(g.inner_text('h1').replace('\n',' ')); ok(f'{name} kurz {len(da)}',g.evaluate(VOLL)==[] and '%%' not in g.inner_text('#app') and g.locator(f'[aria-label="Schritt {len(da)} von {WENIG(name)}"]').count()==1)
+        g.click('#tut-go'); g.wait_for_timeout(200); da.append(g.inner_text('h1').replace('\n',' ')); ok(f'{name} kurz {len(da)}',bildfehler(g)==[] and '%%' not in g.inner_text('#app') and g.locator(f'[aria-label="Schritt {len(da)} von {WENIG(name)}"]').count()==1)
         if g.inner_text('#tut-go')!='Weiter': break
     ok(f'{name} kurz: {titel}',da==titel,da)
-# alle Folien ansehen: Fortschritt, Reiter unten, nichts abgeschnitten (der Tacho ist absichtlich angeschnitten), keine Lücken im Text
-VOLL="""(()=>{const k=document.querySelector('.buehne').firstElementChild,R=k.getBoundingClientRect(),aus=[];for(const e of k.children){if(getComputedStyle(e).position==='absolute')continue;const r=e.getBoundingClientRect();if(r.left<R.left-1||r.right>R.right+1||(k.children.length>1&&(r.top<R.top-1||r.bottom>R.bottom+1)))aus.push(e.textContent.trim().slice(0,30));}return aus})()"""
-TEXT={}; WEG={}
+# alle Folien ansehen: Fortschritt, Reiter unten, das Beispielbild (gemeinsam.py), keine Lücken im Text
+TEXT={}; WEG={}; VON={} # VON: wie die Karten auf den Folien gebaut sind
 def folien(g,name,reiter,bild=None):
     N=len(reiter); wahl(g,name,N); da=[]; WEG[name]=g.inner_text('#app')
     for i in range(1,N+1):
-        g.click('#tut-go'); g.wait_for_timeout(250); t=g.inner_text('#app'); TEXT[name]=TEXT.get(name,'')+t; WEG[name]+=t; aus=g.evaluate(VOLL); da.append(an(g))
-        ok(f'{name} {i}: {g.inner_text("h1")!r}'.replace('\\n',' '),g.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and '%%' not in t and 'undefined' not in t and aus==[] and g.locator('.buehne button,.buehne [id]').count()==0 and g.locator('#nav[inert]').count()==1 and g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.inner_text('#tut-go')==('Weiter' if i<N else 'Los geht’s'),(aus,t[-160:]))
+        g.click('#tut-go'); g.wait_for_timeout(250); t=g.inner_text('#app'); TEXT[name]=TEXT.get(name,'')+t; WEG[name]+=t; aus=bildfehler(g); da.append(an(g)); VON.setdefault(g.inner_text('h1').replace('\n',' '),[bau(g,'.buehne article',n) for n in range(g.locator('.buehne article').count())])
+        ok(f'{name} {i}: {g.inner_text("h1")!r}'.replace('\\n',' '),g.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and '%%' not in t and 'undefined' not in t and aus==[] and g.locator('#nav[inert]').count()==1 and g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.inner_text('#tut-go')==('Weiter' if i<N else 'Los geht’s'),(aus,t[-160:]))
         if bild: snap(g,f'{bild}{i}')
     # Steht der Reiter unter «Mehr», leuchtet «Mehr». Das sagt die Begrüssung oder die erste Folie dazu, einmal. In der Ref-App nicht.
     mehr=[NAME[k] for k in unterMehr(g)]; soll=['Mehr' if r in mehr else r for r in reiter]; ok(f'{name}: unten leuchtet der passende Reiter',da==soll,(da,soll))
@@ -37,6 +36,14 @@ with sync_playwright() as p:
     if schritt25(): K.insert(5,'Training') # dazu «Resultate und Stats»
     GA=['Admin']*(3 if schritt30() else 2 if schritt29() else 1) # die Folien, die nur ein Globaladmin sieht
     m=phone(b); signup(m,'m@x.ch'); join(m,'Mia Weiss','7'); m.wait_for_selector('#tut-go'); snap(m,'tu_m0',True); folien(m,'Alle',M,'tu_m'); m.click('#tut-go'); drin(m); m.wait_for_timeout(500); ok('danach auf dem Start, keine Karte','Hey Mia' in head(m) and karten(m)=='',karten(m))
+    # ---- Die Beispiele sind gebaut wie die echten Karten. Ändert sich dort etwas, muss es auch auf den Folien ankommen. ----
+    if schritt33():
+        TAG="time '19:30') at time zone 'Europe/Zurich'"; sql(f"delete from public.trainings; delete from public.events; insert into public.trainings (team,teams,starts_at,ends_at,place) values ('black','{{black}}',(private.today()+3+{TAG},(private.today()+3+time '21:00') at time zone 'Europe/Zurich','Neufeld'),('black','{{black}}',(private.today()+5+{TAG},(private.today()+5+time '21:00') at time zone 'Europe/Zurich','Neufeld')")
+        sql(f"insert into public.events (kind,title,place,starts_at,team,teams,signup_until) values ('gameday','Gameday','Allmend',(private.today()+9+{TAG},'black','{{black}}',private.today()+7),('event','Weekend','Tenero',(private.today()+12+{TAG},'black','{{black}}',private.today()+8)")
+        frisch(m); tab(m,'training'); JA=lambda n:m.locator('main article').nth(n).get_by_role('button',name='Dabei',exact=True).first.click(); JA(0); m.wait_for_timeout(900); echt=[bau(m,'main article',n) for n in (0,1)]
+        ok('Training: Beispiel wie auf der Seite, zugesagt und offen',VON['Sag bis 12:00, ob du kommst']==echt,(VON['Sag bis 12:00, ob du kommst'],echt))
+        tab(m,'kalender'); JA(0); m.wait_for_timeout(900); echt=[bau(m,'main article',n) for n in (0,1)]; ok('Kalender: Beispiel wie auf der Seite, zugesagt und offen',VON['Alles, was ansteht']==echt,(VON['Alles, was ansteht'],echt)); snap(m,'tu_echt')
+        sql('delete from public.trainings; delete from public.events'); frisch(m); tab(m,'start')
     konto(m); t=m.inner_text('#p-konto'); ok('Mitglied: nur die eigenen Tutorials','Tutorial ansehen' in t and 'Tutorial der Ref-App' in t and 'Coaches' not in t and 'Admins' not in t,t); m.click('#close'); drin(m)
     # ---- Ref-App: einmal pro Person, nicht pro Handy ----
     tab(m,'ref'); m.wait_for_selector('#tut-go'); folien(m,'Ref-App',R); m.click('#tut-go'); m.wait_for_selector('.ra-tabs'); m.wait_for_timeout(400); ok('bei der Person gemerkt','tutref' in DONE(7),DONE(7))

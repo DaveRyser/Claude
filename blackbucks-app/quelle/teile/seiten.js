@@ -65,12 +65,13 @@ async function bindPush(){
 }
 // Im Profil: welche Reiter es unten gibt und in welcher Reihenfolge. Wirkt sofort, die Leiste darunter zeigt es gleich. Die Regeln dazu stehen in teile/reiter.js
 const tage=n=>n===0?'nur noch heute':n===1?'noch 1 Tag lang':`noch ${n} Tage lang`;
-// Diese vier lassen sich ausblenden. Der Satz steht unter dem Namen, wenn es etwas zu sagen gibt.
+// Diese fünf lassen sich ausblenden. Der Satz steht unter dem Namen, wenn es etwas zu sagen gibt.
 const REITER={
   ref:on=>on?'':'Tippst du bei einem Ref-Einsatz auf «Ref-App öffnen», ist er an diesem Tag wieder da.',
   ordner:on=>on?'':'Die Übungen bleiben da.',
   lernen:on=>on?'':'Rund um eine Filmstudy ist er trotzdem da, 4 Tage vorher bis 4 Tage nachher.',
-  neu:on=>on?`Ist ${tage(S.data?.me?.new_days)} da.`:`Du kannst ihn ${tage(S.data?.me?.new_days)} wieder einschalten. Den Grundkurs findest du auch unter «${v33()?'Lernen':'Info'}».`};
+  neu:on=>on?`Ist ${tage(S.data?.me?.new_days)} da.`:`Du kannst ihn ${tage(S.data?.me?.new_days)} wieder einschalten. Den Grundkurs findest du auch unter «${v33()?'Lernen':'Info'}».`,
+  profil:on=>on?'':'Dein Bild auf dem Start öffnet es weiterhin.'};
 const MEHR=on=>on?'Ein: Unten stehen höchstens 6 Reiter. Sind es mehr, kommen die übrigen unter «Mehr».':'Aus: Alle Reiter stehen unten nebeneinander, dafür kleiner.';
 function reiterListe(){
   const d=S.data,l=geordnet(d,darf(d)),erster=aufteilen(d,tabsOf(d)).mehr[0];
@@ -202,12 +203,19 @@ export const kontakt={
     if($('#tut'))$('#tut').onclick=()=>tutorial('kontakt');if($('#out'))$('#out').onclick=logout;if($('#pw-neu'))$('#pw-neu').onclick=e=>pwReset(e.currentTarget);
   }};
 
-export function profil(){
-  const m=S.data.me,neu=!!S.data.events,f1=first(m),job=hasRole(m);if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');
+// Das Profil ist ein eigener Reiter. Wer es mit dem Bild auf dem Start oder bei «Kontakt» öffnet, kommt mit dem Pfeil dorthin zurück (S.pv).
+export function profil(){if(!S.data.teams)return toast('Dafür braucht die Datenbank noch den Text von Schritt 6.');if(S.page!=='profil')S.pv=S.page;S.page='profil';hush();draw(true);}
+const zurueck=()=>{if(S.pv){S.page=S.pv;S.pv=null;}},falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
+// fest: Es ist ein Formular. Solange es offen ist, zeichnet das Nachladen im Hintergrund nichts neu, sonst wäre weg, was jemand gerade eintippt.
+export const profilTab={fest:true,
+ html(){
+  const m=S.data.me,job=hasRole(m);
   // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Benachrichtigungen (Push-Nachrichten und Aktionstage) und Dein Konto
-  S.view='form';hush();const falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
-  root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',EINFACH:Array.isArray(m.done)?fill(T('p-einfach'),{SUB:EINFACH(einfach())}):'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button funktioniert trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
-    +falte('reiter','Reiter',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Benachrichti&shy;gungen',(v14()?T('p-push'):'')+tageBox())+falte('refqr','Ref-App für alle',fill(T('p-refqr'),{QR:qr(refLink()),LINK:esc(refLink()),ZEIGE:esc(refLink().replace(/^https?:\/\//,'').replace(/\/$/,''))}))+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
+  return fill(T('t-profil'),{KOPF:S.pv?fill(T(coachy(m)?'p-auf-k':'p-auf-m'),{TITLE:'Profil',SUB:'',SIZE:36,ACTION:''}):head('Profil'),NUM:num(m.number),PIC:m.photo||'',EINFACH:Array.isArray(m.done)?fill(T('p-einfach'),{SUB:EINFACH(einfach())}):'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button funktioniert trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
+    +falte('reiter','Reiter',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Benachrichti&shy;gungen',(v14()?T('p-push'):'')+tageBox())+falte('refqr','Ref-App für alle',fill(T('p-refqr'),{QR:qr(refLink()),LINK:esc(refLink()),ZEIGE:esc(refLink().replace(/^https?:\/\//,'').replace(/\/$/,''))}))+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});
+ },
+ bind(){
+  const m=S.data.me,neu=!!S.data.events,f1=first(m);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#f-tel').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt
@@ -215,19 +223,19 @@ export function profil(){
   const face=()=>{$('#foto-text').textContent=has()?'Dein Foto sehen alle Mitglieder statt der Nummer.':'Ohne Foto erscheint deine Trikotnummer.';$('#own span').textContent=has()?'Anderes Foto':'Foto wählen';$('#foto-weg').hidden=!has();};
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
-  face();paint();privacy();
-  const von=S.page;$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();schalter('stats-an','stats',STATS,on=>{byId('kn-stats').textContent=on?'Ein':'Aus';});schalter('tage-an','tage',TAGE);bindPush();$('#rq-teilen').onclick=()=>teilen('Ref-App',refLink(),toast);
+  face();
+  const von=S.pv||'profil';$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();schalter('stats-an','stats',STATS,on=>{byId('kn-stats').textContent=on?'Ein':'Aus';});schalter('tage-an','tage',TAGE);bindPush();$('#rq-teilen').onclick=()=>teilen('Ref-App',refLink(),toast);
   bindEinfach();bindTel(()=>{byId('p-tel').innerHTML='';f.pphone.value='';});
-  $('#close').onclick=()=>draw(true);
+  if($('#close'))$('#close').onclick=()=>{zurueck();draw(true);};
   submit(async()=>{
     const a=f.pfirst.value.trim().replace(/\s+/g,' '),b=f.plast.value.trim().replace(/\s+/g,' '),n=(a+' '+b).trim(),z=f.pnumber.value.trim();if(!a||n.length<2||n.length>40)return say(TXT.name);if(z&&!/^\d{1,2}$/.test(z))return say(TXT.number);
     const r=neu?await rpc('save_me',{p_first:a,p_last:b,p_number:z?+z:null,p_phone:f.pphone.value,p_show:f.pshow.checked,p_photo:own?cut.data():gone?'':null}):await rpc('update_me',{my_name:n,my_number:z?+z:null});
-    if(r!=='ok')return say(TXT[r]||r);await load();toast('Gespeichert.');
+    if(r!=='ok')return say(TXT[r]||r);zurueck();await load();toast('Gespeichert.');
   });
   const ask=v=>{$('#sure').hidden=!v;$('#del').hidden=v;$(v?'#no-del':'#del').focus({preventScroll:true});if(v)$('#sure').scrollIntoView({block:'center'});};
   $('#del').onclick=()=>ask(true);$('#no-del').onclick=()=>ask(false);
   $('#yes-del').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await leeren();const r=await rpc('delete_me');if(r==='gesperrt')return load();await sb.auth.signOut({scope:'local'});toast('Konto gelöscht.');}catch(x){say(why(x));b.disabled=false;}};
-}
+ }};
 export const bindProfil=()=>$$('#app [data-profil]').forEach(b=>b.onclick=profil);
 // Seiten aus Bausteinen. Der Stift ist nur für Admins da.
 const pen=k=>canEdit()?T('stift').replace('<button ',`<button data-k="${k}" `):'';

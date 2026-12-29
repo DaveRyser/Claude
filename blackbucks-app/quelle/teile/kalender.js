@@ -12,7 +12,7 @@ import {calBtn,download,loadDownload,bindDownload} from './ics.js';
 import {wahlBox,bindWahl} from './mvp.js';
 import {punkt} from './neues.js';
 import {filmOeffnen} from './lernen.js';
-import {extraHtml,offen,waKnopf,bindExtra,frageSeite,bindFrage} from './ablauf.js';
+import {extraHtml,abstimmung,offen,waKnopf,bindExtra,frageSeite,bindFrage} from './ablauf.js';
 import {fan,bindFan} from './fan.js';
 
 // So 21. März, 09:30 oder 10. bis 11. April, 09:00. Steht die Zeit noch nicht fest (00:00), nur das Datum.
@@ -47,12 +47,13 @@ export function card(e){
   const body=open?fill(T('ev-open'),{TEXT:txt+extraHtml(e),NUMS:sign&&!e.cancelled?fill(T(siehtAlle()?'ev-nums':'ev-wer'),{ID:e.id,YES:e.yes,NO:e.no,WAIT:e.wait}):'',CAL:(e.cancelled?'':spiele(e))+cal+waKnopf(e),ACTS:S.eask===e.id?fill(T('ev-sure'),o):acts&&fill(T('ev-row'),{ACTS:acts})}):'';
   return fill(T('ev-'+(o.vote?1:0)),{...o,PIC:punkt('e'+e.id,pic(e,68)),CHEV:T(open?'ev-up':'ev-down'),EXP:open,BODY:o.late+wahlBox(e)+body+(e.film&&!e.cancelled&&(e.member||e.can)?fill(T('ev-film'),{ID:e.id}):'')});
 }
-export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:punkt('e'+e.id,pic(e,104)),BODY:(o.late&&`<div class="hell">${o.late}</div>`)+(e.cancelled?'':spiele(e,true))});};
+// Die grosse Karte auf dem Start klappt nicht auf, sie führt in den Kalender. Nur die Frage zeigt sie, gleich nach der Zusage (answer).
+export const bigCard=e=>{const o=parts(e,true);return fill(T('ev-big'),{...o,PIC:punkt('e'+e.id,pic(e,104)),BODY:(o.late&&`<div class="hell">${o.late}</div>`)+(e.cancelled?'':(S.ev===e.id&&e.extra?.frage?`<div class="ab-gross">${abstimmung(e)}</div>`:'')+spiele(e,true))});};
 
 const find=id=>S.data.events?.find(e=>e.id===id);
 export function bindEvents(){
   $$('#app [data-ev]').forEach(b=>b.onclick=()=>halte(b,()=>{const id=+b.dataset.ev;S.ev=S.ev===id?null:id;S.eask=null;draw();}));
-  $$('#app [data-g]').forEach(b=>b.onclick=()=>answer(+b.dataset.id,b.dataset.g==='1'));
+  $$('#app [data-g]').forEach(b=>b.onclick=()=>answer(b,+b.dataset.id,b.dataset.g==='1'));
   $$('#app [data-wer]').forEach(b=>b.onclick=()=>{S.page='kalender';S.cal='events';S.who={id:+b.dataset.wer};draw(true);});
   if($('#big'))$('#big').onclick=()=>{S.page='kalender';S.cal='events';S.ev=+$('#big').dataset.big;draw(true);show(S.ev);};
   $$('#app [data-eact]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,k=b.dataset.eact;
@@ -64,7 +65,19 @@ export function bindEvents(){
   $$('#app [data-evf]').forEach(b=>b.onclick=()=>filmOeffnen(+b.dataset.evf));
 }
 export const show=id=>byId('e'+id)?.scrollIntoView({block:'center'});
-async function answer(id,c){try{const r=await rpc('vote_event',{p_event:id,is_coming:c});if(r!=='ok')toast(TXT[r]||r);}catch(e){toast(why(e));}await load(true);}
+// Zu- oder absagen. Hat das Event eine Frage, die diese Person noch nicht beantwortet hat, klappt die Karte nach der Zusage von selbst auf. Nach einer Absage bleibt alles, wie es ist.
+async function answer(b,id,c){
+  let r,auf;try{r=await rpc('vote_event',{p_event:id,is_coming:c});if(r!=='ok')toast(TXT[r]||r);}catch(e){toast(why(e));}
+  const e=find(id);
+  if(r==='ok'&&c&&e&&S.view==='app'){e.mine=true;auf=offen(e)&&S.ev!==id;if(auf)halte(b,()=>{S.ev=id;S.eask=null;draw();});}
+  await load(true);if(auf)zurFrage(id);
+}
+// Steckt die Frage unten hinter den Reitern, rückt sie ins Bild. Die Karte bleibt dabei von oben an zu sehen.
+function zurFrage(id){
+  const f=byId(`fw${id}-1`)?.closest('.ab');if(!f)return;
+  const tief=f.getBoundingClientRect().bottom+14-$('#nav').getBoundingClientRect().top,oben=f.closest('article').getBoundingClientRect().top-14;
+  if(tief>0)scrollBy({top:Math.min(tief,Math.max(0,oben)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
 async function cancel(id,on){
   try{const r=await rpc('cancel_event',{p_id:id,p_on:on});toast(r==='ok'?on?'Abgesagt. Alle sehen es in der App.':'Absage zurückgenommen.':TXT[r]||r);}catch(e){toast(why(e));}
   S.eask=null;S.shown='';await load(true);if(!S.shown&&S.view==='app')draw();

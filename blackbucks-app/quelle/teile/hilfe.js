@@ -10,6 +10,7 @@ export const rpc=async(f,a)=>{if(EIGEN.test(f))S.eigen=Date.now();const {data,er
 // Was die App gerade weiss. view: 'app' = ein Reiter ist offen, 'form' = ein Formular, sonst Anmeldung.
 export const S={session:null,data:null,view:'',page:'start',shown:'',
  tr:null,open:null,ask:null,many:5,team:null,       // Trainings: aufgeklappte Karte, darin «Wer kommt?», Rückfrage beim Absagen
+ pv:null,                                             // Profil: von welcher Seite jemand kommt, dorthin führt der Pfeil zurück
  fan:null,fanAlle:false,                              // Kalender, «Be a Fan» (ab Schritt 33, teile/fan.js): Resultate und Gamedays aller Teams, auch die weiteren zeigen
  cal:'events',ev:null,eask:null,who:null,kurse:null, // Kalender: offenes Event, Rückfrage, «Wer kommt?», Kurse
  inf:'info',                                        // Info: Verein, Verband oder Grundkurs

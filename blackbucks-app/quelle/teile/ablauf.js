@@ -16,10 +16,10 @@ export function zeilen(e){
   return [...p,...ref].map((x,i)=>({...x,i})).sort((a,b)=>a.z<b.z?-1:a.z>b.z?1:a.i-b.i);
 }
 const bis=x=>x.bis?` bis ${tag(x.bis)}`:'';
-function abstimmung(e){
+export function abstimmung(e){
   const x=e.extra;if(!x?.frage)return '';
   const weg=e.mine===false,zu=!x.offen||weg,summe=x.zahlen.reduce((a,b)=>a+b,0)||1;
-  const sub=weg&&x.offen?'Du hast abgesagt.':!x.offen?e.member?'Die Abstimmung ist zu.':`Offen${bis(x)}`:(x.meine?'Ändern':'Abstimmen')+bis(x);
+  const sub=weg&&x.offen?'Du hast abgesagt.':!x.offen?e.member?'Die Abstimmung ist zu.':`Offen${bis(x)}`:x.bis?(x.meine?'Ändern':'Abstimmen')+bis(x):x.meine?'Du kannst deine Antwort noch ändern.':'Wähle deine Antwort.';
   return fill(T('fr-box'),{FRAGE:esc(x.frage),SUB:sub,ITEMS:x.antworten.map((a,i)=>aus(fill(T('fr-w'),{ID:e.id,I:i+1,ON:x.meine===i+1&&!weg,PCT:Math.round(x.zahlen[i]/summe*100),TEXT:esc(a),N:x.zahlen[i]}),zu)).join(''),MEHR:siehtNamen(e)?fill(T('fr-mehr'),{ID:e.id}):''});
 }
 // Was in der offenen Karte unter dem Text steht
@@ -58,7 +58,8 @@ export function text(e){
   const x=e.extra||{},z=zeilen(e),heute=iso(Date.now()),U=e.signup_until;
   const l=[`*${e.title}*`,when(e),e.place];
   if(e.about)l.push('',e.about.trim());
-  if(z.length)l.push('','*Ablauf*',...z.map(r=>`${r.z} ${r.t}${r.ref&&r.s?`: ${r.s.split('. Du bist ')[0]}`:''}`));
+  // Pfeift das Team, steht in der Gruppe nur «Wir refen». Wer welche Position hat, sieht jede Person bei sich in der App.
+  if(z.length)l.push('','*Ablauf*',...new Set(z.map(r=>`${r.z} ${r.t}`)));
   if(x.frage&&x.offen)l.push('',`*${x.frage}*`,x.antworten.join(' / '));
   // «Melde dich bis Mi 6. Januar an und stimm ab.» Das zweite Datum steht nur da, wenn es ein anderes ist.
   const wann=d=>d===heute?'heute noch ':`bis ${tag(d)} `,an=U&&e.open,ab=x.frage&&x.offen;

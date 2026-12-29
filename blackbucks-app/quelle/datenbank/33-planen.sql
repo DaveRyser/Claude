@@ -44,11 +44,12 @@ language sql stable security definer set search_path = '' as $$
     or (private.is_vorstand() and not private.im_archiv(e)) $$;
 
 
--- Ein Gameday ist, was als Gameday erstellt ist oder so heisst. Man muss ihn darum nirgends ein zweites Mal eintragen. Gleich bei der Filmstudy.
-create or replace function private.ist_gameday(e public.events) returns boolean
-language sql immutable set search_path = '' as $$ select e.kind = 'gameday' or (e.kind <> 'ref' and e.title ~* '(game[ -]?day|play-?off)') $$;
+-- Eine Filmstudy erkennt die App am Titel oder am Bild. Man muss sie darum nirgends ein zweites Mal eintragen.
 create or replace function private.ist_film(e public.events) returns boolean
 language sql immutable set search_path = '' as $$ select e.kind <> 'ref' and (e.pic is not distinct from 'film' or e.title ~* 'film') $$;
+-- «Be a Fan» zeigt nur Events mit Gameday, Playoffs oder Bowl im Titel. Alle anderen bleiben weg, auch wenn sie als Gameday erstellt sind. Gleich in teile/fan.js.
+create or replace function private.ist_gameday(e public.events) returns boolean
+language sql immutable set search_path = '' as $$ select e.kind <> 'ref' and e.title ~* '(game[ -]?day|play[ -]?off|bowl(?!ing|en))' and not private.ist_film(e) $$;
 create or replace function private.event_ende(e public.events) returns date
 language sql immutable set search_path = '' as $$ select coalesce(e.last_day, (e.starts_at at time zone 'Europe/Zurich')::date) $$;
 -- Abstimmen geht bis zum Ende des Tages, der eingetragen ist, und höchstens bis das Event beginnt

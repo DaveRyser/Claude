@@ -1,11 +1,14 @@
 // Kalender, «Be a Fan» (ab Schritt 33): die letzten vier Resultate und die nächsten Gamedays von allen Teams im Verein, zum Zuschauen.
-// Hier trägt niemand etwas ein: Gamedays sind Events, die als Gameday erstellt sind oder «Gameday» oder «Playoff» im Titel haben. Resultate kommen von den Spielen.
+// Hier trägt niemand etwas ein: Es stehen alle Events da, die Gameday, Playoffs oder Bowl im Titel haben, und nur die. Resultate kommen von den Spielen.
 import {$,$$,T,esc,fill,rpc,S,TXT,why,toast,DAY,iso,HM,teamOf,names,group} from './hilfe.js';
 import {draw} from '../app.js';
 import {when} from './kalender.js';
 
+// Gleich wie private.ist_gameday in der Datenbank. Eine Datenbank mit dem ersten Text von Schritt 33 schickt noch mehr mit, zum Beispiel Filmstudys.
+const ZUSCHAUEN=/game[ -]?day|play[ -]?off|bowl(?!ing|en)/i,passt=e=>ZUSCHAUEN.test(e.title)&&!/film/i.test(e.title);
+
 export async function loadFan(){
-  try{const d=await rpc('fan_seite');if(!d)return;const neu=JSON.stringify(d);if(JSON.stringify(S.fan)===neu)return;S.fan=d;if(S.view==='app'&&S.page==='kalender'&&S.cal==='fan'&&!S.who)draw();}catch(e){S.fan??={letzte:[],naechste:[]};toast(why(e));}
+  try{const d=await rpc('fan_seite');if(!d)return;d.naechste=d.naechste.filter(passt);const neu=JSON.stringify(d);if(JSON.stringify(S.fan)===neu)return;S.fan=d;if(S.view==='app'&&S.page==='kalender'&&S.cal==='fan'&&!S.who)draw();}catch(e){S.fan??={letzte:[],naechste:[]};toast(why(e));}
 }
 const kurz=k=>teamOf(k).name.replace(/^Team /,'');
 function karte(e){

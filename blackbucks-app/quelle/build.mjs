@@ -15,8 +15,11 @@ const seite=({js,sb,titel,kopf,stil,koerper,tpl,icon='icon-192.png'})=>`<!doctyp
 
 // ---- Vereins-App ----
 {
+  // Eine Vorlage, die der Code aufruft und die es nicht gibt, fiele sonst erst auf, wenn jemand genau diese Stelle öffnet
+  const tpl=vorlagen(VERSION),fehlt=['app.js',...fs.readdirSync('teile').map(f=>'teile/'+f)].flatMap(f=>[...fs.readFileSync(f,'utf8').matchAll(/\bT\('([\w-]+)'\)/g)].filter(m=>!(m[1] in tpl)).map(m=>`${m[1]} (${f})`));
+  if(fehlt.length)throw new Error('Diese Vorlagen fehlen: '+fehlt.join(', '));
   const js=await skript(['app.js'],{define:{CONFIG:JSON.stringify(cfg)}}),sb=cfg.url?' '+new URL(cfg.url).origin:'';
-  const doc=seite({js,sb,titel:'Blackbucks',kopf:'<link rel="apple-touch-icon" href="icon-512.png">',stil:css.replaceAll('/*R*/',''),koerper:'<nav id="nav" aria-label="Reiter" hidden></nav>',tpl:vorlagen(VERSION)});
+  const doc=seite({js,sb,titel:'Blackbucks',kopf:'<link rel="apple-touch-icon" href="icon-512.png">',stil:css.replaceAll('/*R*/',''),koerper:'<nav id="nav" aria-label="Reiter" hidden></nav>',tpl});
   // die Datei stand-….txt sagt einer offenen App, ob sie noch die neueste ist
   const stand=summe(doc,'hex').slice(0,10);fs.mkdirSync(out,{recursive:true});
   for(const f of fs.readdirSync(out))if(/^stand-\w+\.txt$/.test(f))fs.unlinkSync(`${out}/${f}`);

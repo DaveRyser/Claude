@@ -8,6 +8,7 @@ import {SCHAUEN,HUDL} from './kursdaten.js';
 import {videoWahl} from './kursmedien.js';
 import {abspielen,weg,fmt} from './medien.js';
 import {entry} from './ordner.js';
+import {bindSchau} from './schau.js';
 import {blocks,canEdit} from './bausteine.js';
 import {when,fetchKurse} from './kalender.js';
 
@@ -99,7 +100,7 @@ export const lernen={
     if($('#fi-hudl0'))$('#fi-hudl0').onclick=links;
     if(l.s==='schauen')bindFilm();else if(l.s==='hudl')bindFalten();
     else if(l.s==='film'&&$('#o-pen'))$('#o-pen').onclick=links;
-    else if(l.s==='ueb'){if($('#o-play')?.tagName==='BUTTON')$('#o-play').onclick=e=>abspielen('ordner',S.lern.uebungen.find(x=>x.id===l.id).video,e.currentTarget,'o-vid');}
+    else if(l.s==='ueb')bindSchau(S.lern?.uebungen.find(x=>x.id===l.id));
     else if(l.s==='termin'){
       const f=S.lern?.filme.find(x=>x.id===l.id);if(!f)return;if($('#o-pen'))$('#o-pen').onclick=()=>formular(f);
       if($('#fi-da'))$('#fi-da').onclick=async e=>{const an=!f.da;e.currentTarget.disabled=true;try{const r=await rpc('film_gesehen',{p_event:f.id,p_on:an});if(r!=='ok')toast(TXT[r]||r);else{f.da=an;if(f.n!=null)f.n+=an?1:-1;}}catch(x){toast(why(x));}draw();byId('fi-da')?.focus({preventScroll:true});};

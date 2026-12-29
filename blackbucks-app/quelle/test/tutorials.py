@@ -30,7 +30,7 @@ def folien(g,name,reiter,bild=None):
     # Steht der Reiter unter «Mehr», leuchtet «Mehr». Das sagt die Begrüssung oder die erste Folie dazu, einmal. In der Ref-App nicht.
     mehr=[NAME[k] for k in unterMehr(g)]; soll=['Mehr' if r in mehr else r for r in reiter]; ok(f'{name}: unten leuchtet der passende Reiter',da==soll,(da,soll))
     ok(f'{name}: sagt einmal, was unter «Mehr» steht',all(WEG.get(name,'').count(f'«{r}» steht unter «Mehr».')==(r in mehr and not name.endswith('Ref-App')) for r in set(reiter)),WEG.get(name))
-M=['Start','Training','Kalender','Info','Kontakt','Ref','Kontakt']; K=['Training']*3+['Start']+['Training']*2+['Kalender','Ordner']; R=['Ref']*6
+M=['Start','Training','Kalender','Info','Kontakt','Ref','Profil']; K=['Training']*3+['Start']+['Training']*2+['Kalender','Ordner']; R=['Ref']*6
 if schritt33(): M.insert(6,'Lernen'); K+=['Ordner','Lernen'] # dazu «Übungen zusammenstellen» und «Filmstudy vorbereiten»
 with sync_playwright() as p:
     b=browser(p); A=['Admin']*(8 if schritt32() else 7 if schritt27() else 6 if schritt23() else 5)

@@ -194,6 +194,8 @@ for s in 18 22 26 30 33; do lauf neues $(bis $s); done
 # Planen (Schritt 33): Events mit Ablauf und Abstimmung, «Be a Fan», Trainings zusammenstellen, «Lernen» mit Filmstudy, «Weiteres». Mit der Datenbank davor sieht die App aus wie bisher.
 for s in 32 33; do lauf planen $(bis $s); done
 lauf trainingsplan $(bis 33); lauf lernen $(bis 33)
+# Bild und Video einer Übung zum Wischen: im Ordner, bei «Lernen», im geteilten Training und auf dem Feld
+lauf schau $(bis 33)
 # «Einfache Sprache» braucht keinen eigenen Schritt
 for s in 13 32 33; do lauf einfach $(bis $s); done
 # Die Leiste mit «Mehr» und die Reihenfolge brauchen auch keinen Schritt

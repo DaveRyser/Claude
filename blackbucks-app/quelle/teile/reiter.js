@@ -5,7 +5,7 @@ import {S,rpc,iso,TXT} from './hilfe.js';
 
 // Diese Reiter lassen sich ausblenden, dazu «Mehr»: Dann stehen alle unten nebeneinander.
 // «Meine Stats» auf der eigenen Seite (teile/saison.js) und die Aktionstage (teile/aktionstage.js) lassen sich genauso ausblenden.
-const AUS={ref:'ausref',ordner:'ausordner',lernen:'auslernen',neu:'ausneu',mehr:'ausmehr',stats:'ausstats',tage:'austage'};
+const AUS={ref:'ausref',ordner:'ausordner',lernen:'auslernen',neu:'ausneu',profil:'ausprofil',mehr:'ausmehr',stats:'ausstats',tage:'austage'};
 export const ausgeblendet=(d,k)=>!!AUS[k]&&!!d.me.done?.includes(AUS[k]);
 
 // «Ref-App öffnen» bei einem Ref-Einsatz holt den ausgeblendeten Reiter zurück, bis der Tag vorbei ist. Das weiss nur dieses Handy.
@@ -16,9 +16,11 @@ export const refHeute=()=>merke(heute());
 
 // Steht der Reiter unten? Die offene Seite behält ihren Reiter immer, sonst verschwände sie einem unter den Fingern.
 // «Lernen» ist rund um eine Filmstudy immer da, 4 Tage vorher bis 4 Tage nachher. Das sagt die Datenbank (me.film).
+// Das Profil verschwindet dagegen gleich: Dort stellt man die Reiter ein, und das Bild auf dem Start öffnet es weiterhin. Nur das Tutorial zeigt den Reiter trotzdem.
 // Mit «Einfache Sprache» bleiben nur die wichtigsten Reiter (teile/einfach.js)
-const EINFACH=['start','training','kalender','kontakt','admin','vorstand'];
-export const sichtbar=(d,k)=>d.me.done?.includes('einfach')?EINFACH.includes(k)||k==='ordner'&&!!d.me.ordner&&!!d.manages?.length||k===S.page:!ausgeblendet(d,k)||k==='lernen'&&!!d.me.film||k===S.page||k==='ref'&&gemerkt()===heute();
+const offene=k=>k===S.page&&(k!=='profil'||S.view==='tut');
+const EINFACH=['start','training','kalender','kontakt','admin','vorstand','profil'];
+export const sichtbar=(d,k)=>d.me.done?.includes('einfach')?EINFACH.includes(k)||k==='ordner'&&!!d.me.ordner&&!!d.manages?.length||offene(k):!ausgeblendet(d,k)||k==='lernen'&&!!d.me.film||offene(k)||k==='ref'&&gemerkt()===heute();
 
 // Ein- oder ausblenden: zuerst in der App, damit man es sofort sieht, dann in der Datenbank. Geht das nicht, gilt wieder, was vorher war.
 export async function zeige(k,on){
@@ -36,7 +38,7 @@ export const aufteilen=(d,l)=>ausgeblendet(d,'mehr')||l.length<=PLATZ?{unten:l,m
 // ---- Reihenfolge ----
 // «Start» steht immer zuerst. Danach gilt, was jemand im Profil verschoben hat, sonst diese Reihenfolge.
 // In der Datenbank ist das ein einziges Wort: «folge» und für jeden Reiter ein Buchstabe. Ein Reiter, den es erst später gibt, kommt an seinen gewohnten Platz am Schluss.
-const ZEICHEN={training:'t',kalender:'k',info:'i',kontakt:'o',neu:'n',ref:'r',ordner:'d',lernen:'l',vorstand:'v',admin:'a'},NORMAL=Object.keys(ZEICHEN);
+const ZEICHEN={training:'t',kalender:'k',info:'i',kontakt:'o',neu:'n',ref:'r',ordner:'d',lernen:'l',vorstand:'v',admin:'a',profil:'p'},NORMAL=Object.keys(ZEICHEN);
 const wort=l=>l.join()===NORMAL.join()?'':'folge'+l.map(k=>ZEICHEN[k]).join(''),worte=d=>(d.me.done||[]).filter(x=>/^folge[a-z]+$/.test(x));
 // Was hier eben verschoben wurde, gilt sofort, bis die Datenbank dasselbe sagt. So springt nichts zurück, wenn dazwischen ein älterer Stand geladen wird.
 let wunsch=null,uhr=0,kette=Promise.resolve();

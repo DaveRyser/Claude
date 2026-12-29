@@ -1,4 +1,4 @@
-# Im Profil blendet man die Reiter Ref, Ordner, Lernen und Neu aus und wieder ein. Das gilt auf jedem Handy. Was unter «Mehr» steht und wie man Reiter ordnet, prüft mehr.py.
+# Im Profil blendet man die Reiter Ref, Ordner, Lernen, Neu und das Profil selbst aus und wieder ein. Das gilt auf jedem Handy. Was unter «Mehr» steht und wie man Reiter ordnet, prüft mehr.py.
 # «Ref-App öffnen» bei einem Ref-Einsatz holt den ausgeblendeten Reiter zurück, bis der Tag vorbei ist. Der Rest vom Profil steht in Balken zum Aufklappen.
 from gemeinsam import *
 import json
@@ -12,7 +12,7 @@ rows=lambda g:g.evaluate("[...document.querySelectorAll('[data-rt]')].map(x=>x.d
 done=lambda n:sql(f"select array_to_string(done,',') from public.profiles where name='{n}'").split(',')
 offen=lambda g:g.evaluate("[...document.querySelectorAll('[data-klapp]')].filter(x=>x.getAttribute('aria-expanded')==='true').map(x=>x.dataset.klapp).join()")
 gestern=lambda g:g.evaluate("(()=>{const [d,u]=localStorage.getItem('bb-ref-heute').split(' '),t=new Date(d+'T12:00Z');t.setUTCDate(t.getUTCDate()-1);localStorage.setItem('bb-ref-heute',t.toISOString().slice(0,10)+' '+u)})()")
-NEU=schritt33(); L=',lernen' if NEU else ''; KURS='Lernen' if NEU else 'Info' # ab Schritt 33 gibt es den Reiter «Lernen», auch er lässt sich ausblenden
+NEU=schritt33(); L=',lernen,profil' if NEU else ',profil'; KURS='Lernen' if NEU else 'Info' # ab Schritt 33 gibt es den Reiter «Lernen», auch er lässt sich ausblenden
 MITGLIED=['Start','Training','Kalender','Ref',*(['Lernen'] if NEU else []),'Info','Kontakt']; OHNE=[x for x in MITGLIED if x!='Ref']
 with sync_playwright() as p:
     b=browser(p)

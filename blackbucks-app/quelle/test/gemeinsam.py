@@ -105,7 +105,9 @@ KLICK=Page.click
 def klick(g,q,**k):
     m=re.fullmatch(r'#[wenu](\d+)',q)
     if m and not g.locator(q).count(): karte(g,m[1])
-    if (r:=re.fullmatch(r'#n-([a-z]+)',q)) and r[1] in unterMehr(g): KLICK(g,'#n-mehr'); q='#mr-'+r[1] # der Reiter steht unter «Mehr»
+    if (r:=re.fullmatch(r'#n-([a-z]+)',q)) and r[1] in NAME: # warten, bis es den Reiter gibt. Steht er unter «Mehr», zuerst das öffnen.
+        g.wait_for_function("k=>(document.querySelector('#nav').dataset.on||'').split(/[|,]/).includes(k)",r[1])
+        if r[1] in unterMehr(g): KLICK(g,'#n-mehr'); q='#mr-'+r[1]
     return KLICK(g,q,**k)
 Page.click=klick
 def falte(g,k): # im Profil einen Balken aufklappen, falls er zu ist: tel, reiter, push oder konto
@@ -115,12 +117,12 @@ def falte(g,k): # im Profil einen Balken aufklappen, falls er zu ist: tel, reite
 def out(g): tab(g,'kontakt'); (g.click('#profil'),falte(g,'konto')) if g.locator('#profil').count() else None; g.click('#out'); g.wait_for_selector('#to-signup') # Abmelden steht ab Schritt 6 im Profil
 def tick(g): g.wait_for_timeout(8700) # so lange, bis die Liste sicher neu geladen hat
 def toast(g): g.wait_for_timeout(700); return g.inner_text('#toast')
-# Unten haben höchstens sechs Reiter Platz, die übrigen stehen unter «Mehr» (teile/mehr.js). unten: was man in der Leiste sieht. tabs: alle, die es gibt, in der Reihenfolge von früher.
-NAME=dict(start='Start',training='Training',kalender='Kalender',ref='Ref',ordner='Ordner',lernen='Lernen',info='Info',kontakt='Kontakt',neu='Neu',vorstand='Vorstand',admin='Admin')
+# Unten haben höchstens sechs Reiter Platz, die übrigen stehen unter «Mehr» (teile/mehr.js). unten: was man in der Leiste sieht. tabs: alle, die es gibt, in der Reihenfolge von früher. «Profil» haben alle, darum zählt er hier nicht mit.
+NAME=dict(start='Start',training='Training',kalender='Kalender',ref='Ref',ordner='Ordner',lernen='Lernen',info='Info',kontakt='Kontakt',neu='Neu',vorstand='Vorstand',admin='Admin',profil='Profil')
 def unten(g): return [x.strip() for x in g.locator('#nav button').all_inner_texts()]
 def unterMehr(g): return [k for k in (g.evaluate("document.querySelector('#nav').dataset.on||''")+'|').split('|')[1].split(',') if k]
 def tabs(g):
-    r=list(NAME.values()); return sorted([x for x in unten(g) if x!='Mehr']+[NAME[k] for k in unterMehr(g)],key=lambda x:r.index(x) if x in r else 99)
+    r=list(NAME.values()); return sorted([x for x in unten(g)+[NAME[k] for k in unterMehr(g)] if x not in ('Mehr','Profil')],key=lambda x:r.index(x) if x in r else 99)
 def gibt(g,k): return NAME[k] in tabs(g)
 def wartet(g,k,da=True,timeout=20000): # bis es einen Reiter gibt, oder bis er weg ist
     g.wait_for_function(f"{'' if da else '!'}(document.querySelector('#nav').dataset.on||'').split(/[|,]/).includes('{k}')",timeout=timeout); g.wait_for_timeout(100)

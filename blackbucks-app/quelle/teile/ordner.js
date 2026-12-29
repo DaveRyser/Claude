@@ -8,7 +8,8 @@ import {paint,shrink} from './fotos.js';
 import {ausgeblendet,zeige} from './reiter.js';
 import {MAXSEC,RATE} from './video.js';
 import {darfPlaene,liste,seite,bindPlaene} from './plaene.js';
-import {MB,fmt,mega,kann,klein,weg,videoInfo,arbeit,hochladen,abspielen} from './medien.js';
+import {MB,fmt,mega,kann,klein,weg,videoInfo,arbeit,hochladen} from './medien.js';
+import {medien,bindSchau} from './schau.js';
 
 const B='ordner',busy=new Set(),failed=new Set();
 const themen=()=>S.ord?.themen||[],thema=id=>themen().find(t=>t.id===id),kids=id=>themen().filter(t=>t.parent===id);
@@ -74,14 +75,12 @@ function topic(t){
   return back(esc(t.name),t.parent?esc(thema(t.parent)?.name||''):'',size(t.name),edit?chef()?`<div style="display:flex;gap:8px">${T('o-pen')}${T('o-plus')}</div>`:T('o-plus'):'')+main(body,22);
 }
 export function entry(e,q){
-  const v=e.video,media=v?v.startsWith('https://')?fill(T('o-vlink'),{HREF:esc(v),PIC:e.bild||'',LABEL:'Video ansehen'}):fill(T('o-video'),{PIC:e.bild||'',LABEL:`Video ${fmt(e.dauer)}`.trim()})
-    :e.bild?fill(T('o-bild'),{PIC:e.bild}):'';
   const sec=(t,b)=>fill(T('o-sec'),{TITLE:t,BODY:b});
   const mat=e.material.map(m=>{const x=/^(\d{1,3})\s*(?:x|×)?\s+(.+)$/i.exec(m);return fill(T('o-mat'),{N:x?x[1]:'',TEXT:esc(x?x[2]:m)});}).join('');
   // In der Prüfung: oben, dass sie noch nicht im Ordner steht, unten Freigeben und Ändern für die Verwaltung, Löschen für alle
   const info=q?fill(T('o-qinfo'),{TITLE:'Wird geprüft',TEXT:esc(chef()?`Von ${e.von||'einem Coach'} am ${am(e.am)} eingereicht. Sie steht erst im Ordner, wenn du sie freigibst.`
     :`Eingereicht am ${am(e.am)}. Sie steht im Ordner, sobald die Verwaltung des Ordners sie freigibt. Ändern kannst du sie nicht mehr, nur noch löschen.`)}):'';
-  return back(esc(e.titel),esc(thema(e.thema)?.name||''),size(e.titel),!q&&e.thema!=null&&chef()?T('o-pen'):'')+main(info+media
+  return back(esc(e.titel),esc(thema(e.thema)?.name||''),size(e.titel),!q&&e.thema!=null&&chef()?T('o-pen'):'')+main(info+medien(e)
     +(e.kurz?sec('Kurzbeschrieb',para(e.kurz)):'')+(e.text?sec('Durchführung',para(e.text)):'')
     +(e.schritte.length?sec('Ablauf',`<ol style="margin:0;padding:0;display:flex;flex-direction:column;gap:10px">${e.schritte.map((s,i)=>{const m=/^([^:]{2,60}):\s+([\s\S]+)$/.exec(s);return m?fill(T('o-step2'),{N:i+1,TITLE:esc(m[1]),BODY:esc(m[2])}):fill(T('o-step'),{N:i+1,TEXT:esc(s)});}).join('')}</ol>`):'')
     +(mat?sec('Material',`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px">${mat}</div>`):'')
@@ -140,7 +139,7 @@ export const ordner={
     $$('#app [data-os]').forEach(b=>b.onclick=()=>{z().pl=b.dataset.os==='1';draw(true);byId(b.id)?.focus({preventScroll:true});});
     if(z().pl&&darfPlaene(S.data)){bindPlaene();
       if($('#back'))$('#back').onclick=()=>{const p=S.pl;if(p.ueb!=null)p.ueb=null;else p.id=p.plan=null;draw(true);};
-      if($('#o-play')?.tagName==='BUTTON')$('#o-play').onclick=e=>abspielen(B,S.pl.plan.teile[S.pl.ueb].u.video,e.currentTarget,'o-vid');
+      if(S.pl?.ueb!=null)bindSchau(S.pl.plan?.teile[S.pl.ueb]?.u);
       return;}
     if($('#o-again'))$('#o-again').onclick=()=>{failed.clear();draw();};
     if(!S.ord){if(!failed.has('o'))loadOrdner();return;}
@@ -162,7 +161,7 @@ export const ordner={
     if($('#o-pen'))$('#o-pen').onclick=()=>p.e!=null?entryForm(cur()):topicForm(thema(p.t));
     if($('#o-share'))$('#o-share').onclick=share;
     if($('#o-newcode'))$('#o-newcode').onclick=async e=>{e.currentTarget.disabled=true;try{const c=await rpc('new_ordner_code');if(c){S.ord.code=c;draw();toast(`Neuer Code: ${c}. Der alte gilt nicht mehr.`);}}catch(x){toast(why(x));}};
-    if($('#o-play')?.tagName==='BUTTON')$('#o-play').onclick=e=>abspielen(B,cur().video,e.currentTarget,'o-vid');
+    if(p.e!=null)bindSchau(cur());
   }};
 
 async function share(){

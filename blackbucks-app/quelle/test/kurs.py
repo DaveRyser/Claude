@@ -7,7 +7,7 @@ Q=lambda name:json.loads(subprocess.check_output(['node','--input-type=module','
 LEKTIONEN,BEGRIFFE,OFFENSE,DEFENSE,ROUTEN,ZONEN,FILM,SPIELZUEGE=[Q(x) for x in ('LEKTIONEN','BEGRIFFE','OFFENSE','DEFENSE','ROUTEN','ZONEN','FILM','SPIELZUEGE')]; KEYS=[l[0] for l in LEKTIONEN]; NAMEN=[l[1] for l in LEKTIONEN]; ZUEGE=[p for g in SPIELZUEGE for p in g[2]]
 N=len(KEYS); VON=f'von {N} Lektionen erledigt'; KACHELN=['Routen','Offense','Defense','Spielzüge','Zonen']
 mit7=sql("select count(*) from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='done'")=='1'
-h1=lambda g:g.inner_text('h1').replace('\n',' '); fokus=lambda g:g.evaluate('document.activeElement.id'); an=lambda g:g.evaluate("document.querySelector('#nav [aria-current]')?.id"); druck=lambda g,q:g.get_attribute(q,'aria-pressed')=='true'; segs=lambda g:g.locator('main .seg button').all_inner_texts()
+h1=lambda g:g.inner_text('h1').replace('\n',' '); fokus=lambda g:g.evaluate('document.activeElement.id'); an=offenId; druck=lambda g,q:g.get_attribute(q,'aria-pressed')=='true'; segs=lambda g:g.locator('main .seg button').all_inner_texts()
 erledigt=lambda:sql("select array_to_string(done,',') from public.profiles where name='Nora Neu'").split(','); fertig=lambda:sorted(x[4:] for x in erledigt() if x.startswith('kurs'))
 wo=lambda g:g.evaluate("Object.fromEntries([...document.querySelectorAll('[data-kf]')].map(e=>[e.dataset.kf,e.getAttribute('transform')]))"); satz=lambda g:g.inner_text('.ku-satz'); play=lambda g:g.inner_text('#ku-play')
 # Wer schaut wohin? Anfang und Ende der blauen Linie, als Name der Figur oder «ball»
@@ -35,7 +35,7 @@ def pruefe(g,z,i): # ein Spielzug oder eine Coverage: jeder Schritt, jede Positi
     return fehl
 with sync_playwright() as p:
     b=browser(p); a=phone(b); aal2(a,True); reg(a,'a@x.ch','Gina Global','29'); m=phone(b); reg(m,'m@x.ch','Lea Muster','12'); n=phone(b); reg(n,'n@x.ch','Nora Neu','40'); sql("update public.profiles set role='globaladmin',roles='{}' where number=29"); W0='neu' if mit7 else 'info'
-    if mit7: sql("update public.profiles set done='{tutcoach,tutadmin}' where number=29; update public.profiles set new_until=(now() at time zone 'Europe/Zurich')::date+60 where name='Nora Neu'"); n.reload(); n.wait_for_selector('#n-neu')
+    if mit7: sql("update public.profiles set done='{tutcoach,tutadmin}' where number=29; update public.profiles set new_until=(now() at time zone 'Europe/Zurich')::date+60 where name='Nora Neu'"); n.reload(); wartet(n,'neu')
     # ---- «Neu»: zwei Buttons, zuerst die ersten Schritte wie bisher ----
     if mit7:
         tab(n,'neu'); ok('«Neu» beginnt mit «Erste Schritte», daneben der Grundkurs',segs(n)==['Erste Schritte','Grundkurs'] and druck(n,'#seg-start') and not druck(n,'#seg-kurs') and n.locator('[data-schritt]').count()==5 and 'Tage bleibt dieser Reiter noch da' in main(n)); snap(n,'ku_neu',True)
@@ -129,7 +129,7 @@ with sync_playwright() as p:
     tab(a,'info'); a.wait_for_timeout(300); x=a.locator('#stift').count(); kurs(a); ok('Admins: der Stift ist beim Verein, nicht beim Kurs',x==(1 if mit7 else 0) and a.locator('#stift').count()==0)
     # ---- nach den 60 Tagen: «Neu» ist weg, der Kurs und der Fortschritt bleiben ----
     if mit7:
-        kurs(n,'neu'); n.click('#ku-regeln'); sql("update public.profiles set new_until=(now() at time zone 'Europe/Zurich')::date-1 where name='Nora Neu'"); n.wait_for_selector('#n-neu',state='detached',timeout=20000); n.wait_for_timeout(200); ok('mitten in einer Lektion: weiter geht es auf Start',an(n)=='n-start' and 'Hey Nora' in head(n)); kurs(n); ok(f'in «{KURS}» steht alles noch da','13\n'+VON in main(n) and n.inner_text('#ku-weiter')=='Weiter mit Strafen' and '60 Tagen' not in main(n))
+        kurs(n,'neu'); n.click('#ku-regeln'); sql("update public.profiles set new_until=(now() at time zone 'Europe/Zurich')::date-1 where name='Nora Neu'"); wartet(n,'neu',False); n.wait_for_timeout(200); ok('mitten in einer Lektion: weiter geht es auf Start',an(n)=='n-start' and 'Hey Nora' in head(n)); kurs(n); ok(f'in «{KURS}» steht alles noch da','13\n'+VON in main(n) and n.inner_text('#ku-weiter')=='Weiter mit Strafen' and '60 Tagen' not in main(n))
         out(n); login(n,'m@x.ch'); kurs(n); ok('andere Person am gleichen Handy: eigener Fortschritt','0\n'+VON in main(n))
     # ---- schmale Handys, auch mit allen Reitern ----
     if mit7: sql("update public.profiles set new_until=(now() at time zone 'Europe/Zurich')::date+30 where number=29")

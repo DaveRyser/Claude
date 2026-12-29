@@ -38,7 +38,7 @@ with sync_playwright() as p:
     # ---- beim ersten Öffnen: Tutorial ----
     tab(g,'ref')
     ok('erstes Öffnen: Tutorial der Ref-App',g.inner_text('h1')=='Die Ref-App' and g.locator('#tut-go').count()==1 and g.evaluate("document.getElementById('nav').inert")
-       and g.get_attribute('#n-ref','aria-current')=='page' and g.evaluate("localStorage.getItem('bb-reftut')")==sql("select id from public.profiles where number=3") and 'tutref' in sql("select array_to_string(done,',') from public.profiles where number=3"))
+       and aktiv(g,'ref') and g.evaluate("localStorage.getItem('bb-reftut')")==sql("select id from public.profiles where number=3") and 'tutref' in sql("select array_to_string(done,',') from public.profiles where number=3"))
     snap(g,'tutr_0'); g.click('#tw-lang')
     titel=[]
     for n in range(1,7):

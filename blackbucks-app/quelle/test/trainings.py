@@ -8,7 +8,7 @@ with sync_playwright() as p:
     send=lambda g:(g.click('form [type=submit]'),g.wait_for_timeout(500))
     home=lambda g:g.wait_for_selector('#plus')
     n=lambda w="true":int(sql(f"select count(*) from public.trainings where team='black' and {w}"))
-    a=phone(b,zone=NY); reg(a,'a@x.ch','Mara Test','21'); c=phone(b,zone=NY); reg(c,'b@x.ch','Paul Test','7'); [tab(g,'training') for g in (a,c)]; sql("update public.profiles set role='coach' where name='Mara Test'"); a.wait_for_selector('#n-ordner',timeout=12000)
+    a=phone(b,zone=NY); reg(a,'a@x.ch','Mara Test','21'); c=phone(b,zone=NY); reg(c,'b@x.ch','Paul Test','7'); [tab(g,'training') for g in (a,c)]; sql("update public.profiles set role='coach' where name='Mara Test'"); wartet(a,'ordner',timeout=12000)
     a.locator('[data-tr]').first.click(); a.wait_for_timeout(150); ok('vor Schritt 3: alles wie bisher, kein Plus',a.locator('#plus').count()==0 and a.locator('[data-act=aendern]').count()==0 and a.locator('[data-act=fragen]').count()>0)
     step('3-trainings'); a.wait_for_selector('#plus',timeout=12000); ok('nach Schritt 3 erscheint das Plus ohne Neuladen',True); tick(c); c.locator('[data-tr]').first.click(); c.wait_for_timeout(150); ok('Mitglied hat kein Plus',c.locator('[data-who]').count()==1 and c.locator('#plus').count()==0 and c.locator('[data-act]').count()==0); step('4-rollen','5-teams'); tick(a); ok('nach Schritt 4 und 5 ohne Neuladen',a.locator('#plus').count()==1 and a.locator('article').count()==5)
     snap(a,'t_liste')

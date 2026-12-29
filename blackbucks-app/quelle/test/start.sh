@@ -196,6 +196,8 @@ for s in 32 33; do lauf planen $(bis $s); done
 lauf trainingsplan $(bis 33); lauf lernen $(bis 33)
 # «Einfache Sprache» braucht keinen eigenen Schritt
 for s in 13 32 33; do lauf einfach $(bis $s); done
+# Die Leiste mit «Mehr» und die Reihenfolge brauchen auch keinen Schritt
+for s in 13 33; do lauf mehr $(bis $s); done
 # die älteren Tests nochmals, diesmal von Anfang an mit Schritt 7
 if [ -z "$NUR" ]; then
   export MIT7=1

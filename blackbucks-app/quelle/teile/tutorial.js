@@ -5,7 +5,7 @@
 //  Ref-App   beim ersten Öffnen des Reiters Ref
 // Am Anfang wählt man kurz (drei Folien, das Wichtigste) oder lang (alle). Mit «Einfache Sprache» gibt es für Mitglieder ein eigenes, noch einfacheres (tute-).
 // Danach stehen alle, die zu jemandem passen, im Profil bei «Dein Konto». Welche Folien es gibt, steht in den Listen, die Texte und Bilder in vorlagen.mjs.
-import {$,$$,T,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,chef,v23,v25,v26,v27,v28,v29,v30,v32,v33} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,hush,root,pushUhr,boss,chef,v23,v25,v26,v27,v28,v29,v30,v32,v33} from './hilfe.js';
 import {bar,draw,load,tabsOf} from '../app.js';
 import {ausgeblendet,zeige} from './reiter.js';
 import {einfach,stelle} from './einfach.js';
@@ -14,7 +14,12 @@ const KEY='bb-tutorial';
 // Wurde die App mitten im Tutorial geschlossen, beginnt es beim nächsten Öffnen nochmals
 export const due=()=>{try{return localStorage.getItem(KEY)===S.session?.user?.id;}catch(e){return false;}};
 // eine Folie zeigen; tab ist der Reiter, um den es geht (unten hervorgehoben, aber nicht antippbar)
-const show=(h,tab)=>{root.innerHTML=h;S.page=tab;bar(tabsOf(S.data));$('#nav').inert=true;scrollTo(0,0);};
+// Steht er unter «Mehr» (teile/mehr.js), leuchtet «Mehr», und die erste Folie dazu sagt es. In der Ref-App nicht: Die hat man dann ja schon gefunden.
+let gesagt=new Set(),sag=true;
+const show=(h,tab)=>{
+  root.innerHTML=h;S.page=tab;bar(tabsOf(S.data));$('#nav').inert=true;scrollTo(0,0);
+  if(sag&&byId('n-mehr')&&!byId('n-'+tab)&&!gesagt.has(tab)){gesagt.add(tab);root.querySelector('h1+p')?.append(` «${T('n-'+tab).match(/<span>(.+?)<\/span>/)[1]}» steht unter «Mehr».`);}
+};
 export function end(){document.body.classList.remove('dunkel');$('#nav').inert=false;try{localStorage.removeItem(KEY);}catch(e){}}
 
 const leiste=(n,N)=>`<div role="img" aria-label="Schritt ${n} von ${N}" class="schritte" style="grid-template-columns:repeat(${N},minmax(0,1fr))">${Array.from({length:N},(_,i)=>`<i${i<n?' class="an"':''}></i>`).join('')}</div>`;
@@ -25,7 +30,7 @@ function folge(pre,{kurz,lang},tab,done,txt={},gruss){
   const los=fokus=>{$('#tut-weg').onclick=done;if(fokus)$('#tut-go').focus({preventScroll:true});};
   const step=(ids,n,p)=>{const N=ids.length,h=fill(T(p+ids[n-1]),{...txt,SCHRITT:leiste(n,N),WEITER:n<N?'Weiter':'Los geht’s'});show(h,h.match(/data-tab="(\w+)"/)[1]);$('#tut-go').onclick=n<N?()=>step(ids,n+1,p):done;los(true);};
   const first=()=>{
-    const e=!!gruss?.einfach();
+    const e=!!gruss?.einfach();gesagt.clear();sag=pre!=='tutr-';
     show(fill(T(pre+'0'),{...txt,WAHL:e?'':fill(T('tut-wahl'),{K:kurz.length,L:lang.length,KURZ:art==='kurz',LANG:art==='lang'}),...gruss?.html()}),tab);gruss?.bind(first);
     $$('#app [data-tw]').forEach(b=>{b.onclick=()=>{art=b.dataset.tw;first();$('#tw-'+art).focus({preventScroll:true});};b.onkeydown=x=>{if(/^Arrow/.test(x.key)){x.preventDefault();$('#tw-'+(art==='kurz'?'lang':'kurz')).click();}};b.tabIndex=b.dataset.tw===art?0:-1;});
     $('#tut-go').onclick=()=>e?step(['training','kalender','kontakt'],1,'tute-'):step(art==='kurz'?kurz:lang,1,pre);los(!gruss);
@@ -43,7 +48,7 @@ export function tutorial(from){
     if(neu!==was)try{const r=await rpc('be_new',{p_on:neu});if(r!=='ok')toast(TXT[r]||r);else if(neu&&ausgeblendet(S.data,'neu'))await zeige('neu',true);}catch(e){toast(why(e));}
     end();S.page=neu&&!was?'neu':back;await load();
   };
-  folge('tut-',{kurz:['training','kalender','profil'],lang:['start','training','kalender','ref',v33()&&'lernen','info','kontakt','profil'].filter(Boolean)},'start',done,{TACHO:v25()?' Tippst du auf den Tacho, siehst du deine Saison und die Resultate aller Teams.':'',
+  folge('tut-',{kurz:['training','kalender','profil'],lang:['start','training','kalender','info','kontakt','ref',v33()&&'lernen','profil'].filter(Boolean)},'start',done,{TACHO:v25()?' Tippst du auf den Tacho, siehst du deine Saison und die Resultate aller Teams.':'',
     KALENDER:v33()?'«Be a Fan» zeigt dir Resultate und Gamedays aller Teams. ':'Refkurse und J+S findest du unter «Kurse». ',INFO:v33()?'Dokumente und Links findest du unter «Weiteres».':'Der «Grundkurs» erklärt dir Regeln, Routen, Offense und Defense.',INFOBILD:T(v33()?'tut-info-neu':'tut-info-alt')},{
     einfach,html:()=>({NAME:esc(m.first_name||m.name.split(' ')[0]),GRUSS:einfach()?'Das ist die App vom Verein.':'Wir zeigen dir die App. Wie viel möchtest du sehen?',NEU:(merkt(m)?T('tut-ei-'+(einfach()?1:0)):'')+(can&&!einfach()?T('tut-neu-'+(neu?1:0)):'')}),
     bind:again=>{if($('#bin-neu'))$('#bin-neu').onclick=()=>{neu=!neu;again();$('#bin-neu').focus();};

@@ -1,11 +1,11 @@
 // Reiter Start, Info, Kontakt und Neu, das eigene Profil, und der Trainingsordner, der noch leer ist
-import {$,$$,T,byId,esc,fill,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,JOBS,titel,halte,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,v30,v32,v33,abschnitt,privacy,pushUhr,pause} from './hilfe.js';
+import {$,$$,T,byId,esc,fill,aus,rpc,sb,S,TXT,why,say,toast,hush,submit,DAY,iso,num,JOBS,titel,halte,names,mine,coachy,trainer,boss,list,group,main,head,root,zf,top,rank,jobName,v10,v23,v25,v28,v30,v32,v33,abschnitt,privacy,pushUhr,pause} from './hilfe.js';
 import {setup} from './zweifaktor.js';
 import {pwReset} from './anmelden.js';
 import {codeForm} from './global.js';
 import {codeBox,bindCode} from './ordner.js';
 import {draw,load,go,bar,darf,tabsOf} from '../app.js';
-import {ausgeblendet,zeige} from './reiter.js';
+import {ausgeblendet,zeige,geordnet,aufteilen,verschiebe,verschoben,zuruecksetzen} from './reiter.js';
 import {weiteres,bindWeiteres} from './weiteres.js';
 import {einfach,stelle,woerter} from './einfach.js';
 import {card,naechstes} from './training.js';
@@ -63,20 +63,26 @@ async function bindPush(){
     toast(r==='ok'?(want?'Push-Nachrichten sind eingeschaltet.':'Push-Nachrichten sind ausgeschaltet.'):PUSHTXT[r]||TXT[r]||r);const st=await pushState();show(st);if(st!=='blockiert')pause(on);};
   tb.onclick=async()=>{tb.disabled=true;try{const r=await pushTest();toast(r==='ok'?'Die Testnachricht kommt in etwa einer Minute.':TXT[r]||r);}catch(x){toast(why(x));}tb.disabled=false;};
 }
-// Im Profil: welche Reiter unten stehen. Wirkt sofort, die Leiste darunter zeigt es gleich. Die Regeln dazu stehen in teile/reiter.js
+// Im Profil: welche Reiter es unten gibt und in welcher Reihenfolge. Wirkt sofort, die Leiste darunter zeigt es gleich. Die Regeln dazu stehen in teile/reiter.js
 const tage=n=>n===0?'nur noch heute':n===1?'noch 1 Tag lang':`noch ${n} Tage lang`;
+// Diese vier lassen sich ausblenden. Der Satz steht unter dem Namen, wenn es etwas zu sagen gibt.
 const REITER={
-  ref:['Ref-App',on=>on?'Ein: Unten gibt es den Reiter «Ref».':'Aus: Tippst du bei einem Ref-Einsatz auf «Ref-App öffnen», ist der Reiter an diesem Tag wieder da.'],
-  ordner:['Trainingsordner',on=>on?'Ein: Unten gibt es den Reiter «Ordner».':'Aus: Die Übungen bleiben da. Schalte den Reiter wieder ein, wenn du sie brauchst.'],
-  lernen:['Lernen',on=>on?'Ein: Unten gibt es den Reiter «Lernen» mit Grundkurs, Filmstudy und Übungen.':'Aus: Rund um eine Filmstudy ist der Reiter trotzdem da, 4 Tage vorher bis 4 Tage nachher.'],
-  neu:['Neu im Team',on=>on?`Ein: Unten gibt es den Reiter «Neu», ${tage(S.data?.me?.new_days)}.`:`Aus: Du kannst ihn ${tage(S.data?.me?.new_days)} wieder einschalten. Den Grundkurs findest du auch unter «${v33()?'Lernen':'Info'}».`]};
+  ref:on=>on?'':'Tippst du bei einem Ref-Einsatz auf «Ref-App öffnen», ist er an diesem Tag wieder da.',
+  ordner:on=>on?'':'Die Übungen bleiben da.',
+  lernen:on=>on?'':'Rund um eine Filmstudy ist er trotzdem da, 4 Tage vorher bis 4 Tage nachher.',
+  neu:on=>on?`Ist ${tage(S.data?.me?.new_days)} da.`:`Du kannst ihn ${tage(S.data?.me?.new_days)} wieder einschalten. Den Grundkurs findest du auch unter «${v33()?'Lernen':'Info'}».`};
+const MEHR=on=>on?'Ein: Unten stehen höchstens 6 Reiter. Sind es mehr, kommen die übrigen unter «Mehr».':'Aus: Alle Reiter stehen unten nebeneinander, dafür kleiner.';
+function reiterListe(){
+  const d=S.data,l=geordnet(d,darf(d)),erster=aufteilen(d,tabsOf(d)).mehr[0];
+  return l.map((k,i)=>(k===erster?T('rl-mehr'):'')+aus(aus(fill(T('rl-'+k),{SW:REITER[k]?T('rl-s-'+k):'',SUB:REITER[k]?.(!ausgeblendet(d,k))}),i<2),i===l.length-1)).join('');
+}
 // Im Profil: «Einfache Sprache» (teile/einfach.js). Wirkt sofort, auch auf die Leiste unten.
 const EINFACH=on=>on?'Ein: kurze Sätze, grosse Buttons, nur das Wichtigste.':'Weniger Text, kurze Sätze und nur das Wichtigste.';
 function bindEinfach(){
   const c=byId('p-ei');if(!c)return;c.checked=einfach();if(c.checked)woerter(root);
   c.onchange=async()=>{const on=c.checked;c.disabled=true;try{await stelle(on);toast(on?'Einfache Sprache ist ein.':'Einfache Sprache ist aus.');}catch(e){c.checked=!on;toast(why(e));}c.closest('label').querySelector('small').textContent=EINFACH(c.checked);if(c.checked)woerter(root);document.body.classList.toggle('einfach',c.checked);bar(tabsOf(S.data));pause(c);};
 }
-const reiterBox=()=>Array.isArray(S.data.me.done)?fill(T('p-reiter'),{ROWS:darf(S.data).filter(k=>REITER[k]).map(k=>fill(T('p-reiter-sw'),{KEY:k,TITLE:REITER[k][0],SUB:REITER[k][1](!ausgeblendet(S.data,k))})).join('')}):'';
+const reiterBox=()=>Array.isArray(S.data.me.done)?fill(T('p-reiter'),{ROWS:reiterListe()}):'';
 // Im Profil: «Meine Stats» auf der eigenen Seite zeigen oder nicht. Die Seite ist versteckt, darum steht der Schalter erst da,
 // wenn jemand sie gefunden hat (saison in profiles.done), und bei Admins immer.
 const STATS=on=>on?'Ein: Hinter dem Tacho auf der Startseite siehst du deine TD, XP, INT, Flag Pulls, Sacks und Safetys.':'Aus: Hinter dem Tacho stehen keine Stats. Record, Gamedays und Spiele bleiben.';
@@ -92,16 +98,26 @@ function schalter(id,k,text,dazu){
   w.onchange=async()=>{const on=w.checked;w.disabled=true;zeig();try{await zeige(k,on);}catch(x){w.checked=!on;zeig();toast(why(x));}pause(w);await load(true);};
 }
 // Was unter dem Button «Speichern» steckt, rückt ins Bild. Der Balken darüber bleibt dabei zu sehen.
+const rutsch=top=>scrollBy({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}),verdeckt=e=>e.getBoundingClientRect().bottom-$('.cta').getBoundingClientRect().top;
 function insBild(k){
-  const b=byId('kl-'+k),over=byId('kb-'+k).getBoundingClientRect().bottom-$('.cta').getBoundingClientRect().top;
-  if(over>0)scrollBy({top:Math.min(over,b.getBoundingClientRect().top-60),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  const over=verdeckt(byId('kb-'+k));if(over>0)rutsch(Math.min(over,byId('kl-'+k).getBoundingClientRect().top-60));
 }
 function bindReiter(){
-  $$('#app [data-rt]').forEach(w=>{
-    const k=w.dataset.rt,text=()=>{w.closest('label').querySelector('small').textContent=REITER[k][1](w.checked);},leiste=()=>{if(S.data?.me&&['form','app'].includes(S.view))bar(tabsOf(S.data));};
-    w.checked=!ausgeblendet(S.data,k);
-    w.onchange=async()=>{const on=w.checked,fertig=zeige(k,on);w.disabled=true;text();leiste();insBild('reiter');try{await fertig;}catch(x){w.checked=!on;text();leiste();toast(why(x));}pause(w);await load(true);};
-  });
+  const box=byId('rl');if(!box)return;
+  // Liste und Leiste neu zeichnen. Der angetippte Pfeil bleibt dabei unter dem Finger.
+  const zeig=()=>{
+    if(box.isConnected)box.innerHTML=reiterListe();if(S.data?.me&&['form','app'].includes(S.view))bar(tabsOf(S.data));if(!box.isConnected)return;
+    byId('rl-w').hidden=!verschoben(S.data);
+    box.querySelectorAll('[data-rt]').forEach(w=>{const k=w.dataset.rt;w.checked=!ausgeblendet(S.data,k);w.closest('.rl-r').classList.toggle('aus',!w.checked);
+      w.onchange=async()=>{const fertig=zeige(k,w.checked);halte(w,zeig);const n=byId('rt-'+k),over=verdeckt(n.closest('.rl-r'))+8;n.focus({preventScroll:true});pause(n);if(over>8)rutsch(over);try{await fertig;}catch(x){zeig();toast(why(x));}await load(true);};});
+    for(const [q,um] of [['rh',-1],['rr',1]])box.querySelectorAll(`[data-${q}]`).forEach(b=>b.onclick=()=>{
+      halte(b,()=>{verschiebe(b.dataset[q],um,geordnet(S.data,darf(S.data)),schief);zeig();});
+      const n=byId(b.id);(n.disabled?byId(b.id.replace(/^rl-./,um<0?'rl-r':'rl-h')):n).focus({preventScroll:true});});
+  };
+  const schief=e=>{zeig();toast(why(e));};
+  zeig();byId('rl-normal').onclick=()=>{zuruecksetzen(schief);zeig();byId('kl-reiter').focus({preventScroll:true});};
+  const m=byId('mehr-an'),text=()=>{m.checked=!ausgeblendet(S.data,'mehr');m.closest('label').querySelector('small').textContent=MEHR(m.checked);};
+  text();m.onchange=async()=>{const fertig=zeige('mehr',m.checked);text();zeig();try{await fertig;}catch(x){text();zeig();toast(why(x));}pause(m);await load(true);};
 }
 // Balken zum Aufklappen, wie im Admin: immer nur einer ist offen. Der angetippte Balken bleibt unter dem Finger, und was aufgeht, rückt ins Bild.
 function bindFalten(){
@@ -191,7 +207,7 @@ export function profil(){
   // Oben Foto, Name und Nummern, der Rest zum Aufklappen: Handynummer mit WhatsApp, Reiter, Benachrichtigungen (Push-Nachrichten und Aktionstage) und Dein Konto
   S.view='form';hush();const falte=(KEY,TITLE,BODY)=>BODY?fill(T('falte'),{KEY,TITLE,BODY}):'';
   root.innerHTML=fill(T('t-profil'),{NUM:num(m.number),PIC:m.photo||'',EINFACH:Array.isArray(m.done)?fill(T('p-einfach'),{SUB:EINFACH(einfach())}):'',FALTEN:falte('tel','Anrufe und WhatsApp',fill(T('p-num'),{TEL:m.phone&&v10()?telBox():'',SHOW:job?'Ein: Deine Nummer steht bei deinem Namen, man kann dich anrufen. Aus: Sie steht nicht in der App, der WhatsApp-Button funktioniert trotzdem.':'Wirkt erst mit einer Rolle, zum Beispiel als Coach. Dann steht deine Nummer bei deinem Namen, und man kann dich anrufen.'}))
-    +falte('reiter','Reiter unten',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Benachrichti&shy;gungen',(v14()?T('p-push'):'')+tageBox())+falte('refqr','Ref-App für alle',fill(T('p-refqr'),{QR:qr(refLink()),LINK:esc(refLink()),ZEIGE:esc(refLink().replace(/^https?:\/\//,'').replace(/\/$/,''))}))+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
+    +falte('reiter','Reiter',reiterBox())+falte('stats','Meine Stats',statsBox())+falte('push','Benachrichti&shy;gungen',(v14()?T('p-push'):'')+tageBox())+falte('refqr','Ref-App für alle',fill(T('p-refqr'),{QR:qr(refLink()),LINK:esc(refLink()),ZEIGE:esc(refLink().replace(/^https?:\/\//,'').replace(/\/$/,''))}))+falte('konto','Dein Konto',fill(T('p-konto'),{GLOBAL:m.role==='globaladmin'?' <b>Du bist Globaladmin.</b> Übergib die Rolle vorher im Admin, sonst hat sie danach vielleicht niemand mehr.':'',TUTS:(trainer(S.data)?T('l-tutc'):'')+(boss(S.data)&&v10()?T('l-tuta'):'')+T('l-tutr')}))});scrollTo(0,0);
   const f=$('form').elements;f.pfirst.value=f1;f.plast.value=m.name.slice(f1.length).trim();f.pnumber.value=m.number??'';f.pphone.value=m.phone?tel(m.phone):'';f.pshow.checked=m.phone?m.show_phone:true;
   if(!neu){$('#foto-teil').hidden=$('#tel-teil').hidden=$('#f-tel').hidden=true;$('#alt').hidden=false;}
   // Foto: own = neu gewählt, gone = entfernt

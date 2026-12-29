@@ -157,6 +157,14 @@ Version 4.4 (mit Datenbank-Schritt 33) dreht sich ums **Planen und Lernen**. Mit
 
 Antworten bei Abstimmungen und «Ich komme» löscht die Datenbank 30 Tage nach dem Event, «angeschaut» nach einem halben Jahr (`private.aufraeumen_33`).
 
-Die App zeigt die Version seit dem 25. Dezember 2026 **mit Punkt**: 3.6 statt 36 (`package.json`, davon die ersten zwei Zahlen, siehe `build.mjs`). Danach kommen 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3 und 4.4. Eine kleine Korrektur heisst 3.6.1 und zeigt weiterhin 3.6. In diesem Text und in den alten Commits stehen die Nummern noch ohne Punkt: Version 36 ist 3.6, Version 28 ist 2.8 und Version 9 ist 0.9.
+Version 4.5 räumt die **Leiste unten** auf, ohne eigenen Schritt der Datenbank. Dort haben höchstens sechs Reiter Platz. Sind es mehr, bleiben die ersten fünf, und der sechste ist «Mehr» (`teile/mehr.js`): Die schräge Marke geht in gross nach oben auf und zeigt die übrigen, für Mitglieder in Gold mit schwarzer Linie, für Coaches und Admins in Schwarz mit goldener. Das Feld ist nur so hoch, wie es Reiter hat, und fährt immer aus der Leiste aus. Die Seite dahinter bleibt abgedunkelt zu sehen.
+
+- **Reihenfolge** (`teile/reiter.js`): «Start» steht immer zuerst, danach Training, Kalender, Info, Kontakt und dann der Rest. Im Profil unter «Reiter» verschiebt jede Person sie mit Pfeilen. In der Datenbank ist das ein einziges Wort in `profiles.done`: «folge» und für jeden Reiter ein Buchstabe, zum Beispiel `folgetkionrdlva`. Gespeichert wird, wenn eine Weile niemand mehr tippt. Ein Reiter, den es erst später gibt, kommt von selbst an seinen gewohnten Platz am Schluss.
+- **Alle zeigen**: Wer den Schalter «Mehr» im Profil ausschaltet («ausmehr»), sieht wie früher alle Reiter nebeneinander, dafür kleiner.
+- **Tutorials**: Steht ein Reiter unter «Mehr», leuchtet auf der Folie «Mehr», und die erste Folie dazu sagt es.
+
+In den Tests öffnet `tab()` in `gemeinsam.py` «Mehr» von selbst. `tabs()` zählt alle Reiter, `unten()` nur, was in der Leiste steht.
+
+Die App zeigt die Version seit dem 25. Dezember 2026 **mit Punkt**: 3.6 statt 36 (`package.json`, davon die ersten zwei Zahlen, siehe `build.mjs`). Danach kommen 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4 und 4.5. Eine kleine Korrektur heisst 3.6.1 und zeigt weiterhin 3.6. In diesem Text und in den alten Commits stehen die Nummern noch ohne Punkt: Version 36 ist 3.6, Version 28 ist 2.8 und Version 9 ist 0.9.
 
 Der Testserver liest die Werte seit Version 29 wie Supabase aus dem JSON (`json_to_record`), nach den Typen der Funktion. Vorher kam eine leere Liste bei einem `jsonb`-Wert falsch an.

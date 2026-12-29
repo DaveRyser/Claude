@@ -19,7 +19,8 @@ import {loadJahre} from './teile/jahre.js';
 import {refapp,refBis} from './teile/refapp.js';
 import {bindRef} from './teile/ref.js';
 import {bindSpiele} from './teile/spiele.js';
-import {sichtbar} from './teile/reiter.js';
+import {sichtbar,geordnet,aufteilen} from './teile/reiter.js';
+import {mehrAuf,mehrZu,offen as mehrOffen} from './teile/mehr.js';
 import {kontrolleLaden} from './teile/kontrolle.js';
 import {loadTage} from './teile/aktionstage.js';
 import {pruefe,seite,bindNeu} from './teile/neues.js';
@@ -33,13 +34,20 @@ const PAGES={start,training,kalender,ref:refapp,ordner,lernen,info,kontakt,neu,v
 // Ordner: ab Schritt 9 für alle mit Zugang, davor nur der leere Platz für Coaches
 // Ref: die Ref-App für alle, sie braucht keine Datenbank
 export const darf=d=>['start','training','kalender','ref',(('ordner'in d.me?d.me.ordner:coachy(d.me))||darfPlaene(d))&&'ordner',(d.me.db||0)>=33&&'lernen','info','kontakt',d.me.new_days!=null&&'neu',rank(d)?'admin':imVorstand(d)&&'vorstand'].filter(Boolean);
-// Was davon unten steht: Ref-App, Ordner und «Neu» lassen sich im Profil ausblenden (teile/reiter.js)
-export const tabsOf=d=>darf(d).filter(k=>sichtbar(d,k));
+// Was davon zu sehen ist und in welcher Reihenfolge, stellt jede Person im Profil ein (teile/reiter.js)
+export const tabsOf=d=>geordnet(d,darf(d).filter(k=>sichtbar(d,k)));
+// woran man erkennt, ob sich an der Leiste etwas geändert hat
+const stand=({unten,mehr})=>unten.join()+(mehr.length?'|'+mehr.join():'');
 const keep=p=>{try{p?sessionStorage.setItem('bb-reiter',p):sessionStorage.removeItem('bb-reiter');}catch(e){}};
 export function bar(tabs){
-  const on=tabs&&tabs.join();document.body.classList.toggle('tabs',!!tabs);nav.hidden=!tabs;if(!tabs)return nav.dataset.on='';
-  if(nav.dataset.on!==on){nav.dataset.on=on;nav.className=tabs.length>8?'eng acht neun':tabs.length>7?'eng acht':tabs.length>6?'eng':'';nav.innerHTML=tabs.map(k=>T('n-'+k)).join('');nav.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));}
-  nav.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===S.page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.body.classList.toggle('tabs',!!tabs);nav.hidden=!tabs;if(!tabs){mehrZu({gleich:true});return nav.dataset.on='';}
+  const t=aufteilen(S.data,tabs),{unten,mehr}=t,on=stand(t),n=unten.length;
+  if(nav.dataset.on!==on){
+    mehrZu({gleich:true});nav.dataset.on=on;nav.className=n>8?'eng acht neun':n>7?'eng acht':n>6?'eng':'';nav.innerHTML=unten.map(k=>T('n-'+k)).join('')+(mehr.length?T('n-mehr'):'');
+    nav.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{mehrZu();go(b.dataset.go);});if(byId('n-mehr'))byId('n-mehr').onclick=()=>mehrOffen()?mehrZu():mehrAuf(mehr,go);
+  }
+  // Steht der offene Reiter unter «Mehr», leuchtet «Mehr»
+  nav.querySelectorAll('button').forEach(b=>(b.dataset.go?b.dataset.go===S.page:mehr.includes(S.page))?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 }
 // den offenen Reiter zeichnen; top: wieder oben anfangen
 export function draw(top){
@@ -98,7 +106,7 @@ export async function load(quiet){
       if(S.page==='admin'&&S.ant&&d.me.antraege!=null&&d.me.antraege!==S.ant.length)loadJoin();
       // Verglichen wird mit dem, was unten steht. So geht ein Reiter, der nur für heute da war, um Mitternacht von selbst weg.
       // Ist gerade eine Auswahlliste offen oder ein Video, wartet das Neuzeichnen, sonst ginge es einem unter dem Finger zu.
-      if(nav.dataset.on===tabsOf(d).join()&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)||document.activeElement?.closest?.('#app select')||$('#app video')))return paint();
+      if(nav.dataset.on===stand(aufteilen(d,tabsOf(d)))&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)||document.activeElement?.closest?.('#app select')||$('#app video')))return paint();
     }
     draw(!quiet);if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}if(S.page==='vorstand'&&!S.zahlen)loadZahlen();
   }catch(e){if(!quiet){show('err',T('t-err'));say(why(e));$('#again').onclick=()=>load();$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}}

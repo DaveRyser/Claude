@@ -20,16 +20,18 @@ def kurz(g,name,N,titel):
     ok(f'{name} kurz: {titel}',da==titel,da)
 # alle Folien ansehen: Fortschritt, Reiter unten, nichts abgeschnitten (der Tacho ist absichtlich angeschnitten), keine Lücken im Text
 VOLL="""(()=>{const k=document.querySelector('.buehne').firstElementChild,R=k.getBoundingClientRect(),aus=[];for(const e of k.children){if(getComputedStyle(e).position==='absolute')continue;const r=e.getBoundingClientRect();if(r.left<R.left-1||r.right>R.right+1||(k.children.length>1&&(r.top<R.top-1||r.bottom>R.bottom+1)))aus.push(e.textContent.trim().slice(0,30));}return aus})()"""
-TEXT={}
+TEXT={}; WEG={}
 def folien(g,name,reiter,bild=None):
-    N=len(reiter); wahl(g,name,N); da=[]
+    N=len(reiter); wahl(g,name,N); da=[]; WEG[name]=g.inner_text('#app')
     for i in range(1,N+1):
-        g.click('#tut-go'); g.wait_for_timeout(250); t=g.inner_text('#app'); TEXT[name]=TEXT.get(name,'')+t; aus=g.evaluate(VOLL); da.append(an(g))
+        g.click('#tut-go'); g.wait_for_timeout(250); t=g.inner_text('#app'); TEXT[name]=TEXT.get(name,'')+t; WEG[name]+=t; aus=g.evaluate(VOLL); da.append(an(g))
         ok(f'{name} {i}: {g.inner_text("h1")!r}'.replace('\\n',' '),g.locator(f'[aria-label="Schritt {i} von {N}"]').count()==1 and '%%' not in t and 'undefined' not in t and aus==[] and g.locator('.buehne button,.buehne [id]').count()==0 and g.locator('#nav[inert]').count()==1 and g.evaluate('document.documentElement.scrollWidth<=innerWidth') and g.inner_text('#tut-go')==('Weiter' if i<N else 'Los geht’s'),(aus,t[-160:]))
         if bild: snap(g,f'{bild}{i}')
-    ok(f'{name}: unten leuchtet der passende Reiter',da==reiter,da)
-M=['Start','Training','Kalender','Ref','Info','Kontakt','Kontakt']; K=['Training']*3+['Start']+['Training']*2+['Kalender','Ordner']; R=['Ref']*6
-if schritt33(): M.insert(4,'Lernen'); K+=['Ordner','Lernen'] # dazu «Übungen zusammenstellen» und «Filmstudy vorbereiten»
+    # Steht der Reiter unter «Mehr», leuchtet «Mehr». Das sagt die Begrüssung oder die erste Folie dazu, einmal. In der Ref-App nicht.
+    mehr=[NAME[k] for k in unterMehr(g)]; soll=['Mehr' if r in mehr else r for r in reiter]; ok(f'{name}: unten leuchtet der passende Reiter',da==soll,(da,soll))
+    ok(f'{name}: sagt einmal, was unter «Mehr» steht',all(WEG.get(name,'').count(f'«{r}» steht unter «Mehr».')==(r in mehr and not name.endswith('Ref-App')) for r in set(reiter)),WEG.get(name))
+M=['Start','Training','Kalender','Info','Kontakt','Ref','Kontakt']; K=['Training']*3+['Start']+['Training']*2+['Kalender','Ordner']; R=['Ref']*6
+if schritt33(): M.insert(6,'Lernen'); K+=['Ordner','Lernen'] # dazu «Übungen zusammenstellen» und «Filmstudy vorbereiten»
 with sync_playwright() as p:
     b=browser(p); A=['Admin']*(8 if schritt32() else 7 if schritt27() else 6 if schritt23() else 5)
     if schritt25(): K.insert(5,'Training') # dazu «Resultate und Stats»
@@ -45,7 +47,7 @@ with sync_playwright() as p:
     # ohne Verbindung merkt es sich das Handy
     sql("update public.profiles set done='{}' where number=9"); o.evaluate("localStorage.removeItem('bb-reftut')"); frisch(o); o.route('**/rpc/tick_step',lambda r:r.abort()); tab(o,'start'); tab(o,'ref'); o.wait_for_selector('#tut-weg'); o.click('#tut-weg'); frisch(o); tab(o,'start'); tab(o,'ref'); ok('ohne Netz: trotzdem nur einmal',o.locator('.ra-tabs').count()==1 and 'tutref' not in DONE(9)); o.unroute('**/rpc/tick_step')
     # ausgeblendeter Reiter: das Tutorial geht trotzdem, danach ist er wieder weg
-    sql("update public.profiles set done=array_append(done,'ausref') where number=9"); frisch(o); konto(o); o.click('#tut-ref'); o.wait_for_selector('#tut-go'); ok('ausgeblendet: Tutorial zeigt den Reiter',an(o)=='Ref'); o.click('#tut-weg'); drin(o); o.wait_for_timeout(300); ok('nachher wieder ausgeblendet','Ref' not in tabs(o) and an(o)=='Kontakt',tabs(o))
+    sql("update public.profiles set done=array_append(done,'ausref') where number=9"); frisch(o); konto(o); o.click('#tut-ref'); o.wait_for_selector('#tut-go'); ok('ausgeblendet: Tutorial zeigt den Reiter',aktiv(o,'ref')); o.click('#tut-weg'); drin(o); o.wait_for_timeout(300); ok('nachher wieder ausgeblendet','Ref' not in tabs(o) and an(o)=='Kontakt',tabs(o))
     # vom Start aus geöffnet führt das Profil auch dorthin zurück
     tab(o,'start'); o.click('#me'); falte(o,'konto'); o.click('#tut'); o.wait_for_selector('#tut-weg'); o.click('#tut-weg'); drin(o); o.wait_for_timeout(400); ok('Profil vom Start aus: zurück auf den Start',an(o)=='Start')
     # ---- Coach und Admin zugleich: immer nur eine Karte ----

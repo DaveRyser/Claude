@@ -105,6 +105,7 @@ KLICK=Page.click
 def klick(g,q,**k):
     m=re.fullmatch(r'#[wenu](\d+)',q)
     if m and not g.locator(q).count(): karte(g,m[1])
+    if (r:=re.fullmatch(r'#n-([a-z]+)',q)) and r[1] in unterMehr(g): KLICK(g,'#n-mehr'); q='#mr-'+r[1] # der Reiter steht unter «Mehr»
     return KLICK(g,q,**k)
 Page.click=klick
 def falte(g,k): # im Profil einen Balken aufklappen, falls er zu ist: tel, reiter, push oder konto
@@ -114,7 +115,19 @@ def falte(g,k): # im Profil einen Balken aufklappen, falls er zu ist: tel, reite
 def out(g): tab(g,'kontakt'); (g.click('#profil'),falte(g,'konto')) if g.locator('#profil').count() else None; g.click('#out'); g.wait_for_selector('#to-signup') # Abmelden steht ab Schritt 6 im Profil
 def tick(g): g.wait_for_timeout(8700) # so lange, bis die Liste sicher neu geladen hat
 def toast(g): g.wait_for_timeout(700); return g.inner_text('#toast')
-def tabs(g): return [x.strip() for x in g.locator('#nav button').all_inner_texts()]
+# Unten haben höchstens sechs Reiter Platz, die übrigen stehen unter «Mehr» (teile/mehr.js). unten: was man in der Leiste sieht. tabs: alle, die es gibt, in der Reihenfolge von früher.
+NAME=dict(start='Start',training='Training',kalender='Kalender',ref='Ref',ordner='Ordner',lernen='Lernen',info='Info',kontakt='Kontakt',neu='Neu',vorstand='Vorstand',admin='Admin')
+def unten(g): return [x.strip() for x in g.locator('#nav button').all_inner_texts()]
+def unterMehr(g): return [k for k in (g.evaluate("document.querySelector('#nav').dataset.on||''")+'|').split('|')[1].split(',') if k]
+def tabs(g):
+    r=list(NAME.values()); return sorted([x for x in unten(g) if x!='Mehr']+[NAME[k] for k in unterMehr(g)],key=lambda x:r.index(x) if x in r else 99)
+def gibt(g,k): return NAME[k] in tabs(g)
+def wartet(g,k,da=True,timeout=20000): # bis es einen Reiter gibt, oder bis er weg ist
+    g.wait_for_function(f"{'' if da else '!'}(document.querySelector('#nav').dataset.on||'').split(/[|,]/).includes('{k}')",timeout=timeout); g.wait_for_timeout(100)
+def offenId(g): # welcher Reiter offen ist, auch wenn er unter «Mehr» steht: n-start, n-ref …
+    i=g.evaluate("document.querySelector('#nav [aria-current]')?.id"); return 'n-'+g.evaluate("sessionStorage.getItem('bb-reiter')") if i=='n-mehr' else i
+def aktiv(g,k): # der Reiter leuchtet. Steht er unter «Mehr», leuchtet «Mehr».
+    i=g.evaluate("[...document.querySelectorAll('#nav [aria-current]')].map(x=>x.id).join()"); return i==('n-mehr' if k in unterMehr(g) else 'n-'+k)
 def tabs0(g): return [x for x in tabs(g) if x!='Lernen'] # «Lernen» gibt es erst ab Schritt 33, die älteren Tests zählen den Reiter nicht mit
 main=lambda g:g.inner_text('main').replace('\xad',''); head=lambda g:g.inner_text('#app header').replace('\n',' | ').replace('\xa0',' ')
 small=lambda g:g.evaluate("[...document.querySelectorAll('button,input')].filter(b=>b.offsetParent&&!['checkbox','radio'].includes(b.type)&&b.getBoundingClientRect().height<44).map(b=>b.id+' '+b.innerText)")

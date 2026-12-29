@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ok('Nachher: zuerst auf der Startseite, später im Archiv','auf deiner Startseite 24 Stunden lang «Anwesenheit kontrollieren»' in texte[3] and '«Auswertung» im Archiv' in texte[3] and 'So war es, bestätigen' in texte[3])
     ok('Präsenz: 4 Wochen oder Saison, Gamedays und Ref-Einsätze, nur Bestätigtes','Letzte 4 Wochen' in texte[4] and 'an Gamedays und als Ref' in texte[4] and 'Es zählt nur, was bestätigt ist.' in texte[4])
     e,o=(-4,-3) if schritt33() else (-2,-1); ok('Kalender: Nachricht an alle, danach Ordner mit Code',('Nachricht für WhatsApp' if schritt33() else 'Push-Nachricht') in texte[e] and 'Code' in texte[o] and 'eigene Übungen' in texte[o] and k.inner_text('#tut-go')=='Los geht’s')
-    ok('Reiter unten passend',k.locator(f'#n-{"lernen" if schritt33() else "ordner"}[aria-current=page]').count()==1)
+    ok('Reiter unten passend',aktiv(k,'lernen' if schritt33() else 'ordner'))
     k.click('#tut-go'); drin(k); k.wait_for_timeout(900)
     ok('fertig: zurück auf Start, Karte weg, gemerkt',k.locator('#h-coach').count()==0 and k.locator('#nav[inert]').count()==0 and 'tutcoach' in DONE(11).split(','),(k.locator('#h-coach').count(),k.locator('#nav[inert]').count(),DONE(11)))
     k.reload(); drin(k); tab(k,'start'); k.wait_for_timeout(600); ok('auch nach dem Neuladen weg',k.locator('#h-coach').count()==0)

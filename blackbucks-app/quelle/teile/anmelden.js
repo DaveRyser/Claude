@@ -84,7 +84,7 @@ export function join(){
     try{localStorage.setItem('bb-tutorial',S.session.user.id);}catch(e){}await load();});
   $('#out').onclick=()=>sb.auth.signOut({scope:'local'});
 }
-// Wartet auf die Freigabe: nur dieser Bildschirm. Die App schaut alle 8 Sekunden nach und geht nach der Freigabe von selbst weiter.
+// Wartet auf die Freigabe: nur dieser Bildschirm. Die App schaut alle 20 Sekunden nach, später jede Minute, und geht nach der Freigabe von selbst weiter.
 export function wait(){
   const a=S.data.antrag;
   show('wartet',fill(T('wartet'),{NAME:esc(a.name),INFO:esc([a.number!=null&&'Nummer '+a.number,a.team?names([a.team]):'Team noch offen'].filter(Boolean).join(', '))}));

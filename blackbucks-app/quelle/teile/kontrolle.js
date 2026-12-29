@@ -11,7 +11,7 @@ const bis=x=>new Date(x.starts_at).getTime()+26*36e5;
 export const kontrolleBis=()=>Math.max(...S.data.ko.map(bis));
 const eigene=({me,manages})=>(me.db||0)>=13&&(me.role==='coach'||me.roles?.includes('coach'))?mine(me).filter(k=>manages?.includes(k)):[];
 
-// Kommt mit den Daten der App (load in app.js). Die lädt sie alle 8 Sekunden, hier fragt sie nur, wenn sich etwas geändert haben kann:
+// Kommt mit den Daten der App (load in app.js). Die lädt sie alle 20 Sekunden, hier fragt sie nur, wenn sich etwas geändert haben kann:
 // wenn ein Training zu Ende ist (dann fehlt es in der Liste der nächsten), nach dem Speichern und sonst einmal pro Minute.
 const PAUSE=6e4;
 export async function kontrolleLaden(d,gone){

@@ -72,7 +72,11 @@ function blocked(){show('gesperrt',T('gesperrt'));document.body.classList.add('d
 
 // ---- Daten laden. quiet: im Hintergrund, zeichnet nur neu, wenn sich etwas geändert hat ----
 const LIVE=['start','training','kalender','kontakt','neu'],LIVEV=['app','gesperrt','wartet'];
+// Damit die Anzeige aktuell bleibt, auch wenn andere etwas antippen: alle 20 Sekunden, solange jemand die App braucht. Hat zwei Minuten lang niemand getippt, einmal pro Minute.
+// Was jemand selbst tut und das Öffnen der App laden immer sofort. Die Tests bauen die App mit kürzeren Zeiten.
+const [TAKT,LEISE]=CONFIG.takt||[2e4,6e4],WACH=12e4;let geladen=0,getippt=Date.now();
 export async function load(quiet){
+  geladen=Date.now();
   const who=S.session?.user?.id,ep=S.epoch,gone=()=>S.session?.user?.id!==who||ep!==S.epoch;
   try{
     const team=()=>rpc('overview_team',{p_team:S.team,how_many:S.many});
@@ -132,13 +136,12 @@ const check=()=>{if(!S.session||document.hidden)return;if($('.busy'))return touc
 if(!ready)show('setup',T('t-setup'));
 else{
   // nur was jemand selbst tut: tippen, wischen, schreiben. Was die App selbst scrollt, zählt nicht.
-  for(const k of ['pointerdown','keydown','touchstart','wheel','input'])addEventListener(k,e=>{if(e.isTrusted)touch();},{capture:true,passive:true});
+  for(const k of ['pointerdown','keydown','touchstart','wheel','input'])addEventListener(k,e=>{if(e.isTrusted){getippt=Date.now();touch();}},{capture:true,passive:true});
   // Wer mit einem Link aus einer E-Mail kommt, ist gerade erst angekommen
   if(/access_token|refresh_token|[?&](code|token_hash)=/.test(location.hash+location.search))seen();
   setInterval(check,15000);pushRegister();
   addEventListener('pagehide',()=>{if(S.session)seen();});
-  // die Anzeige bleibt aktuell, auch wenn andere etwas antippen
-  setInterval(()=>{if(S.session&&LIVEV.includes(S.view)&&!document.hidden)load(true);},8000);
+  setInterval(()=>{const jetzt=Date.now();if(S.session&&LIVEV.includes(S.view)&&!document.hidden&&jetzt-geladen>=(jetzt-getippt<WACH?TAKT:LEISE))load(true);},1000);
   // Der Browser behält die Seite bis zu 10 Minuten, und auf dem Home-Bildschirm gibt es kein Neuladen. Darum prüft die App
   // beim Öffnen selbst: Zur neuesten Version liegt eine Datei stand-….txt auf dem Server. Fehlt die zu dieser Seite, ist sie alt.
   const fresh=async first=>{
@@ -150,7 +153,7 @@ else{
       sessionStorage.setItem('bb-neu',Date.now());await fetch(location.href,{cache:'reload'});location.reload();
     }catch(x){}
   };
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.session)seen();return;}if(S.session&&idle()){expire();return;}if(S.session){seen();if(LIVEV.includes(S.view))load(true);if(S.view==='app'&&S.page!=='start')fetchKurse(true);}fresh();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.session)seen();return;}if(S.session&&idle()){expire();return;}getippt=Date.now();if(S.session){seen();if(LIVEV.includes(S.view))load(true);if(S.view==='app'&&S.page!=='start')fetchKurse(true);}fresh();});
   fresh(true);
   try{S.page=sessionStorage.getItem('bb-reiter')||'start';}catch(e){}
   sb.auth.onAuthStateChange((ev,s)=>{

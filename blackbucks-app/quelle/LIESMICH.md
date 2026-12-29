@@ -176,6 +176,8 @@ Version 4.6 bringt Bild und Video zum Wischen und den Reiter «Profil». Auch da
 
 Geprüft in `test/schau.py`, `test/mehr.py` und `test/planen.py`.
 
-Die App zeigt die Version seit dem 25. Dezember 2026 **mit Punkt**: 3.6 statt 36 (`package.json`, davon die ersten zwei Zahlen, siehe `build.mjs`). Danach kommen 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5 und 4.6. Eine kleine Korrektur heisst 3.6.1 und zeigt weiterhin 3.6. In diesem Text und in den alten Commits stehen die Nummern noch ohne Punkt: Version 36 ist 3.6, Version 28 ist 2.8 und Version 9 ist 0.9.
+Version 4.7 **lädt seltener nach**, damit die Datenbank auch mit mehr Mitgliedern genug Luft hat: alle 20 Sekunden statt alle 8, solange jemand die App braucht, und einmal pro Minute, wenn zwei Minuten niemand getippt hat (`app.js`, `TAKT` und `LEISE`). Was jemand selbst tut und das Öffnen der App laden weiterhin sofort, ebenso das erste Tippen nach einer Pause. Die Tests bauen die App mit 7 Sekunden (`takt` in der Test-Einstellung), nur `test/takt.py` prüft mit den echten Zeiten und einer schnelleren Uhr.
+
+Die App zeigt die Version seit dem 25. Dezember 2026 **mit Punkt**: 3.6 statt 36 (`package.json`, davon die ersten zwei Zahlen, siehe `build.mjs`). Danach kommen 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6 und 4.7. Eine kleine Korrektur heisst 3.6.1 und zeigt weiterhin 3.6. In diesem Text und in den alten Commits stehen die Nummern noch ohne Punkt: Version 36 ist 3.6, Version 28 ist 2.8 und Version 9 ist 0.9.
 
 Der Testserver liest die Werte seit Version 29 wie Supabase aus dem JSON (`json_to_record`), nach den Typen der Funktion. Vorher kam eine leere Liste bei einem `jsonb`-Wert falsch an.

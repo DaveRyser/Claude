@@ -225,7 +225,7 @@ export const profilTab={fest:true,
   const box=$('#tile [data-foto]'),cut=chooser(c=>{own=true;const n=box.querySelector('canvas')||box.appendChild(Object.assign(document.createElement('canvas'),{width:348,height:348,className:'foto'}));n.getContext('2d').drawImage(c,0,0,348,348);face();});
   $('#no-foto').onclick=()=>{own=false;gone=true;box.dataset.foto='';box.querySelectorAll('.foto').forEach(n=>n.remove());cut.clear();face();$('#own').focus();};
   face();
-  // Die Sprache gilt auf diesem Handy, und die App fängt danach neu an. Was im Formular noch nicht gespeichert ist, wäre dann weg.
+  // Die Sprache gilt auf diesem Handy, und die App zeichnet die Seite danach neu. Was im Formular noch nicht gespeichert ist, wäre dann weg.
   const stand=()=>[own,gone,f.pfirst.value,f.plast.value,f.pnumber.value,f.pphone.value,f.pshow.checked].join('|'),anfangs=stand();
   bindSprache(()=>stand()===anfangs||(toast('Speichere zuerst, was du geändert hast.'),false));byId('spr-t').hidden=SP==='de';
   const von=S.pv||'profil';$('#tut').onclick=()=>tutorial(von);if($('#tut-coach'))$('#tut-coach').onclick=()=>coachTutorial(von);if($('#tut-admin'))$('#tut-admin').onclick=()=>adminTutorial(von);$('#tut-ref').onclick=()=>refTutorial(von);$('#out').onclick=logout;$('#pw-neu').onclick=e=>pwReset(e.currentTarget);bindFalten();bindReiter();schalter('stats-an','stats',STATS,on=>{byId('kn-stats').textContent=on?'Ein':'Aus';});schalter('tage-an','tage',TAGE);bindPush();$('#rq-teilen').onclick=()=>teilen('Ref-App',refLink(),toast);

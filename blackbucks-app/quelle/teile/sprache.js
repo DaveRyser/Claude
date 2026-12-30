@@ -8,11 +8,12 @@ import {WORTE,ANFANG,KURS} from 'woerterbuch'; // {Deutsch: [Englisch, Französi
 const KEY='bb-sprache',LOC={de:'de-CH',en:'en-GB',fr:'fr-CH'};
 export const SPRACHEN=[['de','Deutsch'],['en','English'],['fr','Français']];
 let war;try{war=localStorage.getItem(KEY);}catch(e){}
-export const SP=war==='en'||war==='fr'?war:'de',FR=SP==='fr',SCHMAL=FR&&innerWidth<350; // auf ganz schmalen Handys hat «Entraînement» keinen Platz, dort steht «Practice»
-// Die App fängt danach neu an. So stimmt jeder Text, auch der, den ein Teil schon beim Öffnen bereitgelegt hat.
-export function waehle(l){if(l===SP||!LOC[l])return;try{localStorage.setItem(KEY,l);sessionStorage.setItem(KEY,'neu');}catch(e){}location.reload();}
-// Nach dem Wechsel sagt die App einmal, welche Sprache jetzt gilt
-export const eben=()=>{try{const n=sessionStorage.getItem(KEY);sessionStorage.removeItem(KEY);return !!n;}catch(e){return false;}};
+export let SP,FR,SCHMAL; // auf ganz schmalen Handys hat «Entraînement» keinen Platz, dort steht «Practice»
+const nimm=l=>{SP=LOC[l]?l:'de';FR=SP==='fr';SCHMAL=FR&&innerWidth<350;document.documentElement.lang=LOC[SP];document.getElementById('nav')?.setAttribute('aria-label',SP==='de'?'Reiter':WORTE.Reiter?.[FR?1:0]||'Reiter');};
+// Die Sprache wechselt an Ort und Stelle, ohne Neustart: Texte, die schon beim Öffnen fest waren, entstehen neu (sprachen/wechsel.mjs), dann zeichnet app.js die offene Seite nochmals.
+const NEU=[];export const neu=f=>{NEU.push(f);};
+let danach=()=>{};export const beimWechsel=f=>{danach=f;};
+export function waehle(l){if(l===SP||!LOC[l])return;try{localStorage.setItem(KEY,l);}catch(e){}nimm(l);fertig.clear();NEU.forEach(f=>f());danach();}
 // Die Buttons dazu: beim Anmelden und im Profil. frei: Sagt sie nein, bleibt alles, wie es ist, zum Beispiel weil im Formular noch etwas nicht gespeichert ist.
 export const bindSprache=(frei=()=>true)=>document.querySelectorAll('#app [data-sp]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.sp===SP);b.onclick=()=>frei()&&waehle(b.dataset.sp);});
 // Admin, Vorstand, Trainingsordner und Formulare der Coaches sind nur auf Deutsch. Dort bleibt alles deutsch, auch Daten und Meldungen (hilfe.js sagt, wann).
@@ -28,16 +29,15 @@ export const t=(de,en,fr,...v)=>deutsch()?setz(de,v):mit(FR?fr:en,v),l=(de,en,..
 export const anfang=s=>SP==='de'||typeof s!=='string'?s:ANFANG[norm(s)]?.[FR&&!sprache.englisch()?1:0]??s;
 
 // Der Inhalt des Grundkurses (teile/kursdaten.js): In einer anderen Sprache steht dort Englisch, bevor ihn jemand braucht. Diesen Aufruf hängt build.mjs an.
-export const kursAufEnglisch=daten=>{if(SP==='de')return;let i=0;jederText(daten,()=>KURS[i++]||null);};
+export const kursAufEnglisch=daten=>{let alle;const setz=()=>{if(!alle){if(SP==='de')return;alle=[];let i=0;jederText(daten,(de,x,k)=>{const en=KURS[i++];if(en)alle.push([x,k,de,en]);});}for(const [x,k,de,en] of alle)x[k]=SP==='de'?de:en;};setz();neu(setz);};
 
 // ---- Vorlagen: beim ersten Gebrauch übersetzt, danach gemerkt ----
-if(SP!=='de'){
-  document.documentElement.lang=LOC[SP];document.getElementById('nav')?.setAttribute('aria-label',WORTE.Reiter?.[FR?1:0]||'Reiter');
+const fertig=new Map(),LUFT=/^(\s*)([\s\S]*?)(\s*)$/;nimm(war);
+{
   // Ist eine Seite deutsch oder «Lernen» englisch, steht das auch im HTML. So spricht ein Vorleser sie richtig aus.
-  const seite=document.getElementById('app');new MutationObserver(()=>{const l=sprache.deutsch()?LOC.de:FR&&sprache.englisch()?LOC.en:'';l?seite.lang=l:seite.removeAttribute('lang');}).observe(seite,{childList:true});
-  const fertig=new Map(),LUFT=/^(\s*)([\s\S]*?)(\s*)$/;
+  const seite=document.getElementById('app');new MutationObserver(()=>{const l=SP==='de'?'':sprache.deutsch()?LOC.de:FR&&sprache.englisch()?LOC.en:'';l?seite.lang=l:seite.removeAttribute('lang');}).observe(seite,{childList:true});
   sprache.vorlage=(id,h)=>{
-    const art=ART(id);if(!art||art!=='immer'&&sprache.deutsch())return h;
+    const art=SP!=='de'&&ART(id);if(!art||art!=='immer'&&sprache.deutsch())return h;
     if(!fertig.has(id)){
       const wo=STELLE(id).filter(o=>o!=='schmal'||SCHMAL),in_=s=>{const k=norm(s),w=wo.map(o=>WORTE[k+'@'+o]).find(Boolean)||WORTE[k];if(!w)return s;
         const x=(art==='lernen'?w[2]||w[0]:w[FR?1:0]).replace(/%%(\w+)%%([^%{]*)\{s\}/g,'%%$1%%$2%%s_$1%%');return s.replace(LUFT,(m,a,_,b)=>a+x+b);};
@@ -45,6 +45,6 @@ if(SP!=='de'){
     }
     return fertig.get(id);
   };
-  sprache.fehlt=(k,o)=>k.startsWith('s_')&&+o[k.slice(2)]>1?'s':'';
-  sprache.loc=()=>sprache.deutsch()?LOC.de:LOC[FR&&sprache.englisch()?'en':SP];
+  sprache.fehlt=(k,o)=>SP!=='de'&&k.startsWith('s_')&&+o[k.slice(2)]>1?'s':'';
+  sprache.loc=()=>deutsch()?LOC.de:LOC[FR&&sprache.englisch()?'en':SP];
 }

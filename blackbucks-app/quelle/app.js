@@ -28,7 +28,7 @@ import {darfPlaene} from './teile/plaene.js';
 import {feldBis} from './teile/feld.js';
 import {lernen} from './teile/lernen.js';
 import {einfach,seite as einfachSeite,woerter} from './teile/einfach.js';
-import {eben} from './teile/sprache.js';
+import {beimWechsel} from './teile/sprache.js';
 
 // ---- Reiter: Neumitglieder haben dazu Neu, Coaches dazu Ordner, Admins dazu Admin, der Vorstand dazu Vorstand ----------------
 const PAGES={start,training,kalender,ref:refapp,ordner,lernen,info,kontakt,neu,vorstand,admin,profil:profilTab},nav=$('#nav');
@@ -68,8 +68,12 @@ export function go(p,balken=null){S.page=p;S.cal='events';S.inf='info';S.nt='sta
 // Verweise innerhalb der App, zum Beispiel von «Neu im Team» zu den Refkursen
 function open(k){if(k==='ref'||k==='js'){S.page='kalender';S.cal=k;S.who=null;draw(true);fetchKurse();}else if(PAGES[k]&&darf(S.data).includes(k))go(k);}
 
-// Nach dem Wechsel der Sprache fängt die App neu an. Dann sagt sie einmal, welche jetzt gilt.
-const gewechselt=()=>{if(eben())toast('Die App ist jetzt auf Deutsch.');};
+// Eine andere Sprache: die offene Seite nochmals zeichnen, an der gleichen Stelle. Gewechselt wird nur beim Anmelden und im Profil.
+beimWechsel(()=>{
+  if(S.view==='t-login'){const f=$('form').elements,[m,p]=[f.email.value,f.pw.value];login(m);$('form').elements.pw.value=p;$('[data-sp][aria-pressed=true]').focus({preventScroll:true});}
+  else if(S.data?.me){const y=scrollY,auf=$$('#app [id^="kl-"][aria-expanded=true]').map(b=>b.id);nav.dataset.on='';draw();auf.forEach(i=>byId(i)?.click());scrollTo(0,y);}
+  toast('Die App ist jetzt auf Deutsch.');
+});
 
 // Gesperrt: nur dieser Bildschirm, ohne Reiter
 function blocked(){show('gesperrt',T('gesperrt'));document.body.classList.add('dunkel');$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}
@@ -117,7 +121,7 @@ export async function load(quiet){
       // Ist gerade eine Auswahlliste offen oder ein Video, wartet das Neuzeichnen, sonst ginge es einem unter dem Finger zu.
       if(nav.dataset.on===stand(aufteilen(d,tabsOf(d)))&&(!LIVE.includes(S.page)||S.shown===JSON.stringify(d)||document.activeElement?.closest?.('#app select')||$('#app video')))return paint();
     }
-    draw(!quiet);gewechselt();if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}if(S.page==='vorstand'&&!S.zahlen)loadZahlen();
+    draw(!quiet);if(S.page==='admin'){if(!S.folk)loadFolk();if(!S.ant)loadJoin();}if(S.page==='vorstand'&&!S.zahlen)loadZahlen();
   }catch(e){if(!quiet){show('err',T('t-err'));say(why(e));$('#again').onclick=()=>load();$('#out').onclick=()=>sb.auth.signOut({scope:'local'});}}
 }
 
@@ -165,5 +169,5 @@ else{
     // Supabase meldet beim Öffnen manchmal zuerst SIGNED_IN, dann INITIAL_SESSION. Darum zählt hier jedes Ereignis.
     const was=S.session?.user?.id;
     if(s&&!was){if(idle()&&ev!=='PASSWORD_RECOVERY'){S.session=s;expire();return;}seen();}
-    S.session=s;setTimeout(()=>{if(!s){if(was){keep();forget();}const p=was?'start':S.page,m=S.idleOut,weg=S.weg;S.idleOut=S.weg=null;document.body.classList.remove('dunkel');reset();S.page=p;login(m??'',m!=null);if(weg)say(TXT.konto_weg);gewechselt();}else if(S.hold)return;else if(ev==='PASSWORD_RECOVERY'){S.epoch++;newPw();}else if(was!==s.user.id)load();},0);});
+    S.session=s;setTimeout(()=>{if(!s){if(was){keep();forget();}const p=was?'start':S.page,m=S.idleOut,weg=S.weg;S.idleOut=S.weg=null;document.body.classList.remove('dunkel');reset();S.page=p;login(m??'',m!=null);if(weg)say(TXT.konto_weg);}else if(S.hold)return;else if(ev==='PASSWORD_RECOVERY'){S.epoch++;newPw();}else if(was!==s.user.id)load();},0);});
 }

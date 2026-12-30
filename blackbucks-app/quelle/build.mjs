@@ -1,6 +1,6 @@
 // Baut aus app.js, vorlagen.mjs und stil.css eine einzige Datei: ../index.html. Dazu die Ref-App für alle im Ordner daneben: ../../ref-app/
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';import {build} from 'esbuild';
-import {listen,einbauen,woerterbuch,kurs,MODULE} from './sprachen/einbauen.mjs';
+import {listen,einbauen,woerterbuch,kurs,MODULE} from './sprachen/einbauen.mjs';import {wechsel} from './sprachen/wechsel.mjs';
 process.chdir(import.meta.dirname);
 // Im Profil und unten in der Ref-App stehen die ersten zwei Zahlen, zum Beispiel 3.6
 const VERSION=JSON.parse(fs.readFileSync('package.json')).version.split('.').slice(0,2).join('.'),cfg=JSON.parse(fs.readFileSync(process.env.CFG||'config.json')),out=process.argv[2]||'..';
@@ -25,8 +25,11 @@ const seite=({js,sb,titel,kopf,stil,koerper,tpl,icon='icon-192.png'})=>`<!doctyp
     b.onLoad({filter:/.*/,namespace:'sprachen'},()=>({contents:`export const WORTE=${JSON.stringify(woerterbuch(tpl,W))},ANFANG=${JSON.stringify(Object.fromEntries([...listen(['anfang.txt'])].map(([k,w])=>[k,[w.en,w.fr]])))},KURS=${JSON.stringify(kurs(namen.map(k=>daten[k])).aus)};`,loader:'js'}));
     b.onLoad({filter:/teile\/kursdaten\.js$/},a=>({contents:fs.readFileSync(a.path,'utf8')+`\nimport {kursAufEnglisch as _k} from ${JSON.stringify(HILFE)};_k([${namen}]);`,loader:'js',resolveDir:path.dirname(a.path)}));
     b.onLoad({filter:/quelle\/(app|teile\/\w+)\.js$/},a=>{const art=MODULE[path.basename(a.path,'.js')];if(!art)return;
-      const alt=fs.readFileSync(a.path,'utf8'),neu=einbauen(alt,path.basename(a.path),W,{art});return neu===alt?undefined:{contents:neu+`\nimport {t as _t,l as _l} from ${JSON.stringify(HILFE)};`,loader:'js',resolveDir:path.dirname(a.path)};});
+      const alt=fs.readFileSync(a.path,'utf8'),neu=wechsel(einbauen(alt,path.basename(a.path),W,{art}),AUSSEN).code;return neu===alt?undefined:{contents:neu+`\nimport {t as _t,l as _l,neu as _neu} from ${JSON.stringify(HILFE)};`,loader:'js',resolveDir:path.dirname(a.path)};});
   }};
+  // Was ein Teil beim Öffnen ausrechnet und ein anderer beim Öffnen davon übernimmt, muss beim Wechsel auch dort neu entstehen
+  const AUSSEN=new Set();for(let n=-1;n!==AUSSEN.size;){n=AUSSEN.size;for(const [m,art] of Object.entries(MODULE))wechsel(einbauen(fs.readFileSync(m==='app'?'app.js':`teile/${m}.js`,'utf8'),m,W,{art}),AUSSEN).betroffen.forEach(x=>AUSSEN.add(x));}
+  if(process.env.ZEIG)console.log([...AUSSEN].join(' '));
   const js=await skript(['app.js'],{plugins:[sprachen],define:{CONFIG:JSON.stringify(cfg)}}),sb=cfg.url?' '+new URL(cfg.url).origin:'';
   const doc=seite({js,sb,titel:'Blackbucks',kopf:'<link rel="apple-touch-icon" href="icon-512.png">',stil:css.replaceAll('/*R*/',''),koerper:'<nav id="nav" aria-label="Reiter" hidden></nav>',tpl});
   // die Datei stand-….txt sagt einer offenen App, ob sie noch die neueste ist

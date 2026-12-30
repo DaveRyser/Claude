@@ -16,7 +16,7 @@ export const ART=id=>IMMER.test(id)?'immer':DEUTSCH.test(id)?null:LERNEN.test(id
 export const STELLE=id=>/^(c0?-|tut-(start|training)$)/.test(id)?['schmal']:/^n-/.test(id)?['reiter']:/^rf-/.test(id)?['ref']:/^k-seg/.test(id)?['seg']:/^tut-kalender/.test(id)?['tage','seg']:/^tut-lernen/.test(id)?['bild']:[];
 
 // Geht durch alle Texte in Listen und Objekten, immer in der gleichen Reihenfolge und jede Liste nur einmal. Gibt f etwas zurück, steht danach das dort.
-export const jederText=(o,f)=>{const da=new Set(),geh=(x,setz)=>{if(typeof x==='string'){const n=f(x);if(n!=null)setz(n);}else if(x&&typeof x==='object'&&!da.has(x)){da.add(x);for(const k of Object.keys(x))geh(x[k],n=>{x[k]=n;});}};geh(o,()=>{});};
+export const jederText=(o,f)=>{const da=new Set(),geh=x=>{if(da.has(x))return;da.add(x);for(const k of Object.keys(x)){const v=x[k];if(typeof v==='string'){const n=f(v,x,k);if(n!=null)x[k]=n;}else if(v&&typeof v==='object')geh(v);}};geh(o);};
 
 // Welche Teile vom Programm übersetzt werden. Was fehlt, bleibt deutsch. Der Inhalt des Grundkurses (teile/kursdaten.js) kommt als Ganzes auf Englisch, siehe build.mjs.
 const APP='app ablauf anmelden einfach fan fotos halle hilfe ics jahre kalender mehr mitteilungen mvp neues ordner personen push qr ref reiter saison schau seiten spiele stats training tutorial video weiteres zweifaktor',KURS='lernen kurs kursmedien brett';

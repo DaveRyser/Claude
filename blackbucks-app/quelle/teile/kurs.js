@@ -7,8 +7,9 @@ import {draw} from '../app.js';
 import {LEKTIONEN,SEITEN,ROUTEN,SPIELZUG,OFFENSE,DEFENSE,ZONEN,FILM,SPIELZUEGE,BEGRIFFE} from './kursdaten.js';
 import {feld,aufstellung,routen,spielzug,mini,ruhig,fest} from './brett.js';
 import {ladeMedien,nachsehen,hinweis,karteMit,bindMedien} from './kursmedien.js';
-import {SP} from './sprache.js';
-if(SP!=='de')BEGRIFFE.sort((a,b)=>a[0].localeCompare(b[0],'en')); // die Begriffe nach dem englischen Wort
+import {SP,neu} from './sprache.js';
+// die Begriffe der Reihe nach, auf Englisch nach dem englischen Wort
+let REIHE;const ordne=()=>{REIHE??=[...BEGRIFFE];BEGRIFFE.splice(0,BEGRIFFE.length,...REIHE);if(SP!=='de')BEGRIFFE.sort((a,b)=>a[0].localeCompare(b[0],'en'));};ordne();neu(ordne);
 
 const nr=k=>LEKTIONEN.findIndex(l=>l[0]===k),N=LEKTIONEN.length,MARKE=k=>'kurs'+k,ZUEGE=SPIELZUEGE.flatMap(g=>g[2]);
 // Vor Schritt 7 merkt sich die Datenbank nichts. Dann gibt es den Kurs ohne Fortschritt.

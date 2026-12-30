@@ -25,7 +25,7 @@ with sync_playwright() as p:
     e=b.new_context(viewport={'width':390,'height':844},has_touch=True,locale='en-US',timezone_id='Europe/Zurich').new_page(); e.goto(B+'blackbucks-app/'); e.wait_for_selector('#email')
     ok('Ohne Wahl ist alles deutsch, auch auf einem englischen Handy',e.inner_text('h1')=='Anmelden' and spr(e)==['de-CH',None] and e.locator('[data-sp][aria-pressed=true]').inner_text()=='DE'); e.context.close()
     a=phone(b); ok('Buttons für die Sprache sind gross genug und heissen für Vorleser richtig',not small(a) and a.locator('[data-sp]').evaluate_all('l=>l.map(x=>x.getAttribute("aria-label")||x.innerText)')==['Deutsch','English','Français'],small(a))
-    a.click('[data-sp=en]'); a.wait_for_function("document.querySelector('h1')?.innerText==='Sign in'"); ok('Englisch: Die Seite wechselt gleich, und eine Meldung sagt es',toast(a)=='The app is now in English.' and spr(a)==['en-GB','en'])
+    a.evaluate('window.gleich=1'); a.fill('#email','wer@x.ch'); a.click('[data-sp=en]'); ok('Der Wechsel geht ohne Neustart, und die E-Mail bleibt stehen',a.evaluate('window.gleich')==1 and a.input_value('#email')=='wer@x.ch'); a.wait_for_function("document.querySelector('h1')?.innerText==='Sign in'"); ok('Englisch: Die Seite wechselt gleich, und eine Meldung sagt es',toast(a)=='The app is now in English.' and spr(a)==['en-GB','en'])
     a.reload(); a.wait_for_selector('#email'); a.wait_for_timeout(500); ok('Das Handy merkt es sich, die Meldung kommt nur einmal',a.inner_text('h1')=='Sign in' and a.locator('#toast').is_hidden())
     # ---- Neu dabei, auf Englisch: Konto, Meldungen, beitreten, warten, Tutorial ----
     lies(a,'anmelden'); geh(a,'#anmelde-info','so funktioniert die Anmeldung'); geh(a,'[data-close]'); geh(a,'#to-forgot','vergessen'); geh(a,'[type=submit]','vergessen ohne E-Mail'); geh(a,'#to-login')
@@ -85,7 +85,21 @@ with sync_playwright() as p:
         tab(a,'profil'); falte(a,'konto'); a.click('#tut'); lies(a,'einfach: Tutorial')
         while a.locator('#tut-go').count(): a.click('#tut-go'); a.wait_for_timeout(300); a.locator('.buehne').count() and lies(a,'einfach: Folie')
         reste(s,f'Tutorials und einfache Sprache auf {name}'); a.wait_for_selector('#nav:not([hidden]):not([inert])'); tab(a,'profil'); a.locator('#p-ei + i').click(); a.wait_for_timeout(1900)
-    # ---- Im Profil wechseln ----
+    # ---- Im Profil wechseln: ohne Neustart, und danach steht überall genau das Gleiche wie nach einem Neustart ----
+    def alles():
+        aus={}
+        for k in ('start','training','kalender','info','kontakt','profil'): tab(a,k); a.wait_for_timeout(250); aus[k]=a.evaluate(TEXTE)
+        a.evaluate("document.querySelector('#mr-lernen,#n-lernen')?0:document.querySelector('#n-mehr').click()"); a.locator('#mr-lernen,#n-lernen').first.click(); a.wait_for_timeout(300); aus['lernen']=a.evaluate(TEXTE)
+        a.locator('#app [data-le=kurs]').first.click(); a.wait_for_timeout(300)
+        for l in ('begriffe','film','zonen'): a.locator(f'#app [data-ku={l}]').first.click(); a.wait_for_timeout(300); aus[l]=a.evaluate(TEXTE); a.click('#back'); a.wait_for_timeout(200)
+        return aus
+    soll={}
+    for s in ('de','en','fr'): stell(a,s); a.wait_for_selector('#nav:not([hidden])'); a.wait_for_timeout(700); soll[s]=alles()
+    a.evaluate('window.gleich=1')
+    for s in ('en','de','fr','en','fr','de','fr'):
+        tab(a,'profil'); falte(a,'konto'); a.locator('#sp-'+s).scroll_into_view_if_needed(); y=a.locator('#sp-'+s).bounding_box()['y']; a.click('#sp-'+s); n=a.locator('#sp-'+s).bounding_box()['y']
+        ok(f'{s}: ohne Neustart, die Seite springt nicht, der Balken bleibt offen',a.evaluate('window.gleich')==1 and abs(y-n)<24 and a.get_attribute('#kl-konto','aria-expanded')=='true' and a.get_attribute('#sp-'+s,'aria-pressed')=='true',[y,n]); a.evaluate("document.querySelector('#toast').hidden=true"); ist=alles()
+        ok(f'{s}: jede Seite wie nach einem Neustart',ist==soll[s],[(k,[x for x in zip(ist[k],soll[s][k]) if x[0]!=x[1]][:3]) for k in ist if ist[k]!=soll[s][k]])
     tab(a,'start'); a.click('#me'); a.fill('#pfirst','Leandra'); a.click('#sp-de'); ok('Ist im Profil etwas nicht gespeichert, wechselt die Sprache nicht','Enregistre d’abord' in toast(a) and a.input_value('#pfirst')=='Leandra' and spr(a)[1]=='fr',a.inner_text('#toast'))
     a.fill('#pfirst','Lea'); a.click('#sp-de'); a.wait_for_function("document.documentElement.lang==='de-CH'"); a.wait_for_selector('#nav:not([hidden])'); ok('Zurück auf Deutsch, die Person bleibt angemeldet','auf Deutsch' in toast(a) and spr(a)==['de-CH','de']); lies(a,'deutsch'); ok('Auf Deutsch steht kein englischer Text',not [t for t in gesehen if re.search(r'\b(the|your|you|with)\b',t)]); gesehen.clear(); out(a); a.wait_for_timeout(300); ok('Nach dem Abmelden gilt die Sprache weiter',spr(a)[1]=='de')
     # ---- Coach mit Englisch: Was für Coaches ist, bleibt deutsch ----

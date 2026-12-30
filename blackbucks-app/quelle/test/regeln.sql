@@ -1489,7 +1489,7 @@ do $x$
 declare tok text; r text;
 begin
   update public.profiles set role = 'mitglied', roles = '{}', teams = '{black}', team = 'black', blocked_at = null where number = 2;
-  perform pg_temp.gleich('Stand 33', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '33');
+  perform pg_temp.gleich('Stand 34', (pg_temp.als(2, 'select public.overview()::text')::json -> 'me' ->> 'db'), '34');
   tok := pg_temp.als(2, 'select public.abo_link(false)');
   perform pg_temp.gleich('Kalender ohne Anmeldung, mit gültigem Link: die Datei', pg_temp.als(0, format('select left(convert_from(public.kalender(%L), ''UTF8''), 17)', tok)), E'BEGIN:VCALENDAR\r\n');
   perform pg_temp.gleich('der öffentliche Schlüssel im Link stört nicht', pg_temp.als(0, format('select left(convert_from(public.kalender(apikey => ''sb_publishable_x'', t => %L), ''UTF8''), 15)', tok)), 'BEGIN:VCALENDAR');

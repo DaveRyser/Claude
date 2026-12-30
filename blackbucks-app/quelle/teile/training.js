@@ -9,6 +9,7 @@ import {draw,load} from '../app.js';
 import {punkt} from './neues.js';
 import {oeffne} from './plaene.js';
 import {SCHMAL} from './sprache.js';
+import {stimme} from './stimme.js';
 
 const TITEL=SCHMAL?/*@schmal*/'Training':'Training';
 const ST={offen:'open',statt:'on',wartet:'wait',abgesagt:'off'},DONE={zugesagt:/*de*/'Zugesagt. Das Team sieht «findet statt».',abgesagt:/*de*/'Abgesagt. Das Team sieht es in der App.'};
@@ -45,7 +46,7 @@ export function card(t){
 }
 const find=id=>[...S.data.trainings,S.data.next].find(t=>t?.id===id);
 export function bindCards(){
-  $$('#app [data-v]').forEach(b=>b.onclick=()=>vote(+b.dataset.id,b.dataset.v==='1'));
+  $$('#app [data-v]').forEach(b=>b.onclick=()=>stimme('t'+b.dataset.id,b.dataset.v==='1'));
   $$('#app [data-tr]').forEach(b=>b.onclick=()=>halte(b,()=>{const id=+b.dataset.tr;S.tr=S.tr===id?null:id;S.open=S.ask=null;draw();}));
   $$('#app [data-trp]').forEach(b=>b.onclick=()=>oeffne(+b.dataset.trp));
   $$('#app [data-who]').forEach(b=>b.onclick=()=>{S.open=S.open===+b.dataset.who?null:+b.dataset.who;draw();});
@@ -55,7 +56,6 @@ export function bindCards(){
     else if(k==='aendern')edit(find(id));
     else{b.disabled=true;decide(id,k||null);}});
 }
-async function vote(id,c){try{const r=await rpc('vote',{training:id,is_coming:c});if(r!=='ok')toast(TXT[r]||r);}catch(e){toast(why(e));}await load(true);}
 async function decide(id,what){
   try{const r=await rpc('decide',{training:id,what});toast(r==='ok'?DONE[what]||/*de*/'Absage zurückgenommen.':TXT[r]||r);}catch(e){toast(why(e));}
   if(what==='abgesagt')S.tr=id; // offen lassen: dort steht «Absage zurücknehmen»

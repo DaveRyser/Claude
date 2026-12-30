@@ -185,7 +185,11 @@ Version 4.9 gibt es auf **Deutsch, Englisch und Französisch**. Gewählt wird di
 
 Version 5.0 wechselt die Sprache **ohne Neustart**. Vorher lud sich die App dafür ganz neu, und das stockte.
 
-Die App zeigt die Version seit dem 25. Dezember 2026 **mit Punkt**: 3.6 statt 36 (`package.json`, davon die ersten zwei Zahlen, siehe `build.mjs`). Danach kommen 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9 und 5.0. Eine kleine Korrektur heisst 3.6.1 und zeigt weiterhin 3.6. In diesem Text und in den alten Commits stehen die Nummern noch ohne Punkt: Version 36 ist 3.6, Version 28 ist 2.8 und Version 9 ist 0.9.
+Version 5.1 zeigt **Zu- und Absagen sofort** und speichert sie im Hintergrund (`teile/stimme.js`). Vorher wartete der Button auf zwei Antworten vom Server. Klappt das Speichern nicht, springt er zurück, und eine Meldung sagt, warum.
+
+Datenbank-Schritt 34 (`datenbank/34-tempo.sql`) macht das Laden der App in der Datenbank mehr als doppelt so schnell. An der App ändert er nichts, und die App braucht ihn nicht. Postgres prüfte vorher für jede Person auf jeder Karte neu, ob jemand Admin oder Coach ist. Wer `private.cards` oder `private.events_json` in einem späteren Schritt neu schreibt, behält darum die Schreibweisen `(select private.is_admin())` und `offset 0` bei.
+
+Die App zeigt die Version seit dem 25. Dezember 2026 **mit Punkt**: 3.6 statt 36 (`package.json`, davon die ersten zwei Zahlen, siehe `build.mjs`). Danach kommen 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0 und 5.1. Eine kleine Korrektur heisst 3.6.1 und zeigt weiterhin 3.6. In diesem Text und in den alten Commits stehen die Nummern noch ohne Punkt: Version 36 ist 3.6, Version 28 ist 2.8 und Version 9 ist 0.9.
 
 Der Testserver liest die Werte seit Version 29 wie Supabase aus dem JSON (`json_to_record`), nach den Typen der Funktion. Vorher kam eine leere Liste bei einem `jsonb`-Wert falsch an.
 

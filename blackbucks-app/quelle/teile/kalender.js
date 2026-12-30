@@ -1,4 +1,5 @@
 // Kalender: Events nach Monat, «Wer kommt?» und Kurse. Die Karten stehen auch auf der Startseite. Die Formulare sind in formulare.js.
+import {stimme} from './stimme.js';
 import {v33,halte,$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,DAY,TAG,datum,HM,iso,JOBS,RED,GREEN,GOLD,teams,teamOf,names,mine,boss,coachy,leitung,list,group,main,head,back,sheet,linked,mitZahl} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {edit as training,manages,tiles,months} from './training.js';
@@ -68,10 +69,10 @@ export function bindEvents(){
 export const show=id=>byId('e'+id)?.scrollIntoView({block:'center'});
 // Zu- oder absagen. Hat das Event eine Frage, die diese Person noch nicht beantwortet hat, klappt die Karte nach der Zusage von selbst auf. Nach einer Absage bleibt alles, wie es ist.
 async function answer(b,id,c){
-  let r,auf;try{r=await rpc('vote_event',{p_event:id,is_coming:c});if(r!=='ok')toast(TXT[r]||r);}catch(e){toast(why(e));}
-  const e=find(id);
-  if(r==='ok'&&c&&e&&S.view==='app'){e.mine=true;auf=offen(e)&&S.ev!==id;if(auf)halte(b,()=>{S.ev=id;S.eask=null;draw();});}
-  await load(true);if(auf)zurFrage(id);
+  const fertig=stimme('e'+id,c),e=find(id),auf=c&&e&&offen(e)&&S.ev!==id&&S.view==='app';
+  if(auf){halte(b,()=>{S.ev=id;S.eask=null;draw();});zurFrage(id);}
+  // hat das Speichern nicht geklappt, geht die Karte wieder zu
+  if(!await fertig&&auf&&S.ev===id){S.ev=null;if(S.view==='app')draw();}
 }
 // Steckt die Frage unten hinter den Reitern, rückt sie ins Bild. Die Karte bleibt dabei von oben an zu sehen.
 function zurFrage(id){

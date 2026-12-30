@@ -37,6 +37,7 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
  stAll:false,kr:false,                               // Auswertung: alle Personen zeigen. Kontakt: Spielervertretung aller Teams aufgeklappt
  ag:null,agTest:null,tg:null,                          // Aktionstage (ab Schritt 32, teile/aktionstage.js): Liste im Admin, Tag, der gerade getestet wird, Seite zum Tag offen
  mw:null,mk:{},                                      // Wahl des MVP: Wahlzettel, angetippte Person pro Team
+ wart:{},                                           // Zu- und Absagen, die noch unterwegs sind (teile/stimme.js)
  tut:null,                                          // welches Tutorial gerade läuft (teile/tutorial.js)
  sa:null,sai:null,saK:null,saN:10,saT:null}; // Eigene Seite hinter dem Tacho: Ansicht, Daten, Stand, wie viele Spiele, aufgeklapptes Team
 const LEER={...S};
@@ -44,7 +45,7 @@ const LEER={...S};
 let fest=0;export const aufDeutsch=f=>{fest++;try{return f();}finally{fest--;}}; // was an alle geht, zum Beispiel die Nachricht für WhatsApp
 sprache.englisch=()=>S.view==='app'&&S.page==='lernen'; // «Lernen» gibt es nicht auf Französisch, dort stehen auch die Daten englisch
 sprache.deutsch=()=>fest>0||(S.view==='form'?S.page!=='profil':S.view==='app'?['admin','vorstand','ordner'].includes(S.page)||S.page==='training'&&S.trTab!=='list':S.view==='feld'||S.view==='tut'&&S.tut!=='tut-');
-export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},koDraft:{},jd:{},mk:{},session:S.session,view:S.view});
+export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},koDraft:{},jd:{},mk:{},wart:{},session:S.session,view:S.view});
 
 export const TXT={code:'Gib den Code aus der E-Mail ein, ohne Buchstaben.',kein_globaladmin:'Das kann nur ein Globaladmin, mit dem Code aus der Authenticator-App.',gesperrt:'Diese Person ist gesperrt. Gib sie zuerst frei.',kurz:'Das Vereinspasswort braucht mindestens 8 Zeichen.',lang:'Höchstens 60 Zeichen.',
  rolle_gibt_es:'Eine Rolle mit diesem Namen gibt es schon.',rolle_weg:'Diese Rolle gibt es nicht mehr.',kein_ziel:'Das geht nur bei Admins.',code_neu:'Gib den Code aus deiner Authenticator-App nochmals ein.',schon_global:'Diese Person ist schon Globaladmin.',kein_2fa:'Diese Person hat noch keine Zwei-Faktor-Anmeldung eingerichtet.',admins_voll:'Es gibt schon 2 Admins. Nimm zuerst jemandem die Rolle weg.',globals_voll:'Es gibt schon 2 Globaladmins.',nicht_global:'Diese Person ist nicht mehr Globaladmin.',

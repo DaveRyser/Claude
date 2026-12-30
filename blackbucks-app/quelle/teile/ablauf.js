@@ -1,4 +1,5 @@
 // Events ab Schritt 33: der Ablauf mit Zeiten, eine Abstimmung (zum Beispiel «Fährst du mit dem Bus?»), wer was gewählt hat, und die fertige Nachricht für WhatsApp.
+import {angekommen} from './stimme.js';
 import {$,$$,T,byId,esc,fill,aus,rpc,S,TXT,why,toast,say,datum,HM,iso,plus,mine,coachy,leitung,group,main,back,sheet,aufDeutsch,mitZahl,v33} from './hilfe.js';
 import {draw,load} from '../app.js';
 import {tiles} from './training.js';
@@ -30,7 +31,7 @@ export const waKnopf=e=>v33()&&e.can&&!e.cancelled?fill(T('ab-wa'),{ID:e.id}):''
 export function bindExtra(){
   $$('#app [data-fw]').forEach(b=>b.onclick=async()=>{
     const id=+b.dataset.id,n=+b.dataset.fw,e=S.data.events.find(x=>x.id===id),neu=e?.extra?.meine===n?null:n;$$(`#app [data-fw][data-id="${id}"]`).forEach(x=>x.disabled=true);
-    try{const r=await rpc('vote_frage',{p_id:id,p_antwort:neu});if(r!=='ok')toast(TXT[r]||r);}catch(x){toast(why(x));}
+    try{await angekommen('e'+id);const r=await rpc('vote_frage',{p_id:id,p_antwort:neu});if(r!=='ok')toast(TXT[r]||r);}catch(x){toast(why(x));}
     S.shown='';await load(true);if(!S.shown&&S.view==='app')draw();byId(`fw${id}-${n}`)?.focus({preventScroll:true});
   });
   $$('#app [data-frl]').forEach(b=>b.onclick=()=>{S.page='kalender';S.cal='events';S.who={id:+b.dataset.frl,frage:true};draw(true);});

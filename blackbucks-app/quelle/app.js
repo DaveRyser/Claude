@@ -29,6 +29,7 @@ import {feldBis} from './teile/feld.js';
 import {lernen} from './teile/lernen.js';
 import {einfach,seite as einfachSeite,woerter} from './teile/einfach.js';
 import {beimWechsel} from './teile/sprache.js';
+import {gespeichert,nachtragen} from './teile/stimme.js';
 
 // ---- Reiter: Neumitglieder haben dazu Neu, Coaches dazu Ordner, Admins dazu Admin, der Vorstand dazu Vorstand ----------------
 const PAGES={start,training,kalender,ref:refapp,ordner,lernen,info,kontakt,neu,vorstand,admin,profil:profilTab},nav=$('#nav');
@@ -86,6 +87,7 @@ const [TAKT,LEISE]=CONFIG.takt||[2e4,6e4],WACH=12e4;let geladen=0,getippt=Date.n
 export async function load(quiet){
   geladen=Date.now();
   const who=S.session?.user?.id,ep=S.epoch,gone=()=>S.session?.user?.id!==who||ep!==S.epoch;
+  const schon=gespeichert();
   try{
     const team=()=>rpc('overview_team',{p_team:S.team,how_many:S.many});
     let d=await(S.team?team():S.many>5?rpc('overview_more',{how_many:S.many}):rpc('overview'));if(gone())return;
@@ -100,7 +102,7 @@ export async function load(quiet){
     }
     // Coaches: Trainings der letzten 24 Stunden, die noch niemand bestätigt hat, für die Startseite
     if(d.me&&!d.me.blocked){const ko=await kontrolleLaden(d,gone);if(gone())return;if(ko)d.ko=ko;}
-    const first=!S.data?.me;S.data=d;
+    const first=!S.data?.me;nachtragen(d,schon);S.data=d;
     if(!d.me){
       // ab Schritt 23: Das Konto gibt es nicht mehr (abgelehnt), oder die Person wartet auf die Freigabe
       if(d.antrag?.weg)return removed();

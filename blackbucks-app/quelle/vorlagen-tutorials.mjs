@@ -80,7 +80,7 @@ tpl['l-tutc']=link('tut-coach','Tutorial für Coaches');tpl['l-tuta']=link('tut-
 
 // ---- Folien, die mit Schritt 33 dazukamen ----
 const minuten=(M,TITLE,SUB)=>fill(tpl['pl-teil0'],{M,TITLE,SUB}),notiz=(z,x)=>`<li><b>${z}</b><span>${x}</span></li>`;
-folien('tut-',[['lernen','lernen','Besser werden','Hier findest du den Grundkurs, die Filmstudy mit den Notizen deiner Coaches und Übungen für deine Position.',schnitt(oben('Lernen'),tpl['le-kurs'],tpl['le-film'],ueber('Übungen für dich','margin-top:8px;'),fill(tpl['le-ueb'],{TITLE:'Fangen im Lauf',SUB:'Ball, Hütchen',BILD:tpl['pl-ueb']}))]]);
+folien('tut-',[['lernen','lernen','Besser werden','Hier findest du den Grundkurs, die Filmstudy, Übungen für deine Position und Trainings für dich allein.',schnitt(oben('Lernen'),tpl['le-kurs'],tpl['le-mo'],tpl['le-al'])]]);
 folien('tutc-',[['plaene','ordner','Übungen zusammenstellen','Unter «Ordner» stellst du bei «Trainings» ein Training aus Übungen zusammen. Du kannst es mit Personen teilen, und «Starten» zeigt auf dem Feld die Uhr.',schnitt('',ueber('25 Minuten'),minuten('10','Einlaufen','19:30'),minuten('15','Dreieck-Passen','19:40'),fill(tpl['pl-start'],{TEXT:'Starten'}))],
  ['film','lernen','Filmstudy vorbereiten','Öffne die Filmstudy und tippe oben auf den Stift. Dort fügst du den Link von Hudl und deine Notizen für Offense, Defense oder alle ein.',schnitt('',`<section class="fi-n"><h2>Darauf achten</h2><div class="seg seg-eng">${['Offense','Defense','Alle'].map((x,i)=>`<button type="button" aria-pressed="${!i}">${x}</button>`).join('')}</div><ul>${notiz('02:14','Safety steht tief, die Mitte ist offen')}${notiz('06:40','Route zu früh abgebrochen')}${notiz('08:12','Slant gegen Man: sofort werfen')}</ul></section>`)]]);
 

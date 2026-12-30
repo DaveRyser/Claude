@@ -148,3 +148,105 @@ Laptop ¦¦ Laptop
 Smartphone ¦¦ Smartphone
 Tutorialvideos ¦¦ Tutorial videos
 Diesen Termin gibt es nicht mehr. ¦¦ This date no longer exists.
+
+# Meine Position und Allein trainieren (teile/allein.js, teile/bild3d.js). Die Übungen selbst stehen in 3d/englisch.txt.
+Meine Position ¦¦ My position
+Deine Aufgabe und acht Übungen dazu ¦¦ Your job and eight drills for it
+Allein trainieren ¦¦ Train on your own
+Gym, Plyos, Speed, Agilität, Ausdauer ¦¦ Gym, plyos, speed, agility, endurance
+Was spielst du? Tippe deine Position an. ¦¦ What do you play? Tap your position.
+ändern ¦¦ change
+Deine Aufgabe ¦¦ Your job
+Häufigster Fehler ¦¦ Most common mistake
+Deine Übungen ¦¦ Your drills
+Grundlagen ¦¦ Basics
+Aus dem Spiel ¦¦ From the game
+Für Fortgeschrittene ¦¦ Advanced
+%1 Min. ¦¦ %1 min
+Min. ¦¦ min
+%1 Minuten ¦¦ %1 minutes
+1 Minute ¦¦ 1 minute
+%1, Pause %2 ¦¦ %1, rest %2
+1 Übung ¦¦ 1 exercise
+%1 Übungen ¦¦ %1 exercises
+Die Übungen konnten nicht geladen werden. Prüfe deine Verbindung. ¦¦ The exercises could not be loaded. Check your connection.
+Mein Training ¦¦ My workout
+In mein Training ¦¦ Add to my workout
+In mein Training: %1 ¦¦ Add to my workout: %1
+In deinem Training ¦¦ In your workout
+In deinem Training. ¦¦ Added to your workout.
+Herausgenommen. ¦¦ Removed.
+%1, selber gewählt ¦¦ %1, chosen by you
+Mit dem Plus stellst du dir ein eigenes Training zusammen. ¦¦ Use the plus to put together your own workout.
+Weitermachen ¦¦ Continue
+%1, Übung %2 von %3 ¦¦ %1, exercise %2 of %3
+Fertiges Training ¦¦ Ready-made workout
+%1, bereit zum Starten ¦¦ %1, ready to start
+Einzelne Übungen ¦¦ Single exercises
+Was trainieren? ¦¦ What to train?
+Die Mengen sind Richtwerte. Bei Schmerzen hörst du auf. ¦¦ The amounts are guidelines. Stop if something hurts.
+nach oben ¦¦ up
+nach unten ¦¦ down
+herausnehmen ¦¦ remove
+%1 Minuten, %2 ¦¦ %1 minutes, %2
+Dein Training bleibt auf diesem Gerät. ¦¦ Your workout stays on this device.
+Noch leer. Tippe bei einer Übung auf das Plus. ¦¦ Still empty. Tap the plus next to an exercise.
+Training starten ¦¦ Start workout
+Feld ¦¦ Field
+Zuhause ¦¦ Home
+Gym ¦¦ Gym
+Neu dabei ¦¦ Beginner
+Normal ¦¦ Normal
+Hart ¦¦ Hard
+Pause zwischen den Sätzen: %1 ¦¦ Rest between sets: %1
+Durchführung ¦¦ How to do it
+Wichtig: ¦¦ Important:
+Ablauf ¦¦ Step by step
+Material ¦¦ Equipment
+1 Person ¦¦ 1 person
+2 Personen ¦¦ 2 people
+Ab %1 Personen ¦¦ From %1 people
+Kein Material ¦¦ No equipment
+Für Flag angepasst ¦¦ Adapted for flag
+Leichter ¦¦ Easier
+Schwerer ¦¦ Harder
+Blättern ¦¦ Browse
+Training anhalten ¦¦ Pause workout
+Übung überspringen ¦¦ Skip exercise
+Übung %%NR%% von %%N%% ¦¦ Exercise %%NR%% of %%N%%
+Einmal ¦¦ Once
+Ein Lauf ¦¦ One run
+Ein Start ¦¦ One start
+Eine Runde ¦¦ One round
+%1-mal ¦¦ %1 times
+Pause, danach Satz %1 von %2 ¦¦ Rest, then set %1 of %2
+Satz %1 von %2 ¦¦ Set %1 of %2
+Los! ¦¦ Go!
+Bereit? ¦¦ Ready?
+Los ¦¦ Go
+Fertig ¦¦ Done
+Satz fertig ¦¦ Set done
+Pause überspringen ¦¦ Skip rest
+Danach: %1 ¦¦ Next: %1
+Geschafft! ¦¦ Well done!
+%1 in %2 ¦¦ %1 in %2
+Angehalten. Unter «Allein trainieren» machst du weiter. ¦¦ Paused. Continue under «Train on your own».
+Bild vom Feld: %1. %2 ¦¦ Picture of the field: %1. %2
+Bewegtes Bild: %1. Mit den Pfeiltasten links und rechts drehst du die Person. ¦¦ Moving picture: %1. Use the left and right arrow keys to turn the person.
+Welches Bild? ¦¦ Which picture?
+Technik ¦¦ Technique
+Technik: %1 ¦¦ Technique: %1
+Muskeln: %1 ¦¦ Muscles: %1
+Zu einem Schritt springen ¦¦ Jump to a step
+Schritt %1: ¦¦ Step %1:
+Zeitlupe ¦¦ Slow motion
+Wisch über das Bild: So drehst du die Person. ¦¦ Swipe across the picture to turn the person.
+Tippe auf %1: Dann steht das Bild still. ¦¦ Tap %1 to freeze the picture.
+einen Buchstaben ¦¦ a letter
+eine Zahl ¦¦ a number
+Angehalten ¦¦ Paused
+Anhalten ¦¦ Pause
+Abspielen ¦¦ Play
+Kurz halten ¦¦ Hold briefly
+%1, %2 Sekunden ¦¦ %1, %2 seconds
+du ¦¦ you

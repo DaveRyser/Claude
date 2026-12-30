@@ -194,7 +194,7 @@ lauf aktionstage $(bis 31)
 for s in 18 22 26 30 34; do lauf neues $(bis $s); done
 # Planen (Schritt 33): Events mit Ablauf und Abstimmung, «Be a Fan», Trainings zusammenstellen, «Lernen» mit Filmstudy, «Weiteres». Mit der Datenbank davor sieht die App aus wie bisher.
 for s in 32 34; do lauf planen $(bis $s); done
-lauf trainingsplan $(bis 34); lauf lernen $(bis 34)
+lauf trainingsplan $(bis 34); lauf lernen $(bis 34); lauf allein $(bis 34)
 # Bild und Video einer Übung zum Wischen: im Ordner, bei «Lernen», im geteilten Training und auf dem Feld
 lauf schau $(bis 34)
 lauf takt $(bis 34)

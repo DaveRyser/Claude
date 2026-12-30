@@ -1,6 +1,6 @@
 // Baut aus app.js, vorlagen.mjs und stil.css eine einzige Datei: ../index.html. Dazu die Ref-App für alle im Ordner daneben: ../../ref-app/
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';import {build} from 'esbuild';
-import {listen,einbauen,woerterbuch,kurs,MODULE} from './sprachen/einbauen.mjs';import {wechsel} from './sprachen/wechsel.mjs';
+import {listen,einbauen,woerterbuch,kurs,MODULE} from './sprachen/einbauen.mjs';import {wechsel} from './sprachen/wechsel.mjs';import {bau3d} from './3d/bauen.mjs';
 process.chdir(import.meta.dirname);
 // Im Profil und unten in der Ref-App stehen die ersten zwei Zahlen, zum Beispiel 3.6
 const VERSION=JSON.parse(fs.readFileSync('package.json')).version.split('.').slice(0,2).join('.'),cfg=JSON.parse(fs.readFileSync(process.env.CFG||'config.json')),out=process.argv[2]||'..';
@@ -8,9 +8,10 @@ const vorlagen=(await import('./vorlagen.mjs')).default,css=fs.readFileSync('sti
 const skript=async(entryPoints,mehr={})=>(await build({entryPoints,bundle:true,minify:true,write:false,format:'iife',target:'safari15',...mehr})).outputFiles[0].text.replaceAll('</script','<\\/script');
 // Zweites Schutznetz (Content Security Policy): Der Browser führt nur genau dieses eine Skript aus (Prüfsumme) und verbindet nur mit dieser Adresse
 // und mit Supabase. Käme trotz allem fremder Code in die Seite, liefe er nicht.
-const csp=(js,sb='')=>[`default-src 'none'`,`script-src 'sha256-${summe(js,'base64')}'`,`style-src 'unsafe-inline'`,`img-src 'self' data: blob:`,`font-src 'self'`,
+// eigene: Die Vereins-App lädt die Menschen in 3D bei Bedarf nach (3d/film.js). Dafür sind auch Dateien von der eigenen Adresse erlaubt, sonst von nirgends.
+const csp=(js,sb='',eigene='')=>[`default-src 'none'`,`script-src ${eigene}'sha256-${summe(js,'base64')}'`,`style-src 'unsafe-inline'`,`img-src 'self' data: blob:`,`font-src 'self'`,
   `connect-src 'self'${sb}`,`media-src 'self' blob:${sb}`,`worker-src 'self'`,`manifest-src 'self'`,`frame-src 'none'`,`object-src 'none'`,`base-uri 'none'`,`form-action 'none'`].join('; ');
-const seite=({js,sb,titel,kopf,stil,koerper,tpl,icon='icon-192.png'})=>`<!doctype html><html lang="de-CH" data-stand="%%STAND%%"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp(js,sb)}"><title>${titel}</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="${titel}"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="${icon}">${kopf}
+const seite=({js,sb,eigene,titel,kopf,stil,koerper,tpl,icon='icon-192.png'})=>`<!doctype html><html lang="de-CH" data-stand="%%STAND%%"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp(js,sb,eigene)}"><title>${titel}</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="${titel}"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="${icon}">${kopf}
 <style>${stil}</style></head>
 <body><div id="app"></div>${koerper}<div id="toast" role="status" hidden></div>${Object.entries(tpl).map(([k,h])=>`<template id="tpl-${k}">${h}</template>`).join('\n')}<script>${js}</script></body></html>`;
 
@@ -30,8 +31,10 @@ const seite=({js,sb,titel,kopf,stil,koerper,tpl,icon='icon-192.png'})=>`<!doctyp
   // Was ein Teil beim Öffnen ausrechnet und ein anderer beim Öffnen davon übernimmt, muss beim Wechsel auch dort neu entstehen
   const AUSSEN=new Set();for(let n=-1;n!==AUSSEN.size;){n=AUSSEN.size;for(const [m,art] of Object.entries(MODULE))wechsel(einbauen(fs.readFileSync(m==='app'?'app.js':`teile/${m}.js`,'utf8'),m,W,{art}),AUSSEN).betroffen.forEach(x=>AUSSEN.add(x));}
   if(process.env.ZEIG)console.log([...AUSSEN].join(' '));
-  const js=await skript(['app.js'],{plugins:[sprachen],define:{CONFIG:JSON.stringify(cfg)}}),sb=cfg.url?' '+new URL(cfg.url).origin:'';
-  const doc=seite({js,sb,titel:'Blackbucks',kopf:'<link rel="apple-touch-icon" href="icon-512.png">',stil:css.replaceAll('/*R*/',''),koerper:'<nav id="nav" aria-label="Reiter" hidden></nav>',tpl});
+  // Was erst bei «Meine Position» und «Allein trainieren» lädt, liegt neben der App. Hinter der Adresse steht eine Prüfsumme, so passen App und Dateien immer zusammen.
+  const drei=await bau3d(out+'/3d');
+  const js=await skript(['app.js'],{plugins:[sprachen],define:{CONFIG:JSON.stringify(cfg),DREID:JSON.stringify(drei)}}),sb=cfg.url?' '+new URL(cfg.url).origin:'';
+  const doc=seite({js,sb,eigene:"'self' ",titel:'Blackbucks',kopf:'<link rel="apple-touch-icon" href="icon-512.png">',stil:css.replaceAll('/*R*/',''),koerper:'<nav id="nav" aria-label="Reiter" hidden></nav>',tpl});
   // die Datei stand-….txt sagt einer offenen App, ob sie noch die neueste ist
   const stand=summe(doc,'hex').slice(0,10);fs.mkdirSync(out,{recursive:true});
   for(const f of fs.readdirSync(out))if(/^stand-\w+\.txt$/.test(f))fs.unlinkSync(`${out}/${f}`);
@@ -40,7 +43,7 @@ const seite=({js,sb,titel,kopf,stil,koerper,tpl,icon='icon-192.png'})=>`<!doctyp
   // Hintergrund-Teil für Push-Nachrichten, neben der App
   fs.copyFileSync('sw.js',out+'/sw.js');
   // die Bilder für Events liegen neben der App. Für einen Test anderswo kommen sie mit.
-  if(fs.realpathSync(out)!==fs.realpathSync('..'))fs.cpSync('../bilder',out+'/bilder',{recursive:true});
+  if(fs.realpathSync(out)!==fs.realpathSync('..')){fs.cpSync('../bilder',out+'/bilder',{recursive:true});for(const f of ['bilder','drei.js','koerper-mann.json','koerper-frau.json'])fs.cpSync('../3d/'+f,out+'/3d/'+f,{recursive:true});}
 }
 
 // ---- Ref-App für alle: der gleiche Code wie im Reiter Ref, ohne Anmeldung und Datenbank, in Rot (refapp/) ----

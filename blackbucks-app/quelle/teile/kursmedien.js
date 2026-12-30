@@ -1,5 +1,6 @@
 // Videos und Bilder im Grundkurs (ab Schritt 31): bei «Technik» ein Video pro Oberpunkt, bei «Material» Bilder. Ansehen dürfen sie alle.
 // Hochladen und löschen können Coaches, Admins und die Verwaltung des Ordners, gleich in der Karte. Die anderen sehen diese Buttons nicht.
+// Auch die Übungen bei «Meine Position» und «Allein trainieren» (teile/allein.js) haben hier ihre Videos: Eines davon ersetzt das Bild in 3D. Ihr Schlüssel ist «technik-x» und die Buchstaben der Übung.
 // Videos liegen im Speicher «kurs» von Supabase, Bilder in der Datenbank. Was wohin gehört, sagt der Schlüssel der Karte (teile/kursdaten.js).
 import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,toast,sheet,v31} from './hilfe.js';
 import {draw} from '../app.js';
@@ -9,13 +10,13 @@ import {MB,fmt,mega,klein,weg,videoInfo,arbeit,hochladen,abspielen} from './medi
 import {SEITEN} from './kursdaten.js';
 
 const B='kurs',BILDER=6,MIT=['technik','material'];let kette=Promise.resolve(),laedt=0;
-const TEXT={punkt_weg:'Diese Stelle im Kurs gibt es nicht mehr. Öffne die App neu.',video:'Dieses Video lässt sich nicht speichern. Versuche es nochmals.',medium_weg:'Das ist schon gelöscht.',kein_coach:'Das können nur Coaches, Admins und die Verwaltung des Ordners.',
+const TEXT={punkt_weg:'Diese Stelle im Kurs gibt es nicht mehr. Öffne die App neu.',video:'Dieses Video lässt sich nicht speichern. Versuche es nochmals.',medium_weg:'Das ist schon gelöscht.',voll:'Mehr Videos sind im Moment nicht möglich. Lösche zuerst eines, das es nicht mehr braucht.',kein_coach:'Das können nur Coaches, Admins und die Verwaltung des Ordners.',
   zu:'Dieses Gerät kann das Video nicht öffnen, andere vielleicht auch nicht. Lade es am besten mit dem Handy hoch, mit dem es gefilmt wurde.',
   lang:`Das Video ist länger als ${MAXSEC/60} Minuten. Kürze es zuerst in der Fotos-App.`,gross:`Das Video ist grösser als ${MB} MB. Kürze es zuerst in der Fotos-App.`,
   foto:'Dieses Bild lässt sich nicht verwenden. Nimm ein Foto im Format JPEG oder PNG.',bilder_voll:`Pro Oberpunkt sind ${BILDER} Bilder möglich. Lösche zuerst eines.`};
 const gut=r=>{if(r.r!=='ok')throw {message:TEXT[r.r]||TXT[r.r]||r.r};return r;};
 const grund=e=>why(e).replace(/^Das hat nicht geklappt: /,'');
-const video=p=>/^technik-/.test(p),da=p=>(S.km?.medien||[]).filter(m=>m.punkt===p&&!!m.video===video(p)),titel=p=>Object.values(SEITEN).flat().find(t=>t[3]===p)?.[1]||'';
+const video=p=>/^technik-/.test(p),da=p=>(S.km?.medien||[]).filter(m=>m.punkt===p&&!!m.video===video(p)),titel=p=>Object.values(SEITEN).flat().find(t=>t[3]===p)?.[1]||'',offen=()=>S.page==='lernen'&&S.le?.s==='eigen'||MIT.includes(S.ku);
 
 // Laden, sobald jemand den Kurs öffnet. neu: Beim Öffnen von «Technik» und «Material» schaut die App nach, ob etwas dazugekommen ist.
 // Eines nach dem anderen: Nach dem Hochladen zählt immer der neueste Stand.
@@ -24,7 +25,7 @@ async function holen(){
   const who=S.session?.user?.id,vorher=JSON.stringify(S.km);
   try{const d=await rpc('kurs_medien');if(S.session?.user?.id===who)S.km=d||{edit:false,medien:[]};}catch(e){}
   // Läuft gerade ein Video, zeichnet die App nicht neu
-  if(JSON.stringify(S.km)!==vorher&&S.view==='app'&&MIT.includes(S.ku)&&!$('#app video'))draw();
+  if(JSON.stringify(S.km)!==vorher&&S.view==='app'&&offen()&&!$('#app video'))draw();
 }
 // Beim Öffnen einer Lektion nachschauen, ob jemand etwas hochgeladen oder gelöscht hat
 export const nachsehen=k=>{if(MIT.includes(k))ladeMedien(true);};
@@ -34,7 +35,7 @@ export const hinweis=k=>MIT.includes(k)&&S.km?.edit?T('km-hinweis'):'';
 export function karteMit(H,TEXT,p){
   const l=da(p),darf=!!S.km?.edit;let OBEN='',UNTEN='';
   if(video(p)){const m=l[0];
-    if(m)OBEN=fill(T('km-video'),{ID:m.id,PIC:m.bild||'',W:m.b,HH:m.h,LABEL:`Video ${fmt(m.dauer)}`.trim(),A:titel(p)});
+    if(m)OBEN=videoKarte(m,titel(p));
     if(darf)OBEN+=fill(T(m?'km-tun':'km-neu-video'),{ID:m?.id,P:p,A:titel(p)});
   }else{
     if(l.length)UNTEN=`<div class="km-bilder${l.length>1?' zwei':''}">${l.map((m,i)=>`<div>${fill(T('km-bild'),{ID:m.id,PIC:m.bild,W:m.b,HH:m.h,A:`${titel(p)}, Bild ${i+1}`})}${darf?fill(T('km-bild-weg'),{ID:m.id,A:`${titel(p)}, Bild ${i+1}`}):''}</div>`).join('')}</div>`;
@@ -42,9 +43,12 @@ export function karteMit(H,TEXT,p){
   }
   return fill(T('km-karte'),{H,B:TEXT,OBEN,UNTEN});
 }
+// Für die Übungen: ihr Video, falls es eines gibt, und ob diese Person es ändern darf
+export const videoZu=p=>da(p)[0],darfVideo=()=>v31()&&!!S.km?.edit;
+export const videoKarte=(m,A)=>fill(T('km-video'),{ID:m.id,PIC:m.bild||'',W:m.b,HH:m.h,LABEL:`Video ${fmt(m.dauer)}`.trim(),A});
+export const bindVideos=()=>$$('#app [data-kmv]').forEach(b=>b.onclick=()=>{const m=S.km.medien.find(x=>x.id===+b.dataset.kmv);if(m)abspielen(B,m.video,b,b.id,`aspect-ratio:${m.b}/${m.h};max-height:440px`);});
 export function bindMedien(){
-  ladeMedien();
-  $$('#app [data-kmv]').forEach(b=>b.onclick=()=>{const m=S.km.medien.find(x=>x.id===+b.dataset.kmv);abspielen(B,m.video,b,b.id,`aspect-ratio:${m.b}/${m.h};max-height:440px`);});
+  ladeMedien();bindVideos();
   $$('#app [data-kmhoch]').forEach(b=>b.onclick=()=>waehlen(b.dataset.kmhoch));
   $$('#app [data-kmweg]').forEach(b=>b.onclick=()=>loeschen(+b.dataset.kmweg));
 }
@@ -64,7 +68,7 @@ function dateien(v,nimm){
 }
 // Ein Video wählen und hochladen. ziel sagt, wie es heisst, ob es ein anderes ersetzt, wie es gespeichert wird, ob es eine Bildschirmaufnahme ist (gross) und wo es danach weitergeht. So braucht es auch «Hudl» (teile/lernen.js).
 export const videoWahl=ziel=>dateien(true,l=>fragen(ziel,l[0]));
-const waehlen=p=>video(p)?videoWahl({titel:titel(p),alt:da(p).length,speichern:(neu,i)=>rpc('save_kurs_medium',{p_punkt:p,p_video:neu,p_dauer:i.dauer,p_data:i.poster,p_b:i.b,p_h:i.h}),frisch,fokus:()=>fokus(p)}):dateien(false,l=>bilder(p,l));
+export const waehlen=(p,name=titel(p))=>video(p)?videoWahl({titel:name,alt:da(p).length,speichern:async(neu,i)=>{const r=await rpc('save_kurs_medium',{p_punkt:p,p_video:neu,p_dauer:i.dauer,p_data:i.poster,p_b:i.b,p_h:i.h});return r.r==='bilder_voll'?{r:'voll'}:r;},frisch,fokus:()=>fokus(p)}):dateien(false,l=>bilder(p,l));
 const geht=i=>i.zu?TEXT.zu:i.dauer>MAXSEC?TEXT.lang:'';
 // Zuerst zeigen, was gewählt ist. Erst der Tipp auf «Hochladen» startet, und nur nach einem Tipp darf das Handy das Video mit Ton abspielen.
 function fragen(ziel,file){
@@ -103,9 +107,10 @@ async function bilder(p,l){
   if(n)await frisch();job.close();fokus(p);
   if(fehler)meldung(n?`${n===1?'Ein Bild':n+' Bilder'} gespeichert`:'Das hat nicht geklappt',fehler);else toast(n===1?'Bild gespeichert.':`${n} Bilder gespeichert.`);
 }
-function loeschen(id){
+// danach: die Frage bei einer Übung, dort kommt das Bild in 3D zurück
+export function loeschen(id,frage='km-frage-weg'){
   const m=S.km.medien.find(x=>x.id===id);if(!m)return;still();
-  sheet(m.video?'Video löschen?':'Bild löschen?',T('km-frage-weg'),async b=>{
+  sheet(m.video?'Video löschen?':'Bild löschen?',T(frage),async b=>{
     if(!b.dataset.km)return;
     try{const r=await rpc('remove_kurs_medium',{p_id:id});if(r.r!=='medium_weg')weg(B,gut(r).weg);await frisch();toast('Gelöscht.');}catch(e){toast(why(e));}
   });

@@ -26,6 +26,7 @@ import {loadTage} from './teile/aktionstage.js';
 import {pruefe,seite,bindNeu} from './teile/neues.js';
 import {darfPlaene} from './teile/plaene.js';
 import {feldBis} from './teile/feld.js';
+import {uebtBis} from './teile/allein.js';
 import {lernen} from './teile/lernen.js';
 import {einfach,seite as einfachSeite,woerter} from './teile/einfach.js';
 import {beimWechsel} from './teile/sprache.js';
@@ -134,7 +135,7 @@ const IDLE=CONFIG.idle||10*6e4,LAST='bb-zuletzt';let mem=0,ending=false;
 export const seen=()=>{mem=Date.now();try{localStorage.setItem(LAST,String(mem));}catch(e){}};
 // gilt, was gespeichert ist. Nur ohne Speicher im Browser zählt, was die offene Seite selbst weiss.
 // Läuft die Uhr der Ref-App, zählt das als Benutzung, bis 10 Minuten nach dem Ende der Halbzeit (teile/refapp.js)
-const stamp=()=>{let t=null;try{t=localStorage.getItem(LAST);}catch(e){}return t!=null?+t||0:mem;},idle=()=>Date.now()-Math.max(stamp(),refBis(),feldBis())>IDLE;
+const stamp=()=>{let t=null;try{t=localStorage.getItem(LAST);}catch(e){}return t!=null?+t||0:mem;},idle=()=>Date.now()-Math.max(stamp(),refBis(),feldBis(),uebtBis())>IDLE;
 const touch=()=>{if(Date.now()-stamp()>1e4)seen();};
 async function expire(){
   if(ending||!S.session)return;ending=true;S.idleOut=S.session.user?.email||'';
@@ -157,7 +158,7 @@ else{
   const fresh=async first=>{
     try{
       const r=await fetch(`stand-${document.documentElement.dataset.stand}.txt`,{method:'HEAD',cache:'no-store'});
-      const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft,...S.koDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value)||refBis()>Date.now()||S.view==='feld';
+      const busy=S.ask!=null||S.rm||Object.keys({...S.drafts,...S.arDraft,...S.koDraft}).length||$$('#app input').some(i=>i.type!=='radio'&&i.value)||refBis()>Date.now()||['feld','uebt'].includes(S.view);
       if(r.status!==404||busy||$('.busy')||!(LIVEV.includes(S.view)||first))return;
       if(Date.now()-(+sessionStorage.getItem('bb-neu')||0)<6e4)return;
       sessionStorage.setItem('bb-neu',Date.now());await fetch(location.href,{cache:'reload'});location.reload();

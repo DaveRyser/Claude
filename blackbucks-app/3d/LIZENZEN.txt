@@ -1,0 +1,5 @@
+Was in diesem Ordner von anderen stammt
+
+drei.js: gekürzte Fassung von three.js, MIT-Lizenz. Der Text der Lizenz steht am Anfang der Datei.
+koerper-mann.json, koerper-frau.json: auf der Grundlage vom Körpermodell von MakeHuman (makehumancommunity.org), veröffentlicht unter CC0. Kleider, Schuhe, Haare und Gelenke sind eigene Arbeit.
+film.js und bilder/: die Bewegungen und die Bilder davon sind eigene Arbeit.

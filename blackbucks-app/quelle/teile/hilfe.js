@@ -43,7 +43,7 @@ export const S={session:null,data:null,view:'',page:'start',shown:'',
 const LEER={...S};
 // Diese Seiten gibt es nur auf Deutsch, auch wenn jemand eine andere Sprache gewählt hat: Admin, Vorstand, Trainingsordner, Formulare (ausser dem Profil), das Feld und die Tutorials für Coaches, Admins und die Ref-App (S.tut)
 let fest=0;export const aufDeutsch=f=>{fest++;try{return f();}finally{fest--;}}; // was an alle geht, zum Beispiel die Nachricht für WhatsApp
-sprache.englisch=()=>S.view==='app'&&S.page==='lernen'; // «Lernen» gibt es nicht auf Französisch, dort stehen auch die Daten englisch
+sprache.englisch=()=>S.view==='app'&&S.page==='lernen'||S.view==='uebt'; // «Lernen» gibt es nicht auf Französisch, dort stehen auch die Daten englisch
 sprache.deutsch=()=>fest>0||(S.view==='form'?S.page!=='profil':S.view==='app'?['admin','vorstand','ordner'].includes(S.page)||S.page==='training'&&S.trTab!=='list':S.view==='feld'||S.view==='tut'&&S.tut!=='tut-');
 export const reset=()=>Object.assign(S,{...LEER,drafts:{},arFolk:{},arDraft:{},koDraft:{},jd:{},mk:{},wart:{},session:S.session,view:S.view});
 

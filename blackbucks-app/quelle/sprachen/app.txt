@@ -767,9 +767,6 @@ Sa 8. Mai, 10:00 ¦¦ Sat 8 May, 10:00 ¦¦ sam. 8 mai, 10:00
 Anmelden bis Mi 5. Mai ¦¦ Sign up by Wed 5 May ¦¦ S’inscrire jusqu’au mer. 5 mai
 Lions gegen Hawks ¦¦ Lions vs. Hawks ¦¦ Lions contre Hawks
 Grundkurs@bild ¦¦ Basics course ¦¦ Basics course
-Filmstudy@bild ¦¦ Film study ¦¦ Film study
-Fangen im Lauf@bild ¦¦ Catching on the run ¦¦ Catching on the run
-Ball, Hütchen@bild ¦¦ Ball, cones ¦¦ Ball, cones
 Alles, was ansteht ¦¦ Everything coming up ¦¦ Tout ce qui est prévu
 Bei Gamedays und Events meldest du dich an wie fürs Training. %%KALENDER%%Unter «Download» holst du alle Termine in deinen eigenen Kalender. ¦¦ You sign up for gamedays and events just like for practice. %%KALENDER%%Under “Download” you can add all dates to your own calendar. ¦¦ Pour les Gamedays et les événements, tu réponds comme pour l’entraînement. %%KALENDER%%Sous « Download », tu ajoutes toutes les dates à ton propre agenda.
 «Be a Fan» zeigt dir Resultate und Gamedays aller Teams. ¦¦ “Be a Fan” shows you the results and gamedays of all teams. ¦¦ « Be a Fan » te montre les résultats et les Gamedays de toutes les équipes.
@@ -795,7 +792,7 @@ Dein Profil ¦¦ Your profile ¦¦ Ton profil
 Im Reiter «Profil» wählst du dein Foto und deine Sprache, schaltest Benachrichtigungen ein und ordnest deine Reiter. Auch dieses Tutorial findest du dort wieder. ¦¦ In the “Profile” tab you choose your photo, your language and your notifications, and arrange your tabs. You'll also find this tutorial there again. ¦¦ Dans l’onglet « Profil », tu choisis ta photo, ta langue et tes notifications, et tu ranges tes onglets. Tu y retrouves aussi ce tutoriel.
 Filmstudy ¦¦ Film study ¦¦ Film Study
 Besser werden ¦¦ Get better ¦¦ Progresser
-Hier findest du den Grundkurs, die Filmstudy mit den Notizen deiner Coaches und Übungen für deine Position. ¦¦ Here you'll find the basics course, the film study with your coaches' notes and drills for your position. The notes and drills are in German. ¦¦ Tu trouves ici le cours de base (en anglais), la Film Study avec les notes de tes coachs et des exercices pour ta position (en allemand).
+Hier findest du den Grundkurs, die Filmstudy, Übungen für deine Position und Trainings für dich allein. ¦¦ Here you'll find the basics course, the film study, drills for your position and workouts to do on your own. Your coaches' notes are in German. ¦¦ Tu trouves ici le cours de base, la Film Study, des exercices pour ta position et des entraînements à faire seul·e, le tout en anglais. Les notes de tes coachs sont en allemand.
 # Tutorial in einfacher Sprache
 Dienstag, 16. März ¦¦ Tuesday 16 March ¦¦ mardi 16 mars
 19:30 bis 21:00 Uhr ¦¦ 19:30 to 21:00 ¦¦ 19:30 à 21:00

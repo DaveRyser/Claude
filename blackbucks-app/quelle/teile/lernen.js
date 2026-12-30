@@ -1,4 +1,4 @@
-// Reiter «Lernen» (ab Schritt 33): Grundkurs, Filmstudy mit den Notizen der Coaches, Hudl erklärt und Übungen für jede Position.
+// Reiter «Lernen» (ab Schritt 33): Grundkurs, Filmstudy mit den Notizen der Coaches, Hudl erklärt und Übungen für jede Position. Dazu «Meine Position» und «Allein trainieren» (teile/allein.js).
 // Den Grundkurs zeichnet teile/kurs.js. Eine Filmstudy ist ein Event mit dem Bild «Filmstudy» oder mit «Film» im Titel. Wer was sieht und ändern darf, entscheidet die Datenbank.
 // Die Videos der Spiele liegen bei Hudl, hier steht nur der Link. Wer etwas angeschaut hat, sehen Coaches nur als Zahl.
 import {$,$$,T,byId,esc,fill,rpc,S,TXT,why,say,toast,hush,submit,DAY,HM,iso,names,teamOf,mine,main,head,back,root,sheet,group,NUR_EN} from './hilfe.js';
@@ -11,6 +11,7 @@ import {entry} from './ordner.js';
 import {bindSchau} from './schau.js';
 import {blocks,canEdit} from './bausteine.js';
 import {when,fetchKurse} from './kalender.js';
+import {eigen,oeffne} from './allein.js';
 
 // s: die offene Seite, von: woher man kam, y: wie weit unten man dort war
 const L=()=>S.le||(S.le={s:null,id:null,seg:null,pos:'alle',n:4,auf:false,alt:false,art:matchMedia('(pointer:coarse)').matches?'handy':'laptop',y:{}});
@@ -18,7 +19,7 @@ const ELTERN={kurs:null,film:null,ueb:null,termin:'film',schauen:'film',hudl:'fi
 const here=()=>S.view==='app'&&S.page==='lernen';
 export async function loadLernen(){
   const who=S.session?.user?.id;
-  try{const d=await rpc('lernen');if(!d||S.session?.user?.id!==who)return;const neu=JSON.stringify(d)!==JSON.stringify(S.lern);S.lern=d;if(neu&&here()&&!S.ku&&!$('#app video'))draw();}catch(e){toast(why(e));}
+  try{const d=await rpc('lernen');if(!d||S.session?.user?.id!==who)return;const neu=JSON.stringify(d)!==JSON.stringify(S.lern);S.lern=d;if(neu&&here()&&!S.ku&&S.le?.s!=='eigen'&&!$('#app video'))draw();}catch(e){toast(why(e));}
 }
 function zu(s,x={}){const l=L();l.y[l.s||'']=scrollY;Object.assign(l,{s},x);if(s==='schauen')neuerStand();draw(true);byId('back')?.focus({preventScroll:true});}
 function zurueck(){const l=L(),b=l.kam;l.s=ELTERN[l.s]??null;draw(true);scrollTo(0,l.y[l.s||'']||0);byId(b)?.focus({preventScroll:true});}
@@ -44,7 +45,7 @@ function start(){
   const u=(d?.uebungen||[]).filter(x=>l.pos==='alle'||x.fuer.includes('alle')||x.fuer.includes(l.pos)),rest=u.length-l.n;
   return head('Lernen')+main(NUR_EN+(f?fill(T('le-bald'),{ID:f.id,TITLE:esc(f.title),SUB:f.da?`${when(f)}, angeschaut`:when(f)}):'')
     +(s.merkt?fill(T('le-stand'),{N:s.n,VON:s.von,PCT:s.n?Math.max(8,Math.round(s.n/s.von*100)):0,WEITER:s.weiter?fill(T('le-weiter'),{KEY:s.weiter[0],TEXT:s.n?`Weiter mit ${weiterMit(s.weiter)}`:'Kurs beginnen'}):''}):'')
-    +`<div class="karten">${T('le-kurs')}${T('le-film')}</div>`
+    +`<div class="karten">${T('le-kurs')}${T('le-film')}${T('le-mo')}${T('le-al')}</div>`
     +(d&&(d.uebungen.length||d.edit)?group('Übungen für dich',(d.uebungen.length?fill(T('le-pos'),{ROWS:POS.map(([k,t])=>`<button type="button" id="lp-${k}" data-lp="${k}" aria-pressed="${l.pos===k}">${t}</button>`).join('')}):'')
       +(u.slice(0,l.n).map(x=>fill(T('le-ueb'),{ID:x.id,TITLE:esc(x.titel),SUB:esc(kurz(x)),BILD:x.bild?fill(T('pl-foto'),{PIC:x.bild}):T('pl-ueb')})).join('')||`<p style="margin:0;font-size:15px;line-height:1.5;color:#5A5A54">${d.uebungen.length?'Für diese Position gibt es noch keine Übung.':'Öffne im Ordner eine Übung und wähle dort, für wen sie hier steht.'}</p>`)
       +(rest>0?T('le-mehr'):'')):''),26);
@@ -84,6 +85,7 @@ function hilfe(){
 export const lernen={
   html(){
     if(S.ku)return lektion();const l=L();
+    if(l.s==='eigen')return eigen.html();
     if(l.s==='kurs')return back('Grundkurs')+main(kursStart());
     if(l.s==='film')return film();if(l.s==='termin')return termin();if(l.s==='hilfe')return hilfe();
     if(l.s==='schauen')return back('How to watch film','',28)+main(teile(SCHAUEN),20);
@@ -92,9 +94,10 @@ export const lernen={
     return start();
   },
   bind(){
-    const l=L();bindKurs();if(S.ku)return;loadLernen();if(!S.kurse)fetchKurse(true);
+    const l=L();bindKurs();if(S.ku)return;loadLernen();if(!S.kurse)fetchKurse(true);if(l.s==='eigen')return eigen.bind();
     if($('#back'))$('#back').onclick=zurueck;
     const auf=(sel,f)=>$$('#app '+sel).forEach(b=>b.onclick=()=>{l.kam=b.id;f(b);});
+    auf('[data-mo]',b=>{l.y['']=scrollY;oeffne(b.dataset.mo);});
     auf('[data-le]',b=>zu(b.dataset.le));auf('[data-leu]',b=>zu('ueb',{id:+b.dataset.leu}));auf('[data-fi]',b=>zu('termin',{id:+b.dataset.fi,seg:null}));
     $$('#app [data-lp]').forEach(b=>b.onclick=()=>{l.pos=b.dataset.lp;l.n=4;draw();byId('lp-'+l.pos)?.focus({preventScroll:true});});
     $$('#app [data-fs]').forEach(b=>b.onclick=()=>{l.seg=b.dataset.fs;draw();byId('fs-'+l.seg)?.focus({preventScroll:true});});

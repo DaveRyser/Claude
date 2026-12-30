@@ -12,7 +12,7 @@ const merke=x=>{st=x;try{x?localStorage.setItem(KEY,JSON.stringify(x)):localStor
 export const laeuft=id=>{const x=lies();return !!x&&x.id===id&&x.wer===S.session?.user?.id&&Date.now()-x.seit<108e5;};
 // Solange die Uhr läuft, meldet die App niemanden ab (app.js)
 export const feldBis=()=>{const x=lies();return x&&x.rest==null&&Date.now()-x.seit<108e5?x.end:0;};
-const wach=async an=>{try{if(an&&!wl&&navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}else if(!an&&wl){const w=wl;wl=null;await w.release();}}catch(e){wl=null;}};
+export const wach=async an=>{try{if(an&&!wl&&navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}else if(!an&&wl){const w=wl;wl=null;await w.release();}}catch(e){wl=null;}};
 
 export function starte(d){
   plan=d;if(!laeuft(d.id))merke({id:d.id,wer:S.session?.user?.id,seit:Date.now(),i:0,end:Date.now()+d.teile[0].m*6e4,rest:null});

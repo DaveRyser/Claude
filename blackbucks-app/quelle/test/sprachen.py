@@ -71,8 +71,20 @@ with sync_playwright() as p:
         for k in ('tel','reiter','stats','push','refqr','konto'): geh(a,'#kl-'+k,'Profil '+k)
         geh(a,'#del','Konto löschen'); geh(a,'#no-del'); ok(f'{name}: Die Reiter heissen {", ".join(TITEL[s])}',titel==TITEL[s],titel)
         geh(a,'#n-mehr','Mehr'); geh(a,'#mr-lernen','Lernen') if a.locator('#mr-lernen').count() else (a.keyboard.press('Escape'),geh(a,'#n-lernen','Lernen'))
-        ok(f'{name}: Vorleser wissen, dass «Lernen» englisch ist',(a.get_attribute('#app','lang') or spr(a)[0])=='en-GB'); ok(f'{name}: Bei «Lernen» steht '+('kein Hinweis' if s=='en' else 'oben, dass es das nur auf Englisch gibt'),('Cette partie est en anglais' in main(a))==(s=='fr'),main(a)[:160]); reste(s,f'Seiten auf {name}') if s=='en' else None
-        if s=='fr': [gesehen.pop(t) for t,wo in list(gesehen.items()) if wo=='Lernen']; reste(s,f'Seiten auf {name}')
+        ok(f'{name}: Vorleser wissen, dass «Lernen» englisch ist',(a.get_attribute('#app','lang') or spr(a)[0])=='en-GB'); ok(f'{name}: Bei «Lernen» steht '+('kein Hinweis' if s=='en' else 'oben, dass es das nur auf Englisch gibt'),('Cette partie est en anglais' in main(a))==(s=='fr'),main(a)[:160])
+        # «Meine Position» und «Allein trainieren»: jede Position, jeder Bereich, die ersten Übungen, ein Training
+        geh(a,'#le-mo'); a.wait_for_selector('[data-moposi],#mo-wechsel'); geh(a,'#mo-wechsel') if a.locator('#mo-wechsel').count() else None; lies(a,'Lernen, Position wählen'); geh(a,'#mw-qb')
+        for q in ('qb','c','wr','rb','cb','s','lb','r'):
+            geh(a,'#mo-wechsel'); geh(a,'#mw-'+q,'Lernen, '+q)
+            for i in (0,3,7): geh(a,'[data-moueb]',f'Lernen, {q} Übung {i}',i); geh(a,'#back')
+        geh(a,'#back'); geh(a,'#le-al','Lernen, allein')
+        for q in ('gym','plyo','speed','agil','ausdauer'):
+            geh(a,'#mk-'+q,'Lernen, '+q); geh(a,'[data-moueb]',f'Lernen, {q} Übung'); a.locator('#mo-in').count() and geh(a,'#mo-in',f'Lernen, {q} dazu'); a.locator('#mo-in').count() and geh(a,'#mo-in',f'Lernen, {q} weg'); geh(a,'#back'); geh(a,'#ml-'+q,f'Lernen, {q} Training'); geh(a,'#back'); geh(a,'#back')
+        geh(a,'#mk-gym'); geh(a,'#mp-goblet','Lernen, dazu'); geh(a,'#ml-mein','Lernen, mein Training'); geh(a,'#mo-los','Lernen, Training läuft'); geh(a,'#mo-tun','Lernen, Pause'); geh(a,'#close','Lernen, angehalten'); a.wait_for_timeout(200); geh(a,'#back'); geh(a,'#back','Lernen, weitermachen'); geh(a,'#mo-weiter'); geh(a,'#mo-vor','Lernen, fertig'); geh(a,'#mo-ende'); geh(a,'#mk-gym'); geh(a,'#mp-goblet'); geh(a,'#back'); geh(a,'#back')
+        ok(f'{name}: Bei jeder Übung ist die Seite englisch, auch für Vorleser',(a.get_attribute('#app','lang') or spr(a)[0])=='en-GB'); reste(s,f'Seiten auf {name}') if s=='en' else None
+        if s=='fr':
+            l=[t for t,wo in gesehen.items() if wo.startswith('Lernen') and re.search(r'[äöüÄÖÜß]|\b(und|die|der|das|nicht|mit|Übung)\b',t)]; ok('Französisch: «Lernen» ist ganz englisch, nichts Deutsches',not l,l[:8])
+            [gesehen.pop(t) for t,wo in list(gesehen.items()) if wo.startswith('Lernen')]; reste(s,f'Seiten auf {name}')
         # das ganze Tutorial, dann die einfache Sprache mit ihrem Tutorial
         tab(a,'profil'); falte(a,'konto'); a.click('#tut'); lies(a,'Tutorial'); geh(a,'#tw-lang','Tutorial lang')
         for i in range(12):
@@ -92,6 +104,7 @@ with sync_playwright() as p:
         a.evaluate("document.querySelector('#mr-lernen,#n-lernen')?0:document.querySelector('#n-mehr').click()"); a.locator('#mr-lernen,#n-lernen').first.click(); a.wait_for_timeout(300); aus['lernen']=a.evaluate(TEXTE)
         a.locator('#app [data-le=kurs]').first.click(); a.wait_for_timeout(300)
         for l in ('begriffe','film','zonen'): a.locator(f'#app [data-ku={l}]').first.click(); a.wait_for_timeout(300); aus[l]=a.evaluate(TEXTE); a.click('#back'); a.wait_for_timeout(200)
+        a.click('#back'); a.click('#le-al'); a.wait_for_selector('#mk-gym'); a.wait_for_timeout(200); aus['allein']=a.evaluate(TEXTE); a.click('#mk-gym'); a.wait_for_timeout(200); aus['gym']=a.evaluate(TEXTE); a.click('#back'); a.click('#back')
         return aus
     soll={}
     for s in ('de','en','fr'): stell(a,s); a.wait_for_selector('#nav:not([hidden])'); a.wait_for_timeout(700); soll[s]=alles()

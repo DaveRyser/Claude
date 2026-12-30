@@ -1,0 +1,1286 @@
+{
+ "PFADE": {
+  "qb": {
+   "n": "Quarterback",
+   "kurz": "QB",
+   "seite": "Offense",
+   "bild": "safetys-zaehlen",
+   "fehler": "Den ersten Receiver anstarren. Die Defense liest deine Augen.",
+   "so": [
+    [
+     "Vor dem Snap",
+     "Safetys, dann CBs, dann der Rusher",
+     "Zahl und Deckung laut sagen. Spielzug behalten oder wechseln."
+    ],
+    [
+     "Beim Snap",
+     "Nur auf den Ball",
+     "Fangen, Naht suchen, Kopf hoch."
+    ],
+    [
+     "Schritte 1 bis 3",
+     "Nochmals zu den Safetys",
+     "Stimmt die Deckung noch?"
+    ],
+    [
+     "Danach",
+     "Eins, zwei, drei",
+     "Die Füsse gehen mit den Augen. Nach 3 Sekunden ist der Ball weg."
+    ],
+    [
+     "Unter Druck",
+     "Dorthin, wo der Blitz herkommt",
+     "Heisse Route werfen oder zur Seite ausweichen, nie weit nach hinten."
+    ]
+   ],
+   "acht": [
+    "qb-griff",
+    "qb-snap",
+    "qb-drop",
+    "safetys-zaehlen",
+    "eins-zwei-drei",
+    "rollout",
+    "heisser-pass",
+    "look-off"
+   ]
+  },
+  "c": {
+   "n": "Center",
+   "kurz": "C",
+   "seite": "Offense",
+   "bild": "center-blick",
+   "fehler": "Nach dem Snap stehen bleiben und zuschauen. Du bist jetzt ein Receiver.",
+   "so": [
+    [
+     "Vor dem Snap",
+     "Rusher, dein Verteidiger, Safetys",
+     "Ruf, von welcher Seite der Blitz kommt."
+    ],
+    [
+     "Beim Snap",
+     "Nach vorne, nie zurück",
+     "Eine ruhige Bewegung ohne Zucken."
+    ],
+    [
+     "Die ersten zwei Schritte",
+     "LB vor dir",
+     "Weg vom Rusher: Er hat auf seinem Weg Vortritt."
+    ],
+    [
+     "In der Route",
+     "Mann oder Zone?",
+     "Mann: weiterlaufen. Zone: in der Lücke stoppen."
+    ],
+    [
+     "Beim Blitz",
+     "Sofort zum QB",
+     "In den Platz, den der Rusher verlässt, und früh umdrehen."
+    ]
+   ],
+   "acht": [
+    "center-griff",
+    "snap-ziel",
+    "diamant-trichter",
+    "snap-los",
+    "center-hitch",
+    "center-blitz",
+    "center-option",
+    "center-gleich-lesen"
+   ]
+  },
+  "wr": {
+   "n": "Receiver",
+   "kurz": "WR",
+   "seite": "Offense",
+   "bild": "routenbaum",
+   "fehler": "Beim Abbiegen aufrichten. Der CB sieht es und ist wieder da.",
+   "so": [
+    [
+     "Vor dem Snap",
+     "CB: innen oder aussen, nah oder weit?",
+     "Route und Yards im Kopf wiederholen."
+    ],
+    [
+     "Beim Start",
+     "Geradeaus, durch den CB hindurch",
+     "Drei volle Schritte, der Körper bleibt flach."
+    ],
+    [
+     "Unterwegs",
+     "Eine Person: Mann oder Zone?",
+     "Jede Route sieht am Anfang gleich aus."
+    ],
+    [
+     "Beim Abbiegen",
+     "Die Augen kommen zuletzt",
+     "Fuss, Hüfte, Schultern, dann erst der Blick."
+    ],
+    [
+     "Beim Ball",
+     "Auf die Spitze vom Ball",
+     "Mit den Fingern fangen, sichern, Hüfte weg."
+    ]
+   ],
+   "acht": [
+    "wr-stand",
+    "vier-punkte",
+    "routenbaum",
+    "route-slant",
+    "route-out",
+    "wr-lesen",
+    "drei-releases",
+    "hitch-go"
+   ]
+  },
+  "rb": {
+   "n": "Running Back",
+   "kurz": "RB",
+   "seite": "Offense",
+   "bild": "gegen-laufrichtung",
+   "fehler": "Mit der Hand die Flagge schützen. Das ist Flag Guarding und ein Foul.",
+   "so": [
+    [
+     "Vor dem Snap",
+     "LB und Rusher",
+     "In welche Hand kommt der Ball, und wo ist Platz?"
+    ],
+    [
+     "Bei der Übergabe",
+     "Nach vorne, nicht auf den Ball",
+     "Tasche machen, dann mit beiden Armen schliessen."
+    ],
+    [
+     "Die ersten Schritte",
+     "Hüfte vom ersten Verteidiger",
+     "Auf ihn zu, dann im letzten Moment weg."
+    ],
+    [
+     "Im freien Feld",
+     "Immer schon die nächste Person",
+     "Hüfte weg, Arme hoch, Tempo wechseln."
+    ],
+    [
+     "Ohne Ball",
+     "LB",
+     "Den Fake ganz fertig laufen, dann eine Route."
+    ]
+   ],
+   "acht": [
+    "handoff-tasche",
+    "ball-aussen",
+    "hip-flip",
+    "rb-fake",
+    "rb-swing",
+    "flacher-cut",
+    "gegen-laufrichtung",
+    "rb-wheel"
+   ]
+  },
+  "cb": {
+   "n": "Cornerback",
+   "kurz": "CB",
+   "seite": "Defense",
+   "bild": "cb-hueft-blick",
+   "fehler": "Bei Mann zum QB schauen. Ein Blick, und der Receiver ist weg.",
+   "so": [
+    [
+     "Vor dem Snap",
+     "Wo steht er, und wie viel Platz hat er aussen?",
+     "5 bis 7 Yards Abstand, einen halben Schritt innen."
+    ],
+    [
+     "Beim Snap",
+     "Mann: auf die Hüfte. Zone: zum QB",
+     "Drei ruhige Read Steps."
+    ],
+    [
+     "Unterwegs",
+     "Mann: nur die Hüfte. Zone: QB, Receiver im Augenwinkel",
+     "Abstand halten, die Hüfte erst spät öffnen."
+    ],
+    [
+     "Ball in der Luft",
+     "Zuerst der Receiver, dann der Ball",
+     "T-Step und auf den Ball zu."
+    ],
+    [
+     "Nach dem Fang",
+     "Hüfte und Flaggen",
+     "Bremsen, klein werden, mit beiden Händen ziehen."
+    ]
+   ],
+   "acht": [
+    "t-step",
+    "read-steps",
+    "kurze-schritte",
+    "cb-hueft-blick",
+    "cb-drittel",
+    "cb-flat",
+    "ballsuche",
+    "cb-split"
+   ]
+  },
+  "s": {
+   "n": "Safety",
+   "kurz": "S",
+   "seite": "Defense",
+   "bild": "s-dreieck",
+   "fehler": "Auf den kurzen Pass springen, während hinten jemand frei ist.",
+   "so": [
+    [
+     "Vor dem Snap",
+     "Aufstellung: Wo stehen mehr?",
+     "Deckung rufen, 10 bis 12 Yards tief stehen."
+    ],
+    [
+     "Beim Snap",
+     "QB: Schritte und vordere Schulter",
+     "Drei ruhige Schritte zurück."
+    ],
+    [
+     "Unterwegs",
+     "Dreieck: QB, Receiver eins, Receiver zwei",
+     "Tiefer bleiben als der Tiefste."
+    ],
+    [
+     "Ball in der Luft",
+     "Dorthin, wo er landet",
+     "Erster Schritt schräg nach hinten, dann sprinten."
+    ],
+    [
+     "Als letzte Person",
+     "Hüfte vom Läufer",
+     "Seitlich lenken, bremsen, dann greifen."
+    ]
+   ],
+   "acht": [
+    "t-step",
+    "read-steps",
+    "kurze-schritte",
+    "s-tiefe",
+    "s-dreieck",
+    "s-haelfte",
+    "s-letzte",
+    "s-robber"
+   ]
+  },
+  "lb": {
+   "n": "Linebacker",
+   "kurz": "LB",
+   "seite": "Defense",
+   "bild": "lb-mitte",
+   "fehler": "Dem Fake nachlaufen. Zuerst der Ball, dann die Beine.",
+   "so": [
+    [
+     "Vor dem Snap",
+     "Center und Läufer",
+     "5 Yards tief in der Mitte, die Füsse parallel."
+    ],
+    [
+     "Beim Snap",
+     "Durch den Center zum QB",
+     "Lauf oder Pass? Zwei ruhige Schritte lang lesen."
+    ],
+    [
+     "Bei einem Pass",
+     "QB, der Center im Augenwinkel",
+     "In die Zone rennen und zurückschauen."
+    ],
+    [
+     "Bei einem Crosser",
+     "Hüfte vom Receiver",
+     "Rufen, ein Stück mitlaufen, übergeben."
+    ],
+    [
+     "Bei einem Lauf",
+     "Hüfte vom Läufer",
+     "Von innen nach aussen, dorthin, wo er sein wird."
+    ]
+   ],
+   "acht": [
+    "t-step",
+    "read-steps",
+    "kurze-schritte",
+    "lb-zone-lauf",
+    "lauf-pass",
+    "center-decken",
+    "lb-crosser",
+    "lb-tarnblitz"
+   ]
+  },
+  "r": {
+   "n": "Rusher",
+   "kurz": "R",
+   "seite": "Defense",
+   "bild": "rush-blick",
+   "fehler": "Am QB vorbeirennen. Bremsen ist wichtiger als der letzte Meter Tempo.",
+   "so": [
+    [
+     "Vor dem Snap",
+     "Nur auf den Ball",
+     "7 Yards weg, Hand hoch, Gewicht vorne."
+    ],
+    [
+     "Beim Snap",
+     "Ball, dann Hüfte vom QB",
+     "Flacher erster Schritt, gerade Linie."
+    ],
+    [
+     "Unterwegs",
+     "Hüfte vom QB",
+     "Ein Weg: gerade, aussen oder innen."
+    ],
+    [
+     "Die letzten zwei Yards",
+     "Wurfarm",
+     "Bremsen. Flagge ziehen oder Hände hoch, den Arm nie berühren."
+    ],
+    [
+     "Nach dem Wurf",
+     "Wo ist der Ball?",
+     "Umdrehen und mithelfen."
+    ]
+   ],
+   "acht": [
+    "t-step",
+    "read-steps",
+    "kurze-schritte",
+    "rush-start",
+    "rush-wege",
+    "contain",
+    "ghost",
+    "handoff-erkennen"
+   ]
+  }
+ },
+ "ALLEIN": [
+  {
+   "id": "gym",
+   "n": "Gym",
+   "k": "Stark werden, mit Hanteln, Maschinen und Seilzug",
+   "bild": "kniebeuge",
+   "plan": [
+    "Ganzer Körper",
+    [
+     "aufwaermen",
+     "kniebeuge",
+     "lh-bank",
+     "latzug",
+     "rdl",
+     "kh-schulter",
+     "pallof"
+    ]
+   ],
+   "teile": [
+    [
+     "Beine",
+     [
+      "kniebeuge",
+      "goblet",
+      "trap-bar",
+      "rdl",
+      "bulgarian",
+      "hip-thrust",
+      "beinpresse",
+      "beinbeuger",
+      "nordic"
+     ]
+    ],
+    [
+     "Drücken",
+     [
+      "lh-bank",
+      "lh-schraeg",
+      "lh-negativ",
+      "kh-schraeg",
+      "kabel-fly",
+      "kh-schulter",
+      "seitheben",
+      "katana",
+      "trizeps-seil"
+     ]
+    ],
+    [
+     "Ziehen",
+     [
+      "latzug",
+      "klimmzug",
+      "kabel-rudern",
+      "rudern",
+      "face-pull",
+      "kh-curls"
+     ]
+    ],
+    [
+     "Rumpf",
+     [
+      "pallof",
+      "holzhacker",
+      "seitstuetz"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "plyo",
+   "n": "Plyos",
+   "k": "Springen und sauber landen",
+   "bild": "box-jump",
+   "plan": [
+    "Sprünge für den Anfang",
+    [
+     "aufwaermen",
+     "landen",
+     "pogos",
+     "weitsprung",
+     "skater",
+     "auslaufen"
+    ]
+   ],
+   "teile": [
+    [
+     "",
+     [
+      "landen",
+      "pogos",
+      "seilspringen",
+      "weitsprung",
+      "skater",
+      "box-jump",
+      "einbein-hop",
+      "wechselspruenge"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "speed",
+   "n": "Speed",
+   "k": "Schneller starten und rennen",
+   "bild": "starts",
+   "plan": [
+    "Speed-Tag",
+    [
+     "aufwaermen",
+     "a-skip",
+     "starts",
+     "fliegende-zehn",
+     "auslaufen"
+    ]
+   ],
+   "teile": [
+    [
+     "",
+     [
+      "a-skip",
+      "wand-schritte",
+      "starts",
+      "jede-lage",
+      "fliegende-zehn",
+      "gas-rollen",
+      "kurve",
+      "huegel"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "agil",
+   "n": "Agilität",
+   "k": "Bremsen, drehen, wieder los",
+   "bild": "vollgas-stopp",
+   "plan": [
+    "Füsse und Richtungswechsel",
+    [
+     "aufwaermen",
+     "leiter",
+     "w-drill",
+     "fuenf-zehn-fuenf",
+     "vollgas-stopp",
+     "auslaufen"
+    ]
+   ],
+   "teile": [
+    [
+     "",
+     [
+      "leiter",
+      "fuenf-punkte",
+      "vollgas-stopp",
+      "w-drill",
+      "fuenf-zehn-fuenf",
+      "achter",
+      "t-drill",
+      "drei-huetchen"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "ausdauer",
+   "n": "Ausdauer",
+   "k": "Auch im letzten Spiel noch schnell",
+   "bild": "tempolaeufe",
+   "plan": [
+    "Fit für vier Spiele",
+    [
+     "aufwaermen",
+     "spielrhythmus",
+     "auslaufen"
+    ]
+   ],
+   "teile": [
+    [
+     "",
+     [
+      "spielrhythmus",
+      "tempolaeufe",
+      "fuenfzehn-fuenfzehn",
+      "shuttle-300",
+      "seil-intervalle",
+      "regentag",
+      "rudergeraet",
+      "locker"
+     ]
+    ]
+   ]
+  }
+ ],
+ "LEHRE": {
+  "standwaage": "Oberschenkel hinten und Gesäss",
+  "liegestuetz": "Brust, Trizeps und vordere Schulter",
+  "goblet": "Oberschenkel vorne und Gesäss",
+  "kniebeuge": "Oberschenkel vorne und Gesäss",
+  "trap-bar": "Gesäss, Oberschenkel hinten, Oberschenkel vorne und unterer Rücken",
+  "rdl": "Oberschenkel hinten und Gesäss",
+  "bulgarian": "Oberschenkel vorne und Gesäss",
+  "hip-thrust": "Gesäss",
+  "nordic": "Oberschenkel hinten",
+  "beinpresse": "Oberschenkel vorne und Gesäss",
+  "beinbeuger": "Oberschenkel hinten",
+  "lh-bank": "Brust, Trizeps und vordere Schulter",
+  "lh-schraeg": "obere Brust, Trizeps und vordere Schulter",
+  "lh-negativ": "untere Brust und Trizeps",
+  "kh-schraeg": "obere Brust, Trizeps und vordere Schulter",
+  "kh-schulter": "Schulter und Trizeps",
+  "seitheben": "Schulter",
+  "katana": "Trizeps",
+  "trizeps-seil": "Trizeps",
+  "kabel-fly": "Brust und vordere Schulter",
+  "klimmzug": "breiter Rücken und Bizeps",
+  "rudern": "breiter Rücken, oberer Rücken und Bizeps",
+  "kh-curls": "Bizeps",
+  "latzug": "breiter Rücken und Bizeps",
+  "kabel-rudern": "breiter Rücken, oberer Rücken und Bizeps",
+  "face-pull": "hintere Schulter und oberer Rücken",
+  "seitstuetz": "seitlicher Bauch und Schulter",
+  "pallof": "Bauch und seitlicher Bauch",
+  "holzhacker": "seitlicher Bauch und Bauch"
+ },
+ "TECHNIK": {
+  "wurf": "Wurf",
+  "schnell": "Schneller Wurf",
+  "drop": "Drei Schritte zurück",
+  "rollout": "Wurf im Laufen",
+  "snap": "Snap",
+  "snap-los": "Snap und los",
+  "fang-lauf": "Fangen im Lauf",
+  "hop": "Hüpfer",
+  "cut": "Cut",
+  "kurve": "Kurve",
+  "hitch": "Stopp und weiter",
+  "fang-schulter": "Über die Schulter",
+  "fang": "Fangen",
+  "sichern": "Sichern",
+  "leiter": "Schnelle Füsse",
+  "handoff": "Übergabe",
+  "hip-flip": "Hip Flip",
+  "wechsel": "Hand wechseln",
+  "t-step": "T-Step",
+  "crossover": "Crossover",
+  "flagge": "Flagge ziehen",
+  "shuffle": "Shuffle",
+  "backpedal": "Backpedal",
+  "grundstellung": "Grundstellung",
+  "rush": "Start",
+  "stopp": "Stoppen",
+  "start": "Start",
+  "sprint": "Sprint",
+  "stern": "Sprung",
+  "qb-griff": "Griff",
+  "qb-augen": "Augen und Füsse",
+  "center-blick": "Blick und Snap",
+  "read-steps": "Read Steps",
+  "zone-lauf": "In die Zone laufen"
+ },
+ "PHASEN": {
+  "wurf": [
+   [
+    0,
+    "Ball am Ohr, Gewicht auf dem hinteren Fuss"
+   ],
+   [
+    0.6,
+    "Kurzer Schritt zum Ziel"
+   ],
+   [
+    0.78,
+    "Die Hüfte öffnet, der Ball bleibt hinten"
+   ],
+   [
+    0.94,
+    "Der Ellbogen geht voran"
+   ],
+   [
+    1.06,
+    "Loslassen, Blick zum Ziel"
+   ],
+   [
+    1.34,
+    "Durchziehen zur anderen Hüfte"
+   ]
+  ],
+  "drop": [
+   [
+    0,
+    "Snap fangen"
+   ],
+   [
+    0.42,
+    "Erster langer Schritt zurück"
+   ],
+   [
+    0.86,
+    "Kreuzschritt, Ball ans Ohr"
+   ],
+   [
+    1.2,
+    "Der hintere Fuss bremst"
+   ],
+   [
+    2.1,
+    "Kurzer Schritt zum Ziel"
+   ],
+   [
+    2.54,
+    "Loslassen"
+   ]
+  ],
+  "schnell": [
+   [
+    0,
+    "Snap fangen"
+   ],
+   [
+    0.3,
+    "Ball sofort ans Ohr"
+   ],
+   [
+    0.55,
+    "Kurzer Schritt zum Ziel"
+   ],
+   [
+    0.98,
+    "Loslassen"
+   ],
+   [
+    1.3,
+    "Durchziehen"
+   ]
+  ],
+  "rollout": [
+   [
+    0,
+    "Ball mit beiden Händen vor der Brust"
+   ],
+   [
+    1.12,
+    "Die Schultern drehen zum Ziel"
+   ],
+   [
+    1.36,
+    "Der Ellbogen geht voran"
+   ],
+   [
+    1.54,
+    "Im Laufen loslassen"
+   ],
+   [
+    1.95,
+    "Zwei Schritte zum Ziel weiterlaufen"
+   ]
+  ],
+  "snap": [
+   [
+    0,
+    "Rücken gerade, Kopf hoch, Ball vor dir"
+   ],
+   [
+    0.85,
+    "Der Arm schwingt zwischen den Beinen durch"
+   ],
+   [
+    0.96,
+    "Auf Brusthöhe vom QB loslassen"
+   ],
+   [
+    1.5,
+    "Sofort aufrichten"
+   ]
+  ],
+  "snap-los": [
+   [
+    0,
+    "Rücken gerade, Kopf hoch, Ball vor dir"
+   ],
+   [
+    0.88,
+    "Snap"
+   ],
+   [
+    1.06,
+    "Der erste Schritt kommt gleichzeitig"
+   ],
+   [
+    1.6,
+    "Flach hinaus, dann aufrichten"
+   ]
+  ],
+  "fang": [
+   [
+    0,
+    "Bereit, Hände vor dem Körper"
+   ],
+   [
+    0.7,
+    "Diamant: Daumen und Zeigefinger zusammen"
+   ],
+   [
+    0.92,
+    "Mit den Fingern fangen"
+   ],
+   [
+    1.04,
+    "Die Arme geben nach"
+   ],
+   [
+    1.35,
+    "Ball an die Brust"
+   ]
+  ],
+  "fang-tief": [
+   [
+    0,
+    "Bereit, Hände vor dem Körper"
+   ],
+   [
+    0.72,
+    "In die Knie, kleine Finger zusammen"
+   ],
+   [
+    0.92,
+    "Mit den Fingern fangen"
+   ],
+   [
+    1.32,
+    "Ball an die Brust"
+   ]
+  ],
+  "sichern": [
+   [
+    0,
+    "Bereit, Hände vor dem Körper"
+   ],
+   [
+    0.7,
+    "Mit den Fingern fangen"
+   ],
+   [
+    1.12,
+    "Sofort an die Brust"
+   ],
+   [
+    1.5,
+    "Vier Punkte: Finger, Unterarm, Oberarm, Rippen"
+   ],
+   [
+    2,
+    "Kopf hoch"
+   ]
+  ],
+  "fang-schulter": [
+   [
+    0,
+    "Geradeaus sprinten"
+   ],
+   [
+    1,
+    "Der Kopf dreht über die Schulter"
+   ],
+   [
+    1.86,
+    "Die Hände kommen erst jetzt hoch"
+   ],
+   [
+    2.03,
+    "Kleine Finger zusammen, der Ball fällt hinein"
+   ],
+   [
+    2.45,
+    "Ball an die Brust, weiterlaufen"
+   ]
+  ],
+  "fang-lauf": [
+   [
+    0,
+    "Der Kopf dreht zum Ball, die Beine laufen weiter"
+   ],
+   [
+    1.28,
+    "Die Hände kommen spät"
+   ],
+   [
+    1.5,
+    "Mit den Fingern fangen"
+   ],
+   [
+    1.95,
+    "Ball an die Brust"
+   ]
+  ],
+  "hitch": [
+   [
+    0,
+    "Volles Tempo"
+   ],
+   [
+    0.8,
+    "Drei kurze Schritte, Hüfte tief"
+   ],
+   [
+    1.1,
+    "Kopf und Hände zum QB"
+   ],
+   [
+    1.66,
+    "Der Fuss setzt, die Hüfte dreht zurück"
+   ],
+   [
+    2,
+    "Tief weiter, Vollgas"
+   ]
+  ],
+  "kurve": [
+   [
+    0,
+    "Der ganze Körper lehnt nach innen"
+   ],
+   [
+    0.29,
+    "Der innere Fuss setzt unter dem Körper auf"
+   ]
+  ],
+  "stern": [
+   [
+    0,
+    "In der Mitte, Füsse zusammen"
+   ],
+   [
+    0.4,
+    "Auf eine Spitze springen"
+   ],
+   [
+    0.8,
+    "Sofort zurück in die Mitte"
+   ]
+  ],
+  "start": [
+   [
+    0,
+    "Gewicht vorne, Brust über dem Knie"
+   ],
+   [
+    0.74,
+    "Der hintere Fuss drückt ab, kein Schritt zurück"
+   ],
+   [
+    1.02,
+    "Flach bleiben"
+   ],
+   [
+    1.7,
+    "Langsam aufrichten"
+   ]
+  ],
+  "hop": [
+   [
+    0,
+    "Gewicht vorne"
+   ],
+   [
+    0.7,
+    "Kurzer, flacher Hüpfer"
+   ],
+   [
+    0.92,
+    "Auf beiden Füssen landen, Schultern gerade"
+   ],
+   [
+    1.2,
+    "An der Person vorbei"
+   ]
+  ],
+  "cut": [
+   [
+    0,
+    "Volles Tempo"
+   ],
+   [
+    0.68,
+    "Tief werden, kurze Schritte"
+   ],
+   [
+    0.88,
+    "Der äussere Fuss setzt neben den Körper"
+   ],
+   [
+    1.08,
+    "Kopf und Schultern drehen"
+   ],
+   [
+    1.5,
+    "Vollgas"
+   ]
+  ],
+  "wechsel": [
+   [
+    0,
+    "Ball in der rechten Hand"
+   ],
+   [
+    1.06,
+    "Beide Hände an den Ball, vor der Brust"
+   ],
+   [
+    1.6,
+    "Ball in der linken Hand"
+   ]
+  ],
+  "handoff": [
+   [
+    0,
+    "Augen nach vorne"
+   ],
+   [
+    0.68,
+    "Tasche: innerer Arm oben, äusserer Arm unten"
+   ],
+   [
+    0.96,
+    "Ball in die Tasche legen"
+   ],
+   [
+    1.14,
+    "Sofort mit beiden Armen schliessen"
+   ]
+  ],
+  "hip-flip": [
+   [
+    0,
+    "Gerade auf die Person zu"
+   ],
+   [
+    0.78,
+    "Im letzten Schritt tief werden"
+   ],
+   [
+    0.98,
+    "Hüfte wegdrehen, Arme hoch"
+   ],
+   [
+    1.45,
+    "Sofort beschleunigen"
+   ]
+  ],
+  "grundstellung": [
+   [
+    0,
+    "Füsse breiter als die Schultern, Rücken gerade"
+   ],
+   [
+    1.02,
+    "Schneller Schritt zur Seite"
+   ],
+   [
+    1.6,
+    "Zurück in die Mitte"
+   ],
+   [
+    2.2,
+    "Schritt zur anderen Seite"
+   ]
+  ],
+  "backpedal": [
+   [
+    0,
+    "Hüfte tief, Brust über den Zehen"
+   ],
+   [
+    0.3,
+    "Kurze Schritte, nahe am Boden"
+   ]
+  ],
+  "shuffle": [
+   [
+    0,
+    "Breit und tief"
+   ],
+   [
+    0.31,
+    "Die Füsse kommen zusammen, kreuzen aber nie"
+   ]
+  ],
+  "crossover": [
+   [
+    0,
+    "Die Schultern zeigen nach vorne"
+   ],
+   [
+    0.33,
+    "Das hintere Bein überholt"
+   ]
+  ],
+  "t-step": [
+   [
+    0,
+    "Backpedal: Hüfte tief"
+   ],
+   [
+    1.02,
+    "Fuss quer setzen, nicht aufrichten"
+   ],
+   [
+    1.28,
+    "Der erste Schritt geht nach vorne"
+   ],
+   [
+    1.8,
+    "Sprint"
+   ]
+  ],
+  "rush": [
+   [
+    0,
+    "Eine Hand deutlich oben, Gewicht vorne"
+   ],
+   [
+    0.86,
+    "Der Ball bewegt sich: flacher erster Schritt"
+   ],
+   [
+    1.3,
+    "Langsam aufrichten"
+   ],
+   [
+    1.8,
+    "Vollgas"
+   ]
+  ],
+  "flagge": [
+   [
+    0.48,
+    "Hinlaufen"
+   ],
+   [
+    0.66,
+    "Kurze Schritte, klein werden"
+   ],
+   [
+    0.9,
+    "Hüfte tief, Augen auf die Flaggen"
+   ],
+   [
+    1.02,
+    "Mit beiden Händen greifen"
+   ],
+   [
+    1.2,
+    "Nach unten ziehen"
+   ],
+   [
+    1.7,
+    "Flagge hochhalten"
+   ]
+  ],
+  "stopp": [
+   [
+    0,
+    "Volles Tempo"
+   ],
+   [
+    0.6,
+    "Erster Schritt: Die Ferse bremst"
+   ],
+   [
+    0.82,
+    "Zweiter Schritt: Hüfte tief"
+   ],
+   [
+    1.2,
+    "Dritter Schritt: ganzer Fuss am Boden, halten"
+   ]
+  ],
+  "leiter": [
+   [
+    0,
+    "Nur auf den Fussballen"
+   ],
+   [
+    0.22,
+    "Zwei schnelle Kontakte pro Feld"
+   ]
+  ],
+  "sprint": [
+   [
+    0.1,
+    "Knie hoch, Zehen zum Schienbein"
+   ],
+   [
+    0.17,
+    "Kräftig abdrücken"
+   ],
+   [
+    0.26,
+    "Fuss unter dem Körper aufsetzen"
+   ]
+  ],
+  "tempolauf": [
+   [
+    0.1,
+    "Locker bleiben, Schultern tief"
+   ],
+   [
+    0.31,
+    "Fuss unter dem Körper aufsetzen"
+   ]
+  ],
+  "qb-griff": [
+   [
+    0,
+    "Ball mit beiden Händen vor der Brust"
+   ],
+   [
+    1.6,
+    "Ringfinger und kleiner Finger auf der Naht"
+   ],
+   [
+    3,
+    "Zwischen Ball und Handfläche bleibt Luft"
+   ],
+   [
+    4.9,
+    "Wieder beide Hände an den Ball"
+   ]
+  ],
+  "qb-augen": [
+   [
+    0,
+    "«Eins»: Augen und Füsse zeigen zum Ersten"
+   ],
+   [
+    0.86,
+    "Der Kopf geht voraus"
+   ],
+   [
+    1.4,
+    "«Zwei»: Die Füsse kommen nach"
+   ],
+   [
+    2.8,
+    "«Drei»: gleicher Ablauf"
+   ]
+  ],
+  "center-blick": [
+   [
+    0,
+    "Rücken gerade, Finger auf der Naht"
+   ],
+   [
+    0.9,
+    "Blick nach links"
+   ],
+   [
+    1.8,
+    "Blick nach rechts"
+   ],
+   [
+    2.6,
+    "Kopf nach vorne"
+   ],
+   [
+    3.02,
+    "Snap, der Kopf bleibt oben"
+   ]
+  ],
+  "read-steps": [
+   [
+    0,
+    "Hüfte tief, Augen beim QB"
+   ],
+   [
+    0.8,
+    "Drei kleine, ruhige Schritte zurück"
+   ],
+   [
+    1.7,
+    "Fuss setzen"
+   ],
+   [
+    2.3,
+    "Voll nach vorne"
+   ]
+  ],
+  "zone-lauf": [
+   [
+    0,
+    "Hüfte tief, Augen beim QB"
+   ],
+   [
+    0.62,
+    "Hüfte öffnen"
+   ],
+   [
+    1.2,
+    "Rennen, der Kopf bleibt beim QB"
+   ],
+   [
+    1.9,
+    "Bremsen und eindrehen"
+   ],
+   [
+    2.5,
+    "Bereit, nach vorne zu brechen"
+   ]
+  ]
+ },
+ "TAKT": {
+  "Runter": "Runter",
+  "Hoch": "Hoch",
+  "Heran": "Heran",
+  "Drücken": "Drücken",
+  "Beugen": "Beugen",
+  "Zurück": "Zurück",
+  "Langsam nach vorne": "Langsam nach vorne",
+  "Vor": "Vor",
+  "Aufrichten": "Aufrichten",
+  "Heben": "Heben",
+  "Senken": "Senken",
+  "Zusammen": "Zusammen",
+  "Öffnen": "Öffnen",
+  "Strecken": "Strecken",
+  "Hochziehen": "Hochziehen",
+  "Ziehen": "Ziehen",
+  "Drehen": "Drehen",
+  "Hüfte hoch": "Hüfte hoch"
+ }
+}

@@ -116,6 +116,9 @@ Termine ¦¦ Dates
 Allgemein ¦¦ General
 1 weiterer Termin ¦¦ 1 more date
 %1 weitere Termine ¦¦ %1 more dates
+Archiv ¦¦ Archive
+1 älterer Termin ¦¦ 1 older date
+%1 ältere Termine ¦¦ %1 older dates
 Angeschaut ¦¦ Watched
 Als angeschaut abhaken ¦¦ Mark as watched
 Video und Notizen sind da ¦¦ Video and notes are ready

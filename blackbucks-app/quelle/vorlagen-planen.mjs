@@ -91,7 +91,7 @@ Object.assign(tpl,{
  'le-ueb':`<button type="button" class="pl-t" id="lu%%ID%%" data-leu="%%ID%%">%%BILD%%<span class="x"><b>%%TITLE%%</b><span>%%SUB%%</span></span>${ic('chevron-right',22)}</button>`,
  'le-mehr':U.btn('Mehr anzeigen',{kind:'line',h:' id="le-mehr"',ex:'min-height:50px;font-size:16px;'}),
  'fi-termin':`<button type="button" class="pl-z" id="fi%%ID%%" data-fi="%%ID%%">${U.tile({top:'%%DOW%%',num:'%%DAY%%',bot:'%%MON%%'})}<span class="x"><b>%%TITLE%%</b><span>%%SUB%%</span>%%STAND%%</span>${ic('chevron-right',22)}</button>`,
- 'fi-alle':U.textBtn('%%TEXT%%',{h:' id="fi-alle" aria-expanded="%%EXP%%"',ex:'align-self:flex-start;'}),
+ 'fi-mehr':U.textBtn('%%TEXT%%',{h:' id="fi-%%KEY%%" aria-expanded="%%EXP%%"',ex:'align-self:flex-start;'}),
  'fi-hudl':aus(zeile('','circle-play','%%TITLE%%','Alle Videos vom Team','external-link'),'%%HREF%%').replace('style="text-decoration:none;','style="text-decoration:none;color:inherit;'),
  'fi-hudl0':zeile(' id="fi-hudl0"','circle-play','Hudl','Trag hier den Link zu deinem Team ein','plus'),
  'fi-schauen':zeile(' id="fi-schauen" data-le="schauen"','eye','How to watch film','Worauf du beim Schauen achtest'),

@@ -13,7 +13,7 @@ import {blocks,canEdit} from './bausteine.js';
 import {when,fetchKurse} from './kalender.js';
 
 // s: die offene Seite, von: woher man kam, y: wie weit unten man dort war
-const L=()=>S.le||(S.le={s:null,id:null,seg:null,pos:'alle',n:4,auf:false,art:matchMedia('(pointer:coarse)').matches?'handy':'laptop',y:{}});
+const L=()=>S.le||(S.le={s:null,id:null,seg:null,pos:'alle',n:4,auf:false,alt:false,art:matchMedia('(pointer:coarse)').matches?'handy':'laptop',y:{}});
 const ELTERN={kurs:null,film:null,ueb:null,termin:'film',schauen:'film',hudl:'film',hilfe:'film'};
 const here=()=>S.view==='app'&&S.page==='lernen';
 export async function loadLernen(){
@@ -28,6 +28,8 @@ export function filmOeffnen(id){S.page='lernen';S.ku=null;Object.assign(L(),{s:'
 // ---- Termine ----
 const tagVon=f=>iso(f.starts_at),bisTag=f=>f.last_day||tagVon(f);
 const meine=()=>{const h=iso(Date.now()),l=(S.lern?.filme||[]).filter(f=>f.member||f.can);return [...l.filter(f=>bisTag(f)>=h).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)),...l.filter(f=>bisTag(f)<h).sort((a,b)=>new Date(b.starts_at)-new Date(a.starts_at))];};
+// 24 Stunden nach dem Beginn kommt eine Filmstudy ins Archiv. Dauert sie mehrere Tage, zählt der letzte, und ohne Uhrzeit der ganze Tag.
+const vorbei=f=>new Date(f.starts_at).getTime()+Date.parse(bisTag(f))-Date.parse(tagVon(f))+(HM(f.starts_at)==='00:00'?2:1)*864e5<Date.now();
 const notiz=f=>['o','d','a'].reduce((n,k)=>n+(f.notizen[k]?.length||0),0),fertig=f=>!!(f.link||notiz(f));
 const teams=f=>f.teams?names(f.teams):'Ganzer Verein';
 const zeile=f=>fill(T('fi-termin'),{ID:f.id,DOW:DAY(f.starts_at,{weekday:'short'}),DAY:DAY(f.starts_at,{day:'numeric'}),MON:DAY(f.starts_at,{month:'short'}),TITLE:esc(f.title),SUB:`${esc(teams(f))}, ${HM(f.starts_at)}`,
@@ -50,11 +52,13 @@ function start(){
 const kurz=x=>{const t=x.material.length?x.material.slice(0,3).join(', '):(x.kurz||'').match(/^[^.!?]*[.!?]?/)[0];return t.length>64?t.slice(0,63).trimEnd()+'…':t;};
 
 // ---- Filmstudy ----
+const liste=(titel,KEY,l,auf,mehr)=>l.length?group(titel,(auf?l:l.slice(0,2)).map(zeile).join('')+(l.length>2?fill(T('fi-mehr'),{KEY,EXP:auf,TEXT:auf?'Weniger anzeigen':mehr(l.length-2)}):'')):'';
 function film(){
   const d=S.lern,l=L();if(!d)return back('Filmstudy')+main('<p style="margin:0">Wird geladen …</p>');
-  const t=meine(),z=l.auf?t:t.slice(0,2),rest=t.length-2,darf=S.data.manages||[],ts=(mine(S.data.me).length?mine(S.data.me):darf).filter(k=>d.hudl[k]);
-  return back('Filmstudy','','33',darf.length?T('o-pen'):'')+main((t.length?group('Termine',z.map(zeile).join('')+(rest>0?fill(T('fi-alle'),{EXP:l.auf,TEXT:l.auf?'Weniger anzeigen':rest===1?'1 weiterer Termin':`${rest} weitere Termine`}):'')):'')
-    +group(t.length?'Allgemein':'',ts.map(k=>fill(T('fi-hudl'),{HREF:esc(d.hudl[k]),TITLE:esc(`Hudl: ${teamOf(k).name}`)})).join('')+(!ts.length&&darf.length?T('fi-hudl0'):'')+T('fi-schauen'))
+  // Von den Terminen und vom Archiv stehen je zwei da, die übrigen zum Aufklappen. Im Archiv ist die neuste zuoberst.
+  const alle=meine(),t=alle.filter(f=>!vorbei(f)).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)),alt=alle.filter(vorbei),darf=S.data.manages||[],ts=(mine(S.data.me).length?mine(S.data.me):darf).filter(k=>d.hudl[k]);
+  return back('Filmstudy','','33',darf.length?T('o-pen'):'')+main(liste('Termine','alle',t,l.auf,n=>n===1?'1 weiterer Termin':`${n} weitere Termine`)+liste('Archiv','alt',alt,l.alt,n=>n===1?'1 älterer Termin':`${n} ältere Termine`)
+    +group(alle.length?'Allgemein':'',ts.map(k=>fill(T('fi-hudl'),{HREF:esc(d.hudl[k]),TITLE:esc(`Hudl: ${teamOf(k).name}`)})).join('')+(!ts.length&&darf.length?T('fi-hudl0'):'')+T('fi-schauen'))
     +group('Hudl',T('fi-was')+T('fi-wie')),28);
 }
 const SEG=[['o','Offense'],['d','Defense'],['a','Alle']];
@@ -96,7 +100,7 @@ export const lernen={
     $$('#app [data-fs]').forEach(b=>b.onclick=()=>{l.seg=b.dataset.fs;draw();byId('fs-'+l.seg)?.focus({preventScroll:true});});
     $$('#app [data-hu]').forEach(b=>b.onclick=()=>{l.art=b.dataset.hu;draw();byId('hu-'+l.art)?.focus({preventScroll:true});});
     if($('#le-mehr'))$('#le-mehr').onclick=()=>{l.n+=10;draw();};
-    if($('#fi-alle'))$('#fi-alle').onclick=()=>{l.auf=!l.auf;draw();byId('fi-alle')?.focus({preventScroll:true});};
+    for(const [k,was] of [['alle','auf'],['alt','alt']])if(byId('fi-'+k))byId('fi-'+k).onclick=()=>{l[was]=!l[was];draw();byId('fi-'+k)?.focus({preventScroll:true});};
     if($('#fi-hudl0'))$('#fi-hudl0').onclick=links;
     if(l.s==='schauen')bindFilm();else if(l.s==='hudl')bindFalten();
     else if(l.s==='film'&&$('#o-pen'))$('#o-pen').onclick=links;

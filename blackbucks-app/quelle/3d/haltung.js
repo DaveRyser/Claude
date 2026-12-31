@@ -10,6 +10,7 @@ export const dreh = (yaw = 0, pitch = 0, roll = 0, tw = 0) => { const q = new Q(
 // Drehung, die das Paar (a, b) auf (A, B) bringt
 const rahmen = (a, b) => { const x = a.clone().normalize(), z = x.clone().cross(b).normalize(), y = z.clone().cross(x); return new Q().setFromRotationMatrix(new M().makeBasis(x, y, z)); };
 const paar = (a, b, A, B) => rahmen(A, B).multiply(rahmen(a, b).invert());
+const KNIE = .052; // so hoch liegt die Mitte vom Knie, wenn es am Boden ist
 const wer = {}, HOEHE = .9432; export const masse = wer;
 // Masse der beiden Körper aus gelenke.json übernehmen
 export function bereit(w, form) {
@@ -63,7 +64,7 @@ export function loese(k, w = 'mann', warnen) {
     const kn = B.knoechel.clone().applyAxisAngle(Y, -B.gerade), fe = B.ferse.clone().applyAxisAngle(Y, -B.gerade); let knoe;
     if (ferse >= 0) knoe = B0.clone().add(kn.clone().applyQuaternion(Fq)); else { const F0 = B0.clone().add(fe.clone().applyQuaternion(flach)); knoe = F0.add(kn.clone().sub(fe).applyQuaternion(Fq)); }
     const knieAus = ((s === 'L' ? k.kl : k.kr) || 0) + aus_[s], pol = v(0, 0, 1).applyAxisAngle(X, -(k.kh?.[s === 'L' ? 0 : 1] || 0) * g).applyAxisAngle(Y, (Math.max(-40, Math.min(80, aus)) * .7 + knieAus) * vz * g).applyQuaternion(G0);
-    const l = zweiKnochen(ort[huefte], knoe, B.lo, B.lw, pol, d => warnen?.(`Bein ${s} um ${(d * 100).toFixed(1)} cm zu kurz`)); const o = l.mitte.clone().sub(ort[huefte]).normalize(), u = l.ende.clone().sub(l.mitte).normalize();
+    let l = zweiKnochen(ort[huefte], knoe, B.lo, B.lw, pol, d => warnen?.(`Bein ${s} um ${(d * 100).toFixed(1)} cm zu kurz`)); if (l.mitte.y < KNIE && ort[huefte].y > .02) { let a = 0, b = 4; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (zweiKnochen(ort[huefte], knoe, B.lo, B.lw, pol.clone().addScaledVector(Y, m)).mitte.y < KNIE) a = m; else b = m; } l = zweiKnochen(ort[huefte], knoe, B.lo, B.lw, pol.clone().addScaledVector(Y, b)); } const o = l.mitte.clone().sub(ort[huefte]).normalize(), u = l.ende.clone().sub(l.mitte).normalize();
     welt[huefte] = paar(B.o, B.h, o, l.achse); welt['wade.' + s] = paar(B.w, B.h, u, l.achse); ort['wade.' + s] = l.mitte; ort['fuss.' + s] = l.ende;
     const gera = new Q().setFromAxisAngle(Y, -B.gerade); welt['fuss.' + s] = Fq.clone().multiply(gera); welt['zehen.' + s] = (ferse > 0 && !(fu[6] > 0) ? R(dreh(yaw, Math.min(ferse, Math.max(0, ferse - 62)) , 0)) : Fq.clone()).multiply(gera.clone());
     ort['zehen.' + s] = ort['fuss.' + s].clone().add(J['zehen.' + s].clone().sub(J['fuss.' + s]).applyQuaternion(welt['fuss.' + s])); continue; }
@@ -95,9 +96,22 @@ export function loese(k, w = 'mann', warnen) {
     // Steckt der Arm im Körper, weicht er aus
     if (!k.roh) { const So = ort['oberarm.' + s], K0 = ort['hand.' + s].clone().add(A.d.clone().multiplyScalar(A.hl * .85).applyQuaternion(q4[3])), n = armFrei({ welt, ort }, s, w, J, So, ort['unterarm.' + s], ort['hand.' + s], K0, A.lu, A.lf, freiheit(a), (P, pol) => zweiKnochen(So, P, A.lu, A.lf, pol));
       if (n) { const u = n.mitte.clone().sub(So).normalize(), f = n.ende.clone().sub(n.mitte).normalize(), alt = welt['unterarm.' + s]; welt['oberarm.' + s] = paar(A.u, A.h, u, n.achse); welt['unterarm.' + s] = paar(A.f, A.h, f, n.achse); ort['unterarm.' + s] = n.mitte; const verschoben = n.ende.distanceTo(ort['hand.' + s]); ort['hand.' + s] = n.ende; if (verschoben > 1e-5 || freiheit(a) > .5) welt['hand.' + s] = welt['unterarm.' + s].clone().multiply(alt.clone().invert()).multiply(q4[3]).slerp(q4[3], 1 - freiheit(a)); } }
-    ort['stab.' + s] = ort['hand.' + s].clone().add(inHand(A, GRIFF[w].stange.c).applyQuaternion(welt['hand.' + s])); ort['f31.' + s] = ort['hand.' + s].clone().add(A.d.clone().multiplyScalar(A.hl).applyQuaternion(welt['hand.' + s])); ort['griff.' + s] = ort['hand.' + s].clone().add(A.d.clone().multiplyScalar(A.hl * .85).add(A.n.clone().multiplyScalar(.028)).applyQuaternion(welt['hand.' + s]));
+handOrte(welt, ort, s, w);
   }
   return { welt, ort };
+}
+function handOrte(welt, ort, s, w) { const A = wer[w]['arm' + s]; ort['stab.' + s] = ort['hand.' + s].clone().add(inHand(A, GRIFF[w].stange.c).applyQuaternion(welt['hand.' + s])); ort['f31.' + s] = ort['hand.' + s].clone().add(A.d.clone().multiplyScalar(A.hl).applyQuaternion(welt['hand.' + s])); ort['griff.' + s] = ort['hand.' + s].clone().add(A.d.clone().multiplyScalar(A.hl * .85).add(A.n.clone().multiplyScalar(.028)).applyQuaternion(welt['hand.' + s])); }
+// Arme weich machen: Mittel aus den Haltungen kurz davor und danach (nah: [[Gewicht, Haltung], …]), k: wie stark. So trägt der Arm sein Gewicht und springt nicht.
+export function armWeich(h, nah, s, k, w) {
+  const { welt, ort } = h, J = wer[w].J, A = wer[w]['arm' + s], B = welt.brust, N = ['schluessel.', 'oberarm.', 'unterarm.', 'hand.'].map(n => n + s);
+  for (const n of N) { const q0 = B.clone().invert().multiply(welt[n]), m = [0, 0, 0, 0]; for (const [g, o] of nah) { const q = o.welt.brust.clone().invert().multiply(o.welt[n]), v = q.dot(q0) < 0 ? -g : g; m[0] += q.x * v; m[1] += q.y * v; m[2] += q.z * v; m[3] += q.w * v; } welt[n] = B.clone().multiply(q0.slerp(new Q(...m).normalize(), k)); }
+  const [sc, ob, un, ha] = N; ort[ob] = ort[sc].clone().add(J[ob].clone().sub(J[sc]).applyQuaternion(welt[sc])); ort[un] = ort[ob].clone().add(A.u.clone().applyQuaternion(welt[ob])); ort[ha] = ort[un].clone().add(A.f.clone().applyQuaternion(welt[un])); handOrte(welt, ort, s, w);
+}
+// Das Knie weich führen: Mittel aus der Richtung, in die es kurz davor und danach zeigt. Hüfte und Fuss bleiben, wo sie sind.
+export function knieWeich(h, nah, s, k, w) {
+  const { welt, ort } = h, B = wer[w]['bein' + s], hu = 'schenkel.' + s, wa = 'wade.' + s, fu = 'fuss.' + s, r = o => { const e = o.ort[fu].clone().sub(o.ort[hu]).normalize(), m = o.ort[wa].clone().sub(o.ort[hu]); return m.addScaledVector(e, -m.dot(e)).normalize().applyQuaternion(o.welt.becken.clone().invert()); }, p0 = r(h), m = v(0, 0, 0); for (const [g, o] of nah) m.addScaledVector(r(o), g);
+  if (m.length() < .3) return; const pol = p0.lerp(m.normalize(), k).applyQuaternion(welt.becken), l = zweiKnochen(ort[hu], ort[fu], B.lo, B.lw, pol); if (l.mitte.y < KNIE - .012) return;
+  welt[hu] = paar(B.o, B.h, l.mitte.clone().sub(ort[hu]).normalize(), l.achse); welt[wa] = paar(B.w, B.h, l.ende.clone().sub(l.mitte).normalize(), l.achse); ort[wa] = l.mitte;
 }
 // Darf die Hand ausweichen? Bei freien Armen ja, an Ball, Stange, Boden und Wand nein
 const freiheit = a => a?.mix ? freiheit(a.mix[0]) * (1 - a.mix[2]) + freiheit(a.mix[1]) * a.mix[2] : Array.isArray(a) || a?.el || a?.weicht ? 1 : 0;

@@ -1,0 +1,31 @@
+// Rechnet für jede Bewegung mit Sprüngen und Schritten, wie sich die Hüfte unter der Schwerkraft bewegt -> schwung.js
+import {C,V,masse,haltungBei,bereite,schwer,last} from './messen.mjs';import {writeFileSync} from 'node:fs';import {SCHWUNG} from './schwung.js';
+for(const k in SCHWUNG)delete SCHWUNG[k];
+const NICHT=/^(liegestuetz|rudergeraet|velo-sprint|treppe|nordic|jede-lage|baerengang|seitstuetz|grundstellung)$/;
+function loeseLGS(A,b,n,bw,per){// dichte Gleichungen, klein genug
+ const M=Array.from({length:n},()=>new Float64Array(n+1));for(let r=0;r<A.length;r++)for(const [i,x] of A[r]){for(const [j,y] of A[r])M[i][j]+=x*y;M[i][n]+=x*b[r];}
+ for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;[M[i],M[p]]=[M[p],M[i]];for(let j=i+1;j<n;j++){const f=M[j][i]/M[i][i];if(f)for(let k=i;k<=n;k++)M[j][k]-=f*M[i][k];}}
+ const x=new Float64Array(n);for(let i=n-1;i>=0;i--){let s=M[i][n];for(let k=i+1;k<n;k++)s-=M[i][k]*x[k];x[i]=s/M[i][i];}return x;}
+// Ein Fuss, der den Ort wechselt, geht vom Boden weg, statt zu schleifen
+const SCHRITT={};for(const [n,c0] of Object.entries(C)){if(!/athletik|football/.test(c0.datei)||/^(rudergeraet|velo-sprint|liegestuetz|baerengang|seitstuetz|jede-lage)$/.test(n))continue;const c=bereite(c0);c.leute.forEach((l,nr)=>{if(!l.K||l.rund)return;l.schritt=null;const T=c.T,dt=.01,N=Math.round(T/dt),v=c.laufband||0,o=[];const H=Array.from({length:N+1},(_,i)=>haltungBei(l,i*dt));for(const [f,q] of[['fl','L'],['fr','R']]){let a=-1,s=0;for(let i=1;i<=N+1;i++){let zieht=false,w=0;if(i<=N){const x=H[i-1].ort['zehen.'+q],y=H[i].ort['zehen.'+q];w=Math.hypot(y.x-x.x+(c.quer?v*dt:0),y.z-x.z+(c.quer?0:v*dt));zieht=(H[i].k[f][4]||0)<.004&&w/dt>.16;}if(zieht){if(a<0){a=i-1;s=0;}s+=w;}else if(a>=0){if(s>.018)o.push([f,+(a*dt-.01).toFixed(2),+(i*dt+.01).toFixed(2),+Math.min(.06,.012+s*.22).toFixed(3)]);a=-1;}}}if(o.length)(SCHRITT[n]||=[])[nr]=l.schritt=o;});}
+const aus={};let bericht=[];
+for(const [n,c0] of Object.entries(C)){if(!/athletik|football/.test(c0.datei)||NICHT.test(n))continue;const c=bereite(c0);
+ c.leute.forEach((l,nr)=>{const T=c.T,rund=!!l.rund,N=Math.round(T/.02),dt=T/N,m=rund?N:N+1,f=masse[l.wer].f,y0=masse[l.wer].J['zehen.L'].y,v=c.laufband||0,quer=c.quer;if(!l.K)return;l.schwung=null;
+  const hol=D=>{l.schwung=D&&{dt,D,rund};return Array.from({length:m},(_,i)=>haltungBei(l,i*dt));};const sch=l.schritt;l.schritt=null;let H=hol(null);
+  const steht=q=>H.map((h,i)=>{const a=H[rund?(i-1+m)%m:Math.max(0,i-1)].ort['zehen.'+q],e=H[rund?(i+1)%m:Math.min(m-1,i+1)].ort['zehen.'+q],d=2*dt,vx=(e.x-a.x)/d+(quer?v:0),vz=(e.z-a.z)/d+(quer?0:v),vy=(e.y-a.y)/d;return h.ort['zehen.'+q].y-y0<.016||Math.hypot(vx,vz)<.35&&Math.abs(vy)<.25;});
+  const L=steht('L'),R=steht('R'),luft=L.map((a,i)=>!a&&!R[i]&&H[i].ort.becken.y>.62*f);// Inseln unter 3 Bildern weg
+  l.schritt=sch;H=hol(null);const I=i=>rund?((i%m)+m)%m:i,inn=i=>rund||i>=0&&i<m;const fl=luft.map((a,i)=>a&&(inn(i-1)&&luft[I(i-1)]||inn(i+1)&&luft[I(i+1)]));const anteil=fl.filter(x=>x).length;if(anteil<3)return;
+  const mess=H=>{const P=H.map(h=>schwer(h.ort,last(c,h.ort)).y),g=[];for(let i=0;i<m;i++)if(inn(i-1)&&inn(i+1)&&fl[I(i-1)]&&fl[i]&&fl[I(i+1)])g.push((P[I(i+1)]-2*P[i]+P[I(i-1)])/dt/dt);return [P,g.length?g.reduce((a,b)=>a+b,0)/g.length:0];};
+  let D=new Float64Array(m),[P,g0]=mess(H);
+  for(let it=0;it<4;it++){const A=[],b=[],k=.86;
+   for(let i=0;i<m;i++){const w=fl[i]?.03:.10;A.push([[i,w]]);b.push(0);
+    if(inn(i-1)&&inn(i+1)){const a=I(i-1),e=I(i+1),W=1/(dt*dt)/90;const fr=fl[i];const p2=P[e]-2*P[i]+P[a]-k*(D[e]-2*D[i]+D[a]);if(fr){A.push([[a,k*W],[i,-2*k*W],[e,k*W]]);b.push((-9.81*dt*dt-p2)*W);}else{const w2=W*.05;A.push([[a,k*w2],[i,-2*k*w2],[e,k*w2]]);b.push(-p2*w2*.6);}}}
+   D=loeseLGS(A,b,m);H=hol([...D]);let P2;[P2]=mess(H);P=P2;}
+  // Kommt ein stehendes Bein nicht mehr bis zum Boden, geht die Hüfte dort wieder tiefer
+  let kurz=0;for(let r=0;r<12;r++){kurz=0;const E=new Float64Array(m);for(let i=0;i<m;i++){haltungBei(l,i*dt,t=>{const z=+t.match(/um ([\d.]+)/)?.[1]||0;if(/Bein/.test(t)&&z>.3&&(/ L /.test(t)?L[i]:R[i])){E[i]=Math.max(E[i],z/100);kurz=Math.max(kurz,z);}});}if(!kurz)break;const G=new Float64Array(m);for(let i=0;i<m;i++)for(let j=-5;j<=5;j++){if(!inn(i+j))continue;G[i]=Math.max(G[i],E[I(i+j)]*(1+Math.cos(j*Math.PI/6))/2);}for(let i=0;i<m;i++)D[i]-=G[i]*.8;l.schwung.D=[...D];}
+  H=hol([...D]);const [,g1]=mess(H);bericht.push([n+(nr?':'+nr:''),'g '+g0.toFixed(1),'-> '+g1.toFixed(1),'max '+(Math.max(...D.map(Math.abs))*100).toFixed(1)+'cm','kurz '+kurz]);
+  (aus[n]||=[])[nr]=[+dt.toFixed(5),Array.from(D,x=>Math.round(x*1000))];});}
+// Wo die Hände ruckeln, wird der Arm weich gemacht
+const RUHIG={};for(const [n,c0] of Object.entries(C)){const c=bereite(c0);c.leute.forEach((l,nr)=>{if(!l.K)return;l.ruhig=null;const T=c.T,N=Math.round(T/.01),dt=T/N,H=[];for(let i=0;i<=N;i++)H.push(haltungBei(l,i*dt));const o=[];for(const s of'LRlr'){const S=s.toUpperCase(),wo=[],hart={};for(let i=2;i<N-1;i++){const p=j=>s===S?H[j].ort['griff.'+S].clone().sub(H[j].ort.brust):H[j].ort['wade.'+S].clone().sub(H[j].ort.becken);const a=p(i+1).add(p(i-1)).addScaledVector(p(i),-2).length()/dt/dt;if(a>(s===S?170:210)){wo.push(i*dt);hart[i]=Math.max(hart[i]||0,a);}}for(const t of wo){const z=o.find(x=>x[0]===s&&t-x[2]<.12);if(z)z[2]=+(t+.03).toFixed(2);else o.push([s,+(t-.03).toFixed(2),+(t+.03).toFixed(2)]);}for(const z of o)if(z[0]===s){let h=0;for(const i in hart)if(i*dt>=z[1]&&i*dt<=z[2])h=Math.max(h,hart[i]);z[3]=h>420?1.7:h>260?1.3:1;}}if(o.length)(RUHIG[n]||=[])[nr]=o;});}
+bericht.forEach(b=>console.log(b.join('  ')));
+writeFileSync(import.meta.dirname+'/schwung.js',`// Schwerkraft: um so viele Millimeter hebt oder senkt sich die Hüfte, damit Sprünge und Schritte fallen wie in echt. Gerechnet von physik.mjs\nexport const SCHWUNG = ${JSON.stringify(aus).replace(/"([a-z]+)"(?=:)/g,'$1').replace(/"/g,"'")};\n// Von wann bis wann ein Arm weicher bewegt wird: [Arm, von, bis]\nexport const RUHIG = ${JSON.stringify(RUHIG).replace(/"/g,"'").replace(/'([a-z]+)'(?=:)/g,'$1')};\n// Schritte, bei denen der Fuss sonst schleifen würde: [Fuss, von, bis, Höhe]\nexport const SCHRITT = ${JSON.stringify(SCHRITT).replace(/"/g,"'").replace(/'([a-z]+)'(?=:)/g,'$1')};\n`);console.log(Object.keys(RUHIG).join(' '));

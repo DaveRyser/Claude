@@ -43,7 +43,7 @@ const seite=({js,sb,eigene,titel,kopf,stil,koerper,tpl,icon='icon-192.png'})=>`<
   // Hintergrund-Teil für Push-Nachrichten, neben der App
   fs.copyFileSync('sw.js',out+'/sw.js');
   // die Bilder für Events liegen neben der App. Für einen Test anderswo kommen sie mit.
-  if(fs.realpathSync(out)!==fs.realpathSync('..')){fs.cpSync('../bilder',out+'/bilder',{recursive:true});for(const f of ['bilder','drei.js','koerper-mann.json','koerper-frau.json'])fs.cpSync('../3d/'+f,out+'/3d/'+f,{recursive:true});}
+  if(fs.realpathSync(out)!==fs.realpathSync('..')){fs.cpSync('../bilder',out+'/bilder',{recursive:true});for(const f of ['bilder','haut','drei.js','koerper-mann.json','koerper-frau.json'])fs.cpSync('../3d/'+f,out+'/3d/'+f,{recursive:true});}
 }
 
 // ---- Ref-App für alle: der gleiche Code wie im Reiter Ref, ohne Anmeldung und Datenbank, in Rot (refapp/) ----

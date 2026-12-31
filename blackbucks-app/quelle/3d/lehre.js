@@ -15,7 +15,7 @@ export function muskeln(wer, M) {
 }
 export function faerbe(m, w) {
   const a = m.geometry, g = new D.BufferGeometry(); for (const n in a.attributes) g.setAttribute(n, a.attributes[n]); g.setIndex(a.index); a.groups.forEach(q => g.addGroup(q.start, q.count, q.materialIndex)); g.setAttribute('musk', new D.BufferAttribute(w, 1)); m.geometry = g;
-  for (const n of ['arme', 'beine', 'eng', 'hose']) { const t = m.teil(n); t.onBeforeCompile = s => { s.vertexShader = 'attribute float musk; varying float vMusk;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMusk = musk;'); s.fragmentShader = 'varying float vMusk;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80, .035, .02), smoothstep(.12, .85, vMusk) * .92);'); }; t.customProgramCacheKey = () => 'musk'; t.needsUpdate = true; }
+  for (const n of ['arme', 'beine', 'eng', 'hose']) { const t = m.teil(n), k = t.customProgramCacheKey(); t.defines = { ...t.defines, MUSK: '' }; t.customProgramCacheKey = () => k + 'musk'; t.needsUpdate = true; }
 }
 const PUNKTE = ['stab.L', 'stab.R', 'becken', 'kopf', 'wade.L', 'wade.R', 'fuss.L', 'fuss.R'];
 // Der Zeitpunkt, an dem die Bewegung umkehrt: am weitesten weg vom Anfang
